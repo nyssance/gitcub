@@ -1,8 +1,15 @@
 import type { FileErrorDispatcher as Dispatcher } from "../../ui/file-error-contract"
 // Desktop MIT port; platform imports adapted to Tauri.
 import { shell } from "../app-shell"
+import { getDefaultFileAction } from "./default-file-action"
 
+/** Opens a repository file with its default program, or reveals it when default opening is restricted. */
 export async function openFile(fullPath: string, dispatcher: Dispatcher): Promise<void> {
+  if (getDefaultFileAction(fullPath) === "reveal") {
+    await shell.showItemInFolder(fullPath)
+    return
+  }
+
   const errorMessage = await shell.openPath(fullPath)
 
   if (errorMessage !== "") {

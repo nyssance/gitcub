@@ -14,6 +14,7 @@ import { shallowEquals } from "../../upstream/lib/equality"
 import { assertNonNullable, fatalError, forceUnwrap } from "../../upstream/lib/fatal-error"
 import { TypedBaseStore } from "../../upstream/lib/stores/base-store"
 import type { WorkflowPreferences } from "../../upstream/models/workflow-preferences"
+import type { IRepositoryAccountChange } from "../account-repositories"
 import type { GitHubAccountType, IAPIBranch, IAPIFullRepository, IAPIRepository } from "../api"
 import {
   getOwnerKey,
@@ -158,7 +159,8 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
       repo.isTutorialRepository,
       repo.gitDir,
       repo.mainWorktreePath,
-      repo.login
+      repo.login ?? null,
+      repo.gitHubRepositoryID === null && repo.login != null ? (repo.accountEndpoint ?? null) : null
     )
   }
 
@@ -227,22 +229,46 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
   }
 
   /** Persist an explicit account assignment and return the updated repository. */
-  public async updateRepositoryAccount(repository: Repository, login: string | null): Promise<Repository> {
+  public async updateRepositoryAccount(
+    repository: Repository,
+    login: string | null,
+    endpoint?: string
+  ): Promise<Repository> {
+    const [updated] = await this.updateRepositoryAccounts([{ repository, login, endpoint }])
+    return updated
+  }
+
+  /**
+   * Persist several explicit assignments in one transaction and return the
+   * current repositories, in the order given.
+   */
+  public async updateRepositoryAccounts(
+    changes: ReadonlyArray<IRepositoryAccountChange>
+  ): Promise<ReadonlyArray<Repository>> {
     const updated = await this.db.transaction(
       "rw",
       this.db.repositories,
       this.db.gitHubRepositories,
       this.db.owners,
       async () => {
-        const record = await this.db.repositories.get(repository.id)
-        assertNonNullable(record, "Cannot assign an account to a missing repository")
-        const ghRepo =
-          record.gitHubRepositoryID === null
-            ? null
-            : await this.getGitHubRepositoryForAccount(record.gitHubRepositoryID, login)
-        const updatedRecord = { ...record, login, gitHubRepositoryID: ghRepo?.dbID ?? null }
-        await this.db.repositories.put(updatedRecord)
-        return this.toRepository(updatedRecord)
+        const repositories: Repository[] = []
+        for (const { repository, login, endpoint } of changes) {
+          const record = await this.db.repositories.get(repository.id)
+          assertNonNullable(record, "Cannot assign an account to a missing repository")
+          const ghRepo =
+            record.gitHubRepositoryID === null
+              ? null
+              : await this.getGitHubRepositoryForAccount(record.gitHubRepositoryID, login)
+          const updatedRecord = {
+            ...record,
+            login,
+            gitHubRepositoryID: ghRepo?.dbID ?? null,
+            accountEndpoint: ghRepo === null && login !== null ? (endpoint ?? null) : null
+          }
+          await this.db.repositories.put(updatedRecord)
+          repositories.push(await this.toRepository(updatedRecord))
+        }
+        return repositories
       }
     )
     this.emitUpdatedRepositories()
@@ -277,19 +303,26 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
     accountLogin?: string
   ) {
     await this.db.transaction("rw", this.db.repositories, this.db.gitHubRepositories, this.db.owners, async () => {
-      const ghRepo = await this.upsertGitHubRepository(endpoint, apiRepo, accountLogin)
       const existingRepo = await this.db.repositories.get({ path })
+      if (existingRepo !== undefined) {
+        assertNonNullable(existingRepo.id, "Missing tutorial repository id")
+        await this.db.repositories.update(existingRepo.id, {
+          isTutorialRepository: true
+        })
+        return
+      }
 
-      return await this.db.repositories.put({
-        ...(existingRepo?.id !== undefined && { id: existingRepo.id }),
+      const ghRepo = await this.upsertGitHubRepository(endpoint, apiRepo, accountLogin)
+
+      await this.db.repositories.add({
         path,
         alias: null,
         gitHubRepositoryID: ghRepo.dbID,
         missing: false,
         lastStashCheckDate: null,
         isTutorialRepository: true,
-        gitDir,
-        ...(accountLogin !== undefined && { login: accountLogin })
+        login: accountLogin ?? null,
+        gitDir
       })
     })
 
@@ -360,7 +393,8 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
       repository.isTutorialRepository,
       repository.gitDir,
       repository.mainWorktreePath,
-      repository.login
+      repository.login,
+      repository.accountEndpoint
     )
   }
 
@@ -380,7 +414,8 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
       repository.isTutorialRepository,
       gitDir,
       repository.mainWorktreePath,
-      repository.login
+      repository.login,
+      repository.accountEndpoint
     )
   }
 
@@ -444,7 +479,8 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
       repository.isTutorialRepository,
       gitDir,
       mainWorktreePath,
-      repository.login
+      repository.login,
+      repository.accountEndpoint
     )
   }
 
@@ -498,7 +534,8 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
         repository.isTutorialRepository,
         gitDir,
         mainWorktreePath,
-        repository.login
+        repository.login,
+        repository.accountEndpoint
       ),
       existingRepository: false
     }
@@ -617,10 +654,13 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
       async () => {
         const record = await this.db.repositories.get(repo.id)
         assertNonNullable(record, "Cannot clear a missing repository")
-        if (!hasCurrentAssociation(record, repo) || (record.gitHubRepositoryID === null && record.login === null)) {
+        if (
+          !hasCurrentAssociation(record, repo) ||
+          (record.gitHubRepositoryID === null && record.login === null && (record.accountEndpoint ?? null) === null)
+        ) {
           return { updatedRepo: await this.toRepository(record), changed: false }
         }
-        const updated = { ...record, gitHubRepositoryID: null, login: null }
+        const updated = { ...record, gitHubRepositoryID: null, login: null, accountEndpoint: null }
         await this.db.repositories.put(updated)
         return { updatedRepo: await this.toRepository(updated), changed: true }
       }
@@ -640,10 +680,13 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
         assertNonNullable(record, "Cannot update a missing repository")
         const current = await this.toRepository(record)
         if (!hasCurrentAssociation(record, repo)) return { updatedRepo: current, changed: false }
+        // An assignment with a known host only carries over to a GitHub
+        // repository on that host.
+        const currentEndpoint = current.gitHubRepository?.endpoint ?? current.accountEndpoint
         const login =
           assignLogin !== undefined
             ? assignLogin
-            : current.gitHubRepository !== null && current.gitHubRepository.endpoint.toLowerCase() !== ghRepo.endpoint.toLowerCase()
+            : currentEndpoint !== null && currentEndpoint.toLowerCase() !== ghRepo.endpoint.toLowerCase()
               ? null
               : current.login
         const scoped = await this.getGitHubRepositoryForAccount(ghRepo.dbID, login)
@@ -654,7 +697,7 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
         ) {
           return { updatedRepo: current, changed: false }
         }
-        const updated = { ...record, login, gitHubRepositoryID: scoped.dbID }
+        const updated = { ...record, login, gitHubRepositoryID: scoped.dbID, accountEndpoint: null }
         await this.db.repositories.put(updated)
         return { updatedRepo: await this.toRepository(updated), changed: true }
       }
@@ -881,7 +924,8 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
 function hasCurrentAssociation(record: IDatabaseRepository, repository: Repository) {
   return (
     (record.login?.toLowerCase() ?? null) === (repository.login?.toLowerCase() ?? null) &&
-    record.gitHubRepositoryID === (repository.gitHubRepository?.dbID ?? null)
+    record.gitHubRepositoryID === (repository.gitHubRepository?.dbID ?? null) &&
+    (record.accountEndpoint?.toLowerCase() ?? null) === (repository.accountEndpoint?.toLowerCase() ?? null)
   )
 }
 

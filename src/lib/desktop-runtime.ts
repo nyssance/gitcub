@@ -64,7 +64,8 @@ function createRuntime() {
     accountsStore,
     new AliveStore(accountsStore),
     pullRequestCoordinator,
-    statsStore
+    statsStore,
+    repositoriesStore
   )
   const appStore = new AppStore(
     gitHubUserStore,

@@ -184,6 +184,8 @@ fn dirs_home() -> Option<std::path::PathBuf> {
 #[serde(rename_all = "camelCase")]
 pub struct CloneOptions {
     pub repository_account: Option<RepositoryAccount>,
+    /// Desktop's cloning store resolves the chosen account into `CloneOptions.fallbackAccount`.
+    #[serde(alias = "fallbackAccount")]
     pub account: Option<CloneAccount>,
     pub branch: Option<String>,
     pub default_branch: Option<String>,
@@ -632,14 +634,12 @@ pub fn pointed_at(repo: &Path, revision: &str) -> Result<Option<Vec<String>>, St
 /// Desktop checkoutBranch: remote branches create an explicitly tracked local branch.
 pub fn checkout(repo: &Path, name: &str, remote_ref: Option<&str>, allow_file_protocol: bool) -> Result<(), String> {
     let mut command = Git::new(Some(repo)).arg("checkout");
+    // Desktop getBranchCheckoutArgs: keep -b and its value before --end-of-options. Remote starting
+    // points use canonical refs; local branches need short names to avoid detaching HEAD.
     if let Some(reference) = remote_ref {
-        command = command.args(["-b", name, reference]);
+        command = command.args(["-b", name, "--end-of-options", reference]);
     } else {
-        // Local Git branch names cannot begin with '-'; never let input become an option.
-        if name.starts_with('-') {
-            return Err("Invalid local branch name".into());
-        }
-        command = command.arg(name);
+        command = command.args(["--end-of-options", name]);
     }
     let out = command.arg("--").output()?;
     if !out.status.success() {

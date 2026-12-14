@@ -45,8 +45,8 @@
     "gitlens/blameParser.test.ts": {
       "project": "gitlens",
       "source": "packages/git-cli/src/parsers/__tests__/blameParser.test.ts",
-      "commit": "59a73144fac642396eadec62b40b4d3f480b291c",
-      "sha256": "76234267ad06135d6533a20ae6d1f77fa09dbce30c3442c7655e8e1634142600"
+      "commit": "f4f93a9c2ad5596ffcc00671adaa9dfb69fcbcee",
+      "sha256": "cc54d145b1a721814fabaaf3507e70d97515782ad072006c3bb953c32a14c15d"
     },
     "gitlens/worktreeParser.test.ts": {
       "project": "gitlens",
@@ -57,14 +57,14 @@
     "gitlens/statusParser.test.ts": {
       "project": "gitlens",
       "source": "packages/git-cli/src/parsers/__tests__/statusParser.test.ts",
-      "commit": "5c1708ecab59236c2b9ae7e2b38ce876b9262394",
-      "sha256": "f775188561e336a1cbe8d0c4f0f3f47792e15b705d6f2f78a907b63b9c1c2e72"
+      "commit": "f4f93a9c2ad5596ffcc00671adaa9dfb69fcbcee",
+      "sha256": "df92f17be59f6a02ee71324a8ea30dd84a39db14f102a60a824d441fa969b4ab"
     },
     "gitlens/search.utils.test.ts": {
       "project": "gitlens",
       "source": "packages/git/src/utils/__tests__/search.utils.test.ts",
-      "commit": "5c1708ecab59236c2b9ae7e2b38ce876b9262394",
-      "sha256": "469c5a51e30e99fcd3c550e73f48d0cdb43a9cc6af45d47797c9c8e861e10e9f"
+      "commit": "f4f93a9c2ad5596ffcc00671adaa9dfb69fcbcee",
+      "sha256": "cedeb0d19738c3b00f58999d3813e16f2d6ef0e8f1af21ae349af69bd96b3773"
     },
     "gitlens/autolink.utils.test.ts": {
       "project": "gitlens",
@@ -129,8 +129,8 @@
     "desktop/checkout-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/git/checkout-test.ts",
-      "commit": "db99902e7baffa50610e59d4bb2e1f85fda16e37",
-      "sha256": "6a29439086ffe1478a604cf76e8f8c651a9739addfd6ff42a76695c7e973b209"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "3365d285c532e04a897009ac53970b33508ccb266973eb38f0d7f5987e8b27cb"
     },
     "desktop/merge-test.ts": {
       "project": "desktop",
@@ -321,8 +321,8 @@
     "desktop/diff-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/git/diff-test.ts",
-      "commit": "db99902e7baffa50610e59d4bb2e1f85fda16e37",
-      "sha256": "cbfdc9228c24209128e3462b6c6f6296fe2db2e7ea6fdfccecad1df27a8b95eb"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "dfee41afb9d34f43bcb8b7824beb647db25db29348da0147b98a6e770f26083a"
     },
     "desktop/rebase-full-test.ts": {
       "project": "desktop",
@@ -351,8 +351,8 @@
     "desktop/clone-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/git/clone-test.ts",
-      "commit": "db99902e7baffa50610e59d4bb2e1f85fda16e37",
-      "sha256": "c8b66b57121d846982835d198fb30310627ff93066fd3f9d5d2f21b7729f4ba7"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "31331575324fa8a1b1a4c5a73e7d9a377c537f02a00273d4e39ddc0e9fef2e69"
     },
     "desktop/remote-test.ts": {
       "project": "desktop",
@@ -447,8 +447,8 @@
     "desktop/list-selection-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/list-selection-test.ts",
-      "commit": "bebc062caafcf818993b9f53397b976d33484231",
-      "sha256": "399f57f21c0d1107a682e7af0d5ecd9dfaecacb1de3c17b6e3e1dcac585f5327"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "3f3e98ae4044221b04e1edf35db04c9c53ed114fbbf5ed5a973be907221cf582"
     },
     "desktop/section-list-selection-test.ts": {
       "project": "desktop",
@@ -865,14 +865,14 @@
     "desktop/release-notes-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/release-notes-test.ts",
-      "commit": "bebc062caafcf818993b9f53397b976d33484231",
-      "sha256": "e946580273cd793a6a2b65e08a52c6814589b82c244d31fd8f8389d05ac5a3cb"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "3a225b0b2393072517b4073838452ccb5fd75180f3cd2d737a6547fa9b9eadb1"
     },
     "desktop/accounts-store-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/accounts-store-test.ts",
-      "commit": "9dab986e40a2e1a23045648ad1c11a93a1808804",
-      "sha256": "6697a4a53e29211c065a69bb4bc6600989a608483df49065822e95a26830f9fa"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "44cf2fb29911dc31d6734789d988e642c93261583bfc14752b294bdfa035df66"
     },
     "desktop/credential-sessions-test.ts": {
       "project": "desktop",
@@ -889,8 +889,8 @@
     "desktop/oauth-authentication-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/oauth-authentication-test.ts",
-      "commit": "9dab986e40a2e1a23045648ad1c11a93a1808804",
-      "sha256": "5f76731fd51d88b6ffc08d8e2a95d46b6fc5e54082d05545e0f01eb718a549c8"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "61a9c040ce2de15f0efcc2cf0c86f8ab6ff580f8ace320ce6e01a6f0a9688921"
     },
     "desktop/mock-api-test.ts": {
       "project": "desktop",
@@ -1053,8 +1053,8 @@
     "desktop/repositories-store-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/repositories-store-test.ts",
-      "commit": "9dab986e40a2e1a23045648ad1c11a93a1808804",
-      "sha256": "270a3aba9454c318fe9746aa4f2014879f72cdb89c6152ebc831c5eace10ec67"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "4484ce7c407f490178c3cd35e889dea9dd649fb06b71c5bf83688b617cb62dea"
     },
     "desktop/stores/github-user-store-test.ts": {
       "project": "desktop",
@@ -1107,8 +1107,8 @@
     "desktop/ui/worktree-list-item-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/ui/worktree-list-item-test.tsx",
-      "commit": "bebc062caafcf818993b9f53397b976d33484231",
-      "sha256": "b6060da89cfb4da146d963c6110d0cee5f627623839bf5dd6c795507c1bbbd3f"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "c95a1b0f3d30c1b248938eda57690cf1008dce4f010df96b9e1601c1a0f7d1cb"
     },
     "desktop/ui/repository-list-item-test.ts": {
       "project": "desktop",
@@ -1234,8 +1234,8 @@
     "desktop/ui/invalidated-token-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/ui/invalidated-token-test.tsx",
-      "commit": "9dab986e40a2e1a23045648ad1c11a93a1808804",
-      "sha256": "5243d1c8b2ef88cd41a5eda5295a19810af82b5f7f35a4d92aefa77d2d8da147"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "6e5dcb76e2c8be558c069deed9cbd2330515263b7a8d585339c83abf8a5d0bdf"
     },
     "desktop/ui/test-token-expiration-dialog-test.ts": {
       "project": "desktop",
@@ -1357,8 +1357,8 @@
     "desktop/ui/copilot-preferences-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/ui/copilot-preferences-test.tsx",
-      "commit": "9dab986e40a2e1a23045648ad1c11a93a1808804",
-      "sha256": "e041aaa31eb14f12250287bbdb45c22915baa995911f1e45225199697278bbf8",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "62d2c0ba57832a28ec55e2e93955e7e31fd07a3fc359482ae6976ec23d063f36",
       "excluded": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "desktop/main-process-proxy-test.ts": {
@@ -1376,8 +1376,8 @@
     "desktop/open-file-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/open-file-test.ts",
-      "commit": "bebc062caafcf818993b9f53397b976d33484231",
-      "sha256": "2196b9130fe992f096da34e40cab7d01ae09b9fac4049576951b034ba636719b"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "df5ab368428cf5bcfc016a5f3bf2dbf41ff770e0f35b6b340753559cb81439c1"
     },
     "desktop/copilot-app-test.ts": {
       "project": "desktop",
@@ -1461,8 +1461,8 @@
     "desktop/stats-store-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/stats-store-test.ts",
-      "commit": "9dab986e40a2e1a23045648ad1c11a93a1808804",
-      "sha256": "2e98db10e709b00a7c4a61aeaf5a9317b216ac8df046da6462c34d889832c655"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "7736837a5029fc57103d3b359842e19dcf3100ac7cc283fd690c2eb9cdcfc6f0"
     },
     "desktop/usage-data-test.ts": {
       "project": "desktop",
@@ -1505,8 +1505,8 @@
     "desktop/stores/copilot-store-credentials-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/stores/copilot-store-credentials-test.ts",
-      "commit": "db99902e7baffa50610e59d4bb2e1f85fda16e37",
-      "sha256": "41b70e6b459538756c4ea3f7127337641fc8f242487a09006034a715e615c3b2",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "63038479d0222cd841f14f11e5fae9b7329efacb215d9efbba71b7807c3b8cfb",
       "excluded": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "desktop/cygwin-test.ts": {
@@ -1518,8 +1518,8 @@
     "desktop/get-shell-env-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/get-shell-env-test.ts",
-      "commit": "bebc062caafcf818993b9f53397b976d33484231",
-      "sha256": "5f7f40b6f31048fc771a7f1749bf6a19780b4cef4d7a7c35808236f0b012ff78"
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "d6f6c6c416c25248b514793d9f8c909c8573a3388c7758c94563aa2299183791"
     },
     "desktop/tailer-test.ts": {
       "project": "desktop",
@@ -1567,8 +1567,8 @@
     "desktop/ui/commit-message-test.ts": {
       "project": "desktop",
       "source": "app/test/unit/ui/commit-message-test.tsx",
-      "commit": "9dab986e40a2e1a23045648ad1c11a93a1808804",
-      "sha256": "82d90fa0421c29b2bb449c716cffa490cb828ab2d5b42dda0d0dc8217dc77e2a",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "ce850d6d871fa8ec044f156a50e3ed6be7b1bf54eb3f59b3041afe4da63f7b3f",
       "excluded": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "desktop/stores/app-store-indicators-test.ts": {
@@ -1610,8 +1610,8 @@
     "desktop/script/webpack-copilot-timers-test.ts": {
       "project": "desktop",
       "source": "script/webpack-copilot-timers-test.ts",
-      "commit": "9a47fa5cfc07cbf797cd666e9b73c2ef483625fb",
-      "sha256": "d81b5712447f7e4193ca4b3711b2d9788e77f0c0ab324cba54d9cb2398ca23f7",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "3c6a080bfad613eeba8fe6140bffd2fcd110a95321289cef3bdc4303240fc180",
       "excluded": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "gitlens/revision.utils.test.ts": {
@@ -1623,8 +1623,8 @@
     "gitlens/fileStatus.utils.test.ts": {
       "project": "gitlens",
       "source": "packages/git/src/utils/__tests__/fileStatus.utils.test.ts",
-      "commit": "5c1708ecab59236c2b9ae7e2b38ce876b9262394",
-      "sha256": "d645439cc9bbaaca9b8e90fdf8dda3823253b27af87bd30c4f8857df83cdce4f"
+      "commit": "f4f93a9c2ad5596ffcc00671adaa9dfb69fcbcee",
+      "sha256": "6ce868f679d272ca912996614e19a157ef41a000116ceb3331862491cc854ac8"
     },
     "gitlens/remote.test.ts": {
       "project": "gitlens",
@@ -1731,14 +1731,14 @@
     "gitlens/integration/pausedOperations.test.ts": {
       "project": "gitlens",
       "source": "packages/git-cli/src/providers/__tests__/integration/pausedOperations.test.ts",
-      "commit": "5c1708ecab59236c2b9ae7e2b38ce876b9262394",
-      "sha256": "cccba92fb24d8be35c827b17185f620449b1e34463f946160e3343209629204a"
+      "commit": "f4f93a9c2ad5596ffcc00671adaa9dfb69fcbcee",
+      "sha256": "98188d53ad220de5720855da3487e7270d9d87030e59647861a240cec68b9da5"
     },
     "gitlens/integration/branches.test.ts": {
       "project": "gitlens",
       "source": "packages/git-cli/src/providers/__tests__/integration/branches.test.ts",
-      "commit": "6e577dafd58316b45a0b84a665a80d84bcb37004",
-      "sha256": "75b21bf347064e249191d0740c11f8c9a9d0bbb7934b69c0457666f0256d88da"
+      "commit": "f4f93a9c2ad5596ffcc00671adaa9dfb69fcbcee",
+      "sha256": "708611878bf5c9e73a63f07153b1e5f6f63be8c46643f815cd5ad4ae2f93bd29"
     },
     "gitlens/integration/commits.test.ts": {
       "project": "gitlens",
@@ -1749,8 +1749,8 @@
     "gitlens/integration/operations.test.ts": {
       "project": "gitlens",
       "source": "packages/git-cli/src/providers/__tests__/integration/operations.test.ts",
-      "commit": "6e577dafd58316b45a0b84a665a80d84bcb37004",
-      "sha256": "00cd944266e5050340f4ed63dc71f3e183a4b9a1042454a7641d61838351aa0a"
+      "commit": "f4f93a9c2ad5596ffcc00671adaa9dfb69fcbcee",
+      "sha256": "aed035704fe38587db01084a429de50666bc6d9cabcad00ba799bb0e0c06dc3f"
     },
     "gitlens/integration/operations.upstreamRemote.test.ts": {
       "project": "gitlens",
@@ -1775,6 +1775,78 @@
       "source": "packages/git-cli/src/providers/__tests__/integration/graph.stashRows.test.ts",
       "commit": "5c1708ecab59236c2b9ae7e2b38ce876b9262394",
       "sha256": "33e03c110a932335788007e097e8e3466dd6a5c0d2315ffbdfa3240bcaa38daa"
+    },
+    "desktop/account-repositories-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/account-repositories-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "2a083f6d0985e0c652f867383e0f471d998397ed09e6649c0da2217588baeacf"
+    },
+    "desktop/account-friendly-endpoint-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/account-friendly-endpoint-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "948f872d5ff62c00d7a3b208a2fdb8297d56cd8940cb7bdeeac6d56eb0232f92"
+    },
+    "desktop/cloning-repositories-accounts-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/cloning-repositories-accounts-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "3dec5615312604575886606cd781323529160eebb90652ef79f7695cdbbb8556"
+    },
+    "desktop/alive-store-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/alive-store-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "175132c7293e14d35c70ae41886a36716b44862c438e9aee3f0663b45b3f1bff"
+    },
+    "desktop/commit-status-store-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/commit-status-store-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "debcbe183375d4e019b9495a7bfa57ddc92ff41cb211e2660d569a9cb619d5c4"
+    },
+    "desktop/clone-info-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/clone-info-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "675637a213655bf1ed50d3c3c5e5813696f89ea785c874190e8a67999d65e37b"
+    },
+    "desktop/group-accounts-by-host-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/group-accounts-by-host-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "5bcc99ecaf7591f3e8576b7b9a69b3885fe846ac89e71c595acfa54fcbd63e01"
+    },
+    "desktop/multi-account-stats-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/multi-account-stats-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "460d004e695f85f27b8cdb648145696c8138048444252e685fa9a89565412980"
+    },
+    "desktop/tutorial-repository-accounts-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/tutorial-repository-accounts-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "2848f724cc9249bb67809e32aedc4405aabe3a458873f6aeaa66160f4f4bdc4e"
+    },
+    "desktop/repository-account-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/repository-account-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "bd7f03637b728fac4867ff3fbc08f6eaee59455f0948ea0bbda8e9ae9099f94f"
+    },
+    "desktop/trampoline-credential-helper-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/trampoline-credential-helper-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "3d8de93758486a45a94c08faa7ec600c929ed460a6f8bf3ec8ec225113f14048"
+    },
+    "desktop/notifications-account-test.ts": {
+      "project": "desktop",
+      "source": "app/test/unit/notifications-account-test.ts",
+      "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+      "sha256": "f258d644b3342d7e0a9164f56ec562cfb175df09f55897dd9e00f659e8bb97b2"
     }
   },
   "support": {
@@ -2061,7 +2133,7 @@
     "upstream/gitlens/packages/utils/src/string.ts": {
       "project": "gitlens",
       "source": "packages/utils/src/string.ts",
-      "sha256": "1e8cd63dc2cb6ed6bcde6a815c8a28eaed5ecd6f3f1746986182a704d6450edb"
+      "sha256": "df2cc75ff58242c5dc4bd5e6cc0cf9e84757208ae2f42eb07615401c7d6623f1"
     },
     "upstream/gitlens/packages/utils/src/iterable.ts": {
       "project": "gitlens",
@@ -6226,7 +6298,7 @@
     "../../src/upstream/ui/lib/list/selection.ts": {
       "project": "desktop",
       "source": "app/src/ui/lib/list/selection.ts",
-      "sha256": "0a0a010aaf96c7e906f3915c4a0143d59f4b5141b284a14317ab7e6d85e8c3f9"
+      "sha256": "84ab46b97eae0d1a5af6a438c14962e636ec8fa84b006127c4a7ccde01df6c6d"
     },
     "../../src/upstream/lib/format-duration.ts": {
       "project": "desktop",
@@ -6266,17 +6338,17 @@
     "upstream/desktop/production/lib/format-number.ts": {
       "project": "desktop",
       "source": "app/src/lib/format-number.ts",
-      "sha256": "e15851f559eba6e69e50781a12e02251450e521322b4073029dd3a320b3f0537"
+      "sha256": "0f923b0cfd6de38a00113be343a6bb0ecab93b5b668a56ee95ca1b1ce4eb26f2"
     },
     "upstream/desktop/production/models/formatting-preferences.ts": {
       "project": "desktop",
       "source": "app/src/models/formatting-preferences.ts",
-      "sha256": "b2c1c78030639cfb4e19e25ba06e5130d08addbecfdcf3686d4295c931f09acc"
+      "sha256": "6068e17d933739ce4df26ebef065354101b81e4cd4b3b205759260b45e1ffeab"
     },
     "upstream/desktop/production/ui/lib/bytes.ts": {
       "project": "desktop",
       "source": "app/src/ui/lib/bytes.ts",
-      "sha256": "7da0d513d7c9894f542c49d5e8d5311d7f8f4473d19de38856a40f354e4c0d37"
+      "sha256": "68098a7edc9e4779675108b85759b03d6883e214cc90511da20e7ca37bd10591"
     },
     "../../src/upstream/ui/lib/parse-files-to-be-overwritten.ts": {
       "project": "desktop",
@@ -6421,7 +6493,7 @@
     "upstream/desktop/production/ui/lib/filter-list.tsx": {
       "project": "desktop",
       "source": "app/src/ui/lib/filter-list.tsx",
-      "sha256": "2d007dfd43829fd359eb591a8e5612219405cadeac722ff33b136caf04ddcadf"
+      "sha256": "0163ae7b3e819167f170e7596ae76aa819e0f3b6d4ae3bad0a625b73bb5d63a0"
     },
     "../../src/upstream/models/remote.ts": {
       "project": "desktop",
@@ -6476,7 +6548,7 @@
     "upstream/desktop/production/models/repository.ts": {
       "project": "desktop",
       "source": "app/src/models/repository.ts",
-      "sha256": "ae1222406d083ae1f92fdcc2dc61a46ef022b71d094127cee4b5c5c85461a1d0"
+      "sha256": "ef793abcbfbf312ae40ae449480d309ca4cd83a36e932d310d2c7828d71bdf89"
     },
     "upstream/desktop/production/models/cloning-repository.ts": {
       "project": "desktop",
@@ -6561,7 +6633,7 @@
     "upstream/desktop/production/lib/stores/copilot-store.ts": {
       "project": "desktop",
       "source": "app/src/lib/stores/copilot-store.ts",
-      "sha256": "80c6f54d4d29e43145783babd2aa997d597c1d2c6b50b5e46f781cb70a06880c"
+      "sha256": "6030a2266a16f24b58463b0b0b5a5a91e18c08c7a3262dc243527ed8a4502797"
     },
     "upstream/desktop/production/lib/copilot/conflict-resolution-model.ts": {
       "project": "desktop",
@@ -6621,7 +6693,7 @@
     "upstream/desktop/production/lib/format-date.ts": {
       "project": "desktop",
       "source": "app/src/lib/format-date.ts",
-      "sha256": "4a1de6c70d3f6e9c7969b5c2048d8be3b2b5f51559682207eacbfbe5a2bbed71"
+      "sha256": "88eac4cb0322f1065ec2f9b1ecedc704e6f568aafd0482fe35e3ed9651445122"
     },
     "../../src/upstream/models/release-notes.ts": {
       "project": "desktop",
@@ -6631,7 +6703,7 @@
     "upstream/desktop/production/lib/release-notes.ts": {
       "project": "desktop",
       "source": "app/src/lib/release-notes.ts",
-      "sha256": "73681e7e94817dc58af31d44f51c97086e468bc36c2b87926062987a187ad0a6"
+      "sha256": "b8173b385089b8a1381a584c7c0dd17874578912c7d76c315acce607814dfd87"
     },
     "../../src/upstream/lib/stores/base-store.ts": {
       "project": "desktop",
@@ -6661,7 +6733,7 @@
     "upstream/desktop/production/lib/stores/accounts-store.ts": {
       "project": "desktop",
       "source": "app/src/lib/stores/accounts-store.ts",
-      "sha256": "6d4c1bdb7678a6c282739c702af497bcf82f961ceb33853e72e8590d39a377a5"
+      "sha256": "0bb126f3622a65194ebec3b2c65d717f73ef80cbcadc3a772d29e1a661e3a96a"
     },
     "upstream/desktop/production/lib/stores/sign-in-store.ts": {
       "project": "desktop",
@@ -6671,7 +6743,7 @@
     "upstream/desktop/production/lib/feature-flag.ts": {
       "project": "desktop",
       "source": "app/src/lib/feature-flag.ts",
-      "sha256": "49d02a78e5264daea45297e54c43a3b5d5aa12e06ba8e8b89bc9d17d157bf4fe"
+      "sha256": "45902768b3b30bfdf742eaacc5891a629fc55c30e5d8c7cebe040e6ff38a7df1"
     },
     "upstream/desktop/helpers/stores/index.ts": {
       "project": "desktop",
@@ -6681,7 +6753,7 @@
     "upstream/desktop/helpers/stores/in-memory-store.ts": {
       "project": "desktop",
       "source": "app/test/helpers/stores/in-memory-store.ts",
-      "sha256": "22087e05bbee0f9b6e98c3094297fe52191e1a4a6aef47fb93347ba45b02fe50"
+      "sha256": "9c2f09de1b95d573975d8a11a791ab6978aab23a7727b208ea71ebcd7a0a7a25"
     },
     "upstream/desktop/helpers/stores/async-in-memory-store.ts": {
       "project": "desktop",
@@ -6816,7 +6888,7 @@
     "upstream/desktop/production/ui/lib/tooltip.tsx": {
       "project": "desktop",
       "source": "app/src/ui/lib/tooltip.tsx",
-      "sha256": "be75936c0d5e9e28c91dc9d20d96cfb7de41dec3dd9851dc1c848996a140f623"
+      "sha256": "09229ff5e7683cb385d970fa3b0c684d4d97a21f3f54beb2f759d0c44b372db2"
     },
     "upstream/desktop/production/ui/lib/path-text.tsx": {
       "project": "desktop",
@@ -6826,12 +6898,12 @@
     "upstream/desktop/production/ui/changes/files-changed-badge.tsx": {
       "project": "desktop",
       "source": "app/src/ui/changes/files-changed-badge.tsx",
-      "sha256": "dd574cf4968af13766a13dfd4de167fcbbbec66f9ac9ffbaee59d53787a8f310"
+      "sha256": "40fdae6e34bb9d518df69b86664171c210457bdb6ec01ed298d198cae0d7b0b4"
     },
     "upstream/desktop/production/lib/app-state.ts": {
       "project": "desktop",
       "source": "app/src/lib/app-state.ts",
-      "sha256": "3ba6b84925b81d63588d8777b02ba9b569741bf150b881c99b8e21f0bb19cc3f"
+      "sha256": "6bb4647cc83313d0623b921c67b51af3fc3586e105a3b48c1f7c1c7e23be5895"
     },
     "upstream/desktop/production/lib/clamp.ts": {
       "project": "desktop",
@@ -6866,12 +6938,12 @@
     "upstream/desktop/production/ui/lib/radio-button.tsx": {
       "project": "desktop",
       "source": "app/src/ui/lib/radio-button.tsx",
-      "sha256": "c38aef1f514c176346e6db2b788a695e43a1b47845005cea0efc99663a2fca29"
+      "sha256": "68272a0f009059471502d7a89a2852c03aebeba2349cbcdddf7959778c7a1984"
     },
     "upstream/desktop/production/ui/lib/radio-group.tsx": {
       "project": "desktop",
       "source": "app/src/ui/lib/radio-group.tsx",
-      "sha256": "87a604ea8a889f87aaf7d9fcbe6c9291cff372f92e4b002facbebae32a116c1c"
+      "sha256": "df30c814ca38f732090d0d179cfbce76a6e24e7bc20b1b7b623cfd4279df19df"
     },
     "upstream/desktop/production/ui/lib/select.tsx": {
       "project": "desktop",
@@ -7006,7 +7078,7 @@
     "upstream/desktop/production/ui/relative-time.tsx": {
       "project": "desktop",
       "source": "app/src/ui/relative-time.tsx",
-      "sha256": "81ddd3e05625ee15f86e05b55e800fca4f07b5b4d1a7b4b7d007a5f25985807f"
+      "sha256": "ba026c826e71c0e32ade43a1d90569153742c0358cd03ae027c9f9295cde9064"
     },
     "upstream/desktop/production/ui/lib/tooltipped-content.tsx": {
       "project": "desktop",
@@ -7121,7 +7193,7 @@
     "upstream/desktop/production/lib/git/core.ts": {
       "project": "desktop",
       "source": "app/src/lib/git/core.ts",
-      "sha256": "75b2421577e29c66c5cbad48c776470f10dd927bf43c5f4fe28805d4f66eb39c"
+      "sha256": "e499b911017a8038c8e88564359a8d1a9417b1a79004b821884cfebc312a71c3"
     },
     "upstream/desktop/production/ui/app-error.tsx": {
       "project": "desktop",
@@ -7161,7 +7233,7 @@
     "upstream/desktop/production/lib/databases/repositories-database.ts": {
       "project": "desktop",
       "source": "app/src/lib/databases/repositories-database.ts",
-      "sha256": "5a57bd4736c8d2d9a0ed4997d0dd7b4ee20264c61b3d1107caccd9e9314aaefd"
+      "sha256": "8b87d10e428e6276850d1710af53dc6b3cd6c5ec64d009adf539488292e3ff69"
     },
     "upstream/desktop/production/lib/databases/github-user-database.ts": {
       "project": "desktop",
@@ -7196,7 +7268,7 @@
     "upstream/desktop/production/lib/stores/repositories-store.ts": {
       "project": "desktop",
       "source": "app/src/lib/stores/repositories-store.ts",
-      "sha256": "81d758da64a3dc740d9f8f99e67f5c60bca36c77f5944bcd2b2bf6c0ae38641a"
+      "sha256": "64ca1fe0339d139a2321eaa4c2f7dca506fd9c96f1606426aff2d639cf7ef98c"
     },
     "upstream/desktop/helpers/databases/test-repositories-database.ts": {
       "project": "desktop",
@@ -7286,7 +7358,7 @@
     "upstream/desktop/production/ui/worktrees/worktree-list-item.tsx": {
       "project": "desktop",
       "source": "app/src/ui/worktrees/worktree-list-item.tsx",
-      "sha256": "0b1b66b8ff381a67e7612352f2511adf90936a443f7e29ba9c73849a84419e94"
+      "sha256": "8cc85aa24d02e52dfa3e1857c683e2e4fd008820a9f64f77065e782cb937d62f"
     },
     "upstream/desktop/production/ui/repositories-list/repository-list-item.tsx": {
       "project": "desktop",
@@ -7301,7 +7373,7 @@
     "upstream/desktop/production/ui/dispatcher/dispatcher.ts": {
       "project": "desktop",
       "source": "app/src/ui/dispatcher/dispatcher.ts",
-      "sha256": "b46593393dfa2f87a6b650c996c77aa4aabf675d99bcde7636aeefea2237a637"
+      "sha256": "471b20a753a5342b77a40367013fe70d6d8e4f85ba96bb403ae54af4d593a804"
     },
     "upstream/desktop/production/ui/branches/ci-status.tsx": {
       "project": "desktop",
@@ -7321,7 +7393,7 @@
     "upstream/desktop/production/lib/stores/app-store.ts": {
       "project": "desktop",
       "source": "app/src/lib/stores/app-store.ts",
-      "sha256": "d1d1c732e6c40e04a232ad065886c41fbc751b7604a06dbd29fd2524e392cb7f"
+      "sha256": "4bdfe827fd3f65a29e06bd9986c75ff0613ad215537f4e9ed3112e2d280ac0cc"
     },
     "../../public/static/ghd_dark.svg": {
       "project": "desktop",
@@ -7336,7 +7408,7 @@
     "upstream/desktop/production/ui/preferences/appearance.tsx": {
       "project": "desktop",
       "source": "app/src/ui/preferences/appearance.tsx",
-      "sha256": "6ab3c091405f599c2f2dd8af7166dd87b52691dc52b9575bf11cb8892629af80"
+      "sha256": "ca803dbfb54df728878d608d46137c8e1a78f377b3427a2b01c6c9f169a456f7"
     },
     "upstream/desktop/production/lib/stores/issues-store.ts": {
       "project": "desktop",
@@ -7396,12 +7468,12 @@
     "upstream/desktop/production/lib/stats/stats-database.ts": {
       "project": "desktop",
       "source": "app/src/lib/stats/stats-database.ts",
-      "sha256": "2494ab3433b37b047139a4833028cab5a3475ff99f60a7af2027cc4eacbb9939"
+      "sha256": "5e7d2cdfa386aa0e1a560d11fb35ca5217ed2e4050600ffe8c499a3b07d0d829"
     },
     "upstream/desktop/production/lib/stats/stats-store.ts": {
       "project": "desktop",
       "source": "app/src/lib/stats/stats-store.ts",
-      "sha256": "9c1d23cf27d73da0cc47286268a71eba9fdd8e3c857222237d84c5efa54e947b"
+      "sha256": "1620eb998d672abae3aabd0bce788f91b1317450268bdc91a570bfce399fa1b4"
     },
     "upstream/desktop/production/models/rebase.ts": {
       "project": "desktop",
@@ -7461,7 +7533,7 @@
     "upstream/desktop/production/lib/stores/git-store-cache.ts": {
       "project": "desktop",
       "source": "app/src/lib/stores/git-store-cache.ts",
-      "sha256": "77c6e76f06e7ab17420fed05cc7dbb4e2c63b6fa1fea396f0cfdb591b2605c91"
+      "sha256": "76fccc4fd824cfda1e871bdf1f24eace55bd37803fb0df53e28b72d9ae0f0da2"
     },
     "upstream/desktop/production/lib/stores/updates/update-remote-url.ts": {
       "project": "desktop",
@@ -7486,7 +7558,7 @@
     "upstream/desktop/production/lib/git/update-ref.ts": {
       "project": "desktop",
       "source": "app/src/lib/git/update-ref.ts",
-      "sha256": "9708fda8db644d76312c2746770dda3ebd11f8493000575482936c8b4212427f"
+      "sha256": "969e75e18260624b41fbaa95612effc6d954f55a739773b82991b084417d498e"
     },
     "upstream/desktop/production/lib/git/reset.ts": {
       "project": "desktop",
@@ -7496,7 +7568,7 @@
     "upstream/desktop/production/lib/git/checkout.ts": {
       "project": "desktop",
       "source": "app/src/lib/git/checkout.ts",
-      "sha256": "ecba9651c49e4ac6e16dba48caa23e72464c2924c76cc295eddd2f0a6a4d7524"
+      "sha256": "51b87b44bde386874d2b34b18113350a51c93b9ee4be12abb03d2423f07c56b8"
     },
     "upstream/desktop/production/lib/git/rev-list.ts": {
       "project": "desktop",
@@ -8136,7 +8208,7 @@
     "upstream/desktop/production/ui/preferences/accounts.tsx": {
       "project": "desktop",
       "source": "app/src/ui/preferences/accounts.tsx",
-      "sha256": "b3dc12cb1b83dc6f84d002ceed73509a6d0269bcd1a9358818f477bd95f701b5"
+      "sha256": "3d900cbcf4f4d2c68688709618cea1b64393a48bd151298d4ebfd1ebda195033"
     },
     "upstream/desktop/production/ui/invalidated-token/invalidated-token.tsx": {
       "project": "desktop",
@@ -8171,7 +8243,7 @@
     "upstream/desktop/production/ui/lib/list/section-list.tsx": {
       "project": "desktop",
       "source": "app/src/ui/lib/list/section-list.tsx",
-      "sha256": "e531d11fba637712ae3efd377f7f786f7f00c87c1fe642ae68fcda9e2e23eef5"
+      "sha256": "846a086e4598184aabb2fc87b28afe18a80c88c9cd032fbf0f41f2fd4fb7a8cd"
     },
     "upstream/desktop/production/ui/lib/list/list-row.tsx": {
       "project": "desktop",
@@ -8301,7 +8373,7 @@
     "upstream/desktop/production/ui/repository-settings/repository-settings.tsx": {
       "project": "desktop",
       "source": "app/src/ui/repository-settings/repository-settings.tsx",
-      "sha256": "75ad96e58b7537ef7ab69e3d28a69dc9f73ff3bd1f618fa3fc8b9cf824c4c12a"
+      "sha256": "c3ed4f078b4e5809e2606418a7a1a2602fcc73c193fcd5a8785f0dd90401d2eb"
     },
     "upstream/desktop/production/ui/history/unreachable-commits-dialog.tsx": {
       "project": "desktop",
@@ -8316,7 +8388,7 @@
     "upstream/desktop/production/models/popup.ts": {
       "project": "desktop",
       "source": "app/src/models/popup.ts",
-      "sha256": "1dd25e4a0ac0f858db7172b9d693d31a56b0eab4f4a4951320e6b66f04333143"
+      "sha256": "88c56cb92788f39c0f4177d1bba1eabea5fc5c01500659d72f507cd0ec90f6c5"
     },
     "upstream/desktop/production/lib/popup-manager.ts": {
       "project": "desktop",
@@ -8336,7 +8408,7 @@
     "upstream/desktop/production/ui/preferences/copilot.tsx": {
       "project": "desktop",
       "source": "app/src/ui/preferences/copilot.tsx",
-      "sha256": "e1c0a6d9ca41a0adf6603b261cf3c869cd7f9bf00a8788ed18879af0813fdab0"
+      "sha256": "7c2c08e05af6e8ca446d1f90b9aa892db4d118dc25f9fddad11abf18fa927108"
     },
     "upstream/desktop/production/ui/preferences/copilot-user-settings.tsx": {
       "project": "desktop",
@@ -8356,7 +8428,7 @@
     "upstream/desktop/production/ui/lib/section-filter-list.tsx": {
       "project": "desktop",
       "source": "app/src/ui/lib/section-filter-list.tsx",
-      "sha256": "6f40f3871c528875b9baf5a9e131c655537fd96b4116e594107390b86bc02aab"
+      "sha256": "61e6208975ad4d25058843e9a1a1f34cc43cd79b4ac9cdb98ddadf5237671255"
     },
     "upstream/desktop/production/ui/lib/popover-dropdown.tsx": {
       "project": "desktop",
@@ -8376,7 +8448,7 @@
     "upstream/desktop/production/ui/lib/open-file.ts": {
       "project": "desktop",
       "source": "app/src/ui/lib/open-file.ts",
-      "sha256": "34b00b7fa64f4eecfbb53fc13a2c02f8a6c8c0ed9a97c43579759666d549b822"
+      "sha256": "b05dd2d0a0d1e31bec316269d6e6ce534ea971e4a51ff0748e00e88fb8f5401f"
     },
     "upstream/desktop/production/lib/copilot-app/index.ts": {
       "project": "desktop",
@@ -8641,7 +8713,7 @@
     "upstream/desktop/helpers/temp.ts": {
       "project": "desktop",
       "source": "app/test/helpers/temp.ts",
-      "sha256": "2dcbbbc4251ab3e72b0d7d2e4eabc3953155ac0101e4488c1eab12e4d656d888"
+      "sha256": "39cc5d6cd6a262b02ea721a957040261b8010690c8bebaa7f4ab0640ec6a6f01"
     },
     "upstream/desktop/helpers/test-activity-monitor.ts": {
       "project": "desktop",
@@ -8661,7 +8733,7 @@
     "../../docs/process/usage-data.json": {
       "project": "desktop",
       "source": "docs/process/usage-data.json",
-      "sha256": "206abf0ad552e6b35ffb4e5ddfe890c3e8f91f2e233a46dd072d027b04286863"
+      "sha256": "ad99d5ae481b3f1bd46ff08f68863eeca48d8fd9de99681a77481fe192defa6e"
     },
     "upstream/desktop/production/ui/lib/ui-activity-monitor.ts": {
       "project": "desktop",
@@ -8676,7 +8748,7 @@
     "upstream/desktop/production/lib/hooks/config.ts": {
       "project": "desktop",
       "source": "app/src/lib/hooks/config.ts",
-      "sha256": "2fdfa99fba4189450a4936df68e6dcc6d1e57c6435983657064600379c0ca5f6"
+      "sha256": "6c32b4a55f0fc3953495869ab853bb95749902ab62a2ce36c2171d662edfcd2a"
     },
     "upstream/desktop/production/lib/stores/notifications-store.ts": {
       "project": "desktop",
@@ -8761,7 +8833,7 @@
     "upstream/desktop/production/ui/account-picker.tsx": {
       "project": "desktop",
       "source": "app/src/ui/account-picker.tsx",
-      "sha256": "612f398597e459814bb33154891ecb919d7dc3ce4bd1e19448ece91b7b093567"
+      "sha256": "650246b7d071aa8926ab085c265de745a1ae2f8fe103856d4c82d2f5c1b5c1f3"
     },
     "upstream/desktop/production/lib/generic-git-auth.ts": {
       "project": "desktop",
@@ -8831,7 +8903,7 @@
     "upstream/desktop/production/lib/hooks/get-shell-env.ts": {
       "project": "desktop",
       "source": "app/src/lib/hooks/get-shell-env.ts",
-      "sha256": "dc29a096e7c74eb0801e789b056fc1acbb12a15de4378fa4d9eb6cdda76614f1"
+      "sha256": "0e9374a77b48bf20cab68d702019b4a485a5babbceaea7ce6f2e6ae9eca7f03f"
     },
     "../../src-tauri/native/printenvz/printenvz.c": {
       "project": "desktop",
@@ -8981,7 +9053,7 @@
     "upstream/desktop/production/main-process/menu/build-default-menu.ts": {
       "project": "desktop",
       "source": "app/src/main-process/menu/build-default-menu.ts",
-      "sha256": "23463c3b725e9e3d148015102f314a14e2b0da185ad17adbc5c62467fbf721fb"
+      "sha256": "50ff8d716ae858bbffabd835a6def2ff3bbcd8cf091303b1f674f3b8de086bb0"
     },
     "upstream/desktop/production/main-process/menu/build-spell-check-menu.ts": {
       "project": "desktop",
@@ -9021,7 +9093,7 @@
     "upstream/desktop/production/lib/menu-update.ts": {
       "project": "desktop",
       "source": "app/src/lib/menu-update.ts",
-      "sha256": "9c090787e61211ca415aa72beab4f14ed9ae54ee264b9708966e849cfae64724"
+      "sha256": "6ef1546bf6eb8d3ba9465a47cf84935d1f42639b81a0e91d5e522a99227853b9"
     },
     "upstream/desktop/production/lib/menu-item.ts": {
       "project": "desktop",
@@ -9086,12 +9158,12 @@
     "upstream/desktop/production/ui/changes/commit-message.tsx": {
       "project": "desktop",
       "source": "app/src/ui/changes/commit-message.tsx",
-      "sha256": "e70602a360d5845118715b2dee8a04d0c56fd36bba59b83c3c5a36a8ebe4bf9c"
+      "sha256": "054c0c50474772792722ee9d5ce593edd289eb3300a30db7a2dfe3a73115e1af"
     },
     "upstream/desktop/production/ui/changes/commit-message-avatar.tsx": {
       "project": "desktop",
       "source": "app/src/ui/changes/commit-message-avatar.tsx",
-      "sha256": "c44411d7f1db6b49fad9531f123c86866a2c57283aa737e1540907a974c169dd"
+      "sha256": "d8a8e2a001895917e2b7ad9721b2b8b5ab7fd7677caefed57cfcb133192f13e1"
     },
     "upstream/desktop/production/ui/lib/toggletipped-content.tsx": {
       "project": "desktop",
@@ -9126,7 +9198,7 @@
     "upstream/desktop/production/ui/lib/list/list.tsx": {
       "project": "desktop",
       "source": "app/src/ui/lib/list/list.tsx",
-      "sha256": "24d170fbf4fa877ac3960eb36a7d2a05fefff94fe63011d8e1fa38b2abc77e20"
+      "sha256": "5ebd9734d501bd3ec038b24d2a1b3e7ab286027e6960e9df48f4ac7c50f00efb"
     },
     "upstream/desktop/production/ui/repository-rules/repo-rules-failure-list.tsx": {
       "project": "desktop",
@@ -9141,7 +9213,7 @@
     "upstream/desktop/production/lib/get-account-for-repository.ts": {
       "project": "desktop",
       "source": "app/src/lib/get-account-for-repository.ts",
-      "sha256": "c41aaeac22903c0cd818cb71a60937d1172baeeb2af47a8532a7018cfeadd85d"
+      "sha256": "e12640d9cc5b43ae1c76da1f2b846e311f35a427150ed43a66558542ee7edca4"
     },
     "upstream/desktop/production/lib/format-commit-message.ts": {
       "project": "desktop",
@@ -9166,17 +9238,17 @@
     "upstream/desktop/production/lib/infer-last-push-for-repository.ts": {
       "project": "desktop",
       "source": "app/src/lib/infer-last-push-for-repository.ts",
-      "sha256": "381824d838ca51a5b73b122386f0d664f386780eb84d594325e0b45d439e038d"
+      "sha256": "78ea355d534a30771a7623696a8d30d1473823216b9bb07cbee71ce7297f82eb"
     },
     "upstream/desktop/production/ui/lib/update-store.ts": {
       "project": "desktop",
       "source": "app/src/ui/lib/update-store.ts",
-      "sha256": "7cce5120adda069a7b83de1a9be43692b91f26c028cfc4b94b0490816a951852"
+      "sha256": "12373fddbc6efaeba1fdbb12bf0b2acdc5dd6fd44c089a6e89cc67ace4db6a36"
     },
     "upstream/desktop/production/ui/about/about.tsx": {
       "project": "desktop",
       "source": "app/src/ui/about/about.tsx",
-      "sha256": "9c99fab69cc30bac0d538b5f95a683b2f944048e9d508d9d3c8459162f0fb321"
+      "sha256": "30a39858c7bb375cd72a2fd464202634c727705a5cf523fee4e1339361311e90"
     },
     "upstream/desktop/production/ui/installing-update/installing-update.tsx": {
       "project": "desktop",
@@ -9231,7 +9303,7 @@
     "upstream/desktop/production/ui/changes/filter-changes-list.tsx": {
       "project": "desktop",
       "source": "app/src/ui/changes/filter-changes-list.tsx",
-      "sha256": "43efacd0aa0d805d5a12a2176f594acfa23f87c938c874efa90593c4c2474bf8"
+      "sha256": "ee3a60b4ccba1ef7ba7dbdbec26960dcd678b4f8436137565e3f61744be68c2d"
     },
     "upstream/desktop/e2e/test-helpers.ts": {
       "project": "desktop",
@@ -9241,7 +9313,7 @@
     "upstream/desktop/e2e/mock-update-server.ts": {
       "project": "desktop",
       "source": "app/test/e2e/mock-update-server.ts",
-      "sha256": "d11a189036d51534e56b3fbf05c290d61b07b3e2fe62f00e9b32e0e526e9db58"
+      "sha256": "08a37ecfb87ab06b2a5d4c2c2e800192256be2ac4f86f4441e6b9cf7da37b0c8"
     },
     "upstream/desktop/e2e/e2e-fixtures.ts": {
       "project": "desktop",
@@ -9291,13 +9363,13 @@
     "upstream/gitlens/packages/git-cli/src/providers/__tests__/integration/helpers.ts": {
       "project": "gitlens",
       "source": "packages/git-cli/src/providers/__tests__/integration/helpers.ts",
-      "sha256": "bacd8b84bbc2718420cb1bad4518f4a3b2a8588038df0477069252e1606d0aee"
+      "sha256": "c9db91e38761ac9ab7450f0565800eec0c30e14bf9a0b7f5e6192b5d057bcbea"
     },
     "upstream/gitlens/packages/git/src/errors.ts": {
       "project": "gitlens",
       "source": "packages/git/src/errors.ts",
-      "sha256": "7b84d27cffa1b30546a1584f02f7ea84970f71e441817e762cca5a9d7dc3177a",
-      "commit": "4a58ac0b4ede9fc803259278940bc943d9f60320"
+      "sha256": "a3a9e24a87143192fde7568ed19892ca79446848e0bf1febd3a80fd7d3b7fcd4",
+      "commit": "f4f93a9c2ad5596ffcc00671adaa9dfb69fcbcee"
     },
     "upstream/gitlens/packages/git/src/utils/reference.utils.ts": {
       "project": "gitlens",

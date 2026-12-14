@@ -1,9 +1,9 @@
 {
   "project": "gitlens",
   "repository": "https://github.com/gitkraken/vscode-gitlens",
-  "commit": "c71ffd29b5fffe897670e18ab2602307cc150f45",
+  "commit": "f4f93a9c2ad5596ffcc00671adaa9dfb69fcbcee",
   "note": "Source-file inventory only. All entries remain pending until upstream scenarios and assertions are verified against GitCub. Reference features do not imply test coverage or equivalent behavior. Entries marked excluded are VS Code extension host / webview / E2E or GitKraken Plus suites that the user ruled out on 2026-10-27; they are not product gaps. See tests/conformance/README.md. Files in or under any \"plus\" directory are covered by GitLens Pro License (LICENSE.plus) and are excluded from porting on 2026-10-27 regardless of their subject. On 2026-10-27 every remaining pending file was triaged one by one: suites that test GitLens's own infrastructure (exec queue, command classifier, caches, watcher sessions, health monitors, its own parsers and models) or GitLens-only features that Desktop does not have and the user has not authorized are excluded with the reason and the Desktop source or grep used to decide; they are not product gaps. The remaining pending files assert Git behaviour of capabilities GitCub has.",
-  "support_sha256": "3f9ce7c7e0fb595c8a07b6fbc0d3ce41e864d23c0f7e7ad014acf7bfba887fb1",
+  "support_sha256": "5edef13cb2beee19377da55463647d357a45ca7d54782bf9f497c26dae017b7f",
   "features": [
     {
       "name": "blame",
@@ -15,12 +15,19 @@
         "src-tauri/src/blame_model.rs",
         "src/ui/blame/blame.tsx"
       ],
-      "tests": ["packages/git-cli/src/parsers/__tests__/blameParser.test.ts", "tests/e2e/specs/blame.test.ts"],
+      "tests": [
+        "packages/git-cli/src/parsers/__tests__/blameParser.test.ts",
+        "tests/e2e/specs/blame.test.ts"
+      ],
       "difference": "17 original synchronous parser tests execute against the Rust model used by GitCub. UI still consumes porcelain content lines; async stream parsing, GitCommit class APIs and VS Code E2E remain uncovered. The porcelain itself (Desktop's `git blame --porcelain -- <file>`) is now produced in process by blame_engine.rs, a port of git blame.c (assign_blame / pass_blame / find_origin / find_rename / pass_blame_to_parent, fake_working_tree_commit, emit_porcelain) that falls back to git whenever byte identity is not guaranteed. That identity is checked by GitCub-only differential tests against git (hand-built shapes, random histories both loose and repacked, 1600 sampled files from two real repositories), not by GitLens tests. Commit-graph changed-path Bloom filters (changed_paths.rs, a port of git v2.54 bloom.c / commit-graph.c reading: BIDX/BDAT, split chains, commitGraph.changedPathsVersion and readChangedPaths, version 1 hashing with signed char, mixed-settings and generation checks) are trusted exactly as git's maybe_changed_path does, so even wrong filters give git's output; the differential test covers v1/v2, non-ASCII paths, a v2 file relabelled v1, zeroed and randomly damaged filters, out-of-range and decreasing indexes, split chains with zeroed layers, generation zero, renames and merges, a deleted-and-restored path that a false negative carries into a commit without it (git dies there; the engine falls back), and 17 planted mutants of which 15 are killed and 2 are equivalent (filter checks on non-first parents; an unused layer offset since removed). GitLens's own blame options (-M/-C, ignore-revs, line ranges) are not covered."
     },
     {
       "name": "commit-search-and-comparison",
-      "gitcub": ["src-tauri/src/search_query.rs", "src-tauri/src/history.rs", "src/ui/history/sidebar.tsx"],
+      "gitcub": [
+        "src-tauri/src/search_query.rs",
+        "src-tauri/src/history.rs",
+        "src/ui/history/sidebar.tsx"
+      ],
       "tests": [
         "packages/git/src/utils/__tests__/search.utils.test.ts",
         "packages/git-cli/src/providers/__tests__/integration/commits.searchTypeMerge.test.ts",
@@ -32,7 +39,10 @@
     },
     {
       "name": "commit-graph",
-      "gitcub": ["src-tauri/src/graph.rs", "src/ui/history/graph.tsx"],
+      "gitcub": [
+        "src-tauri/src/graph.rs",
+        "src/ui/history/graph.tsx"
+      ],
       "tests": [
         "packages/plus/commit-graph/src/engine/__tests__/edges.test.ts",
         "packages/git-cli/src/providers/__tests__/integration/graph.ancestry.test.ts",
@@ -44,7 +54,9 @@
     },
     {
       "name": "inbox-launchpad",
-      "gitcub": ["src/ui/inbox/inbox.tsx"],
+      "gitcub": [
+        "src/ui/inbox/inbox.tsx"
+      ],
       "tests": [
         "src/plus/launchpad/__tests__/hostIdentity.test.ts",
         "src/plus/launchpad/__tests__/viewerIdentity.test.ts",
@@ -70,8 +82,13 @@
     },
     {
       "name": "worktree",
-      "gitcub": ["src-tauri/src/ops.rs", "src/models/app-state.ts"],
-      "tests": ["packages/git-cli/src/parsers/__tests__/worktreeParser.test.ts"],
+      "gitcub": [
+        "src-tauri/src/ops.rs",
+        "src/models/app-state.ts"
+      ],
+      "tests": [
+        "packages/git-cli/src/parsers/__tests__/worktreeParser.test.ts"
+      ],
       "difference": "Original tests cover locked/prunable reasons and the porcelain branch name rule (refs/heads only). GitLens workspace resolution and model methods are not implemented by this adapter."
     },
     {
@@ -84,7 +101,10 @@
         "src/ui/app.tsx",
         "src/ui/history/sidebar.tsx"
       ],
-      "tests": ["packages/git-cli/src/parsers/__tests__/logParser.test.ts", "tests/e2e/specs/smoke.test.ts"],
+      "tests": [
+        "packages/git-cli/src/parsers/__tests__/logParser.test.ts",
+        "tests/e2e/specs/smoke.test.ts"
+      ],
       "difference": "Reference: getLogForPath -> getLogForPathCore -> getLogCore (packages/git-cli/src/providers/commits.ts @ commit in this manifest), called from src/views/nodes/fileHistoryNode.ts. GitLens has no test for getLogForPath; logParser.test.ts (its own --raw/--numstat record format) and the file-history view smoke test (VS Code host) are excluded, so nothing here is ported. Adopted GitLens semantics with defaults fileHistoryFollowsRenames=true, ShowMergeCommits=false, ShowAllBranches=false: git log --follow --no-merges with diff.renameLimit=0 from HEAD; pages of limit with hasMore from fetching limit+1; when the path has no history, retry with the staged rename's original path (GitLens getStatusForFile originalPath). Deliberate differences: load more continues the same git-order walk instead of GitLens's '<last sha>^ -- <originalPath>', because restarting from the last commit's parent drops side-branch commits that git's date order shows after it. Each page returns an opaque in-memory cursor (date queue, seen set, followed path, the unconsumed probed batch and the lookahead commit; single use, at most 4 kept for 10 minutes, one per repository and file); the next page resumes from it only when repository, file, page offset, peeled HEAD and log.showRoot match and every queued commit re-resolves with the same sort date (commit-graph rewrites are tolerated), otherwise it re-walks the first skip+limit+1 commits from HEAD, so every page equals the matching slice of the full git log either way; walks whose rename detection consulted gitattributes keep no cursor; commits are rendered on the page that shows them, so decorations follow ref changes; no isTracked precheck (GitCub always walks HEAD, so deleted files keep their history); a path that is a directory or submodule in some revision falls back to git instead of GitLens's renames=false submodule special case; -M, --numstat, --raw and --use-mailmap are not requested because the list shows Desktop's commit fields only (no per-file stats, raw author identity as in Desktop history). The in-process walk (gix, git's date order, tree-diff pathspec compare, diffcore-rename exact/inexact single_follow with find_copies_harder, diff driver binary rules, log.showRoot) must equal the git command byte for byte; anything outside the checked conditions (replace refs, grafts, shallow, pathspec magic, unreadable or promisor-missing objects) falls back to git. GitCub-own regressions in src-tauri/src/file_history.rs compare against git: rename paging, rename/copy/merge/root, staged rename, directory and submodule fallback, similarity thresholds, hash_chars, 1200-commit batched walk with three renames (also paged with cursors at limits 1, 2, 3, 7, 50, 100 and with page edges exactly before and after each rename commit), cursor paging over a merged side branch older than the page edge plus root commit and log.showRoot on/off, cursor invalidation (unknown, wrong offset, other file, expired, reused, HEAD moved with and without touching the file, branch switch, showRoot changed) and survival (commit-graph written or deleted between pages, tags and branches moved without HEAD), the store bound, no cursor after a gitattributes-dependent rename, and an ignored sampled run over real repositories (full clone of desktop/desktop and /opt/homebrew, 41 files each identical in full and paged with cursors at limits 100 and 37: 21 and 39 pages identical, 13 and 19 of them resumed from cursors). Not covered: GitLens's line-range history, ref/branch-scoped history, all-branches mode, merge-commit mode and the GitLens-specific rename display in the node tree."
     }
   ],
@@ -96,7 +116,7 @@
       "exclusion": "VS Code webview component library (@gitlens/components) — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "packages/components/src/components/icons/__tests__/providerIcons.test.ts": {
-      "sha256": "5addac1d87b353c6226eb3dffc523a6353101a8eddbff81002f40721f18b5560",
+      "sha256": "c19bfbe8373e03d5b1d0eb3792861d7a2b0e1450d1867b5b3e9e404ebf43f897",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code webview component library (@gitlens/components) — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -107,14 +127,19 @@
       "rust_tests": [],
       "exclusion": "VS Code webview component library (@gitlens/components) — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "packages/git-cli/src/__tests__/cliGitProvider.ignoreFilter.test.ts": {
+      "sha256": "ff383215458f8935ac1251d56d0a2d5200cebfc711b7ffed501f5bda51d004f6",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/__tests__/cliGitProvider.notify.test.ts": {
-      "sha256": "e519231d3583eb2b8bbec3abe09db36c6564309b24b2e37515b318557f350314",
+      "sha256": "1e3a43ad6ccbd445fbfdf4b6813438d332fd8378071b0a4b3b0da7149dad029f",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 CliGitProvider 写操作后的缓存重置、待执行命令丢弃与跨 worktree 变更广播（notify 管线），属 GitLens 内部缓存/事件基础设施。"
     },
     "packages/git-cli/src/__tests__/service.test.ts": {
-      "sha256": "65e75cda58e315379789ff356665868e21a956153e4ead3fcf31e794395946e6",
+      "sha256": "d5da9bf873342bf53e02bba37217792b8147315e6cb0235076372ba2ab9ab81c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 createCliGitService 把监听事件桥接到缓存淘汰与 worktree 管理目录枚举，属 GitLens 服务装配与缓存基础设施。"
@@ -132,7 +157,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 的 Node 事件循环卡顿采样器，与 Git 行为无关。"
     },
     "packages/git-cli/src/exec/__tests__/exec.test.ts": {
-      "sha256": "db54c01b0a2e7273efe6d7828f98ae56632f551144227f0540ba24dcbcfde5d0",
+      "sha256": "d92e3af71568c94878adf0ad71a0236e9e44637fa1f1371fdda8c499aebfa8b9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 的 run/runSpawn 进程封装、解码、缓存与取消、notify 绑定及基础环境变量构造（打桩），属其执行层基础设施；其中「不继承 GIT_DIR」的可观察行为改由 integration/env.gitDir 移植覆盖。"
@@ -150,7 +175,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 的 git 命令并发队列（优先级、突发容量、深度上限、取消），GitCub 使用 Tauri 阻塞任务池，无此队列。"
     },
     "packages/git-cli/src/exec/__tests__/indexLock.test.ts": {
-      "sha256": "fd24aeae6ff48c69e160537482502e5b075408145b70f1825546befd27f5db9c",
+      "sha256": "d2ce3a7e43c61d9aa4263ec3ea809fb084b8202562a852e03307635e2b649d9a",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 遇到 index.lock / config lock 时的重试与按 cwd 串行化策略；GitCub 按 Desktop 行为报错（ConfigLockFileAlreadyExists 等），不做自动重试。"
@@ -167,6 +192,11 @@
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：用打桩 runner 测试 Git.rev_parse__git_dir 的错误映射，属 GitLens 执行封装；真实 git 场景见 integration/revParseGitDir（标为 port）。"
     },
+    "packages/git-cli/src/exec/__tests__/statWorkers.test.ts": {
+      "sha256": "5599fdd0cc1b3158e45bb74eee96e5b2a6bb1e1264eb4150adc236b01fe70a9c",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/exec/__tests__/trust.test.ts": {
       "sha256": "3fa98160005f85df6a1c77693032f765d11b97cbf59c84201088c7f1da15d7c6",
       "status": "excluded",
@@ -174,7 +204,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-11-12 逐文件分诊）：GitLens 执行层按路径的信任判定与排队；GitCub 的不安全目录走 Desktop 的 getRepositoryType / addSafeDirectory。"
     },
     "packages/git-cli/src/parsers/__tests__/blameParser.test.ts": {
-      "sha256": "76234267ad06135d6533a20ae6d1f77fa09dbce30c3442c7655e8e1634142600",
+      "sha256": "cc54d145b1a721814fabaaf3507e70d97515782ad072006c3bb953c32a14c15d",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -184,7 +214,7 @@
       }
     },
     "packages/git-cli/src/parsers/__tests__/diffParser.test.ts": {
-      "sha256": "a4454032ffa5e51b02c7a47fc31ccef84c3f6b7b1043576cff19db15166ac8c6",
+      "sha256": "1a44a238fb4fdf1a446f153dd1a7309080733f6eac0f9dcebf3967e8161a7db0",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 自己的 diff 数据模型（多文件拆分、filterDiffFiles、按 hunk 计行）；GitCub 用 Desktop DiffParser（src/upstream，单文件、输出 IRawDiff），契约不同且已由 Desktop 原版 diff-parser 测试覆盖，适配需重算 GitLens 字段。"
@@ -200,7 +230,7 @@
       }
     },
     "packages/git-cli/src/parsers/__tests__/logParser.test.ts": {
-      "sha256": "326aa650fcf78d777a27bb1092fba470d176ffa6ec94134f596904fd9c3f82c3",
+      "sha256": "41a3704a8d536df71ba53f108e45bbbde1c9a1589ad192a099dc2596a4b48156",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 自定义分隔符的 log 记录格式（非 -z 的 --raw/--numstat 文本、批量异步解析、截断保护）；GitCub 走 Desktop 的 -z 格式（history::parse_raw_with_numstat），输入格式不同，转换输入即重写解析。"
@@ -242,7 +272,7 @@
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：从提交对象提取 SSH 签名公钥与提交者用于 allowed_signers；Desktop 无此功能（grep allowed_signers/gpg.ssh app/src 无结果）。"
     },
     "packages/git-cli/src/parsers/__tests__/statusParser.test.ts": {
-      "sha256": "f775188561e336a1cbe8d0c4f0f3f47792e15b705d6f2f78a907b63b9c1c2e72",
+      "sha256": "df92f17be59f6a02ee71324a8ea30dd84a39db14f102a60a824d441fa969b4ab",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -267,8 +297,18 @@
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：用 sinon 打桩测试 resolveBranchRemote 的远端取舍与查询次数，属 GitLens provider 内部逻辑。"
     },
+    "packages/git-cli/src/providers/__tests__/branches.currentBranchReference.test.ts": {
+      "sha256": "86123f0407fd6e506760782315c5d8f0b75c6d46b7fbc31fe6a02df136749db7",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "packages/git-cli/src/providers/__tests__/branches.defaultBranch.test.ts": {
+      "sha256": "10c774dd8d7ec127ed20f62fdef3b3e4fd28658a901cac076c0459e15c77a722",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/branches.test.ts": {
-      "sha256": "b1bb89b85d34bfd8e74e65550b25219f08d95da7640b437c2b7a9c8da5e9c80c",
+      "sha256": "25dee0137aa329937acf7d80c021761bd8496277b3b6629611c73a931f10dcc9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：打桩测试 BranchesGitSubProvider 的 apply 冲突预测、旧 git 上的 upstream 远端推断缓存、merge target 存储；前者与 merge target 均为 Desktop 没有的功能，其余是缓存/降级细节。2026-10-29 复核上游 c54e108f4：feature 改名 git:merge-tree:trees（2.45）并新增两项打桩用例（merge-tree 失败无输出 → error/other；不支持 → error/unsupported），仍是对 BranchesGitSubProvider 内部 git.supports/run 的 sinon 打桩，GitCub 无该入口，维持排除；对应的「无输出不当干净」规则见 src-tauri/src/ops.rs merge_preview 及其回归测试。"
@@ -291,6 +331,16 @@
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-11-12 逐文件分诊）：提交计数读取等待缓存校验器；GitCub 不缓存 git 结果。"
     },
+    "packages/git-cli/src/providers/__tests__/commits.renameLimitFallback.test.ts": {
+      "sha256": "6b8532d704e88d97f5da8321a0bde0feec339b8e9fda4a12736095a869d775c0",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "packages/git-cli/src/providers/__tests__/commits.sharedReadCancellation.test.ts": {
+      "sha256": "c9b7dbdc0a9abfc563d5e0be94854376bb6465308861581eca131d8a2c101325",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/commits.sshSigners.test.ts": {
       "sha256": "d5b681f4c5e2a8fdc9ae33a449cd0ef5ba7caeae8d8e6f0a51e9db1f6291f7fb",
       "status": "excluded",
@@ -298,7 +348,7 @@
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：解析 cat-file --batch 输出提取 SSH 签名者，服务于签名校验；Desktop 无签名校验。"
     },
     "packages/git-cli/src/providers/__tests__/config.currentUser.test.ts": {
-      "sha256": "8701b1c5f173e10d8e1d7f59b08f0aeab7700b5bbc9a601688ce14003b59af7e",
+      "sha256": "23fee38e88bd1b3eb53e6a8b1a2d4927402c3352531c626926b01027a3770d3b",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-11-12 逐文件分诊）：getCurrentUser 缓存在读取途中被清除时的一致性；GitCub 不缓存 git 结果。"
@@ -309,11 +359,21 @@
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens gk 配置文件 stat 指纹的竞态判定，属其配置缓存基础设施。"
     },
+    "packages/git-cli/src/providers/__tests__/config.getConfigRegex.test.ts": {
+      "sha256": "5fcacf427d18acbd05eb9287b152ae937761a4287eff113b7d643c33f65741f7",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/config.gitDir.test.ts": {
-      "sha256": "620695791154e081fed09c2b82d09429889cc92253b8573d7fd4757df2a678d6",
+      "sha256": "2e8d162b396c985700d59f0ca50f6a86da393e14e89953f7bc8078a598b80123",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-11-12 逐文件分诊）：getGitDir 缓存在注销／重置途中的一致性；GitCub 不缓存 git 结果。"
+    },
+    "packages/git-cli/src/providers/__tests__/config.gkMigration.test.ts": {
+      "sha256": "66d5bf8c410b009820068f2153a6d5dd6e0de174cfc00a4f30c4f563374607eb",
+      "status": "pending",
+      "rust_tests": []
     },
     "packages/git-cli/src/providers/__tests__/config.regexAll.test.ts": {
       "sha256": "615c11ba03340f72e86995e71d0bd7fd8f2921f61826902985053d058062784c",
@@ -322,10 +382,15 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 批量 `config --get-regexp --null` 读取的解析与跨 worktree 缓存共享，属其配置缓存基础设施。"
     },
     "packages/git-cli/src/providers/__tests__/diff.test.ts": {
-      "sha256": "cfd0611faf5b4cefd5ac08a3bc932aff406e40675170f17acd9cb452a8ed6981",
+      "sha256": "20bc053f920ced8479b3e147221ffae58ad8348ba37f0647ec1d6661b093001c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：打桩测试 DiffGitSubProvider 在未跟踪列表失败/超时时的 errors 选项语义，属 GitLens provider 错误处理约定。"
+    },
+    "packages/git-cli/src/providers/__tests__/failedReadsNotCached.test.ts": {
+      "sha256": "f27367e39f3a2cecbf5a3ed3510abcae7f4a84ea4113f14d3b7ee1d3c9a9a456",
+      "status": "pending",
+      "rust_tests": []
     },
     "packages/git-cli/src/providers/__tests__/integration/branches.activity.test.ts": {
       "sha256": "eb0eff9fcbc95b86822e3905973c527089ab93bcc6ab383b60455624ed5185f1",
@@ -340,7 +405,7 @@
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：测试 GitLens 一次性按 %(ahead-behind:base) 统计多分支领先/落后并按 ref 过滤；Desktop 按分支对用 rev-list --left-right --count（app/src/lib/git/rev-list.ts getAheadBehind，GitCub ops::ahead_behind），无批量 API。"
     },
     "packages/git-cli/src/providers/__tests__/integration/branches.aheadOfBase.test.ts": {
-      "sha256": "fab4a293e0eb03674d8f483b2cabb9260b5a27a475e0d41143b74069c55c536a",
+      "sha256": "622b6c6862669bc1f34aaed840f19d0c96382646856b743f8db8fecff13286f5",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：测试 GitLens「相对基分支领先」的基分支推断（merge target、reflog 创建来源、默认分支猜测）；Desktop 无基分支推断（grep merge-base 配置/vscode-merge-base app/src 无结果）。"
@@ -352,7 +417,7 @@
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-29 跟进上游 c54e108f4）：真实 git 测试 getPotentialApplyConflicts 用 `merge-tree --write-tree --merge-base=<parent> <tree> <commit>` 链式模拟变基/cherry-pick，并按 git 2.45 的树输入能力断言 conflicts 或 unsupported、绝不报 clean。Desktop 的变基预览只数提交（app/src/ui/lib/update-branch.ts updateRebasePreview 仅返回 Clean/Invalid，models/rebase.ts 的 RebaseWithConflicts 无人构造），GitCub 对应的 src-tauri/src/ops.rs merge_preview 照 Desktop determineMergeability 只做合并的两提交形式（分支名，不传树），2.45 门槛不适用。上游同一提交的另一半——merge-tree 退出 1 且无输出是错误、不是干净——已在 merge_preview 落地，由 GitCub 回归测试 ops::tests::合并预览找不到分支要报错不能当干净 覆盖。"
     },
     "packages/git-cli/src/providers/__tests__/integration/branches.currentBranch.test.ts": {
-      "sha256": "7aa1ae0a31e67058b35fbaedfce48a57c926ec62d9251ae00a3ede288179e1eb",
+      "sha256": "0d3ff8d1baa1b16b18502699a7059363159a09db251c29d112af62867fc8dd8b",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-11-12 逐文件分诊）：BranchesSubProvider.getBranch 不经分支列表的单分支读取与列表结果的一致性；GitCub 当前分支取自 status 与 branch::list，语义照 Desktop。"
@@ -388,7 +453,7 @@
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：按 push.default/pushRemote/remote.pushDefault 推算推送目标以供展示；Desktop 推送到 upstream 远端（app/src/lib/git/push.ts，GitCub net::push 同），无推送目标解析。"
     },
     "packages/git-cli/src/providers/__tests__/integration/branches.test.ts": {
-      "sha256": "75b21bf347064e249191d0740c11f8c9a9d0bbb7934b69c0457666f0256d88da",
+      "sha256": "708611878bf5c9e73a63f07153b1e5f6f63be8c46643f815cd5ad4ae2f93bd29",
       "status": "partial",
       "rust_tests": [],
       "runner": {
@@ -398,11 +463,31 @@
       },
       "exclusion": "GitLens 缓存/进程计数、onChanged 钩子、gk 分支元数据、BranchError 分类、基分支推断与 setRemoteHeadIfMissing 拒绝语义不移植。 Excluded blocks: BranchesSubProvider.getBranchMergedStatus caching; BranchesSubProvider — default branch caching; BranchesSubProvider.setRemoteHeadIfMissing — never prompts; BranchesSubProvider — partial batch delete; BranchesSubProvider — config-writing writes announce config; BranchesSubProvider — branch identity bookkeeping (end to end); BranchesSubProvider.getBranch — force bypasses the cache; BranchesSubProvider.getBaseBranchName — reflog fallback. All other assertions are retained."
     },
+    "packages/git-cli/src/providers/__tests__/integration/branches.worktreePlacement.test.ts": {
+      "sha256": "c4f7732b2b5d76d830de2eb24b58683b517b302f320edf27d359f75fcdfedef5",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/integration/cacheInvalidation.test.ts": {
-      "sha256": "897632f964f2f14154a8742202dce6c87da6f77cc6f7188f77cc6c92ba405c05",
+      "sha256": "ac3b3cd046eff785bb8c721d8e02f223861d4327c1c97434f9b5f25db2f55c3a",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试类型化写入后 provider 自身缓存清理与 onReset 钩子，属 GitLens 缓存基础设施。"
+    },
+    "packages/git-cli/src/providers/__tests__/integration/cachedEmptyAnswers.test.ts": {
+      "sha256": "51adca14d24ccafa73f216c60fa6e15a9013f0afb065eb7ff9b055171f24d45b",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "packages/git-cli/src/providers/__tests__/integration/cachedExpectedExits.test.ts": {
+      "sha256": "c4a2731a4756885e4c7c6b63d356454c03336f8e1d9489bc6bbd5e3ff8d8706d",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "packages/git-cli/src/providers/__tests__/integration/cancelledStreams.test.ts": {
+      "sha256": "23d095fe5d6e04afb4a4056372206ddd94af7075b2d256627fd09434dc4dcb4b",
+      "status": "pending",
+      "rust_tests": []
     },
     "packages/git-cli/src/providers/__tests__/integration/clone.test.ts": {
       "sha256": "2e96cf67fcd03b7ecaa7f882efe0278d29654c8401a16e301e7a9a1a12882378",
@@ -427,6 +512,11 @@
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：测试 patch-id 计算（变基后等价提交识别）；Desktop 无 patch-id 用法（grep patch-id app/src 无结果）。"
     },
+    "packages/git-cli/src/providers/__tests__/integration/commits.renameLimit.test.ts": {
+      "sha256": "09c027b646e7d9de62b8161cf7cabec10dab8770ede8884de41099a451cb4b78",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/integration/commits.searchTypeMerge.test.ts": {
       "sha256": "2b0b8370f35d6277a9172537c5f9b02600cdd50b597e83b13324cda2202f27e3",
       "status": "ported",
@@ -436,6 +526,11 @@
         "command": "bun run test:upstream",
         "adaptation": "2 项原始断言不变。integration/helpers.ts 原样快照（upstream/gitlens/packages/git-cli/src/providers/__tests__/integration/helpers.ts，登记在 sources.json support）仍用 git CLI 准备仓库；它导入的 CliGitProvider、exec/locator、service、shadowCheck、@gitlens/utils/logger 按套件的 gitlensHelperImports 换成 tests/conformance/gitlens-integration-local.ts，@gitlens/utils/uri 用已有快照。适配类只经 Rust JSON 桥调用 GitCub 生产函数并把结果放进套件读取的 GitLens 字段，不计算预期值；套件未用到的入口一律报错。Mocha 的 suiteSetup/suiteTeardown/setup/teardown 映射为 node:test 的 before/after/beforeEach/afterEach。provider.commits.searchCommits → 生产 `history::search`（limit 0，即原版测试配置未设 search.maxItems 时的不限条数），结果按 sha 放进 log.commits；provider.stash.getStash → `ops::stashes`。type:merge 与 type:merge type:tip 都返回真实合并提交且排除贮藏，与 history.rs 中照 git-cli searchCommits 移植的 merges_only 判定（由 git 参数而非 filters.type 得出）一致。"
       }
+    },
+    "packages/git-cli/src/providers/__tests__/integration/commits.singleCommitMerge.test.ts": {
+      "sha256": "224ffa46ccc45aa883332916f4d00a17534aa5212126d4141532cd369dec0307",
+      "status": "pending",
+      "rust_tests": []
     },
     "packages/git-cli/src/providers/__tests__/integration/commits.test.ts": {
       "sha256": "6bcf27ce250c70a10862ae8bf0e463547859a114f92295c6a2a333bf1d7f4f05",
@@ -455,7 +550,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-11-12 逐文件分诊）：不起 git、直接读文件系统求 git dir 的快路径；GitCub 的仓库类型判定照 Desktop getRepositoryType。"
     },
     "packages/git-cli/src/providers/__tests__/integration/config.ignoreConfig.test.ts": {
-      "sha256": "9bbd181435151e65f6c71b589cf551464b49c33c002c510659aa9527246509ca",
+      "sha256": "beb692437f849ab6fa90491e043335301389e597445345a9bff0c4890d6955cd",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试每仓库只读一次 ignore 相关配置并在多 checkout 间共享与失效，属 GitLens 配置缓存；涉及的 core.excludesFile/ignorecase 语义改由 integration/gitIgnoreFilter 移植覆盖。"
@@ -467,7 +562,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：统计 gk 配置批量读取与 watcher 回声的 git 进程数，属 GitLens 性能/缓存基础设施。"
     },
     "packages/git-cli/src/providers/__tests__/integration/config.repositoryInfoNoAnswer.test.ts": {
-      "sha256": "a8ffca223fc924dcfbb3c94bf0ff774c5f6393995f16d7354e57cb6fd4d1a7cf",
+      "sha256": "b773eccac4f8546e748c46d8a1a6f33e6f15d1e0b77968f8d13eb442ced765ae",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-11-12 逐文件分诊）：git 超时或被杀时 getRepositoryInfo 的缓存与重读；GitCub 不缓存 git 结果。"
@@ -501,7 +596,7 @@
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：测试贡献者列表；Desktop 无贡献者视图（app/src 中 contributors 仅见于 release notes 的 thank-you.ts）。"
     },
     "packages/git-cli/src/providers/__tests__/integration/diff.test.ts": {
-      "sha256": "bfb07f5a5fb48ce9f00ca43f85a36879ce51bda82cb9ee9202c1473ad4476dcd",
+      "sha256": "9f5cadee48d28caab81f2668293e90a18b3b648b0fafe8923285fddf26c91d36",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：测试 GitLens DiffSubProvider 的任意两引用 diff、includeUntracked、intent-to-add / 临时 index 评审（#5586、#5604 服务于 AI/Composer 评审）、uris 计数与 errors 选项；Desktop 只按文件取提交/工作区/merge-base diff（app/src/lib/git/diff.ts），GitCub 同，没有对应 API。"
@@ -537,6 +632,11 @@
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 图增量刷新在浅克隆边界变化时与全量遍历等价（祖先修复、统计复用、分页代际），属其增量图会话机制；GitCub graph.rs 为自研全量分页泳道算法。"
+    },
+    "packages/git-cli/src/providers/__tests__/integration/graph.hiddenRefs.test.ts": {
+      "sha256": "7a756f2b065e100468556f5830befe31db7367acce1f7cf0a4eb89f1521fda40",
+      "status": "pending",
+      "rust_tests": []
     },
     "packages/git-cli/src/providers/__tests__/integration/graph.incremental.test.ts": {
       "sha256": "7b20e551af1a640e4d80d4ede25db386cfe57e69c712a5394e801ed97a01ddb1",
@@ -583,7 +683,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens GitGraphSession 的增量刷新、通道变更上报、worktree 重绑定与并发，属其图会话基础设施。"
     },
     "packages/git-cli/src/providers/__tests__/integration/ignoredDirectories.test.ts": {
-      "sha256": "7d8ef4d05b2a7cd186208e8d8f1e30e7359adef20099b9a02bf5036f1a4b348f",
+      "sha256": "81e2626133ef4b0a335ca163e0a57ace818c1e1df4478f32d11e5ad95de7b420",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：列出被忽略的目录（GitLens 用于文件监听排除与资源管理器）；Desktop/GitCub 不列出被忽略条目。"
@@ -599,6 +699,16 @@
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-11-12 逐文件分诊）：写操作后调度索引刷新（scheduleIndexRefresh、racily clean 条目）。"
+    },
+    "packages/git-cli/src/providers/__tests__/integration/indexUntouchedByReads.test.ts": {
+      "sha256": "931dc71addcfd27eaa67493aec1a4d5266ab15a213e9bf10c27894cdd601137c",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "packages/git-cli/src/providers/__tests__/integration/literalPaths.test.ts": {
+      "sha256": "1ed3aeabb4763011f9b702226a4b12edb6d63c37d2ea7f85767af51770263a8b",
+      "status": "pending",
+      "rust_tests": []
     },
     "packages/git-cli/src/providers/__tests__/integration/maintenance.commitGraph.test.ts": {
       "sha256": "b12afda3a2fd86cd1e6552349b8feb0767c930285116af34912be287a400e331",
@@ -641,7 +751,7 @@
       }
     },
     "packages/git-cli/src/providers/__tests__/integration/operations.test.ts": {
-      "sha256": "00cd944266e5050340f4ed63dc71f3e183a4b9a1042454a7641d61838351aa0a",
+      "sha256": "aed035704fe38587db01084a429de50666bc6d9cabcad00ba799bb0e0c06dc3f",
       "status": "partial",
       "rust_tests": [],
       "runner": {
@@ -663,7 +773,7 @@
       "exclusion": "推送未检出分支不移植（GitCub 只推送检出分支）。 Excluded blocks: an upstream a custom refspec fetches into refs/heads/ keeps its remote, so a push lands on that remote; a hand-built reference to a branch tracking a remote still pushes to that remote. All other assertions are retained."
     },
     "packages/git-cli/src/providers/__tests__/integration/pausedOperations.test.ts": {
-      "sha256": "cccba92fb24d8be35c827b17185f620449b1e34463f946160e3343209629204a",
+      "sha256": "98188d53ad220de5720855da3487e7270d9d87030e59647861a240cec68b9da5",
       "status": "partial",
       "rust_tests": [],
       "runner": {
@@ -684,8 +794,13 @@
       },
       "exclusion": "裸仓库、空树初始提交与 notifyChanged 缓存钩子不移植。 Excluded blocks: bare option creates a bare repository; PatchGitSubProvider.createEmptyInitialCommit; CliGitProvider.notifyChanged. All other assertions are retained."
     },
+    "packages/git-cli/src/providers/__tests__/integration/quotedPaths.test.ts": {
+      "sha256": "8fbd78051a95ce43be8080dfac934eb86a92ca9e0d229218e2dc2eeb9d164f0a",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/integration/refreshAfterNamedRefs.test.ts": {
-      "sha256": "4daea7e37b8d241ba1442e1dd19d28272b597e16a2fb29f5347654e41bc9154d",
+      "sha256": "49e1c14618e744365a8e5fa1deeb12dcae491c1670c40adcdba218c2a8ce011b",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试写入后按被移动的具名引用精确刷新各 checkout 的摘要与列表，属 GitLens 缓存/摘要刷新基础设施。"
@@ -700,6 +815,11 @@
         "adaptation": "原始测试文件与 integration/helpers.ts 逐字节保留（helpers.ts 快照登记在 sources.json support），仓库夹具仍由 helpers 的 git CLI 构造；只把 helpers 导入的 CliGitProvider/findGitPath/createCliGitService/verifyBaseRemeasure/Logger 重定向到 `tests/conformance/gitlens-integration.ts`，该适配只把 GitLens provider 的参数与返回形状翻译到 Rust JSON 桥上的生产函数，未映射的成员访问即抛 NotMappedError；Mocha TDD 全局量与排除块由 `gitlens-integration-adaptations.ts` 在加载时处理（排除标题不存在即加载失败）。7 项运行：isValidReference → 生产 `history::resolve_revision`（`rev-parse --verify --end-of-options`）是否成功；getMergeBase → 生产 `ops::merge_base`；hasBranchOrTag → 生产 `branch::list` 与 `ops::all_tags` 是否有结果。排除（标题与理由见 gitlens-integration-adaptations.ts）：'getReference resolves a branch name'；'getSymbolicReferenceNameOrMissing reports only a ref git confirms is gone as missing'；'RefsSubProvider ref updates'；'RefsSubProvider.validateReference — force bypasses the cache'；'RefsSubProvider.getReference — force bypasses the branch cache'；'RefsSubProvider.getReflogEntries'。"
       },
       "exclusion": "GitReference 模型、引用写入 API、缓存 force 读取与 reflog 视图不移植。 Excluded blocks: getReference resolves a branch name; getSymbolicReferenceNameOrMissing reports only a ref git confirms is gone as missing; RefsSubProvider ref updates; RefsSubProvider.validateReference — force bypasses the cache; RefsSubProvider.getReference — force bypasses the branch cache; RefsSubProvider.getReflogEntries. All other assertions are retained."
+    },
+    "packages/git-cli/src/providers/__tests__/integration/registrar.firstRead.test.ts": {
+      "sha256": "c2413eba6829f1476a3432f21810a5264f3ac4fc4a6bf06e760540cf8dc3e1af",
+      "status": "pending",
+      "rust_tests": []
     },
     "packages/git-cli/src/providers/__tests__/integration/remotes.test.ts": {
       "sha256": "b20fbc78032d57a278a1bb1b7f2ece0a909b68485fbf20e4fc942a2078f67f89",
@@ -746,8 +866,18 @@
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试自身写入的广播去重与 .git 事件回声抑制，属 GitLens 监听基础设施。"
     },
+    "packages/git-cli/src/providers/__tests__/integration/sharedEvictionOnce.test.ts": {
+      "sha256": "7058cda060265ddffbb84722ea5ec53688480c0389dc26267bfb07e36e56070a",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "packages/git-cli/src/providers/__tests__/integration/sharedListReads.test.ts": {
+      "sha256": "3e9ee9280228e0e14a51a8bb5d45af0660738ef918c7f49fe3a17a03790dfd4b",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/integration/staging.test.ts": {
-      "sha256": "485bd5f9542718ce9ad440ab6ad54381dd4af910a22baa813db154688016cb78",
+      "sha256": "e9120fabbff70542974f14b8af8a1ec0f6eead58791c120be5c90fc0cd9067b1",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：测试显式 stageFiles 与 `git clean`；Desktop 采用提交时按勾选 stage、丢弃改动移到废纸篓（app/src/lib/git/{update-index,stage}.ts、stores/git-store.ts discardChanges），无 clean 与独立 stage API。"
@@ -762,6 +892,11 @@
         "adaptation": "原始测试文件与 integration/helpers.ts 逐字节保留（helpers.ts 快照登记在 sources.json support），仓库夹具仍由 helpers 的 git CLI 构造；只把 helpers 导入的 CliGitProvider/findGitPath/createCliGitService/verifyBaseRemeasure/Logger 重定向到 `tests/conformance/gitlens-integration.ts`，该适配只把 GitLens provider 的参数与返回形状翻译到 Rust JSON 桥上的生产函数，未映射的成员访问即抛 NotMappedError；Mocha TDD 全局量（含 test.skip）与排除块由 `gitlens-integration-adaptations.ts` 在加载时处理（排除标题不存在即加载失败）。17 项中运行 3 项，断言不变：getStash → 生产 `ops::stashes`（应用贮藏列表同一函数，`log -g refs/stash`），映射为 GitStashCommit 的 sha/stashName/message（reflog 主题原文）；saveStash（不带路径与选项）→ 生产 `ops::stash_push`（工具栏贮藏同一函数：未跟踪文件先 add，再 `stash push -m !!GitHub_Desktop<分支>`，调用方的 message 不进入贮藏——Desktop 只有这一种贮藏，用例不断言消息）；applyStash({deleteAfter: true}) → 按 stashName 在 `ops::stashes` 里找到条目后调用生产 `ops::pop_stash_sha`（应用「恢复」贮藏同一函数），冲突与否取随后的 `status::status`；路径限定、keepIndex/onlyStaged/includeUntracked 与不删除条目的 apply 抛 NotMappedError。'pop removes the entry from the stash list (#3163)' 因此运行（2026-10-29）。排除（标题与理由见 gitlens-integration-adaptations.ts）：'StashSubProvider.createStash'；'StashSubProvider.applyStash (by SHA)'；'StashSubProvider.saveStash'；'StashSubProvider untracked files'；'StashSubProvider.deleteStash'；'StashSubProvider.renameStash'；'CommitsSubProvider.getLog with stashes after rebase'。"
       },
       "exclusion": "stash create、apply（保留条目）、自定义消息/路径/keepIndex/onlyStaged 的 saveStash、重命名与历史混排贮藏不移植（Desktop/GitCub 只有带标记的整体贮藏、恢复与丢弃；不带路径与选项的 saveStash 与 pop 已映射到 ops::stash_push / ops::pop_stash_sha）。 Excluded blocks: StashSubProvider.createStash; StashSubProvider.applyStash (by SHA); StashSubProvider.saveStash; StashSubProvider untracked files; StashSubProvider.deleteStash; StashSubProvider.renameStash; CommitsSubProvider.getLog with stashes after rebase. All other assertions are retained."
+    },
+    "packages/git-cli/src/providers/__tests__/integration/status.hasWorkingChanges.test.ts": {
+      "sha256": "7ec43dfcf9a0bf1ac2519d60e73be3c0708c395c3d62695940deb30ca0b664f5",
+      "status": "pending",
+      "rust_tests": []
     },
     "packages/git-cli/src/providers/__tests__/integration/status.test.ts": {
       "sha256": "913ff1d09d8c43a1a4d305ee4068e6bd1301de9494ebbc5be71d12e8383f26cd",
@@ -785,14 +920,29 @@
       },
       "exclusion": "getTags 不报告附注/轻量的区分。 Excluded blocks: getTags reports annotated vs lightweight tags. All other assertions are retained."
     },
+    "packages/git-cli/src/providers/__tests__/integration/unwatchedValidation.worktrees.test.ts": {
+      "sha256": "eaa852e411c9c7fee7a55384d0b7f6ea85139615c6cf412011b2e6a959c5fd7c",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "packages/git-cli/src/providers/__tests__/integration/worktreeSummary.baseMoves.test.ts": {
+      "sha256": "7f85bd125396ee3948fe826c82e52fa29ec1b438c55e463eafddf7319d45211d",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "packages/git-cli/src/providers/__tests__/integration/worktreeSummary.commits.test.ts": {
+      "sha256": "8846d344ce21387834e53663090e5802b5fd3cbb7eb6d30174a6c8c775a27ea0",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/integration/worktreeSummary.measure.test.ts": {
-      "sha256": "33f349c7fb66f1352bd4c981b91db4091ad988ada6b2e7098487ef1113b774ad",
+      "sha256": "13ea6c4484fa0399cead6c2dc36756d89c2969a4bc0d8ed4dfec1ca41426c0d0",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：统计 WorktreeSummaryService 在 fetch/配置写入后的 git 进程数，属 GitLens 性能基础设施。"
     },
     "packages/git-cli/src/providers/__tests__/integration/worktreeSummary.test.ts": {
-      "sha256": "a6b557fa15eb29f62bdd9b5a4cf9bf60a2986a4def376d7ac9be91d7e7372b22",
+      "sha256": "bb621236070f69eab789e976908cdd514646d3a6c2a62ae959d7b53f53811b90",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：测试 GitLens worktree 摘要服务（相对基分支领先、基分支重测量、订阅刷新）；基分支推断为 GitLens 专有，Desktop worktree（app/src/lib/git/worktree.ts）只有列出/新增/删除/移动。"
@@ -808,8 +958,13 @@
       },
       "exclusion": "prune、lock/unlock、force 读取与取消语义不移植。 Excluded blocks: pruneWorktrees removes the admin entry of a worktree whose directory was deleted out from under git; pruneWorktrees unregisters the cache entry for a worktree it removes; lockWorktree records a reason and unlockWorktree clears it; locking and unlocking a worktree keeps a sibling worktree's cached git results; a forced getWorktrees sees a worktree created outside the provider, and matches its new branch; a forced getWorktrees of an unchanged repository re-reads only the worktree list; a cancelled createWorktree rejects as CancellationError, not WorktreeCreateError; a cancelled deleteWorktree rejects as CancellationError, not WorktreeDeleteError. All other assertions are retained."
     },
+    "packages/git-cli/src/providers/__tests__/operations.followRemoteHeads.test.ts": {
+      "sha256": "ac99ba7d7dbf1aa5cba4528d0f68985aabbfc3d56882be467426000d05640446",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/operations.test.ts": {
-      "sha256": "92e67560bfd5d08356ec9c655359e2c6085bc8b675a53dbc54bc9056d562f8dd",
+      "sha256": "28f74dcc7928ba55a3d541ca9cc80509fd5b6bcabc00e7c875362ea9146b6a68",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：打桩断言 push/fetch/pull/checkout/rebase 的 argv、错误类映射、refspec 变更广播与 onRebaseCapableOperation 钩子，均为 GitLens provider 内部契约；真实 git 行为见 integration/operations（标为 port）。"
@@ -821,7 +976,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：打桩测试 RefsGitSubProvider 的 symbolic name 缺失判定、getRefTips/getRefsContainingShas 解析、update-ref argv 与变更钩子，属 GitLens provider 内部。"
     },
     "packages/git-cli/src/providers/__tests__/remotes.probe.test.ts": {
-      "sha256": "dd850ea90f418ea2758f09de2f485655e63438f504b235687e48a5ed775abf60",
+      "sha256": "47d979deaf353bbba3e786e38214cc693d98a689237ab0e7827fbcea8ab1e1bb",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：把远端探测（ls-remote）失败 stderr 归类为原因与提示，服务于 GitLens 的远端连通性检查；Desktop 无远端探测功能（app/src/lib/git/remote.ts 无 probe）。"
@@ -838,8 +993,13 @@
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：打桩测试空树 sha 计算的并发去重与失败不缓存，属 GitLens 缓存基础设施。"
     },
+    "packages/git-cli/src/providers/__tests__/revision.getRevisionContent.test.ts": {
+      "sha256": "a888f19fbad68b083503395b95e513ce858fefd99d3332f4d6deceb0c96c7dc5",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/staging.test.ts": {
-      "sha256": "9ccf06019afa600ebcdd35cd8eee3daced212039515c09a58e36e941ed4812c0",
+      "sha256": "fbc144b0fa78e01c47c9d388f0c99e2c25f8458d36277c31866f751e36bd05ad",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：打桩测试 StagingGitSubProvider 的 runOptions 透传与 index 变更广播，属 GitLens provider 内部。"
@@ -850,11 +1010,21 @@
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：打桩测试 StashGitSubProvider 的 runOptions 透传、取消与 stash 变更广播，属 GitLens provider 内部。"
     },
+    "packages/git-cli/src/providers/__tests__/status.streamTimeout.test.ts": {
+      "sha256": "2a2bd0ec743ed311e66f7ad473e2a865ac97169034c81a3ce2ec417392b84401",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git-cli/src/providers/__tests__/status.test.ts": {
-      "sha256": "154aee55af94e53eecd7714b3702529a0e075716a9cf18277c6b630efb775da0",
+      "sha256": "d7c8ea10bfea6d35a268ae464bf93e21903e53ae19c6f6c3315654f788d17d3f",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：打桩测试 StatusGitSubProvider 按代际去重 `git status`、死锁兜底超时与 argv 选项，属 GitLens 缓存/调度基础设施。"
+    },
+    "packages/git-cli/src/providers/__tests__/tags.test.ts": {
+      "sha256": "0546110ba6b7e6c3a7a562acb2eb211a8286ae472919f6e74723c74eca98b347",
+      "status": "pending",
+      "rust_tests": []
     },
     "packages/git-cli/src/providers/__tests__/worktrees.test.ts": {
       "sha256": "4bf44ee2d6157a77d88b9b21e4932e706ab71a53a79f8a527bd15ea7dd4e045b",
@@ -863,7 +1033,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：打桩测试 WorktreesGitSubProvider 的 prune 后注销、锁原因回填、忽略目录、与分支缓存一致性及强制读去重，属 GitLens 缓存基础设施。"
     },
     "packages/git/src/__tests__/cache.test.ts": {
-      "sha256": "9f753527030b5446d479df3dc9d53432c1accf4ab5cbdc59779c6b223f0d1a10",
+      "sha256": "ac498ed193e2c6e490b757425178d68b5dfd5b31b84a7181c3fae4ca37fc9ea2",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens Cache 的 blame 淘汰、gk 配置失效、状态代际、worktree 共享与取消，属其缓存基础设施。"
@@ -887,7 +1057,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens PR/Issue 模型序列化，属其内部数据传输。"
     },
     "packages/git/src/__tests__/service.test.ts": {
-      "sha256": "13c5fb107a824024523ca4dfbab227f76bf84e7d05d838ee831972c9a18e1516",
+      "sha256": "e37183da6164be5bec3ef3c023c8aedc8ed8b796c304b61e41f91b0f5d17f2f8",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitService 按路径/URI 缓存仓库代理与 validateRepo 结果形状，属 GitLens 服务基础设施。"
@@ -899,7 +1069,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 Repository 模型的 lastFetched 单调更新与 watch 租约/工作区变更匹配，属 GitLens 模型与监听基础设施。"
     },
     "packages/git/src/parsers/__tests__/diffParser.test.ts": {
-      "sha256": "24a4786d17758d734a3313c79c1a71c96cfee75fc77999acdb27b4033b4504b9",
+      "sha256": "a2b1c6432275eb6e072007409696511198ea2415af3b5294183ad6a9bd06c7ed",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 自己的 diff/numstat/shortstat 解析模型（含给 AI 的标注 diff 计数）；GitCub 用 Desktop DiffParser 与 history::parse_raw_with_numstat（-z 格式），输出契约不同且由 Desktop 原版测试覆盖。"
@@ -980,7 +1150,7 @@
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：贡献者评分与分布为 GitLens 贡献者视图功能；其中 appendCoauthorsToMessage 与 Desktop 的 co-author 实现冲突：Desktop 用 `git interpret-trailers` 合并（app/src/lib/git/interpret-trailers.ts mergeTrailers，GitCub net::format_commit_message 同），空消息/换行格式的预期不同，按规则采用 Desktop 行为。"
     },
     "packages/git/src/utils/__tests__/fileStatus.utils.test.ts": {
-      "sha256": "d645439cc9bbaaca9b8e90fdf8dda3823253b27af87bd30c4f8857df83cdce4f",
+      "sha256": "6ce868f679d272ca912996614e19a157ef41a000116ceb3331862491cc854ac8",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -995,6 +1165,11 @@
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 图 webview 的行窗口拼接与 repoPath 重盖章，属其图会话数据结构。"
     },
+    "packages/git/src/utils/__tests__/hiddenRefs.utils.test.ts": {
+      "sha256": "6763db90a2404c2c3ab6c7d9fdf81d076f4d0cda87f06a36dea9c523f67c55df",
+      "status": "pending",
+      "rust_tests": []
+    },
     "packages/git/src/utils/__tests__/issue.utils.test.ts": {
       "sha256": "f7e6ac2034f938b3a973508efdd1f0fa510fcac7c24d17758dbafb255a64e73b",
       "status": "excluded",
@@ -1008,7 +1183,7 @@
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：冲突时按两侧重命名（R/C 状态与后缀匹配）解析文件路径，服务于 GitLens 冲突对比视图；Desktop 冲突解决只按当前路径（app/src/lib/git/checkout.ts checkoutConflictedFile），无此功能。"
     },
     "packages/git/src/utils/__tests__/pullRequest.utils.test.ts": {
-      "sha256": "dd76f11822b9c4d3253fc6489911a4be05193791d88d8a1437e8c7962984bc92",
+      "sha256": "b4084ef6da356d13a10edc2a13dc9cf153122745e54890e024449f4ca2576030",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：堆叠 PR 合并计数与 PR 列表排序，服务于 GitLens Launchpad；PR 管理按规则走网页，GitCub inbox 无此排序。"
@@ -1053,7 +1228,7 @@
       "exclusion": "Commit search only needs the option-free forms: search.utils.ts imports just isSha and shortenRevision (line 16) and calls them without options (lines 27, 33, 150); shortenRevision itself only uses the option-free isUncommitted/isUncommittedStaged/isRevisionRange/isShaWithOptionalRevisionSuffix and the default 7-character abbreviation. allowShort, exact, custom strings, setAbbreviatedShaLength, the qualified range types and the isShaWithParentSuffix / isRevisionWithSuffix / getRevisionRangeParts / stripOrigin helpers have no caller in the search port or elsewhere in GitCub; those 34 cases are removed at load time by title."
     },
     "packages/git/src/utils/__tests__/search.utils.test.ts": {
-      "sha256": "469c5a51e30e99fcd3c550e73f48d0cdb43a9cc6af45d47797c9c8e861e10e9f",
+      "sha256": "cedeb0d19738c3b00f58999d3813e16f2d6ef0e8f1af21ae349af69bd96b3773",
       "status": "partial",
       "rust_tests": [],
       "runner": {
@@ -1070,7 +1245,7 @@
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：GitLens 分支/贡献者排序（星标、missingUpstream、groupByType、日期）；Desktop 分支列表按默认分支、最近分支、其余字母序分组（app/src/ui/branches/group-branches.ts），语义不同。"
     },
     "packages/git/src/watching/__tests__/changeEvent.node.test.ts": {
-      "sha256": "9bb248f2506296bec0f6d834d12d15d294453826cbed635854ab09da6428917b",
+      "sha256": "ac776e5c2f96cedc8faab9eaf37f1f38c370ef512014d69f9f137cd743efc261",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 仓库变更事件对象（合并、具名引用匹配、announced），属其监听事件模型。"
@@ -1082,7 +1257,7 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试把 .git 下路径归类为 GitLens 变更类型；GitCub watch.rs 只做是否刷新的布尔过滤（自有设计，Desktop 不监听文件），事件模型不同。"
     },
     "packages/git/src/watching/__tests__/configSections.node.test.ts": {
-      "sha256": "a1c62de3ff3413caa097e3da564992408030f18617612c82e7101792a2ffd907",
+      "sha256": "19baab845b7bc0b3e947372bd10ccac47267452389f9b9819cb41f4bcce3260e",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 自写的 git config 文件解析与分节差异，用于判断监听到的配置改动影响哪些分支；GitCub 读配置交给 git。"
@@ -1106,37 +1281,37 @@
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试监听 .git 创建的 RepositoryInitWatcher 生命周期，属 GitLens 监听基础设施。"
     },
     "packages/git/src/watching/__tests__/unwatchedCacheValidator.node.test.ts": {
-      "sha256": "b65745b09c5058408baf22fa2e7639ce59c550bcbe8827c27e512da2254cfe60",
+      "sha256": "a334a5a240659f4b3f354173f48b5cd3082e1e263039b909e047dd685d8d2090",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-11-12 逐文件分诊）：未被监听仓库的缓存读校验器；GitCub 不缓存 git 结果。"
     },
     "packages/git/src/watching/__tests__/watchGroup.node.test.ts": {
-      "sha256": "916ee4f8daae1e3650766b5103358d71ae423b296d26ca3b85a2c4fdd05bc40d",
+      "sha256": "7c1c91a201cc935070c1a8b84d15ec3f8c7796ef1d876457b6c26e644a776c63",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试共享 common git dir 的监听组与事件路由，属 GitLens 监听基础设施。"
     },
     "packages/git/src/watching/__tests__/watchService.node.test.ts": {
-      "sha256": "a829aab4b98cfe0f0b6caadf9e973651a3fe17ba05883064727d419a2d6bb54f",
+      "sha256": "981e490664aa935c3407d311bcbd4012e373c41209fdedc4d44d77e1a716765b",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 RepositoryWatchService 的会话引用计数、管线、挂起/恢复与溢出，属 GitLens 监听基础设施。"
     },
     "packages/git/src/watching/__tests__/watchSession.node.test.ts": {
-      "sha256": "4ccc2b98424c1f0d4b28c080aed5c48ffa461585494d06aeb6d40b581fa9b893",
+      "sha256": "cda32ddb17eccd5b06d34438a22c26a10ecc89c09bdeb3ada97a6fa3d1728d9c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试监听会话的防抖合并、挂起、具名引用与订阅过滤，属 GitLens 监听基础设施。"
     },
     "packages/git/src/watching/__tests__/watcherPatterns.node.test.ts": {
-      "sha256": "35a7eae3d929fa7d60866f9a1d59b4f9a93b32fcfd7d5a3fa092e5e5f4138273",
+      "sha256": "442f301c4001819dfe4c57e0b5dc98de6a1c3dff8551c44636e7179844f13604",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 GitLens 监听 glob 与噪声路径常量；GitCub watch.rs 有自己的过滤表（git_dir_matters、gix 忽略），设计不同。"
     },
     "packages/git/src/watching/__tests__/worktreeSummary.node.test.ts": {
-      "sha256": "cdbc341ca498c9da346d708a710a8867a8696ef99080fca97d74a6ee2e5a9dc2",
+      "sha256": "d24895f8e15567128996175e7cf0b4e6bf01e92cb46ed1102df9c5148a0a73bf",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：测试 WorktreeSummaryService 的读取调度与相对基分支重测量（GitLens Home 视图）；基分支推断为 GitLens 专有。"
@@ -1220,7 +1395,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/ai/src/providers/__tests__/responseFormat.test.ts": {
-      "sha256": "99855e5fb0d110e1b5c9d718996ae97b1935e64f1edb056362221ba05fe70dec",
+      "sha256": "f6bbdf4e57dd03bd5f6f1f141111ed33aeb8d3c7a581975b504739f84975230f",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1243,6 +1418,30 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/commit-graph-ui/scripts/__tests__/cssUnits.test.ts": {
+      "sha256": "81d9201dba1a30f4ff865794df281581b217cea80a0b7cbae880f1b181ce269b",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/commit-graph-ui/src/__tests__/frame.test.ts": {
+      "sha256": "cbce206970da5a2d3d9acaf3dac1b76fcb52412d555d73371559e2ef0ecd77f6",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/commit-graph-ui/src/__tests__/hostIcon.test.ts": {
+      "sha256": "972d45498b8aba382c948336e57bd81e4daf68536bb00b770d3e2793b9a90e84",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/commit-graph-ui/src/__tests__/localization.test.ts": {
+      "sha256": "1a97e191392c8753d035c41477614bb844353234497e0ce932e612f5ba0a492a",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/commit-graph-ui/src/__tests__/profile.test.ts": {
       "sha256": "394e435d8db15e0f20e0100247f45d1bc54165e9f2b3fba8f91db0bf37a50b00",
       "status": "excluded",
@@ -1261,6 +1460,18 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/commit-graph-ui/src/rows/__tests__/persistentActions.test.ts": {
+      "sha256": "2d8ccd56d8b238e91bddf2afd2987e2192c8562a9ed255b8dff9f87bac83b047",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/commit-graph-ui/src/rows/__tests__/refsMetadata.test.ts": {
+      "sha256": "6f08b25430dcdf74bc7bd36b89efa68e5c275dd3b4b4470b73bab6c2ad99a851",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/commit-graph-ui/src/rows/__tests__/row.test.ts": {
       "sha256": "c94547f12c8e16a7720bdf79533f0ce8e3a0f65c6adb3af162a2e0d475da1fdd",
       "status": "excluded",
@@ -1273,8 +1484,38 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/commit-graph-ui/src/rows/__tests__/selection.test.ts": {
+      "sha256": "1b21dbdead574e62f553006e300014975145429d8be13f3643ec42029a1d0d77",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/commit-graph-ui/src/rows/__tests__/topologicalRange.test.ts": {
+      "sha256": "547a4cb57ea6eb22776a09297a699c8c14f696d6f5c286529e08a77fec36c4f8",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/commit-graph-ui/src/rows/__tests__/wipTitle.test.ts": {
+      "sha256": "ee2d58304e65abba0de9acb64af2c47e93d39252fd5831802aa003ba4ca4ab4c",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/commit-graph-ui/src/scope/__tests__/paging.test.ts": {
+      "sha256": "5c2f2386b5c91668d469eeebbb8e0e1f92643464bd5846e049f5ed9f789117c6",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/commit-graph/src/__tests__/a11y.test.ts": {
       "sha256": "13e11ce79065f4a3da392df2376d512f4a5f59211576de0ef6e3cf8cabf93536",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/commit-graph/src/__tests__/l10n.test.ts": {
+      "sha256": "acc0c8ac0ec28b31a399860b6bd0560a25100a5041c3afb487aedc6a2b3fea1f",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1388,7 +1629,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/commit-graph/src/lanes/__tests__/colors.test.ts": {
-      "sha256": "1c7a976422e4253d2f8a549c5aac5390e43963640e6d269956b87cb93f3f3f6b",
+      "sha256": "a814ac2a60f0a3685149f8e0c428584c942d647745a8680b26f0f3e4b6ff2285",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1412,19 +1653,31 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/git-github/src/__tests__/models.test.ts": {
-      "sha256": "8d13a17aca1b650a83f30b527e331916cb664331ca250dd3d9208ad2af419781",
+      "sha256": "8335da0048054d6690e50025267f273fe24f81092a7871e136a1aeb1de86e3a0",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/git-github/src/api/__tests__/checkRunLogs.test.ts": {
+      "sha256": "3843f2f8b62950ea674989f3b72a43bea7306e91ac7f580399c774b0769cc66d",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/git-github/src/api/__tests__/checkRuns.test.ts": {
+      "sha256": "4e6e2f405262bdded60397ee6914b632caaa78185f3be3ae8a5595e90c8cc702",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/git-github/src/api/__tests__/etagFieldsBatch.test.ts": {
-      "sha256": "4fc67e6078e1c0713cd90c263a0e3f22a3e5d52cb1d89845f25745c22e222fad",
+      "sha256": "cf6ed4abb59ec67e773d9c87e29fe3bcbb4fb028f87d533deb2a474ae9346904",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/git-github/src/api/__tests__/github.test.ts": {
-      "sha256": "82de89ffc9a5ebe515613c45786a299c6de7964e2864895eab0c80ecff7ccf7f",
+      "sha256": "494202c7beeecf7037d3c5928cca7c7a159ea2b308e1fd053e8e018db9152e09",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1436,7 +1689,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/git-github/src/api/__tests__/mergeQueueActions.test.ts": {
-      "sha256": "40f3b6ce1e9b8c6529615f234cb479d24c0f94e5f80301775f8868fd9107b819",
+      "sha256": "1cbe044374a67401716f2ce5358b4712f89a2d899d42ca4c061d1f02b6dfcce3",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1448,13 +1701,19 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/git-github/src/api/__tests__/mergeQueueOptIn.test.ts": {
-      "sha256": "60c049289ee56750b0b9bb27f8d699af36c9c2ffcff1e886e4d8ea303cb7e128",
+      "sha256": "7b07c804783c1740644e5b783c193d1f3badab3271c36feca0f7035e47daa013",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/git-github/src/api/__tests__/projection.test.ts": {
       "sha256": "31df8d75d052e66187de67d4593bd7133f5dd76c41ada7d703f25b86ebb58aa3",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/git-github/src/api/__tests__/pullRequestActivity.test.ts": {
+      "sha256": "e5438221349e4a14fac0aebabac7e68d0a138adc57517ee3ad8532efa92d19d9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1472,7 +1731,19 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/git-github/src/api/__tests__/pullRequestSearch.test.ts": {
-      "sha256": "818160a365dc180cb2f2c10b3a8348517bd87c1bff79fa59b546f7cc163d962d",
+      "sha256": "fc96862c3465c48f351bf6f753913219d00de63ac0261f0d79373844e722250d",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/git-github/src/api/__tests__/pullRequestsForCommits.test.ts": {
+      "sha256": "f89d2a27193306a58f0a80fa3f8c117a533f22bdf740addd1964fc05f18543c6",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/git-github/src/providers/github/__tests__/diff.test.ts": {
+      "sha256": "6350bfcecf5e0e393e0004f6e7d00ffe7f8ec8ee68022bdd1993df332f562a3b",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1514,7 +1785,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/asana.test.ts": {
-      "sha256": "ad33b63d5bb7683994df677ba19b3538a72bb29853842810c15c7d5b44279a68",
+      "sha256": "ccf16b84fbf9cc3350b539a31aae8c34b303d14e950b1bcc380db0364dca2ffb",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1532,7 +1803,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/azureAccountWideReads.test.ts": {
-      "sha256": "a52473068ac7280cd3db87dd7edf7b2e42b924f5bcb5c16545fde4f5ef63f5b1",
+      "sha256": "cd70b521f04bfb1dc5011cd55b5fc7f9092963c0a672477df2a781398b9929eb",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1550,7 +1821,13 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/azureProjectlessRemotes.test.ts": {
-      "sha256": "e01c12869dc61731a487e6b1f55cae5db29e19eaf18c4011e0158e938b3403b8",
+      "sha256": "ade59a99101bd385b9929d3376d4e2b45ceadcfb9c2c7557b614441bf8dc1b62",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/azurePullRequestWrites.test.ts": {
+      "sha256": "c0a638cd672eb7b8fb3818cc4d2e7c162964e2f511e46b0fa595e81d1ea78b95",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1561,14 +1838,38 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/integrations/src/__tests__/azureServerPullRequestWrites.test.ts": {
+      "sha256": "0bbcaf94c3c5251b22d4048d2ade851cbe1face9d904b144bfb254bb44058e18",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/integrations/src/__tests__/azureServerSearch.test.ts": {
-      "sha256": "6fd26c952e3ace6acd04ce928538646cb33f83229221337c7e203d613251213d",
+      "sha256": "cf8f6e7a0ccd70820412f11ec64ebb5b3c421e653ea5c7562181214dcf300fd0",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/azureServerWorkItemWrites.test.ts": {
+      "sha256": "f5975950fc31dbcb625472fa375db61193cbcbbc44e9987efc35b82b4952eb96",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/azureWorkItemStateCategories.test.ts": {
-      "sha256": "304253c78e6cfc8a75419af2f90ec2c7c9fc0edad6b8733d7143aa3fd1fc06e7",
+      "sha256": "b4ee7f40fa06dea813d1dc968e24cfc0633ba2193efb562c517acad52e5bb54f",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/azureWorkItemWrites.test.ts": {
+      "sha256": "5805185be0ae9b8261f9a9b62c3139dd6f563d21658ae67ed75bd131790134fb",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/batchEtags.test.ts": {
+      "sha256": "9d2e67e955cf6b180c596039f987421cbf4fc96a96e56dccf60e930c7f1a5666",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1591,6 +1892,12 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/integrations/src/__tests__/bitbucketPullRequestWrites.test.ts": {
+      "sha256": "925f611b2341f310da7a3ef45deef5cd4ce9cd6e9315745aa8de72cf8fa1ecd1",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/integrations/src/__tests__/bitbucketServerDiscovery.test.ts": {
       "sha256": "95f5b78ac9d58bd8b2a2769f0c14bb697e5d886b262225e85e1af5d4f06a82c9",
       "status": "excluded",
@@ -1599,6 +1906,12 @@
     },
     "packages/plus/integrations/src/__tests__/bitbucketServerPullRequestSearch.test.ts": {
       "sha256": "7c1bfb72f41671d8c78e8118ff5d03b6921b722ae30110c81dc2f746d5fc7937",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/bitbucketServerPullRequestWrites.test.ts": {
+      "sha256": "c021e9352944ed399d6c28026a3e06d94e780fe4caacc78766f76bcd2e7ab8cd",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1639,14 +1952,20 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/integrations/src/__tests__/commitLookupBackoff.test.ts": {
+      "sha256": "af4858933908f9ce27ceea18462f75a833455c4df2aed3788a084495cb99d09d",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/integrations/src/__tests__/configuredIntegrationService.test.ts": {
-      "sha256": "fb804b598005c80b819a63d8144f15609cbf7b5ec79b30bb80afeaa07e070496",
+      "sha256": "2b336db38dc540a92dac13a6df68f31c097bae80e4b155143451323b0b007ef1",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/connectionFailureBudget.test.ts": {
-      "sha256": "7f7703c7fe7aef625e97fd59486e3fab940b4530580fe82d6230d21c1cab65fa",
+      "sha256": "ae62a2a6a39ffda9ba01765a4b66849bd654725926b5a2c43ce5fbad778e6541",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1658,13 +1977,13 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/currentAccount.test.ts": {
-      "sha256": "92345060d98dceffb02d2692c1c0d399f699a033087bed1d5332c7da0e3cbcc0",
+      "sha256": "3adfa9459b70831cc94fb64c304a1f8f709365076121a3335669ed5d498ec6f8",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/cursorPagingContract.test.ts": {
-      "sha256": "95aca27eb54933e27c7bf9b46360f2c5a02d896ef03ebacab5f3ca7c7b743ebd",
+      "sha256": "ebf1ada1352f168bb875fb3488c47712a63780c66c57bb72e97126137c5628d1",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1676,7 +1995,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/etag.test.ts": {
-      "sha256": "92898fca9766ad39ea9442050e4502f5d8d5682c94081544a4a646459cc5263a",
+      "sha256": "77962aac0a27d59351ec3615b0775aad4c6b26bb11336d44d7db63f970038aed",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1688,13 +2007,13 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/facadeSupportedFilters.test.ts": {
-      "sha256": "849cd3204d2b609588bd5f348ae8793c4ae186801b88a3c78abeb3b2eea0d24e",
+      "sha256": "653f39752bc89c5d22b86385c665522a5a1caaf0097726caacb43fd29efcacba",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/fieldPresence.test.ts": {
-      "sha256": "f79fd0f6860d3c82217c222f2c083e60e1ac4176aaa6c1a0e62873405e50c074",
+      "sha256": "1699fd7beb0bbaf0b2c5559366836abf458ff2bf9b4ec1f20cb490f24928ceee",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1706,7 +2025,25 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/githubEtagAgreement.test.ts": {
-      "sha256": "e349c254a832556515b9a254682198e6a5e5f5dd451de2ba7ffecb7e14e2c428",
+      "sha256": "216e1da992ad50e7746b516449f3ba07b297294dea803e3551ea768fe576e271",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/githubIssueRelationships.test.ts": {
+      "sha256": "0337f0e595dcb585c95a1d2b0b5db925fb8c672a6c0bc767d6bea46745330d55",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/githubIssueWrites.test.ts": {
+      "sha256": "68803a281b3dc1441558484714e475f399e24b2d479f29d3ec7898147d68a86d",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/githubPullRequestWrites.test.ts": {
+      "sha256": "ae2573228e77893491401f1c16b48d0c975dde3809d8a338fde5cb64ca4453a4",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1719,6 +2056,18 @@
     },
     "packages/plus/integrations/src/__tests__/gitlabFieldPresence.test.ts": {
       "sha256": "bea4aaf2c9d7ee8bd4035dacf703b7bcd453a87a1119ef52131dde29ea96b635",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/gitlabIssueWrites.test.ts": {
+      "sha256": "52109a63727a2957c1c33d6d11d163dea10a550277266e5fe73f178b6e0981f6",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/gitlabMergeRequestWrites.test.ts": {
+      "sha256": "330e1565899934a75744148b95dafbe35076fc45f94675aaa74429bff9a63663",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1736,7 +2085,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/issueBatch.test.ts": {
-      "sha256": "0d51a54863a94bebec078f6498ae413818f0095ec15bcb2864e4ba4b6962d2b8",
+      "sha256": "e0cfa6a830edf2e930f5bef22d8f2d8e23ea061db1b417d6f8d28c574b5fa346",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1783,8 +2132,20 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/integrations/src/__tests__/jiraDiscoveryStorage.test.ts": {
+      "sha256": "dd4f3c4454da3978080ad2a252e5977316d2a3db74d29fe14004298e518c2a76",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/integrations/src/__tests__/jiraEtag.test.ts": {
       "sha256": "a7b59ed2f0a5d0c64e99c37ac533e0744058f55c8a2e59e6e4a5e6809d0bd10f",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/jiraIssueWrites.test.ts": {
+      "sha256": "ec08d14ff5888055ec9d9a2a423c03e6ce7b5b32d902d29614f8a0066a3dc230",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1819,6 +2180,12 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/integrations/src/__tests__/jiraServerIssueWrites.test.ts": {
+      "sha256": "ff06135a6ce90b88a081d6b608c0e94daf8523b4434c8005baa68fd06c93cbfe",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/integrations/src/__tests__/jiraServerProjectSearches.test.ts": {
       "sha256": "6730c1ee2b6e345e31a42c4c56ea7152e37106a1872dc042ef461398c52cd3f5",
       "status": "excluded",
@@ -1832,7 +2199,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/linear.test.ts": {
-      "sha256": "b52615c6dfb4df41fa6a3ac41fae431c8bee631a43f04eb564934186b67203eb",
+      "sha256": "a035e55628d2c1352fbbe2b6f2e395563b4ff3926480ba8d07332b9829b5e429",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1850,25 +2217,25 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/linearProjects.test.ts": {
-      "sha256": "ca1cae5fc2b9d0599a0246d8a50cb1ac3618156e79f3b8000a8397b903734226",
+      "sha256": "aaa047b6ec3d553cf033ac6e2e4756f9c1ad16a5f26a75602d3ffb841df026f3",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/linearTeamSearches.test.ts": {
-      "sha256": "1962d0f9fa80ef687c23160b7b566ff8775db3be58d33e3d2f70453e5cfe0692",
+      "sha256": "1cbc4d19e416380807a26ea7d409388f824f4e2477188308c4dc20909ea19e5c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/lite.test.ts": {
-      "sha256": "135d820b7d527f608c98da64a1fa5fefcb3612987d6d4c01bb11ddfe79fe7e4d",
+      "sha256": "1a49535907ff672c00f69e3bc8aff997cdb8dc993990a527b804bbe4c0e8395b",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/manager.test.ts": {
-      "sha256": "b26f753072b83471e6d14f4683e119e892c6023267157433c63fafe3745b1afd",
+      "sha256": "e5bd370e732d0647fb6dc241ef9da8ca7d88dbc140f3eed940ce59e55cf5dc3a",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1880,7 +2247,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/mergeQueuePerRead.test.ts": {
-      "sha256": "cd29280496724bf48f33e38e3a85e0ec9a6049411d32d4b5a570eb3cb31711c1",
+      "sha256": "a25f26857c75492d6b052c329ef0e2903d7014f2d5b5098c94d882cac11b736b",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1916,25 +2283,37 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/publicFacadeCache.test.ts": {
-      "sha256": "738b6808e973b3537546423459fc871a2fee48ab033aec79cac3b69021d73744",
+      "sha256": "c1c024801825c7c47327ab4346eed41788d99e5a06c046a7dd2dc601a88fb7b3",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/pullRequestActivity.test.ts": {
+      "sha256": "1d16dcf1113ce87ba8b11c75a6245062fe7ca6a9490473f66f5084a5636ea030",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/pullRequestBatch.test.ts": {
-      "sha256": "346a80e50e806c47ee7ea34a9c43f4b1765078264ef0a1e00da65690de108640",
+      "sha256": "4aee61603e208f77da6cbc440d3691ed4554292beb8d06238d7f63821583230c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/pullRequestBranches.test.ts": {
-      "sha256": "5db7d76122b9a0d5b5990a12318ae1002a3891afd5680779768bb583337a7e44",
+      "sha256": "5cff86a3f1d54293e849a423288dd18032a85e3fe02f374e6343941e88e4f827",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/pullRequestCheckLogs.test.ts": {
+      "sha256": "206da47b772b726bad999380e431542cedaad3e97c4ee4768614dc76495f0c6c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/pullRequestSearch.test.ts": {
-      "sha256": "fc1c4a39f23cb5ef77df6cad681a79eb04df8de137b2f68ae217d05436756171",
+      "sha256": "54948493ca90588261fbebbc4ed93157c21420f2b094ee29ed5c8cb23caaf74c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1945,8 +2324,20 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/integrations/src/__tests__/pullRequestSweepEtags.test.ts": {
+      "sha256": "68cc51ab956e8f78edcc5f61ea9bc971b1480bd531bbe98ec2828a8a66e6874a",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/integrations/src/__tests__/pullRequestSweeps.test.ts": {
       "sha256": "e6d8eec108cf90f85fbe4b36092f4f5f1f321e718cef347ed00a0431afee852c",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/__tests__/pullRequestsForCommits.test.ts": {
+      "sha256": "a40d78275a2a4d63a79582b00f93bd1ab7b8d00dd6c94d5526c281240f5a6005",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -1958,19 +2349,19 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/reconcileConnections.test.ts": {
-      "sha256": "4783aa09f17c968d1d78130c0d39f88fce0eb00ce6716ee137260aafbd011fce",
+      "sha256": "707d4d92eae15cf66c395f13617d18bade7368d6f339bc62cd8e5d2f0561e7b9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/rejectedTokenRefresh.test.ts": {
-      "sha256": "79e7e6d9fce20b14e07abc19ba92a0d25a9dc6f27d2d4c235738221f654f00fb",
+      "sha256": "afadd29a474c7bddc7f2c5a7bb71f76950f2c32811fb0626480ba61844b65ccd",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/resolveRepository.test.ts": {
-      "sha256": "f4f31593dadf8117747363eb348f5eb82e1a3a996118365a8ddd06252e0c64fb",
+      "sha256": "f388e82810e5f3523decc11896202db072eda05925be619dcc4628cfda87f7b0",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -2011,6 +2402,12 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/integrations/src/__tests__/storedSessionOvertake.test.ts": {
+      "sha256": "c93463db9970008f8909436878f290a3d227cea82f098d3260abd1707d3bea87",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/integrations/src/__tests__/summaryPullRequestFields.test.ts": {
       "sha256": "82026c3f94168153b4ecbac180f1b58b68ba2cddafb05ca6a4872bd62ea78ddc",
       "status": "excluded",
@@ -2030,13 +2427,13 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/tokenFetchFailureReads.test.ts": {
-      "sha256": "ce08a435a849f581111e6d76d9887a810380fd9a06fc7f64c9d6cd059449098a",
+      "sha256": "5c5ffaf1ec012b4469970e30293e6d5071407027935502952eb86115708a1898",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/trackerCutWithSkip.test.ts": {
-      "sha256": "8bf82044d72e875a48504020caaffd23d2e4797a254e32327a93a4988ed49f49",
+      "sha256": "09c5ed454e43ebeb53d5db1c9629c46fe0e7b535310f621508bdf8e282c4011c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -2054,7 +2451,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/__tests__/trackerProjectCache.test.ts": {
-      "sha256": "086a7f10f77edb7d84405ba22588d6d8ceb810a81b2e4f987d3e10253f0eba64",
+      "sha256": "94198e1d42422af92a41e2336bb85ccce3c4376cb054398aa657c517b1147e4d",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -2107,6 +2504,12 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "packages/plus/integrations/src/providers/__tests__/azurePullRequestWriteErrors.test.ts": {
+      "sha256": "139073d7bc0718e19906e02d43919991f7168433342ba8fb2c0f9f5e02600ca2",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "packages/plus/integrations/src/providers/__tests__/bitbucketMyPullRequests.test.ts": {
       "sha256": "7c52baf8dd00b4b244f67d18ffdbded889fcc2f999d4f34f85fff93566ac2baa",
       "status": "excluded",
@@ -2144,7 +2547,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/providers/__tests__/htmlResponseHandling.test.ts": {
-      "sha256": "642044c65f61268efd44c1e5ce60eb9befdc13591702e3fddbe9218100259915",
+      "sha256": "55fbc7a49309fd4d3baa7755ad9d688e3c397980f476b7c55550a916bc847abb",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -2270,7 +2673,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/providers/azure/__tests__/azure.test.ts": {
-      "sha256": "c240962e901af9ad118ba010b5e47244642735ed2626b345369c742fd850ed20",
+      "sha256": "6d686c7dc6c9d092724b9ce3d7ae17ad91840e2b915442a1bd3eead12464c99c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -2294,7 +2697,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/providers/azure/__tests__/routes.test.ts": {
-      "sha256": "ab376afe3cb4b0f2d179d3baa9f3270156c19fb355b515b74dfde457f4d543be",
+      "sha256": "82872c0dbbd26b87c27d5dedecb4d16cf37df2337f30d15859ef3eb452cc3f8e",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -2342,7 +2745,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "packages/plus/integrations/src/providers/bitbucket/__tests__/bitbucket.test.ts": {
-      "sha256": "f629e47e4a53d9451bd56fd30eb43667d8befd2b3c883705c3aec7b060821e70",
+      "sha256": "f71749236cd187f5b9bda7e9e4f4ea87f1d31d9a9b655669f152129d2daead9a",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -2361,6 +2764,12 @@
     },
     "packages/plus/integrations/src/providers/gitlab/__tests__/gitlab.models.test.ts": {
       "sha256": "5e349d8206163f69270afa2e1263b751811e569af4aa93372d99503c4d95708a",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "packages/plus/integrations/src/providers/gitlab/__tests__/gitlab.projectLookup.test.ts": {
+      "sha256": "41b486f743be52a06a96ce220cc10447caf3feabef0d357afb254af17c12f3ed",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -2420,7 +2829,7 @@
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "packages/utils/src/__tests__/date.test.ts": {
-      "sha256": "2772941641989126cf60e22db20176f18fc884cbc847c02ed3b6c161a93c60bb",
+      "sha256": "46ed07b0f4f2eb0ee00ec9aabf8a4ccbd4848e907d157fa1704f48a41dbe8138",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -2451,6 +2860,12 @@
     },
     "packages/utils/src/__tests__/hash.test.ts": {
       "sha256": "47e831b35bc38518ae6b1f94f0d26935104d078b4363bb8c5fd7c160599698da",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "packages/utils/src/__tests__/holdOffMap.test.ts": {
+      "sha256": "dfdd2ccbdfc650d19242d0f0fab874239e29a7be8de1c9b35f9a13578623790a",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -2522,13 +2937,13 @@
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "packages/utils/src/__tests__/promiseCache.test.ts": {
-      "sha256": "2e59882f973d25a173400a580a89143d27f58d92356709d0fa670163367dc4b6",
+      "sha256": "0a15087f4f2a57a7b62a667a72e3421eed12567fe09570b002f598410971285e",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "packages/utils/src/__tests__/string.test.ts": {
-      "sha256": "5cb22154f4afe00ecd242e018110d92baa87455324ffc1fd10cc54d6b9fd9949",
+      "sha256": "7efb89b931b3e4a38d289c3eaf5ec634ac3c5824b2bbbe81c93084304cbba6f4",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -2558,7 +2973,7 @@
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "packages/utils/src/env/node/__tests__/exec.test.ts": {
-      "sha256": "1bdcd74f69f84ab1d09a125421c011177d34b3051c949047bdc1bc30bf18200d",
+      "sha256": "66db0212a4b21a4b9bec902a74e7b904ae969280707241cabf1af7ce5a2e79df",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -2576,10 +2991,16 @@
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "packages/utils/src/keys/__tests__/keymapDispatcher.test.ts": {
-      "sha256": "4dc77a9ae6cde432c1ef0e46361de6f38b7b366b0de37b0e8b3490920651d551",
+      "sha256": "b2d01cf41a9a43d7ef5bd50ab49764744b759d8c1fdfca589b11d77b7836af6a",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "scripts/__tests__/commitGraph.browser.test.mjs": {
+      "sha256": "525acf0588719283d21c8f1a40304dfc218c8e349e942a2714c5f8712df61e61",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens repository build/lint script, not product behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "scripts/__tests__/e2eScanForSecrets.test.mjs": {
       "sha256": "449f7fcec627b4e0612df24adb9d0a8460378326af0cfb978e1881d0bee3d68d",
@@ -2605,6 +3026,18 @@
       "rust_tests": [],
       "exclusion": "GitLens repository build/lint script, not product behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "scripts/__tests__/overviewBar.browser.test.mjs": {
+      "sha256": "ef08712bc7e17d47ecb4fe662b82ba6d8bb3ad351066d0859e6b9ea8a440c3cb",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens repository build/lint script, not product behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "scripts/__tests__/release-bugs.test.mts": {
+      "sha256": "dbc8ddc662b9ab8693b58d814f75d78c8b25401c8ff15eebb31932ed26acf2d3",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens repository build/lint script, not product behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "scripts/__tests__/require-format-plural.test.mjs": {
       "sha256": "eb133cfff5cc439a96b0700feb1c2f44f255f043990baf61ea816071cdcfdd25",
       "status": "excluded",
@@ -2612,7 +3045,7 @@
       "exclusion": "GitLens repository build/lint script, not product behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/__tests__/cacheProvider.test.ts": {
-      "sha256": "d728368b7c7e95a5a50dc7d813077907a5a44135beee5a2a94a81b79174be485",
+      "sha256": "914c009e735b8503bcf90b1a106873209cfdf354362872184a729e36e37f13f8",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -2705,11 +3138,22 @@
         "adaptation": "2 项原始断言不变（分支名 14 组用例、提交信息 1 组）。`../utils/-webview/autolinks.utils.js` 重定向到同一个生产 `src/lib/autolinks.ts`，`../models/autolinks.js` 重定向到类型快照：上游的 webview 包装只是重导出 @gitlens/git 的 getAutolinks，并把 getBranchAutolinks 的排序固定为 Jira/Linear 云集成优先；本项目没有托管 issue 集成，使用基础版的可选 priorityProviderIds（夹具 provider id 为 '1'，两种排序结果相同）。`@gitlens/utils/iterable.js` 的 map 由快照 `upstream/gitlens/packages/utils/src/iterable.ts` 提供（gitlens-modules.ts）。"
       }
     },
+    "src/autolinks/__tests__/autolinksDiscovery.test.ts": {
+      "sha256": "ee19c68f0b0080b2f3a3760f7d895a8e2043b9ea5d629bc3b0a47f87f27367fb",
+      "status": "pending",
+      "rust_tests": []
+    },
     "src/autolinks/__tests__/autolinksProvider.test.ts": {
-      "sha256": "6dc62150d29b5c0ea3e82646bea2dc7c1d11e9e80ffa04cfc992b0ed8cc46ae6",
+      "sha256": "9a825abb7e24fdd3e92aa0ba55224fedfa7069b363fd4298bd743922151ad273",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension host code (imports ../../container.js and exercises AutolinksProvider's marked/l10n html+markdown rendering with issue enrichment); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "src/commands/__tests__/copyDeepLink.test.ts": {
+      "sha256": "75bc9f2f9f8635d4596abf0e83a28b72eae7e8a624eada230d957b7ccc713858",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/commands/__tests__/createPatch.test.ts": {
       "sha256": "fc78c3ced1e3c32218be894b98b03fe614285c8e572b74e8df8758b38935469e",
@@ -2736,7 +3180,13 @@
       "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/commands/__tests__/kepler.test.ts": {
-      "sha256": "e387214621eefa808d4cfe3afb5ea6e1ed9b81c64c446d0b0bc6ee97cec108fc",
+      "sha256": "95d3c9cda131964e0d3afddfdfe1031bc5083af10bb430b4e33c1000222c48df",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "src/commands/__tests__/openFileOnRemote.test.ts": {
+      "sha256": "a87ccd40ce1b1861545766f9aa2f0201692154ecda7e3bc175cad2598247fd81",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -2765,6 +3215,12 @@
       "rust_tests": [],
       "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "src/commands/git/branch/__tests__/prune.utils.test.ts": {
+      "sha256": "adca5ebd89f50560f163feaca64e37ab8ad857f8861e26a52081c280e2fdb560",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "src/env/node/agents/__tests__/claudeSessionFile.test.ts": {
       "sha256": "5da8db9b38d7c9e07ed312f4979bdb7c8400a1c056ac849b930ed1af1dec9685",
       "status": "excluded",
@@ -2772,7 +3228,7 @@
       "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/env/node/git/__tests__/cliGitProvider.discovery.test.ts": {
-      "sha256": "989d0c267636078e2720c2d62e74d3917c75aec5ee5021069f77d87fa403c64f",
+      "sha256": "46c23e83549a2c240292193cf8b106ba0ff365de86ed976add42af125810250e",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -2783,8 +3239,14 @@
       "rust_tests": [],
       "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "src/env/node/gk/cli/__tests__/utils.test.ts": {
+      "sha256": "d114f95d704f1df8fa5966687677d6610665754eec6cfbf5607ec4bb4e55ccbd",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "src/env/node/kepler/__tests__/keplerInstall.test.ts": {
-      "sha256": "18031e4c515642224b883c60725de3a0f67d58566a5eb1a25a484971497bb058",
+      "sha256": "274d5ea83d8e127e177dbd0df73730432d277c390b0bc9e8829af31c93d15fef",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitKraken Plus / AI / agent feature of the VS Code extension; outside GitCub scope — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -2831,11 +3293,21 @@
       "rust_tests": [],
       "exclusion": "GitLens 内部实现，GitCub 不共享该机制（2026-10-27 逐文件分诊）：测试 VS Code 命令层继续操作的进行中标志与事件（依赖 vscode window），属扩展宿主逻辑。"
     },
+    "src/git/actions/__tests__/staging.test.ts": {
+      "sha256": "97558158115b3720cb87cd538718075c766df5a071130cbb46a52b1f58df9790",
+      "status": "pending",
+      "rust_tests": []
+    },
     "src/git/utils/-webview/__tests__/branch.issue.utils.test.ts": {
       "sha256": "9a093d07f62fec489375e85c91b8cdf3f3e1f986af4b060559a2a9e5a6f82c08",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：分支与 Issue 关联的存储/迁移；Desktop 无分支-Issue 关联。"
+    },
+    "src/git/utils/-webview/__tests__/branch.landed.utils.test.ts": {
+      "sha256": "af16e8003d8f75b6977e9a83ce16fbaecd956e6e31d69b6c38d6307b487a2cc2",
+      "status": "pending",
+      "rust_tests": []
     },
     "src/git/utils/-webview/__tests__/branch.utils.test.ts": {
       "sha256": "a081601e79badbdb1fffc299e2ace0c4c8d4264197f8b2fcfb1a0c70564601ad",
@@ -2885,6 +3357,11 @@
       "rust_tests": [],
       "exclusion": "Desktop 无此功能且用户未授权，按 AGENTS.md 不新增（2026-10-27 逐文件分诊）：在 git 生成的 todo 文本上做 squash/drop/reword/移动 fixup（GitLens 图上的变基动作）；Desktop squash/reorder 从提交列表重写整份 todo（app/src/lib/git/{squash,reorder}.ts，GitCub interactive.rs），无 drop/reword，函数与语义不同。"
     },
+    "src/git/utils/__tests__/remoteRules.utils.test.ts": {
+      "sha256": "33fb4f4ab757128040150de405d99462a0871964b5f89ea0771132638ff70e39",
+      "status": "pending",
+      "rust_tests": []
+    },
     "src/onboarding/__tests__/onboardingService.test.ts": {
       "sha256": "adc213fcdeb68287c876bc270c0f31217df46613ca15261b220dab0d53539e1a",
       "status": "excluded",
@@ -2905,6 +3382,12 @@
     },
     "src/plus/ai/__tests__/aiProviderService.errors.test.ts": {
       "sha256": "6b44d6ef25050c03af3b614f3c6e406dd488faa9e1717970eab7ffb056e6ecbd",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "src/plus/ai/__tests__/aiProviderService.persistence.test.ts": {
+      "sha256": "d5330a3f1e2cdb6da6de1127d666f522816386af9f6e4c645f1562f07a83a6ba",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3029,14 +3512,26 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "src/plus/integrations/host/__tests__/storage.test.ts": {
+      "sha256": "d23a1be6886ea3b62b60e91f5f1292c5c6f9107623eb26fd8b0504ab72cb655b",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "src/plus/integrations/utils/__tests__/pullRequest.mergeQueue.utils.test.ts": {
-      "sha256": "1cc277d91271a73981a444994695d2d371c5bab25e7026b5f88d4ec0eb8c5ffb",
+      "sha256": "682a82d53b35aad415b9aee1826474ca88de02e10ddc90524e8c54b3fe06e511",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/plus/kepler/__tests__/keplerHost.test.ts": {
       "sha256": "5da8f2ac1ce7418a6983318f3e6eeff065a5235b1401697690ef83c49205f4d7",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "src/plus/kepler/__tests__/keplerInstallMonitor.test.ts": {
+      "sha256": "87dd52696f56842e5cb3faf549f5c0e48d3c8b07a951848cb75528a15c3e772e",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3054,19 +3549,19 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/plus/kepler/__tests__/keplerRelease.test.ts": {
-      "sha256": "ec57b53d513a6437e7b4ed2219e0d67665ea5072e6e0477a7ab6a0d599c38800",
+      "sha256": "51383a1ada37dc777680950194cdb62ee881fc78abc8297b42a12d6283b27b2c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/plus/kepler/__tests__/keplerService.test.ts": {
-      "sha256": "5ecef6318ae34b62affbe5823890cb6b169da4f8095381a6d6b8b8d98f2f8b98",
+      "sha256": "b51ae8dc10bde0705522e0bd4e05deec6236537e5c2cff4d790badf597475aa4",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/plus/kepler/__tests__/keplerTask.test.ts": {
-      "sha256": "4a425cf4215acf75be70b996ebcd58b7f810dca4f592290c221932a946e17fbb",
+      "sha256": "d44e622ec7a2a88e7d830b3438b2549f8450e2bb8b4ef706a4857503e5a87653",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3103,6 +3598,12 @@
     },
     "src/plus/launchpad/utils/-webview/__tests__/startReview.utils.test.ts": {
       "sha256": "68d26c6f6a8ece2a40bb807156d4f25c2763bc2eef93b7db7fac358d36ab6ec1",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "src/plus/repos/__tests__/repositoryIdentityService.test.ts": {
+      "sha256": "77019145262f00294e284766070f04a07bac32c255c484c38b64f905419d3991",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3185,6 +3686,12 @@
       "rust_tests": [],
       "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "src/views/nodes/__tests__/landedMenus.test.ts": {
+      "sha256": "96925e709e03a7a08195d7831149698acf38b590b49f2e6cb6e0b261dcaff235",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "src/views/nodes/__tests__/searchResultsNode.test.ts": {
       "sha256": "6987f73fd426b983666ca00c3b55a924860702a010d3fe503b861cb226e1c6b9",
       "status": "excluded",
@@ -3240,7 +3747,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/__tests__/hiddenRefs.utils.test.ts": {
-      "sha256": "20300600fb1eaccccda90418520bfd0c6aa6ce920dfdfc570bf272de537e8878",
+      "sha256": "8a11f5e2217dbda2a367b2d9818a7eba8003dd4debc9bb4e220e06597f09e0ae",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3251,14 +3758,20 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "src/webviews/apps/plus/graph/__tests__/jumpToastController.test.ts": {
+      "sha256": "74efacd51d3e03337c4caf002735c7f419d4c9c4b327825684b8949cacc8393b",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "src/webviews/apps/plus/graph/__tests__/overviewBarController.onFocus.test.ts": {
-      "sha256": "282792d65d42a7fd0cd5f53ca891e7852c890c58f57056ea1052907ea3b94915",
+      "sha256": "095841d8c9f3d27c5e946e08019c753a9cf91442759a76752f7df0187a779644",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/__tests__/scopePaging.utils.test.ts": {
-      "sha256": "ef2e53ee37618eebac86527dfa2665082cd312edc4ef6a1dd844e3d0c2f7e2f4",
+      "sha256": "d3acb3bba7bc6ee23c300e1f76dd9dc18ca5d82a27a29d0e90d76a787abac31c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3270,13 +3783,19 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/__tests__/stateProvider.test.ts": {
-      "sha256": "5f53e8ede2a7ec492976fb8125cc2b31946c7703532948633b38c43c1f0bcef2",
+      "sha256": "6bcae343f40a3db9856bb66c1f781c1f98de8ee7b1db2c8d291a9c3a49e4bec8",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/__tests__/walkthroughBanner.test.ts": {
       "sha256": "5034036dcb325c164bfb66c40a941e05c5a7ac4aaa7fd0364680e8f6f3d2c90a",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "src/webviews/apps/plus/graph/actions/__tests__/gitActions.utils.test.ts": {
+      "sha256": "7b2844de37f91235ac230b9508dd3eefc64b3caf3268fb6dabac2996dc5b06d9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3294,7 +3813,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/components/__tests__/detailsActions.test.ts": {
-      "sha256": "3fef6174ee231f1e30ded29cc8ce8b655175b671c1592629aad3c8a4bcbf5fac",
+      "sha256": "bae2adcda38696fc650c74318049e2e73d94dc1f2b8499c791a527b83a78ae11",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3318,19 +3837,19 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/components/__tests__/detailsWorkflowController.test.ts": {
-      "sha256": "2b96c1df32c08ddd5b7d70f3d0dda2b5c9ba28e8b8f45b3348a037326c982408",
+      "sha256": "a2bf7bb886d7c0c1406ccf53fb4ec94b8c373e4aa7c10bb16546757f79ab3b68",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/components/__tests__/gl-commits-scope-pane.utils.test.ts": {
-      "sha256": "64f1bf04f31fec6bf18e9102f4d0efb27023088a1c3289f5fbecdc5a554ca907",
+      "sha256": "1f0ecce22de5b7459985510c8b1ba112be88db6a19fb73f42ec7befc7e3d18b9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/components/__tests__/gl-details-review-mode-panel.test.ts": {
-      "sha256": "3535194809b5d57157199d6ee1172d8a6411e38332a14c4ab294654520377b0d",
+      "sha256": "7fa472be33696b7ef588ff3b465978f1368b347e4c15da7ae6932b1a695f5cb7",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3354,7 +3873,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/components/__tests__/reviewSession.test.ts": {
-      "sha256": "bf49bc9cc501d18e26e336e745eabf18a5170713402303642c41c093180654cc",
+      "sha256": "b33a01ea8fd8339bdf051b7f9931dc2f3e1f3c82797701326abb9d0d2c667c80",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3408,7 +3927,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/graph-wrapper/__tests__/refAdornmentProvider.test.ts": {
-      "sha256": "3055c2bfa739b6459affec747b7dda1727341cde1e9530bb5b68a89d737904ed",
+      "sha256": "a36a7b9ab917086a56b0866b19614a203d8ac33cac5b93fa25cd47c72f73f7fe",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3491,6 +4010,12 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "src/webviews/apps/plus/graph/utils/__tests__/headerCollapse.utils.test.ts": {
+      "sha256": "499d442f45e8f18737aa00ae269918fd11a37630b6f75ef92978859fb17588a7",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "src/webviews/apps/plus/graph/utils/__tests__/hostSelectionRequest.test.ts": {
       "sha256": "cd3acb0f60b564caa0078a29e83d7a24c5095b16b60ce0611e1a91d67670e339",
       "status": "excluded",
@@ -3498,13 +4023,13 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/utils/__tests__/minimap.utils.test.ts": {
-      "sha256": "edde2f26f315d791658f25aebbe45dcda59814be89b0817700ab6da3c3a0b95a",
+      "sha256": "25eaa11b1d2edaea04a45f3e6024017309cd1759459ec537aae4e712857ef4b9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/utils/__tests__/rebind.utils.test.ts": {
-      "sha256": "a03113f64dc9024de0494d95ad95c1cd16b336a959578167264da3c61502dfce",
+      "sha256": "e17e894f5ac137378a73ef4646a2d3bb3900d48c1a19c83b95381850cf1c42f1",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3516,7 +4041,13 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/utils/__tests__/refFind.utils.test.ts": {
-      "sha256": "1789a023e2c163a3eb739d00087c7e8778711d6370ef495d58c813bd75dc52f2",
+      "sha256": "195b7a0dc9be97d000f381dd0991d55544f82a513cc1f7519a2df2055d6ce54d",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "src/webviews/apps/plus/graph/utils/__tests__/remoteSetup.utils.test.ts": {
+      "sha256": "2b94fc828fc849f0825201086fb36fc756b7ab491c0f35d42113894d18aa04bb",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3535,6 +4066,12 @@
     },
     "src/webviews/apps/plus/graph/utils/__tests__/scopeToBranch.utils.test.ts": {
       "sha256": "cb3844029afa1b793dbfc46b91752c511e0411c98ebdd7b8ba2cc41e3eccc6d6",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "src/webviews/apps/plus/graph/utils/__tests__/searchRowFold.utils.test.ts": {
+      "sha256": "5f3acd1bee6a9f05240b640bf84953902dc722c0c5cc57fceebc1f36f468794d",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3624,13 +4161,19 @@
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/webviews/apps/settings/categories/__tests__/index.test.ts": {
-      "sha256": "3f08674da7862ecf7251b97980385fd4e550e313218461b7a4d5cae2fd1a86a2",
+      "sha256": "23e80211973d9abc3f8960bbd9949ab412cb45cfa262bb8b829da9d6fe28c50f",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "src/webviews/apps/settings/components/__tests__/settings-hidden-refs.test.ts": {
+      "sha256": "bf64a397b1fe10c1a4b25db2e765966687be54e47ce7d35bb2032564cb501b0c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/webviews/apps/settings/components/__tests__/settings-remotes.test.ts": {
-      "sha256": "ef737cc96cca19d804c65726bbaef6de912c4e229686d9b371340dab1d7aef34",
+      "sha256": "d845837d1f076594596996ff22d0d26131c79451786204b2d5073239c1698488",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -3683,6 +4226,12 @@
       "rust_tests": [],
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "src/webviews/apps/shared/components/__tests__/locationCapsule.utils.test.ts": {
+      "sha256": "8d6c83ba180640b511e032f400070945ea7080a1813f7a75760f927cb13a3a7f",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "src/webviews/apps/shared/components/__tests__/signal-utils.test.ts": {
       "sha256": "228e71f800f664f7f7955191f9b6509f9a160a1fb2225f7c322d1e7e7fb05ef2",
       "status": "excluded",
@@ -3731,6 +4280,12 @@
       "rust_tests": [],
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "src/webviews/apps/shared/contexts/__tests__/promos.test.ts": {
+      "sha256": "90f78725de4dfc957137ee705af753dbd8d6d14d35c0e3be7f1a68f341e0afd2",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "src/webviews/apps/shared/controllers/__tests__/collection-index.test.ts": {
       "sha256": "c6f254164360b05a394165f1b854c101ad5dd64d55249406af560c18b050c2e0",
       "status": "excluded",
@@ -3757,6 +4312,12 @@
     },
     "src/webviews/apps/shared/controllers/__tests__/virtual-collection.test.ts": {
       "sha256": "82f398553125ffdc0b62e06eafc9c16b39e30ce4b16b3ec6a10a190b25f172c0",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "src/webviews/apps/shared/controllers/__tests__/virtual-scroll.test.ts": {
+      "sha256": "2d917e54e6068579c07cefd64abe6e8d08ce41f4e181678268b50fc8f600035e",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -3815,14 +4376,26 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "src/webviews/plus/graph/__tests__/graphHiddenRefPatterns.test.ts": {
+      "sha256": "ca2acd5acbb0ad19d6130f986fd1496b9f9cd4bedee5f2273d8a68e76dbfb66a",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "src/webviews/plus/graph/__tests__/graphHiddenTargets.test.ts": {
+      "sha256": "f06ec5e052af9ae6b01cbeb876ed5d2ffa3ac3498d56140a307fea30646bb3f1",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "src/webviews/plus/graph/__tests__/graphInspectServices.test.ts": {
-      "sha256": "bdefd09f7e6b72549d35778021d9c28694a4589b8c5ac0556da4d3fcec611e46",
+      "sha256": "6fdc184fb1859ea045b37a5e0cd4c7a542332e380bbd602ee797f1fb1c45ee6e",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/plus/graph/__tests__/graphMergeTargetService.test.ts": {
-      "sha256": "37f97a1e41f94307e6f7a3f79a787597cc83bf5542a356f218f96c696cd05144",
+      "sha256": "662eb3d59ff5e164582a23ba783ffade95e49afa88bc993a1a3d565095923e26",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3834,7 +4407,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/plus/graph/__tests__/graphPagingRetry.test.ts": {
-      "sha256": "13073c650a6af57152ebfe99deb6ac1bf1f7198d82efcef270fe706e3ab1aad9",
+      "sha256": "15fd739901bf0850e91f3697c03e93075d501bb61ab01fa8bcaad1d831335220",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3864,7 +4437,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/plus/graph/__tests__/graphSearchService.flows.test.ts": {
-      "sha256": "b3bba0b9b9e6710aef93034a3617959a64e53b5a3604adae14acfef057d37774",
+      "sha256": "ce1f558ea03df127852857a5eafc32602a864d9bf7108b001be863357c2b98f9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -4043,20 +4616,56 @@
       "rust_tests": [],
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "tests/e2e/specs/aiGeneration.test.ts": {
+      "sha256": "5dd7b446385a442da7ea441b9d194c0da8afaccef471463ca034b39467e7d853",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "tests/e2e/specs/aiGenerationGraph.test.ts": {
+      "sha256": "d835a1d3695ea493d9ac19c08d9dcd3b3b48aaf7ca08c5eb78da45a61fc8a0e9",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "tests/e2e/specs/blame.test.ts": {
       "sha256": "5b5123e5bdd7e37383516ce0f1c26ea30803833e427304fa34b19d881af2cc71",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "tests/e2e/specs/branchesView.test.ts": {
+      "sha256": "bbd0ac81eca0e6612c08333abbdb47e7199a6ac107550e297ba9f9317713f6e2",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "tests/e2e/specs/cloudPatches.test.ts": {
-      "sha256": "90653689ab0760f117c47b7c3a915710cf80b82578adee7392da7016eb6ec35e",
+      "sha256": "2540ba4a4f3868847914da621c697962619ca0b5944ffdfbe0daa46e788659d8",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Cloud Patches is a GitKraken hosted sharing service and VS Code webview workflow; GitCub has no equivalent authorized product surface, so this is excluded rather than treated as a Git behavior gap."
     },
+    "tests/e2e/specs/codeLens.test.ts": {
+      "sha256": "bfc498faf347bcac722cf78aca6338af594622b40624efb7de409fe2d57933ec",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "tests/e2e/specs/fileAnnotations.test.ts": {
+      "sha256": "f73a5942b7719fcf3971fce0c0f10d77edac42305e4e75e9d0cfbc6ddb6afe07",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "tests/e2e/specs/fileLineHistory.test.ts": {
+      "sha256": "a9dea1b9ab0e45ab0c4fcb49a83204380b8b164097a01bd8d8dcd751fd60fb98",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "tests/e2e/specs/graphConflictResolution.test.ts": {
-      "sha256": "7615d3ca17b481b8adf4eb2d184a5fc1389915d50fa275977f39da80d48351b5",
+      "sha256": "7d628039e009dee06b35e8b265c1d03db4870c189295d96efad78ba965157047",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -4068,13 +4677,19 @@
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "tests/e2e/specs/graphHeader.test.ts": {
-      "sha256": "9481f5a841f44fe24f060620b084cc0fae68dd981e2914c24e92c2badd1e9cf8",
+      "sha256": "f2e5ae7592827c6306f6b49cc07e12a42f86682abaa8b2e91856f42da43da087",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "tests/e2e/specs/graphHeaderGitActions.test.ts": {
-      "sha256": "ab1f349439fa86e09d09d4cd948e3aedf719557ba88829da07ab8d3ba0cb8f03",
+      "sha256": "69b9cc84d92f6763e20a589aa3438d3fef729b862b95c615e86bede4230abe10",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "tests/e2e/specs/graphHostContract.test.ts": {
+      "sha256": "90fdc13dba8aa8f582613c9576ec9e9c88f3a04b1f8835cab30a6b9849d56055",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -4086,13 +4701,13 @@
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "tests/e2e/specs/graphPin.test.ts": {
-      "sha256": "eaa21cb114e8ed950bf582f2d32dd685039dd1bd96cd3de7027ad546483c9dc0",
+      "sha256": "627c15b8904e28b91f36dd4603307bb9e2ec156732e0ab72bd0e7e8156ec5ce6",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "tests/e2e/specs/graphReview.test.ts": {
-      "sha256": "8bf639ad028744e19c5fd881dbe30a50eb8ae99da7875969b9b465e09d42c6e4",
+      "sha256": "90a71588a093557ce3f0b07b36cfb7132a9f429fa7e89121b7bc6687a27cd2e9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -4133,6 +4748,18 @@
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "tests/e2e/specs/hovers.test.ts": {
+      "sha256": "a5ab42fadcb2eba5598ec2c33fc2672ef68013cfe4cefacf41f630d8c5c6a6fe",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "tests/e2e/specs/integrationEnrichmentSignedIn.test.ts": {
+      "sha256": "2b2fa6dbfb01453c945e4ccd2c32c9e5b8baa65a678bae2a6eabd4f8a86b973e",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "tests/e2e/specs/kepler.test.ts": {
       "sha256": "cf135bb790812f6d745b549670ff4dfe9755ace3d254f87ffb7c26707139c235",
       "status": "excluded",
@@ -4169,8 +4796,14 @@
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "tests/e2e/specs/mcpGitlensLaunchpadSignedIn.test.ts": {
+      "sha256": "5c651ebe6e35981c181a9b051969b9c57b89a6f6ecca81143934a61d03f0590e",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "tests/e2e/specs/mcpGitlensTools.test.ts": {
-      "sha256": "fdcfe40027a2eb41a5043973cfd18f471451cfbb236c5c99a1f182b8a6a78968",
+      "sha256": "086bfe5f2a9396c21c8220ba06229871fc76a8f4690ed30a82374affb4aed477",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -4181,8 +4814,14 @@
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "tests/e2e/specs/mcpGitlensWritePathGitLabSignedIn.test.ts": {
+      "sha256": "1d71a8d9862da5294bb7b79b8b86cb3d70654e15cee84a7753f5c3fa3b72be6b",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "tests/e2e/specs/mcpGitlensWritePathSignedIn.test.ts": {
-      "sha256": "25aabb09e994a351b88ae8cfcd54e8093a4ad5a0fe304be310e53b234e2642b5",
+      "sha256": "c0cf061c72d317dbf03e201060604103c3fab741013d3799fb882ce95faa4290",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -4200,13 +4839,25 @@
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "tests/e2e/specs/quickWizard.test.ts": {
-      "sha256": "aa6ac6ab7fd22102acd682ff84e0503105b41bc3917ac05d7904276724c3f16e",
+      "sha256": "25ea53b9b3622c6b13925e784b4861cab465812dcff7ada7e93978d87b72f933",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "tests/e2e/specs/rebase.test.ts": {
       "sha256": "c813a63e6b715e360aca0699c6c4e3b600fb83a16813232c508dd630da440bf0",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "tests/e2e/specs/remoteActions.test.ts": {
+      "sha256": "2a01d5198d329e560dd5febfb680360810fbffa3bfaa1a91d5f76de16ea86289",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "tests/e2e/specs/remoteActionsProviders.test.ts": {
+      "sha256": "70bac14e453c44c624634f704fa176a252be4fd474bf2c2efb3257f18f7e9676",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -4235,6 +4886,12 @@
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
+    "tests/e2e/specs/stashesView.test.ts": {
+      "sha256": "7f0a912db13f20cfedcdbb7c4be917675adae2089a364d8ee4fa0639e523750a",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
     "tests/e2e/specs/subscriptionGates.test.ts": {
       "sha256": "9081c5e98b0a202e6ebd2b35f40613912d2a6056be2c1ba3a592580bc5ef85d1",
       "status": "excluded",
@@ -4242,7 +4899,7 @@
       "exclusion": "GitLens/GitKraken account subscription and trial gating in the VS Code extension; GitCub has no subscription gate or authorized account-management surface."
     },
     "tests/e2e/specs/treeView.test.ts": {
-      "sha256": "dd637f8a11c3610508c164f0a3c52f269cfeccdbb236fc4b19386c1f4c3a4ccb",
+      "sha256": "edaa7efbba0f9e7a0c0c7500f821ae1834fb55f1de40bbf03b4bb3f21c0abfce",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -4252,7 +4909,13 @@
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "tests/e2e/specs/worktreesView.test.ts": {
+      "sha256": "740f621e2b712c41b37be7ac8c8ea449918ec79070b0ce6f6e36c20a9aa4d44d",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     }
   },
-  "support_review": "4a58ac0b4 (v19.6.0): support drift since beb15f6eb is package.json / packages/core/package.json / pnpm-lock.yaml / pnpm-workspace.yaml, plus-only fixtures (packages/plus/**, license-excluded), tests/e2e fixtures and helpers (VS Code E2E, excluded), and the git-cli integration helpers.ts (reftable probe, refFormat and indexRefresh options on the test repo factories; snapshot resynced). Because helpers.ts is shared, all 34 runner suites were re-run on 2026-11-12 and pass. Four suites changed and were resynced: branch.utils.test.ts (+13 in suite 'getBranchReflogWork', a GitLens model helper, removed at load time; support snapshot branch.utils.ts resynced), integration/revision.test.ts (+3 in suite 'RevisionSubProvider.getTrackedFilesRaw', no GitCub API, removed), integration/refs.test.ts (+2 in suite 'RefsSubProvider.getRefs — a forced refresh that finds a ref moved drops the counts keyed by ref names', GitLens count cache, excluded), integration/worktrees.test.ts (+1 'a forced getWorktrees sees the main checkout detach from a branch the cached list still places there', GitLens cached list, excluded). Support snapshot packages/git/src/errors.ts resynced (trust error carries the refused path). Ported production sources search.utils.ts, autolink.utils.ts and the blame/index parsers are unchanged upstream. packages/git/src/remotes/gitlab.ts changed (f168f8dd1, nested groups): the full-reference regexes were re-ported into src/lib/autolink-rules.ts with a regression in tests/conformance/autolinks.test.ts. 40 new test files triaged: 18 under plus (license), 2 VS Code E2E, 1 webview, 19 others one by one (GitLens caches, index refresh, exec trust, getGitDir fast paths, extension host, build script, utils). Earlier: b87331422: support drift since efffd14e1 is package.json (new gitlens.review.* command contributions), packages/core/package.json (version 0.20.1 → 0.24.0), pnpm-lock.yaml and pnpm-workspace.yaml (@gitkraken/provider-apis 0.65.5 → 0.65.7); no helper, fixture, rootHooks or test-runner change, so the 31 runner suites whose own snapshot is unchanged keep their status. Three suites changed and were resynced (reviewed 2026-11-02): autolink.utils.test.ts (+7: escaped explicit prefixes match single-digit branch issues; getAutolinks maxResults budget) — src/lib/autolinks.ts re-ported from autolink.utils.ts at b87331422, 36/36 pass; integration/config.test.ts (+15 in suite 'ConfigSubProvider strict association persistence', GitKraken worktree/issue association storage, excluded), 6 still run; integration/revision.test.ts (+6 in suites 'RevisionSubProvider glob-like file names' and 'RevisionSubProvider.getBlobIds (working) with paths hash-object cannot read', no GitCub API, excluded), 7 still run. Support snapshot packages/git/src/errors.ts resynced (reportRequestFailure connectionId, integrations only). 27 new test files triaged: 22 under plus (license), repositoryRoot (Desktop getRepositoryType semantics adopted), revision.getBlobIds (no GitCub API), utils diff, ipcServer, two commands and two shared webview components (VS Code scope). Earlier: efffd14e1: support drift since 5c1708ecab59 is package.json / packages/core/package.json / packages/git-cli/package.json (integration runs with --parallel --jobs 4) / pnpm-lock.yaml / pnpm-workspace.yaml, scripts/esbuild.tests.mjs, integration rootHooks.ts (unhandled rejections now fail the run from root hooks) and git-cli exec/git.ts (default spawner moved to @gitlens/utils spawnProcess). GitCub's bun runner does not load rootHooks.ts or Git's spawner; helpers.ts, shadowCheck.ts and every other snapshot under tests/conformance/upstream/gitlens are byte-identical, so ported suites keep their status. branch.utils.ts/test.ts resynced: getBranchTrackingWithoutRemote returns undefined for remote-tracking refs (#4950) and its new test sits in the deleted 'upstream remote' suite; splitRemoteBranchName (the 8 run tests) is unchanged (reviewed 2026-10-30). Earlier: 5c1708ecab59: support drift since 020cfc1b7daf is confined to package.json (new check:colors script wired into check / lint:css) and scripts/build.mjs (runs scripts/check-color-tokens.mjs); packages/git-cli integration helpers.ts, rootHooks.ts, shadowCheck.ts and every snapshot under tests/conformance/upstream/gitlens are byte-identical to 020cfc1b7daf, so no ported or partial suite changes (reviewed 2026-10-29). Earlier: c1f6e5f3c: support drift since a9bc0f000 is confined to package.json / packages/core/package.json / pnpm-lock.yaml / pnpm-workspace.yaml, packages/git-cli integration helpers.ts, rootHooks.ts, shadowCheck.ts, packages/plus/integrations sweepHelpers.ts and azure fixtures.ts, and packages/utils log.benchmark.ts. None is imported by the three ported parser suites; upstream/gitlens/packages/git/src/models/fileStatus.ts and both LICENSE snapshots are byte-identical at HEAD, so blameParser/indexParser keep their ports unchanged (reviewed 2026-10-27)."
+  "support_review": "f4f93a9c2: resynced 2026-12-08. Ported to Rust and verified by the unchanged suites: statusParser (NUL-terminated -z records, v1 and v2 renames), search.utils (hiddenRefExcludes), blameParser (C-quoted filename/previous paths). Removed at load time as GitCub has no caller: parseGitBlameAsync (streamed blame) and toLiteralPathspecMatcher. Integration: operations.test.ts suite 'OperationsGitSubProvider.pull — announcing the refs it moved' (onChanged/onReset notifications) excluded; pausedOperations.test.ts three cases of the 'unforced reads with no change event' suite excluded (steps/incoming model, read cache), one runs; branches.test.ts excluded suite renamed upstream. helpers.ts snapshot resynced (validateReads); all runner suites re-run and pass. 78 new test files excluded under existing rules (50 plus, 15 E2E, 5 extension host, 4 webview, 3 scripts, 1 utils); 36 new files remain pending for one-by-one triage. Earlier: 4a58ac0b4 (v19.6.0): support drift since beb15f6eb is package.json / packages/core/package.json / pnpm-lock.yaml / pnpm-workspace.yaml, plus-only fixtures (packages/plus/**, license-excluded), tests/e2e fixtures and helpers (VS Code E2E, excluded), and the git-cli integration helpers.ts (reftable probe, refFormat and indexRefresh options on the test repo factories; snapshot resynced). Because helpers.ts is shared, all 34 runner suites were re-run on 2026-11-12 and pass. Four suites changed and were resynced: branch.utils.test.ts (+13 in suite 'getBranchReflogWork', a GitLens model helper, removed at load time; support snapshot branch.utils.ts resynced), integration/revision.test.ts (+3 in suite 'RevisionSubProvider.getTrackedFilesRaw', no GitCub API, removed), integration/refs.test.ts (+2 in suite 'RefsSubProvider.getRefs — a forced refresh that finds a ref moved drops the counts keyed by ref names', GitLens count cache, excluded), integration/worktrees.test.ts (+1 'a forced getWorktrees sees the main checkout detach from a branch the cached list still places there', GitLens cached list, excluded). Support snapshot packages/git/src/errors.ts resynced (trust error carries the refused path). Ported production sources search.utils.ts, autolink.utils.ts and the blame/index parsers are unchanged upstream. packages/git/src/remotes/gitlab.ts changed (f168f8dd1, nested groups): the full-reference regexes were re-ported into src/lib/autolink-rules.ts with a regression in tests/conformance/autolinks.test.ts. 40 new test files triaged: 18 under plus (license), 2 VS Code E2E, 1 webview, 19 others one by one (GitLens caches, index refresh, exec trust, getGitDir fast paths, extension host, build script, utils). Earlier: b87331422: support drift since efffd14e1 is package.json (new gitlens.review.* command contributions), packages/core/package.json (version 0.20.1 → 0.24.0), pnpm-lock.yaml and pnpm-workspace.yaml (@gitkraken/provider-apis 0.65.5 → 0.65.7); no helper, fixture, rootHooks or test-runner change, so the 31 runner suites whose own snapshot is unchanged keep their status. Three suites changed and were resynced (reviewed 2026-11-02): autolink.utils.test.ts (+7: escaped explicit prefixes match single-digit branch issues; getAutolinks maxResults budget) — src/lib/autolinks.ts re-ported from autolink.utils.ts at b87331422, 36/36 pass; integration/config.test.ts (+15 in suite 'ConfigSubProvider strict association persistence', GitKraken worktree/issue association storage, excluded), 6 still run; integration/revision.test.ts (+6 in suites 'RevisionSubProvider glob-like file names' and 'RevisionSubProvider.getBlobIds (working) with paths hash-object cannot read', no GitCub API, excluded), 7 still run. Support snapshot packages/git/src/errors.ts resynced (reportRequestFailure connectionId, integrations only). 27 new test files triaged: 22 under plus (license), repositoryRoot (Desktop getRepositoryType semantics adopted), revision.getBlobIds (no GitCub API), utils diff, ipcServer, two commands and two shared webview components (VS Code scope). Earlier: efffd14e1: support drift since 5c1708ecab59 is package.json / packages/core/package.json / packages/git-cli/package.json (integration runs with --parallel --jobs 4) / pnpm-lock.yaml / pnpm-workspace.yaml, scripts/esbuild.tests.mjs, integration rootHooks.ts (unhandled rejections now fail the run from root hooks) and git-cli exec/git.ts (default spawner moved to @gitlens/utils spawnProcess). GitCub's bun runner does not load rootHooks.ts or Git's spawner; helpers.ts, shadowCheck.ts and every other snapshot under tests/conformance/upstream/gitlens are byte-identical, so ported suites keep their status. branch.utils.ts/test.ts resynced: getBranchTrackingWithoutRemote returns undefined for remote-tracking refs (#4950) and its new test sits in the deleted 'upstream remote' suite; splitRemoteBranchName (the 8 run tests) is unchanged (reviewed 2026-10-30). Earlier: 5c1708ecab59: support drift since 020cfc1b7daf is confined to package.json (new check:colors script wired into check / lint:css) and scripts/build.mjs (runs scripts/check-color-tokens.mjs); packages/git-cli integration helpers.ts, rootHooks.ts, shadowCheck.ts and every snapshot under tests/conformance/upstream/gitlens are byte-identical to 020cfc1b7daf, so no ported or partial suite changes (reviewed 2026-10-29). Earlier: c1f6e5f3c: support drift since a9bc0f000 is confined to package.json / packages/core/package.json / pnpm-lock.yaml / pnpm-workspace.yaml, packages/git-cli integration helpers.ts, rootHooks.ts, shadowCheck.ts, packages/plus/integrations sweepHelpers.ts and azure fixtures.ts, and packages/utils log.benchmark.ts. None is imported by the three ported parser suites; upstream/gitlens/packages/git/src/models/fileStatus.ts and both LICENSE snapshots are byte-identical at HEAD, so blameParser/indexParser keep their ports unchanged (reviewed 2026-10-27)."
 }

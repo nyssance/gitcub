@@ -101,7 +101,14 @@ export const gitLensIntegrationAdaptations: Record<string, Adaptation> = {
   },
   // ── operations / graph suites ──
   "gitlens/integration/operations.test.ts": {
-    droppedImports: [sinon],
+    droppedImports: [
+      sinon,
+      "import type { ProcessSpawner } from '@gitlens/utils/env/node/exec.js';\n",
+      "import { spawnProcess } from '@gitlens/utils/env/node/exec.js';\n",
+      "import { normalizePath } from '@gitlens/utils/path.js';\n",
+      "import { fileUri } from '@gitlens/utils/uri.js';\n",
+      "import type { CliGitProvider } from '../../../cliGitProvider.js';\n"
+    ],
     excluded: {
       "returns { conflicted: true, conflicts } when merge has conflicts":
         "fastForward: false（--no-ff）：Desktop merge.ts 与 GitCub ops::merge 只有 squash 选项",
@@ -134,6 +141,7 @@ export const gitLensIntegrationAdaptations: Record<string, Adaptation> = {
       "OperationsGitSubProvider.fetch — preserveFetchHead": "Desktop/GitCub fetch 无 --no-write-fetch-head 选项",
       "OperationsGitSubProvider — announcing a write that failed": `onChanged/onReset 通知与读取缓存，${cache}`,
       "OperationsGitSubProvider.fetch — announcing the refs it moved": `onChanged/onReset 通知，${cache}`,
+      "OperationsGitSubProvider.pull — announcing the refs it moved": `onChanged/onReset 通知，${cache}`,
       "OperationsGitSubProvider — failed writes still announce": `onChanged 通知，${cache}`,
       "OperationsGitSubProvider — naming the branch a HEAD-moving write moved": `onChanged/onReset 通知，${cache}`,
       "OperationsGitSubProvider — beforeIndexLockRetry rejection":
@@ -205,6 +213,12 @@ Object.assign(gitLensIntegrationAdaptations, {
         "Desktop continueCherryPick 在无改动时直接 commit --allow-empty，没有 allowEmpty 选项与 emptyCommit 错误分类",
       "with allowEmpty records the empty commit and concludes the revert":
         "GitLens allowEmpty 选项与 PausedOperationContinueError emptyCommit 分类，GitCub 无对应",
+      "a rebase continued to its next stop reads the step it advanced to":
+        "GitLens GitPausedOperationStatus 的 steps 模型；GitCub 只识别进行中的操作类型",
+      "a rebase of another branch stopped at the same step reads the branch it rebases":
+        "GitLens GitPausedOperationStatus 的 incoming 模型；GitCub 只识别进行中的操作类型",
+      "staging a resolution during a stopped merge runs no new git command for it":
+        "断言 GitLens 读取缓存下的 git 进程次数；GitCub 每次读取都直接查仓库，没有这层缓存",
       "PausedOperationsGitSubProvider.getPausedOperationStatus":
         "GitLens GitPausedOperationStatus 模型（HEAD/incoming 提交信息、sequencer todo 解析）；GitCub 只识别进行中的操作类型",
       "is true during a stopped git am, where the status is undefined":
@@ -217,8 +231,8 @@ Object.assign(gitLensIntegrationAdaptations, {
       "BranchesSubProvider.getBranchMergedStatus caching": `getBranchMergedStatus 与 sinon 进程计数，${cache}`,
       "BranchesSubProvider.getBranchMergedStatus caching — remote target and its local branch": `getBranchMergedStatus 与 sinon 进程计数，${cache}`,
       "BranchesSubProvider — default branch caching": `getDefaultBranchName 与 sinon 进程计数，${cache}`,
-      "BranchesSubProvider.setRemoteHeadIfMissing — never prompts":
-        "Desktop updateRemoteHEAD（GitCub remote_ops::update_head）按原版把退出码 1/128 当作成功静默忽略，GitLens 要求失败即拒绝；对照用例的 getDefaultBranchName 无 GitCub 对应",
+      "BranchesSubProvider — remote default branch reads never prompt":
+        "Desktop updateRemoteHEAD（GitCub remote_ops::update_head）按原版把退出码 1/128 当作成功静默忽略，GitLens 要求失败即拒绝；联网的 getDefaultBranchName 无 GitCub 对应",
       "BranchesSubProvider — partial batch delete":
         "GitLens 批量删除分支、gk 分支元数据与变更钩子；Desktop/GitCub 一次删除一个分支（branch -D），无 gk 元数据",
       "BranchesSubProvider — config-writing writes announce config": `GitLens repository.onChanged 变更通知，${cache}`,

@@ -1,10 +1,18 @@
 // Desktop MIT port; platform imports adapted to Tauri.
 import type { Account } from "../../models/account"
-import type { Repository } from "../../models/repository"
 import type { IGitAccount } from "../../models/git-account"
 import { PopupType } from "../../models/popup"
-import type { SignInDispatcher as Dispatcher } from "../../ui/sign-in-contract"
+import type { Repository } from "../../models/repository"
+import type { SignInDispatcher } from "../../ui/sign-in-contract"
 import type { SignInResult } from "../stores/sign-in-store"
+
+/** The sign-in surface plus the repository account prompts the credential helper relies on. */
+type Dispatcher = SignInDispatcher & {
+  /** Resolve the signed-in account for a repository, asking the user when none is assigned. */
+  ensureRepositoryAccount(repository: Repository): Promise<Account | undefined>
+  /** Record that a repository without a recognized GitHub remote lives on the given endpoint. */
+  associateRepositoryWithEndpoint(repository: Repository, endpoint: string): Promise<Repository>
+}
 
 type PromptSSHSecretResponse = {
   readonly secret: string | undefined
@@ -19,9 +27,12 @@ class TrampolineUIHelper {
     this.dispatcher = dispatcher
   }
 
-  /** Repository account prompting is optional during credential refresh. */
-  public promptForRepositoryAccount(_repository: Repository): Promise<Account | undefined> {
-    return Promise.resolve(undefined)
+  public promptForRepositoryAccount(repository: Repository): Promise<Account | undefined> {
+    return this.dispatcher.ensureRepositoryAccount(repository)
+  }
+
+  public associateRepositoryWithEndpoint(repository: Repository, endpoint: string): Promise<Repository> {
+    return this.dispatcher.associateRepositoryWithEndpoint(repository, endpoint)
   }
 
   public promptAddingSSHHost(host: string, ip: string, keyType: string, fingerprint: string): Promise<boolean> {

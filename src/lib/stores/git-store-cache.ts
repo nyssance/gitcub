@@ -1,6 +1,6 @@
 import type { Disposable } from "event-kit"
 
-import type { Repository } from "../../models/repository";
+import type { Repository } from "../../models/repository"
 import { getRepositoryStateKey } from "../../models/repository"
 import type { IAppShell } from "../app-shell"
 import type { IStatsStore } from "../stats/stats-contract"
@@ -50,6 +50,11 @@ export class GitStoreCache {
     return this.gitStores.has(getRepositoryStateKey(repository))
   }
 
+  /** Latest known association for this working directory, without creating a store. */
+  public getRepository(repository: Repository): Repository {
+    return this.repositories.get(getRepositoryStateKey(repository)) ?? repository
+  }
+
   /**
    * Get the store for the repository, creating it if necessary.
    *
@@ -63,7 +68,7 @@ export class GitStoreCache {
       return existing.gitStore
     }
 
-    const gitStore = new GitStore(this.repositories.get(key) ?? repository, this.shell, this.statsStore)
+    const gitStore = new GitStore(this.getRepository(repository), this.shell, this.statsStore)
     const subscriptions = [
       gitStore.onDidUpdate(() => this.onGitStoreUpdated(gitStore.repositorySnapshot, gitStore)),
       gitStore.onDidError(error => this.onDidError(error))

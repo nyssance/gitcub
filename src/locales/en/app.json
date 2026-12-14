@@ -907,7 +907,11 @@
     "checkoutInNewWorktree": "Checkout in New Worktree…",
     "chooseBranchToMergeInto": "Choose a branch to merge into",
     "fullName": "Full Name: ",
-    "lastModified": "Last Modified: "
+    "lastModified": "Last Modified: ",
+    "name": "Name: ",
+    "path": "Path: ",
+    "branch": "Branch: ",
+    "commit": "Commit: "
   },
   "ci": {
     "summary": "Checks Summary",

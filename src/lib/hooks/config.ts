@@ -1,16 +1,12 @@
 // Desktop MIT port; platform imports adapted to Tauri.
 
 import { getBoolean, setBoolean } from "../../upstream/lib/local-storage"
-import { enableHooksByDefault, enableHooksEnvironment } from "../desktop-features"
+import { enableHooksByDefault } from "../desktop-features"
 
 export const defaultHooksEnvEnabledValue = enableHooksByDefault()
 
-/**
- * Whether the hooks environment is enabled, takes into account the
- * `enableHooksEnvironment` feature flag.
- */
-export const getHooksEnvEnabled = () =>
-  enableHooksEnvironment() && getBoolean("git-hooks-env-enabled", defaultHooksEnvEnabledValue)
+/** Whether the user has enabled the hooks environment. */
+export const getHooksEnvEnabled = () => getBoolean("git-hooks-env-enabled", defaultHooksEnvEnabledValue)
 
 export const setHooksEnvEnabled = (enabled: boolean): void => setBoolean("git-hooks-env-enabled", enabled)
 

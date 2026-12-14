@@ -138,21 +138,31 @@ pub struct GitLensStatus {
 /// GitLens `parseGitStatus` without its model layer. `Ok(None)` is its `undefined` for input without lines;
 /// `Err` stands in for the `TypeError` it throws on a `##` header without a branch, a `branch.ab` header
 /// without counts, or an `R`/`C` v1 line without ` -> `.
+///
+/// `-z` output (every record ends with NUL, so a name is exactly as it is on disk) is told by its NUL;
+/// without `-z` git C-quotes a name holding a `"`, `\`, tab or newline, which is read as written.
 pub fn parse_gitlens(data: &str, porcelain_version: u32) -> Result<Option<GitLensStatus>, String> {
-    let lines: Vec<&str> = data.split('\n').filter(|line| !line.is_empty()).collect();
+    let null_terminated = data.contains('\0');
+    let lines: Vec<&str> =
+        data.split(if null_terminated { '\0' } else { '\n' }).filter(|line| !line.is_empty()).collect();
     if lines.is_empty() {
         return Ok(None);
     }
-    Ok(Some(if porcelain_version < 2 { parse_gitlens_v1(&lines)? } else { parse_gitlens_v2(&lines)? }))
+    Ok(Some(if porcelain_version < 2 {
+        parse_gitlens_v1(&lines, null_terminated)?
+    } else {
+        parse_gitlens_v2(&lines, null_terminated)?
+    }))
 }
 
-fn parse_gitlens_v1(lines: &[&str]) -> Result<GitLensStatus, String> {
+fn parse_gitlens_v1(lines: &[&str], null_terminated: bool) -> Result<GitLensStatus, String> {
     let mut branch = None;
     let mut upstream = None;
     let mut missing = false;
     let mut state = GitLensUpstreamState { ahead: 0, behind: 0 };
     let mut files = Vec::new();
-    for line in lines {
+    let mut records = lines.iter();
+    while let Some(line) = records.next() {
         if line.starts_with("##") {
             let mut parts = line.split(' ');
             parts.next();
@@ -179,7 +189,11 @@ fn parse_gitlens_v1(lines: &[&str]) -> Result<GitLensStatus, String> {
         // `substring(0, 2)` / `substring(3)`: the code, the separating space, then the path.
         let raw: String = line.chars().take(2).collect();
         let file: String = line.chars().skip(3).collect();
-        if raw.starts_with('R') || raw.starts_with('C') {
+        if null_terminated && raw.contains(['R', 'C']) {
+            // `XY <to>` and then `<from>` as a record of its own, which git writes for a rename in the
+            // working tree (` R`) as well as in the index.
+            files.push(gitlens_file(&raw, &file, records.next().copied(), None));
+        } else if !null_terminated && (raw.starts_with('R') || raw.starts_with('C')) {
             let unquoted = file.replace('"', "");
             let (source, target) =
                 unquoted.split_once(" -> ").ok_or("Failed to parse status line: rename without ` -> `")?;
@@ -201,14 +215,15 @@ fn count_v1(pattern: &Regex, status: &str) -> u64 {
     pattern.captures(status).and_then(|captures| captures[1].parse().ok()).unwrap_or(0)
 }
 
-fn parse_gitlens_v2(lines: &[&str]) -> Result<GitLensStatus, String> {
+fn parse_gitlens_v2(lines: &[&str], null_terminated: bool) -> Result<GitLensStatus, String> {
     let mut branch = None;
     let mut sha = None;
     let mut upstream = None;
     let mut missing = true;
     let mut state = GitLensUpstreamState { ahead: 0, behind: 0 };
     let mut files = Vec::new();
-    for line in lines {
+    let mut records = lines.iter();
+    while let Some(line) = records.next() {
         if line.starts_with('#') {
             let parts: Vec<&str> = line.split(' ').collect();
             match parts.get(1).copied() {
@@ -241,9 +256,15 @@ fn parse_gitlens_v2(lines: &[&str]) -> Result<GitLensStatus, String> {
                 let Some(parts) = fields(line, 9) else { continue };
                 files.push(gitlens_file(&xy, parts[8], None, submodule(parts[6], parts[7])));
             }
-            // 2 <XY> <sub> <mH> <mI> <mW> <hH> <hI> <X><score> <path>\t<origPath>
+            // 2 <XY> <sub> <mH> <mI> <mW> <hH> <hI> <X><score> <path>\t<origPath> (`<path>\0<origPath>` with -z)
             b'2' => {
                 let Some(parts) = fields(line, 10) else { continue };
+                if null_terminated {
+                    // `<path>` and then `<origPath>` as a record of its own.
+                    let original = records.next().copied();
+                    files.push(gitlens_file(&xy, parts[9], original, submodule(parts[6], parts[7])));
+                    continue;
+                }
                 let (path, original) = match parts[9].split_once('\t') {
                     Some((path, original)) => (path, Some(original)),
                     None => (parts[9], None),

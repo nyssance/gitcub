@@ -62,8 +62,7 @@ export function getReleaseSummary(latestRelease: ReleaseMetadata): ReleaseSummar
   return {
     latestVersion: latestRelease.version,
     datePublished: formatDate(new Date(latestRelease.pub_date), {
-      time: false,
-      dateStyle: "long"
+      time: false
     }),
     pretext,
     enhancements,

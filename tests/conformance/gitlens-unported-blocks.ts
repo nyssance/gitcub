@@ -4,6 +4,17 @@
 type Unported = { imports?: string[]; text?: string[]; suites?: string[]; tests?: string[] }
 
 const unported: Record<string, Unported> = {
+  // blame_model 只有整段解析（parseGitBlame）；GitCub 的 blame 由 blame_engine 在进程内算出，没有流式读取 git 输出
+  // 的调用方，所以不移植 parseGitBlameAsync。引号路径的其余用例照跑。
+  "gitlens/blameParser.test.ts": {
+    text: [", parseGitBlameAsync"],
+    tests: ["unquotes the paths of a streamed blame"]
+  },
+  // toLiteralPathspecMatcher 给 GitLens 的工作区变更过滤用，GitCub 没有调用方。
+  "gitlens/fileStatus.utils.test.ts": {
+    text: [", toLiteralPathspecMatcher"],
+    suites: ["toLiteralPathspecMatcher Test Suite"]
+  },
   // search_query 只移植了搜索用到的无选项形态：search.utils.ts 只导入 isSha / shortenRevision（第 16 行），
   // 调用处不带选项（第 27、33、150 行）；shortenRevision 内部再用无选项的 isUncommitted(Staged)、isRevisionRange、
   // isShaWithOptionalRevisionSuffix 与固定 7 位缩写。其余选项与辅助函数搜索不用，GitCub 也没有别的调用方。

@@ -19,7 +19,6 @@ import { hasShownWelcomeFlow } from "../../upstream/lib/welcome"
 import { getVersion } from "../app-version"
 import { development, releaseChannel } from "../build-environment"
 import type { TokenRefreshEvent } from "../credential-sessions"
-import { enableNewStatsEndpoint } from "../desktop-features"
 import { getOS } from "../get-os"
 import { getRendererGUID } from "../get-renderer-guid"
 import { getHooksEnvEnabled } from "../hooks/config"
@@ -32,6 +31,8 @@ import { getPersistedThemeName } from "../ui/application-theme"
 import { getShowSideBySideDiff } from "../ui/diff-mode"
 import type { IUiActivityMonitor } from "../ui/ui-activity-monitor"
 import type { ValidNotificationPullRequestReviewState } from "../valid-notification-pull-request-review"
+// Desktop MIT port; platform imports adapted to Tauri.
+import { type CredentialOutcome, getMultiAccountStats, type IMultiAccountStats } from "./multi-account-stats"
 import {
   showChangesFilterDefault,
   showChangesFilterKey,
@@ -42,7 +43,6 @@ import {
   useCustomEditorKey,
   useCustomShellKey
 } from "./preference-keys"
-// Desktop MIT port; platform imports adapted to Tauri.
 import type { IDailyMeasures, ILaunchStats, StatsDatabase } from "./stats-database"
 import { getHasOptedOutOfStats } from "./stats-privacy"
 
@@ -272,7 +272,26 @@ const DefaultDailyMeasures: IDailyMeasures = {
   worktreeSwitchCount: 0,
   worktreeCreatedCount: 0,
   worktreeDeletedCount: 0,
-  worktreeMaxCount: 0
+  worktreeMaxCount: 0,
+  additionalAccountSignInCount: 0,
+  accountSignOutWithAssignmentsCount: 0,
+  accountSignOutClearedAssignmentsCount: 0,
+  accountSignOutCancelledCount: 0,
+  repositoryAccountChangedFromSettingsCount: 0,
+  repositoryAccountChangedFromContextMenuCount: 0,
+  cloneAccountAutoAssignedCount: 0,
+  cloneAccountChosenCount: 0,
+  cloneAccountUnassignedCount: 0,
+  cloneFromAccountPickerOnMultiAccountEndpointCount: 0,
+  addRepositoryAccountAutoAssignedCount: 0,
+  addRepositoryAccountChosenCount: 0,
+  addRepositoryAccountUnassignedCount: 0,
+  publishOnMultiAccountEndpointCount: 0,
+  gitCredentialFromAssignedAccountCount: 0,
+  gitCredentialAfterPromptCount: 0,
+  gitCredentialUnavailableInBackgroundCount: 0,
+  gitCredentialNotProvidedCount: 0,
+  gitCredentialRejectedCount: 0
 }
 
 // A subtype of IDailyMeasures filtered to contain only its numeric properties
@@ -450,7 +469,7 @@ interface ICalculatedStats {
   readonly gitHooksEnvEnabled: boolean
 }
 
-type DailyStats = ICalculatedStats & ILaunchStats & Omit<IDailyMeasures, "id"> & IOnboardingStats
+type DailyStats = ICalculatedStats & ILaunchStats & Omit<IDailyMeasures, "id"> & IOnboardingStats & IMultiAccountStats
 
 interface IOptInStatusPing {
   readonly eventType: "ping"
@@ -527,6 +546,7 @@ export function buildStatsPayload(body: StatsPayload): ITelemetryPayload {
     diffMode,
     dotComAccount,
     enterpriseAccount,
+    hasMultipleAccountsPerEndpoint,
     usesShortLivedToken,
     notificationsEnabled,
     notificationsPermission,
@@ -565,6 +585,7 @@ export function buildStatsPayload(body: StatsPayload): ITelemetryPayload {
     diffMode,
     dotComAccount,
     enterpriseAccount,
+    hasMultipleAccountsPerEndpoint,
     usesShortLivedToken,
     notificationsEnabled,
     notificationsPermission,
@@ -606,27 +627,15 @@ export function buildStatsPayload(body: StatsPayload): ITelemetryPayload {
   }
 }
 
-export const createStatsPost = (endpoints: { current: string; legacy: string }) => (body: StatsPayload) => {
-  if (enableNewStatsEndpoint()) {
-    return fetch(endpoints.current, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "user-agent": getUserAgent()
-      },
-      body: JSON.stringify(buildStatsPayload(body))
-    })
-  }
-
-  return fetch(endpoints.legacy, {
+export const createStatsPost = (endpoint: string) => (body: StatsPayload) =>
+  fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "user-agent": getUserAgent()
     },
-    body: JSON.stringify(body)
+    body: JSON.stringify(buildStatsPayload(body))
   })
-}
 
 /** The store for the app's stats. */
 export class StatsStore implements IStatsStore {
@@ -694,10 +703,13 @@ export class StatsStore implements IStatsStore {
         unknown: "tokenRefreshTransientFailureUnknownCount"
       }
       const subtype = measures[event.failureKind]
-      return this.updateDailyMeasures(current => ({
-        tokenRefreshTransientFailureCount: current.tokenRefreshTransientFailureCount + 1,
-        [subtype]: current[subtype] + 1
-      }) as unknown as Pick<IDailyMeasures, keyof IDailyMeasures>)
+      return this.updateDailyMeasures(
+        current =>
+          ({
+            tokenRefreshTransientFailureCount: current.tokenRefreshTransientFailureCount + 1,
+            [subtype]: current[subtype] + 1
+          }) as unknown as Pick<IDailyMeasures, keyof IDailyMeasures>
+      )
     }
     const measures: Readonly<Record<TokenRefreshEvent["kind"], keyof NumericMeasures>> = {
       attempt: "tokenRefreshAttemptCount",
@@ -850,6 +862,7 @@ export class StatsStore implements IStatsStore {
       ...launchStats,
       ...dailyMeasures,
       ...userType,
+      ...getMultiAccountStats(accounts, repositories),
       ...onboardingStats,
       guid: await getRendererGUID(),
       ...repositoryCounts,
@@ -1064,6 +1077,24 @@ export class StatsStore implements IStatsStore {
 
   public recordCloneRepository() {
     createLocalStorageTimestamp(FirstRepositoryClonedAtKey)
+  }
+
+  /** Record the outcome of a Git credential request for a GitHub account */
+  public recordCredentialOutcome(outcome: CredentialOutcome) {
+    switch (outcome) {
+      case "assigned-account":
+        return this.increment("gitCredentialFromAssignedAccountCount")
+      case "after-prompt":
+        return this.increment("gitCredentialAfterPromptCount")
+      case "unavailable-in-background":
+        return this.increment("gitCredentialUnavailableInBackgroundCount")
+      case "not-provided":
+        return this.increment("gitCredentialNotProvidedCount")
+      case "rejected":
+        return this.increment("gitCredentialRejectedCount")
+      default:
+        return assertNever(outcome, `Unknown credential outcome: ${outcome}`)
+    }
   }
 
   public recordCreateRepository() {

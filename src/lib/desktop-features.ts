@@ -45,17 +45,12 @@ function enableBetaFeatures(): boolean {
  */
 export const enableTestMenuItems = () => enableDevelopmentFeatures() || releaseChannel === "test"
 
-export const enableFormattingPreferences = () => true
-
 export function enableAccessibleListToolTips(): boolean {
   return enableBetaFeatures()
 }
 
 export const enableHooksEnvironment = () => true
 export const enableHooksByDefault = enableBetaFeatures
-export const enableNewStatsEndpoint = () => true
-
-export const enableWorktreeSupport = () => true
 
 import { __DARWIN__, __WIN32__ } from "./platform-flags"
 

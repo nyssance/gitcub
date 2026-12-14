@@ -1,7 +1,6 @@
 // Desktop MIT port: original body; imports adapted to GitCub. See tests/conformance/sources.json.
 import { getNumberFormatPreference, type INumberFormat } from "../models/formatting-preferences"
 import { round } from "../upstream/ui/lib/round"
-import { enableFormattingPreferences } from "./desktop-features"
 
 /**
  * Format a number using the given separator configuration.
@@ -14,10 +13,6 @@ import { enableFormattingPreferences } from "./desktop-features"
  *                separators, defaults to the user's preferred format.
  */
 export function formatNumber(value: number, fmt?: INumberFormat): string {
-  if (!fmt && !enableFormattingPreferences()) {
-    return value.toString()
-  }
-
   fmt ??= getNumberFormatPreference()
 
   if (!Number.isFinite(value)) {
@@ -76,10 +71,6 @@ interface ICompactFormatOptions {
 const defaultDecimalUnits = ["", "k", "m", "b", "t"]
 
 export function formatCompactNumber(value: number, fmt?: ICompactFormatOptions): string {
-  if (!fmt && !enableFormattingPreferences()) {
-    return `${value}`
-  }
-
   if (!Number.isFinite(value)) {
     return `${value}`
   }

@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/desktop/desktop",
-  "commit": "9dab986e40a2e1a23045648ad1c11a93a1808804",
+  "commit": "e4077b9954ead436f396fcbace2123f09d176830",
   "note": "File inventory, not a test coverage percentage. ported means the complete original file is connected to the executable runner; pending/partial/stale fail the completeness gate. Execution results and platform limits are recorded separately.",
   "files": {
     "app/test/e2e/app-launch.e2e.ts": {
@@ -15,8 +15,23 @@
     },
     "app/test/unit/account-friendly-endpoint-test.ts": {
       "sha256": "948f872d5ff62c00d7a3b208a2fdb8297d56cd8940cb7bdeeac6d56eb0232f92",
-      "status": "pending",
-      "rust_tests": []
+      "status": "ported",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/account-friendly-endpoint-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite unchanged against GitCub production modules; only import paths are mapped by the runner."
+      }
+    },
+    "app/test/unit/account-repositories-test.ts": {
+      "sha256": "2a083f6d0985e0c652f867383e0f471d998397ed09e6649c0da2217588baeacf",
+      "status": "ported",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/account-repositories-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite unchanged against GitCub production modules; only import paths are mapped by the runner."
+      }
     },
     "app/test/unit/account-token-lifecycle-test.ts": {
       "sha256": "aecce5afaf7b97c4886854cb21aba539cbd28bef2c7480fd2c3d64f320a8ea8f",
@@ -29,7 +44,7 @@
       }
     },
     "app/test/unit/accounts-store-test.ts": {
-      "sha256": "6697a4a53e29211c065a69bb4bc6600989a608483df49065822e95a26830f9fa",
+      "sha256": "44cf2fb29911dc31d6734789d988e642c93261583bfc14752b294bdfa035df66",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -50,8 +65,13 @@
     },
     "app/test/unit/alive-store-test.ts": {
       "sha256": "175132c7293e14d35c70ae41886a36716b44862c438e9aee3f0663b45b3f1bff",
-      "status": "pending",
-      "rust_tests": []
+      "status": "ported",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/alive-store-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite unchanged against GitCub production modules; only import paths are mapped by the runner."
+      }
     },
     "app/test/unit/api-error-handling-test.ts": {
       "sha256": "28a4afc02d21c1d950bc79e7740ce7160e184b178a7c0b74c285d63da2138903",
@@ -85,7 +105,13 @@
       }
     },
     "app/test/unit/assisted-commit-coordinator-test.ts": {
-      "sha256": "fd647fea52f33a621411e58f064e65a97d0950d0a7db605e9f155c295f909b87",
+      "sha256": "a2435d5a6da15e0902198290d43b91efba612272955f68c1545c66addb81e7a2",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
+    },
+    "app/test/unit/assisted-commit-metrics-test.ts": {
+      "sha256": "faf1e55704162d1fb033ff99e77555effbaa018e231b8b6cbd1be71cea051c60",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -164,8 +190,13 @@
     },
     "app/test/unit/clone-info-test.ts": {
       "sha256": "675637a213655bf1ed50d3c3c5e5813696f89ea785c874190e8a67999d65e37b",
-      "status": "pending",
-      "rust_tests": []
+      "status": "ported",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/clone-info-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite unchanged against GitCub production modules; only import paths are mapped by the runner."
+      }
     },
     "app/test/unit/clone-path-safety-test.ts": {
       "sha256": "618534a811a960b221ae7d6b1426d749cd2bfc20f7d3a74028c0d1bb725786b6",
@@ -179,8 +210,13 @@
     },
     "app/test/unit/cloning-repositories-accounts-test.ts": {
       "sha256": "3dec5615312604575886606cd781323529160eebb90652ef79f7695cdbbb8556",
-      "status": "pending",
-      "rust_tests": []
+      "status": "ported",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/cloning-repositories-accounts-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite unchanged against GitCub production modules; only import paths are mapped by the runner."
+      }
     },
     "app/test/unit/cloning-repositories-store-test.ts": {
       "sha256": "76d4579528c29e552350f13b9d6d42bdfdb64defdf01ef55927b99d598d2f2e9",
@@ -220,8 +256,13 @@
     },
     "app/test/unit/commit-status-store-test.ts": {
       "sha256": "debcbe183375d4e019b9495a7bfa57ddc92ff41cb211e2660d569a9cb619d5c4",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/commit-status-store-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Four cases that deliver their result through the legacy Commit Status API (fetchCombinedRefStatus with no check runs) are removed at load time: by the user's rule GitHub CI reads the Checks API only. The token, endpoint, rerun and Actions cases run unchanged."
+      }
     },
     "app/test/unit/copilot-app-test.ts": {
       "sha256": "07c102133d45acee1ff5dd30d32a502b2d2be1f788f484ddb17eb7b8528abefa",
@@ -235,13 +276,13 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "app/test/unit/copilot-assisted-commit-sdk-test.ts": {
-      "sha256": "5a303bd144e71279025003834860366bca1864a5fe910542ee91e4bcbd0f4325",
+      "sha256": "ba77c22739d8830fabd398a1ed3cbc6a792cc258f54f8a05b36c23117f4e62e7",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/copilot-assisted-commit-test.ts": {
-      "sha256": "fa74fa817f03b130edb676bc57b9e668b552a26984ca78b1e8db546e4961a9dc",
+      "sha256": "8982f8c1a56df9555114e96591566eb6149462e838faa7679c65ffdedd0c58b3",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -335,9 +376,10 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "app/test/unit/copilot-evaluation-test.ts": {
-      "sha256": "9a344614c742ab978d053ec8006f49b230edbd434c30d01be96501edd4b50101",
-      "status": "pending",
-      "rust_tests": []
+      "sha256": "8284808676d165d485564fd8e255a11943f882056506f9ade7ec9e397b5e027e",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/copilot-in-memory-session-fs-provider-test.ts": {
       "sha256": "4b78a0ec07d3475b3f6d6c05784ac7ae64b8bf3e7fde3b0c05b70a6fb98b32a4",
@@ -351,7 +393,7 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "app/test/unit/copilot-operation-test.ts": {
-      "sha256": "bdaf63586ac5632f682cf50bfb8766fb6e4be85e621721f9e9ec37ec4c66c69d",
+      "sha256": "1490e8d658c1d40e84eb5abf489d9d6216d4a165ac10cbde896b81b1842efb6c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -368,7 +410,7 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "app/test/unit/copilot-response-schema-test.ts": {
-      "sha256": "0036c94a21017e25e27a435922a7891b34511149264ce0a2e6b5d24b2d7a6ff7",
+      "sha256": "1fd72186b16dad6a9dde42df02a7454a4bc555ccf28e7d562e424ae91d7f155c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -505,6 +547,11 @@
         "adaptation": "Original test bytes and production TypeScript module copied unchanged; not Rust coverage. Original suite passed."
       }
     },
+    "app/test/unit/external-authorship-test.ts": {
+      "sha256": "264d82929bd23761f0f704a78954e42716f82435819cacc79c9550193f21ef2a",
+      "status": "pending",
+      "rust_tests": []
+    },
     "app/test/unit/fatal-error-test.ts": {
       "sha256": "bf8b0308c02c7773b1a0a6316a916ffce7febb4bce15a208a4bcc57e8b632ed2",
       "status": "ported",
@@ -626,7 +673,7 @@
       }
     },
     "app/test/unit/get-shell-env-test.ts": {
-      "sha256": "5f7f40b6f31048fc771a7f1749bf6a19780b4cef4d7a7c35808236f0b012ff78",
+      "sha256": "d6f6c6c416c25248b514793d9f8c909c8573a3388c7758c94563aa2299183791",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -702,20 +749,22 @@
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/git/assisted-commit-completion-test.ts": {
-      "sha256": "52c2ca669c7e621f8a396f702afc06d9103bb32a394570c06763ace375cceed9",
+      "sha256": "d1d1ee8974c3a4abe9497268eee44c852eb4a7e324d20be9299bc31fbd953029",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/git/assisted-commit-conversion-test.ts": {
       "sha256": "f888051023c34b812462372003d15f793a72400a647aed514a6db02f3568339c",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/git/assisted-commit-execution-test.ts": {
-      "sha256": "2ba2ad321a9541a286fcbd83a4a0581b6a747c2e6187fcaff700c93f710b6a57",
-      "status": "pending",
-      "rust_tests": []
+      "sha256": "213a2f4255f83a3e038492bbe28de542b3d7bb73e001f044fb7e273fd4044ac1",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/git/assisted-commit-hooks-test.ts": {
       "sha256": "6de398cc76eb9dddc80f443091ae778c53a836b2e2ec22e683d5624f262ef892",
@@ -724,20 +773,22 @@
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/git/assisted-commit-locks-test.ts": {
-      "sha256": "5432b7ae8f4f7a239321d7524c9669d3667a9f7486845d0679a50bf40edbd0b5",
-      "status": "pending",
-      "rust_tests": []
+      "sha256": "c835e48de03306ff956268a50ec09304465b92ce54a30c027c69085a3283a75c",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/git/assisted-commit-planning-test.ts": {
-      "sha256": "6ee17c30953e8fcf0e4c2ed6542184d97f5ebe327cf9af7383f37ab0d6be04da",
+      "sha256": "fa295d5931f98bf745a4bdf6de5a744b407ac612b03c819cc193a4a209727065",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/git/assisted-commit-recovery-test.ts": {
-      "sha256": "06f51ebfe280e6b3550ac313724a6ab1f2719e51e68c05729a0a48fc43348cf5",
-      "status": "pending",
-      "rust_tests": []
+      "sha256": "ba4668dbb975f53e0c60b3cc132bb966319e208b104f8c8cda5a9ea2b281fedb",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/git/assisted-commit-selected-fence-test.ts": {
       "sha256": "94c859514f351a4b475bd846e9c7c2ac939139e2a2e7d9532ba6cb1de9135432",
@@ -752,7 +803,7 @@
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/git/assisted-commit-test.ts": {
-      "sha256": "d7fab0bf3eec8fe381b1bbd0e5e6ecc1ed29dea5c6655381c2de29911cf3176d",
+      "sha256": "51fcd322e1160755b9f32aefaf6d1a56014ebfc01df2753fa25136ae45b4e1a4",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -768,7 +819,7 @@
       }
     },
     "app/test/unit/git/checkout-test.ts": {
-      "sha256": "6a29439086ffe1478a604cf76e8f8c651a9739addfd6ff42a76695c7e973b209",
+      "sha256": "3365d285c532e04a897009ac53970b33508ccb266973eb38f0d7f5987e8b27cb",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -789,11 +840,12 @@
     },
     "app/test/unit/git/clone-fallback-account-test.ts": {
       "sha256": "de3a4edc4b4979d1037c002b272676959f073208bf7e2fb6d9a60c1679b236b1",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Asserts that Desktop's lib/git/clone hands fallbackAccount to its dugite execution options. GitCub clones through the Rust clone_repo_output command, which reads the same field (CloneOptions.account, alias fallbackAccount); the account choice itself is covered by cloning-repositories-accounts-test. Not executed and not counted as compatible."
     },
     "app/test/unit/git/clone-test.ts": {
-      "sha256": "c8b66b57121d846982835d198fb30310627ff93066fd3f9d5d2f21b7729f4ba7",
+      "sha256": "31331575324fa8a1b1a4c5a73e7d9a377c537f02a00273d4e39ddc0e9fef2e69",
       "status": "partial",
       "rust_tests": [],
       "runner": {
@@ -940,7 +992,7 @@
       }
     },
     "app/test/unit/git/diff-test.ts": {
-      "sha256": "cbfdc9228c24209128e3462b6c6f6296fe2db2e7ea6fdfccecad1df27a8b95eb",
+      "sha256": "dfee41afb9d34f43bcb8b7824beb647db25db29348da0147b98a6e770f26083a",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -961,8 +1013,9 @@
     },
     "app/test/unit/git/execution-environment-test.ts": {
       "sha256": "beac7bf8a1b227f3153541d1db05dda8fa1bc70d0022c206ae3d3c8ac13374dd",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Desktop's Node-side Git environment provisioning (withLocalGitEnvironment over dugite, the trampoline and the hooks environment), used by assisted commit's local-only Git. GitCub runs Git from Rust and has no such layer. Not executed and not counted as compatible."
     },
     "app/test/unit/git/fetch-test.ts": {
       "sha256": "2d67b4b70ffbd28a43b15e9d1ac1bd3a58966d3661bea37317f4b291af7c7fe1",
@@ -1064,6 +1117,11 @@
         "command": "bun run test:upstream",
         "adaptation": "Original tests unchanged, production Rust and TS functions via API shape adapters. All original active assertions executed and passed; no test body changes."
       }
+    },
+    "app/test/unit/git/managed-commit-identity-test.ts": {
+      "sha256": "dac9a87362e8375d82f551164abae24061672563fb107d37d1d898796fca8f33",
+      "status": "pending",
+      "rust_tests": []
     },
     "app/test/unit/git/merge-test.ts": {
       "sha256": "ea6096ec4b03b324ad3f679612b9956e655fabdfd9965176d444e4d03bd2e654",
@@ -1287,7 +1345,7 @@
       }
     },
     "app/test/unit/git/repository-operation-test.ts": {
-      "sha256": "d57fdb59c37103d3b8e4d7b73b91eeabf4651472072b66f62917a722a08b8784",
+      "sha256": "ecf8c6c277ed40949fa3964345dc51b427fb6e6e690e8a7c69a01d16d2eea072",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Assisted-commit (Copilot) repository-operation leases; the feature was removed at the user's request on 2026-10-21. Not executed and not counted as compatible."
@@ -1404,8 +1462,13 @@
     },
     "app/test/unit/group-accounts-by-host-test.ts": {
       "sha256": "5bcc99ecaf7591f3e8576b7b9a69b3885fe846ac89e71c595acfa54fcbd63e01",
-      "status": "pending",
-      "rust_tests": []
+      "status": "ported",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/group-accounts-by-host-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite unchanged against GitCub production modules; only import paths are mapped by the runner."
+      }
     },
     "app/test/unit/group-branches-test.ts": {
       "sha256": "e3d543aa887c73e91602bc90dded8de4361ec68d58431011fa34d1f5c10cb340",
@@ -1468,7 +1531,7 @@
       }
     },
     "app/test/unit/list-selection-test.ts": {
-      "sha256": "399f57f21c0d1107a682e7af0d5ecd9dfaecacb1de3c17b6e3e1dcac585f5327",
+      "sha256": "3f3e98ae4044221b04e1edf35db04c9c53ed114fbbf5ed5a973be907221cf582",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1518,6 +1581,11 @@
         "adaptation": "Exact original pure spellchecker language-option builder and original language fixture. Native spellchecking remains owned by the WebView; these four tests verify menu language decisions, not OS dictionaries."
       }
     },
+    "app/test/unit/managed-commit-identity-test.ts": {
+      "sha256": "5d411b1397cf3dad16873f2e61d36098fc9edc5e8c5cb71e0ac692f3de9515a6",
+      "status": "pending",
+      "rust_tests": []
+    },
     "app/test/unit/mock-api-test.ts": {
       "sha256": "7c4341e4966be90b118582970f6a3ff4fa9938324faba674faf01bcfe959feff",
       "status": "ported",
@@ -1540,8 +1608,13 @@
     },
     "app/test/unit/multi-account-stats-test.ts": {
       "sha256": "460d004e695f85f27b8cdb648145696c8138048444252e685fa9a89565412980",
-      "status": "pending",
-      "rust_tests": []
+      "status": "ported",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/multi-account-stats-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite unchanged against GitCub production modules; only import paths are mapped by the runner."
+      }
     },
     "app/test/unit/multi-commit-operation-test.ts": {
       "sha256": "cf24baaa50ca22bd68ce2f145e8077ab54103a58e24f5f237d2db561e6b2f447",
@@ -1595,8 +1668,13 @@
     },
     "app/test/unit/notifications-account-test.ts": {
       "sha256": "f258d644b3342d7e0a9164f56ec562cfb175df09f55897dd9e00f659e8bb97b2",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/notifications-account-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "The NotificationsDebugStore harness wiring and the three cases that query it are removed at load time: it feeds Desktop's developer-only TestNotifications dialog, which GitCub does not have. The NotificationsStore account cases run unchanged."
+      }
     },
     "app/test/unit/notifications-store-test.ts": {
       "sha256": "7de0d92d8e60fcfb71ab11e4432e7675ac8a445674194464db857f21414c4bdc",
@@ -1609,7 +1687,7 @@
       }
     },
     "app/test/unit/oauth-authentication-test.ts": {
-      "sha256": "5f76731fd51d88b6ffc08d8e2a95d46b6fc5e54082d05545e0f01eb718a549c8",
+      "sha256": "61a9c040ce2de15f0efcc2cf0c86f8ab6ff580f8ace320ce6e01a6f0a9688921",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1649,7 +1727,7 @@
       }
     },
     "app/test/unit/open-file-test.ts": {
-      "sha256": "2196b9130fe992f096da34e40cab7d01ae09b9fac4049576951b034ba636719b",
+      "sha256": "df5ab368428cf5bcfc016a5f3bf2dbf41ff770e0f35b6b340753559cb81439c1",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1800,7 +1878,7 @@
       "exclusion": "2026-10-21 用户要求移除 Copilot；仅排除 Copilot handoff/session 用例，保留所有普通菜单、编辑器与 Git 凭据断言。"
     },
     "app/test/unit/release-notes-test.ts": {
-      "sha256": "e946580273cd793a6a2b65e08a52c6814589b82c244d31fd8f8389d05ac5a3cb",
+      "sha256": "3a225b0b2393072517b4073838452ccb5fd75180f3cd2d737a6547fa9b9eadb1",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1872,7 +1950,7 @@
       }
     },
     "app/test/unit/repositories-store-test.ts": {
-      "sha256": "270a3aba9454c318fe9746aa4f2014879f72cdb89c6152ebc831c5eace10ec67",
+      "sha256": "4484ce7c407f490178c3cd35e889dea9dd649fb06b71c5bf83688b617cb62dea",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1882,9 +1960,14 @@
       }
     },
     "app/test/unit/repository-account-test.ts": {
-      "sha256": "be530e43475f6020607ae920268aaae373d890809b549a50eb485ebadec95404",
-      "status": "pending",
-      "rust_tests": []
+      "sha256": "bd7f03637b728fac4867ff3fbc08f6eaee59455f0948ea0bbda8e9ae9099f94f",
+      "status": "partial",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/repository-account-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "The Copilot account resolution block is removed at load time (Copilot removed 2026-10-21). Account resolution and persistence cases run unchanged."
+      }
     },
     "app/test/unit/repository-matching-test.ts": {
       "sha256": "3f4117de2561907410285fbeca367dcea7d3e6d58908bbfddbe9d0a4f0d075b2",
@@ -2007,6 +2090,12 @@
         "adaptation": "Original suite unchanged against production code via API shape adapter; verified by the unchanged upstream suite."
       }
     },
+    "app/test/unit/source-map-support-test.ts": {
+      "sha256": "f8a023a99647a7f1d24d08157578ea87c80c8c2b501469a4b799fa7e0f44ad82",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Electron/webpack source-map stack rewriting for Desktop's crash reports; GitCub is a Tauri app with no such module. Not executed and not counted as compatible."
+    },
     "app/test/unit/squashed-commit-description-test.ts": {
       "sha256": "685cb2fb45b62ec3643502daea95accf7b375c9602b0251cd144f8b5ccd8016f",
       "status": "ported",
@@ -2038,7 +2127,7 @@
       }
     },
     "app/test/unit/stats-store-test.ts": {
-      "sha256": "2e98db10e709b00a7c4a61aeaf5a9317b216ac8df046da6462c34d889832c655",
+      "sha256": "7736837a5029fc57103d3b359842e19dcf3100ac7cc283fd690c2eb9cdcfc6f0",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -2069,12 +2158,17 @@
       }
     },
     "app/test/unit/stores/app-store-accounts-test.ts": {
-      "sha256": "5805912931fbaa13f3c361314d06b1d1089cf2fa043be2c3bdf4105704d68d33",
+      "sha256": "c2edd90ab999a9ecc17886bc6d8ba23bd342e584472b4fbe326ac93cee7ff07d",
       "status": "pending",
       "rust_tests": []
     },
     "app/test/unit/stores/app-store-add-accounts-test.ts": {
       "sha256": "71969086aadf4c82706c83f2b7be0c012ee0996ed4b911d2b4548d497c69ee77",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "app/test/unit/stores/app-store-history-test.ts": {
+      "sha256": "2747490a9edd0239c72e0c25992915558e4abed6532649fd71cc839c8345031f",
       "status": "pending",
       "rust_tests": []
     },
@@ -2099,19 +2193,19 @@
       }
     },
     "app/test/unit/stores/assisted-commit-cancellation-test.ts": {
-      "sha256": "81ed3e0081a3ccc72b8ffd68a15d4e0fd4cdc266c9a1b29bf785dcb8dfab14aa",
+      "sha256": "f3ee9018160da2b3dac42dca7a6988ebeea7e2df214e9c7c03b769e50095579b",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/assisted-commit-cleanup-test.tsx": {
-      "sha256": "21c00da5f61a166f09c0a881c94ac882cbe901954d3fdd0b2d4f89fadf56e84a",
+      "sha256": "7c05c502cea632b033a05f421e92701b304b7dbb4bae56aff74387276aacde81",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/assisted-commit-completion-test.ts": {
-      "sha256": "9736163dfc22e96af4700c7d3ffd130901fd33fb1b005d87b50e493e0d181c0d",
+      "sha256": "68cad0dbc794132f96aba9ca17bde22f9b60db5c5443af92518aa0d842deef2a",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -2129,37 +2223,37 @@
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/assisted-commit-reader-publication-test.ts": {
-      "sha256": "3b578ff809052d6f62ad40a560e6130cbaf1c7c9fec90d6735b30d01839a6718",
+      "sha256": "b2e1bdab2feea3db61f7be878bb3c0835639497c4e8c7e0010163c72e9f6edf0",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/assisted-commit-recovery-test.ts": {
-      "sha256": "a48d77578380d22a3f265e9e3b548a4118f998f4c3b6322bc725dfa22459278d",
+      "sha256": "59dff69ce6d853fc266b4ec42751c8d17b37d6a29e338b8e01fc2ca1c6cc666c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/assisted-commit-run-hooks-test.ts": {
-      "sha256": "b629b355befda1aa9b9ae9f36ccb97ba6b414e995a9c63632412fc5544ae8cdd",
+      "sha256": "5e4353ba591b45293e92280f91eb59672172435a61287a9ef936ee2684dd6987",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/assisted-commit-run-test.ts": {
-      "sha256": "e1631dc3844c47fbdb71cc6b45f471d835333748e1a0c35ed28c60eeffaffbbe",
+      "sha256": "c4bfada57f4a95a92a072d3023f6cebbf7aba372cbfea7f273ba41383344c7d9",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/assisted-commit-selection-test.ts": {
-      "sha256": "86c2970f6cbbe8048031eef8947537727f05f08b2dcbdd3812727dabccfc8f77",
+      "sha256": "c81724451afaf75d8eca55d8f0c2c229430b34e6c131f0543dba8d7e383dee8b",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/assisted-commit-upstream-integration-test.ts": {
-      "sha256": "46397b7768d20a1466e60c86ff3ffbb9a5d7f73af2915166ae1a93322966138a",
+      "sha256": "84b8fdd1931b646d3c4359fc062f1671659caa295bc2bf26b02efb5d8a08e28e",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -2177,7 +2271,7 @@
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/copilot-store-credentials-test.ts": {
-      "sha256": "41b70e6b459538756c4ea3f7127337641fc8f242487a09006034a715e615c3b2",
+      "sha256": "63038479d0222cd841f14f11e5fae9b7329efacb215d9efbba71b7807c3b8cfb",
       "status": "excluded",
       "rust_tests": [],
       "runner": {
@@ -2207,6 +2301,12 @@
         "command": "bun run test:upstream",
         "adaptation": "Original suite unchanged against production code via API shape adapter; original assertions verified; platform and module paths adapted."
       }
+    },
+    "app/test/unit/stores/manual-commit-metrics-test.ts": {
+      "sha256": "4040b925c2241409d91d473e056e3bbf6b4f97f5c2331c832ae7ea73b96df07f",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Cannot run against GitCub: both cases are built on the assisted-commit run harness and count the Manual/Copilot commit-mode workflow; Copilot and assisted commit were removed at the user's request on 2026-10-21. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/updates/update-changed-files-test.ts": {
       "sha256": "a95d44b04fea5a0769dd55f0e89dc4c9e46303e426141f36fd476dc93a6038fe",
@@ -2270,8 +2370,13 @@
     },
     "app/test/unit/trampoline-credential-helper-test.ts": {
       "sha256": "3d8de93758486a45a94c08faa7ec600c929ed460a6f8bf3ec8ec225113f14048",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/trampoline-credential-helper-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite against GitCub production modules; the one case built on the assisted-commit run harness is removed at load time (Copilot removed 2026-10-21), the other 23 run unchanged."
+      }
     },
     "app/test/unit/truncate-with-ellipsis-test.ts": {
       "sha256": "681656e977fbfb563214dea656e0f112f1a66d592d4b5849b2c78a023a3c0bf0",
@@ -2285,8 +2390,13 @@
     },
     "app/test/unit/tutorial-repository-accounts-test.ts": {
       "sha256": "2848f724cc9249bb67809e32aedc4405aabe3a458873f6aeaa66160f4f4bdc4e",
-      "status": "pending",
-      "rust_tests": []
+      "status": "ported",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/tutorial-repository-accounts-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite unchanged against GitCub production modules; only import paths are mapped by the runner."
+      }
     },
     "app/test/unit/ui/add-worktree-dialog-test.tsx": {
       "sha256": "52d2adc9c4e7feab3b98dcdc50be30303fc8d901478dcc91c0d63ffe3f67da8e",
@@ -2327,13 +2437,13 @@
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/ui/assisted-commit-sidebar-test.tsx": {
-      "sha256": "9035e34b5548c5fea872f38cd775a524541175db63cb5a2a48998635461a2cea",
+      "sha256": "03021a78c95a18af20996b2958c01f9bcefbc59c72ee1124d0bb75baaa94da77",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/ui/assisted-repository-creation-test.tsx": {
-      "sha256": "a9bc501c39429989bdeb840e984b9d49673beb7c05973e69fbb686b15f2cf2fa",
+      "sha256": "d69a0beba314379645ed113a1465aea908541dda225d12c7ec80f12c1cd70dad",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -2353,6 +2463,11 @@
         "command": "bun run test:upstream",
         "adaptation": "Original suite unchanged against production code via API shape adapter; original assertions verified; platform and module paths adapted."
       }
+    },
+    "app/test/unit/ui/binary-file-test.tsx": {
+      "sha256": "3613290a7dbc6590c8e8da9c9fec061a563a27444c6cc9f7e03ada98b42bee3a",
+      "status": "pending",
+      "rust_tests": []
     },
     "app/test/unit/ui/branch-empty-states-test.tsx": {
       "sha256": "6400e6559f6a44ca300dec75f3558c0cdc0c11b96e9b33badc4a7201559a2215",
@@ -2386,16 +2501,21 @@
     },
     "app/test/unit/ui/clone-repository-test.tsx": {
       "sha256": "46298756ef7b95660ec0308007adfe7b555e8e3d1dffc863c5e168c89a8c5b86",
-      "status": "stale",
+      "status": "partial",
       "rust_tests": [],
       "runner": {
         "snapshot": "tests/conformance/upstream/desktop/ui/clone-repository-test.ts",
         "command": "bun run test:upstream",
-        "adaptation": "Original 11 assertions unchanged against full production clone dialog and Rust read_directory. React 19 batching adaptation: derive URL after initial-path commit and check stale validation paths inside functional state update. Tauri native dialogs replace Electron IPC."
+        "adaptation": "Original suite against the production clone dialog (single GitHub tab, account picker grouped by host, resolveURLCloneInfo) and Rust read_directory. Removed at load time: the protected-destination case, which belongs to assisted commit (Copilot removed 2026-10-21). Portal adaptation: container queries read RTL's baseElement because Base UI portals the dialog. React 19 batching: the URL is derived after the initial-path commit."
       }
     },
+    "app/test/unit/ui/commit-message-avatar-test.tsx": {
+      "sha256": "9aab528721bb806a099c4c527828b7a6c1289cee9c75ae968a1051d850492693",
+      "status": "pending",
+      "rust_tests": []
+    },
     "app/test/unit/ui/commit-message-test.tsx": {
-      "sha256": "82d90fa0421c29b2bb449c716cffa490cb828ab2d5b42dda0d0dc8217dc77e2a",
+      "sha256": "ce850d6d871fa8ec044f156a50e3ed6be7b1bf54eb3f59b3041afe4da63f7b3f",
       "status": "excluded",
       "rust_tests": [],
       "runner": {
@@ -2432,6 +2552,11 @@
         "adaptation": "Original suite unchanged against production code via API shape adapter; original assertions verified; platform and module paths adapted."
       }
     },
+    "app/test/unit/ui/conflict-file-opening-test.tsx": {
+      "sha256": "106c4ca3599e203cc335c8475cdbd7d053e387cb6166010ea14e6fb13ae9827a",
+      "status": "pending",
+      "rust_tests": []
+    },
     "app/test/unit/ui/control-primitives-test.tsx": {
       "sha256": "a95e59e30d597ecf0277af718e12b12f22ab3d207f85ccfd3aa67c6da389eeaa",
       "status": "ported",
@@ -2466,7 +2591,7 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "app/test/unit/ui/copilot-preferences-test.tsx": {
-      "sha256": "e041aaa31eb14f12250287bbdb45c22915baa995911f1e45225199697278bbf8",
+      "sha256": "62d2c0ba57832a28ec55e2e93955e7e31fd07a3fc359482ae6976ec23d063f36",
       "status": "excluded",
       "rust_tests": [],
       "runner": {
@@ -2485,6 +2610,11 @@
         "command": "bun run test:upstream",
         "adaptation": "Original suite unchanged against production code via API shape adapter; original assertions verified; platform and module paths adapted."
       }
+    },
+    "app/test/unit/ui/create-repository-account-test.tsx": {
+      "sha256": "c2913724731a2fad085908334a3b45f27cca72a5f5628634753da4b2e39e9b29",
+      "status": "pending",
+      "rust_tests": []
     },
     "app/test/unit/ui/delete-worktree-dialogs-test.tsx": {
       "sha256": "914b7a928928bee05e833f34b9f81da492757e075b6a0c5aaf245e9a5a80638c",
@@ -2537,7 +2667,7 @@
       }
     },
     "app/test/unit/ui/dropdown-select-button-test.tsx": {
-      "sha256": "fb8cb632f425ec090710be78f7c9a492540459d20b43d506b6a28a9469de7fad",
+      "sha256": "78af954abc4179c137dbb369b89cc76f503169c096e6e4bfa771c10c99a40924",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Project rule: base controls use standard shadcn/Base UI. GitCub has no DropdownSelectButton; its highlight bookkeeping is internal to that Desktop control. Not executed and not counted as compatible."
@@ -2583,13 +2713,13 @@
       }
     },
     "app/test/unit/ui/invalidated-token-test.tsx": {
-      "sha256": "5243d1c8b2ef88cd41a5eda5295a19810af82b5f7f35a4d92aefa77d2d8da147",
+      "sha256": "6e5dcb76e2c8be558c069deed9cbd2330515263b7a8d585339c83abf8a5d0bdf",
       "status": "stale",
       "rust_tests": [],
       "runner": {
         "snapshot": "tests/conformance/upstream/desktop/ui/invalidated-token-test.ts",
         "command": "bun run test:upstream",
-        "adaptation": "Original suite unchanged against production code via API shape adapter; executed by the upstream runner. Coverage is limited to the original assertions."
+        "adaptation": "Two of three cases pass against the production dialog (showAccountSignInDialog with the account's endpoint and login). The third drives the Accounts preferences redesign of Desktop 3.7.3 beta (Add account menu, Manage repositories); per the user's rule beta account features wait for Desktop's stable release, so the file stays stale."
       }
     },
     "app/test/unit/ui/issues-autocompletion-provider-test.tsx": {
@@ -2611,6 +2741,16 @@
         "command": "bun run test:upstream",
         "adaptation": "Original suite unchanged against production code via API shape adapter; original assertions verified; platform and module paths adapted."
       }
+    },
+    "app/test/unit/ui/manage-account-repositories-test.tsx": {
+      "sha256": "f660a48bcc8a5465dcb69b13bb6ce94bd7c8c8f087f77b249a60ac0de23a5114",
+      "status": "pending",
+      "rust_tests": []
+    },
+    "app/test/unit/ui/managed-commit-identity-test.tsx": {
+      "sha256": "3a797ddf2eab126790f8624fdcc6e5734e4bd99a07bcd15de59f93d7a5afae36",
+      "status": "pending",
+      "rust_tests": []
     },
     "app/test/unit/ui/multi-account-pickers-test.tsx": {
       "sha256": "3a84ec9f48cf3531689c57737d7452d97ebd8a360cdf45fb9fbb8801485342f9",
@@ -2659,12 +2799,12 @@
       "exclusion": "Project rule: base controls use standard shadcn/Base UI. GitCub's Popover keeps Desktop's call contract but is positioned by Base UI and never computes --available-height, so the asserted internal does not exist. Not executed and not counted as compatible."
     },
     "app/test/unit/ui/preferences-accounts-test.tsx": {
-      "sha256": "faea3e3b0e63ac2ac4c73d1f9edaa8cb030c44052676910005b4c27c1ca2d3c3",
+      "sha256": "7dda32a57dfbe43319949a978e6958aaac801970fe9d02b9eccb777fb359fffd",
       "status": "pending",
       "rust_tests": []
     },
     "app/test/unit/ui/publish-repository-test.tsx": {
-      "sha256": "f1d738c2fbb458d666c08b221f4e861ed9b0f2481b345b75965771ea17bedf1e",
+      "sha256": "4646b76980db94646d68d11b5a797601a0179071e66d60875d29c3a00897e4c0",
       "status": "pending",
       "rust_tests": []
     },
@@ -2719,7 +2859,7 @@
       }
     },
     "app/test/unit/ui/repository-settings-account-test.tsx": {
-      "sha256": "242e9404d269ab90a29594c12e3862e6e1b1efedf5aeb578f678bf1d6d017514",
+      "sha256": "f8121ff6adfcb5f9a3d2630733604f29a5dbad1cdaaa6e32a8e01fc9906699a4",
       "status": "pending",
       "rust_tests": []
     },
@@ -2832,7 +2972,7 @@
     },
     "app/test/unit/ui/test-token-expiration-dialog-test.tsx": {
       "sha256": "5968d4e57290082c0b289c0dd0742c48af294abe0f48dcd7b185798aa9a18d00",
-      "status": "stale",
+      "status": "ported",
       "rust_tests": [],
       "runner": {
         "snapshot": "tests/conformance/upstream/desktop/ui/test-token-expiration-dialog-test.ts",
@@ -2850,6 +2990,11 @@
         "adaptation": "Original suite unchanged against production code via API shape adapter; original assertions verified; platform and module paths adapted."
       }
     },
+    "app/test/unit/ui/tooltip-test.tsx": {
+      "sha256": "942852e905a63ac67fa70013a7a3b25effb18256e841122f2da9e1fad7bb7fcd",
+      "status": "pending",
+      "rust_tests": []
+    },
     "app/test/unit/ui/tutorial-welcome-surfaces-test.tsx": {
       "sha256": "ce587b316802ba55117374788334d164fee3b621fb0fca3c1c564119a94f318f",
       "status": "partial",
@@ -2860,6 +3005,11 @@
         "adaptation": "原始断言不变，仅排除「renders tutorial step instructions with step state, skip content, and toggle callbacks」：该用例要求 `<details>` 原生元素及其 `toggle` 事件，而本项目按规则用标准 shadcn Collapsible 实现 TutorialStepInstructions（design-adaptations.ts）。其余两项（欢迎定义与图片、完成聚焦与建议操作分发）保留。React 19 类型、静态资源 URL 与原生 IPC 导入已适配。"
       },
       "exclusion": "Base controls are standard shadcn/ui by the user's rule; the one case asserting a native <details> toggle event is excluded, the other assertions are retained."
+    },
+    "app/test/unit/ui/uncaught-exception-test.ts": {
+      "sha256": "14fc9f5250e9205ed18fc40edf231e11d97bb6aeee8f2659f9b2bc1bd0f410bb",
+      "status": "pending",
+      "rust_tests": []
     },
     "app/test/unit/ui/visual-helper-surfaces-test.tsx": {
       "sha256": "a95cd72444c5dcfd2a9679aa07c10614a57eb320db78a0b61e59bc5721ef921e",
@@ -2882,7 +3032,7 @@
       }
     },
     "app/test/unit/ui/worktree-list-item-test.tsx": {
-      "sha256": "b6060da89cfb4da146d963c6110d0cee5f627623839bf5dd6c795507c1bbbd3f",
+      "sha256": "c95a1b0f3d30c1b248938eda57690cf1008dce4f010df96b9e1601c1a0f7d1cb",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -2903,12 +3053,12 @@
     },
     "app/test/unit/usage-data-test.ts": {
       "sha256": "6c96b3575d71919d91ab89cb07c0cc237210fe9bc4197abce043110a481cfc7d",
-      "status": "stale",
+      "status": "partial",
       "rust_tests": [],
       "runner": {
         "snapshot": "tests/conformance/upstream/desktop/usage-data-test.ts",
         "command": "bun run test:upstream",
-        "adaptation": "Original suite unchanged; complete production Desktop store and native transport boundaries. StatsStore requires explicit telemetry transport; original collector URLs supplied only by the test constructor. Usage AST helper source path adapted to standard Tauri layout, original example JSON unchanged. Copilot removal: Copilot measures and the copilotConflictResolutionModel dimension are stripped from the checked-in example before the byte comparison."
+        "adaptation": "Original suite unchanged; complete production Desktop store and native transport boundaries. StatsStore requires explicit telemetry transport; original collector URLs supplied only by the test constructor. Usage AST helper source path adapted to standard Tauri layout, original example JSON unchanged. Copilot removal: Copilot measures and the copilotConflictResolutionModel dimension are stripped from the checked-in example before the byte comparison.; the Copilot measures and dimension, including the Manual/Copilot commit-mode counters, are filtered from the example before comparison (Copilot removed 2026-10-21)."
       },
       "exclusion": "Copilot-only cases intentionally removed with the feature; all remaining assertions retained."
     },
@@ -3010,8 +3160,9 @@
     },
     "script/ci-background-unit-tests-test.ts": {
       "sha256": "4943dcf14c4982401de81f8a6fd7a7193ae494cb29c2f0d042e43573233fdf16",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "Desktop's own CI wrapper for its Node unit-test runner; GitCub runs its suites with Bun. Not executed and not counted as compatible."
     },
     "script/copilot-test.ts": {
       "sha256": "a722c468ffb24a7b0f1e2d2478334036c72393f3d6905bacc6d8c0c321c85256",
@@ -3041,7 +3192,7 @@
       "exclusion": "Desktop's own npm/webpack build tooling; GitCub builds with Bun and Tauri. Not executed and not counted as compatible."
     },
     "script/webpack-copilot-timers-test.ts": {
-      "sha256": "d81b5712447f7e4193ca4b3711b2d9788e77f0c0ab324cba54d9cb2398ca23f7",
+      "sha256": "3c6a080bfad613eeba8fe6140bffd2fcd110a95321289cef3bdc4303240fc180",
       "status": "excluded",
       "rust_tests": [],
       "runner": {
@@ -3063,6 +3214,8 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     }
   },
-  "gitcub_regressions": ["empty_repository_can_exclude_a_file"],
-  "support_sha256": "55fa31c275e618861b38488caa0114c2cb924e10dd2a98d65f6ccc395e0bb7f9"
+  "gitcub_regressions": [
+    "empty_repository_can_exclude_a_file"
+  ],
+  "support_sha256": "536c3a4a069299239dc6eadc5c64e48ced127d66e1a4a9570d360dce80729d8a"
 }

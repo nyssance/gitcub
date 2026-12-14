@@ -28,7 +28,9 @@ export function adaptUIDom(file: string, source: string, helper: string): string
     source = source.replaceAll("view.container", "view.baseElement")
   }
   if (file === "desktop/ui/clone-repository-test.ts") {
-    source = source.replace("return { ...view, directory", "return { ...view, container: view.baseElement, directory")
+    const anchor = "return { ...view, element, directory"
+    if (!source.includes(anchor)) throw new Error(`Upstream render helper changed: ${file}`)
+    source = source.replace(anchor, "return { ...view, container: view.baseElement, element, directory")
   }
   if (file === "desktop/ui/dialog-focus-test.ts") {
     // Compare exactly the same element identities without Node inspecting a

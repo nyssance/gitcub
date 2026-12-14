@@ -1618,6 +1618,34 @@ export class RevertError extends GitCommandError<RevertErrorDetails> {
 	}
 }
 
+export type StageErrorReason = 'indexLocked';
+interface StageErrorDetails {
+	reason: StageErrorReason;
+	action: 'stage' | 'unstage';
+	gitCommand?: GitCommandContext;
+}
+
+export class StageError extends GitCommandError<StageErrorDetails> {
+	static override is(ex: unknown): ex is StageError;
+	static override is<R extends StageErrorReason>(
+		ex: unknown,
+		reason: R,
+	): ex is StageError & { details: { reason: R } };
+	static override is(ex: unknown, reason?: StageErrorReason): boolean {
+		return ex instanceof StageError && (reason == null || ex.details.reason === reason);
+	}
+
+	protected override buildErrorMessage(details: StageErrorDetails, l10n: Translator): string {
+		return details.action === 'unstage'
+			? l10n.t(
+					'Unable to unstage changes because another Git process is using the repository. Wait for it to finish, then try again',
+				)
+			: l10n.t(
+					'Unable to stage changes because another Git process is using the repository. Wait for it to finish, then try again',
+				);
+	}
+}
+
 export type StashApplyErrorReason = 'uncommittedChanges' | 'other';
 interface StashApplyErrorDetails {
 	reason?: StashApplyErrorReason;
@@ -2289,6 +2317,14 @@ export function reportRequestFailure(
 /** The notice a failed request left to its batch read (see {@link reportRequestFailure}), if it left one. */
 export function getDeferredRequestFailure(ex: unknown): (() => void) | undefined {
 	return ex instanceof Error ? deferredRequestFailures.get(ex) : undefined;
+}
+
+export function takeDeferredRequestFailure(ex: unknown): (() => void) | undefined {
+	if (!(ex instanceof Error)) return undefined;
+
+	const notify = deferredRequestFailures.get(ex);
+	deferredRequestFailures.delete(ex);
+	return notify;
 }
 
 export type SigningErrorReason = 'noKey' | 'gpgNotFound' | 'sshNotFound' | 'passphraseFailed' | 'unknown';

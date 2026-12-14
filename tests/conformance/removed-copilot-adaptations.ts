@@ -10,7 +10,9 @@ export function withoutRemovedCopilot(file: string, source: string): string {
   }
   if (file === "desktop/oauth-authentication-test.ts") {
     // Token exchange + profile + emails + flags; the Copilot GraphQL call was removed.
-    return source.replaceAll("harness.fetchMock.mock.callCount(), 5", "harness.fetchMock.mock.callCount(), 4")
+    return source
+      .replaceAll("harness.fetchMock.mock.callCount(), 5", "harness.fetchMock.mock.callCount(), 4")
+      .replace(/ {2}it\('requests Copilot license information[\s\S]*?(?= {2}for \(const shortLived of)/, "")
   }
   if (file === "desktop/refresh-token-consumers-test.ts") {
     return source
@@ -68,6 +70,11 @@ export function withoutRemovedCopilot(file: string, source: string): string {
       .replace("import { clone, getLocalCloneSourcePath }", "import { clone }")
       .replaceAll(/^import \{\n(?: {2}[^\n]*\n)+\} from '[^']*(?:repository-operation|assisted-commit)'\n/gm, "")
       .replace(/ {2}describe\('local source path mapping',[\s\S]*?(?= {2}describe\('transport policy')/, "")
+      .replace(/^import \* as GitPerf[^\n]*\n/m, "")
+      .replace(
+        / {2}it\('skips assisted-commit source probes during local clones[\s\S]*?(?= {2}it\('allows an independent clone)/,
+        ""
+      )
       .replace(
         / {2}it\('allows an independent clone while the application execution directory is protected',[\s\S]*?(?= {2}it\('clones with a specific branch')/,
         ""
@@ -80,11 +87,33 @@ export function withoutRemovedCopilot(file: string, source: string): string {
       .replace(/^import \{ protectAssistedCommitResources \}[^\n]*\n/m, "")
       .replace(/\n {2}it\('blocks protected clone destinations[\s\S]*?\n {2}\}\)\n/, "\n")
   }
+  if (file === "desktop/repository-account-test.ts") {
+    // Copilot account selection (getAccountForCopilot / getAccountForCopilotAssistedCommits) was removed.
+    const start = source.indexOf("describe('Copilot account resolution'")
+    const end = source.indexOf("describe('Repository account persistence'")
+    if (start === -1 || end === -1 || end < start)
+      throw new Error("repository-account-test: Copilot account resolution block not found")
+    return (source.slice(0, start) + source.slice(end)).replace(
+      "  getAccountForCopilot,\n  getAccountForCopilotAssistedCommits,\n",
+      ""
+    )
+  }
+  if (file === "desktop/trampoline-credential-helper-test.ts") {
+    // The schema-switch case drives the whole app store through the assisted-commit run harness.
+    const start = source.indexOf(
+      "  it('persists only the chosen account after repairing a development-branch schema switch'"
+    )
+    const end = source.indexOf("  it('uses the repository login, not the first account or URL username'")
+    if (start === -1 || end === -1 || end < start)
+      throw new Error("trampoline-credential-helper-test: assisted-commit harness case not found")
+    return source.slice(0, start) + source.slice(end)
+  }
   if (file === "desktop/usage-data-test.ts") {
-    // The checked-in example still lists Desktop's Copilot measures and dimension; compare the rest byte for byte.
+    // The checked-in example still lists Desktop's Copilot measures and dimension, including the Manual/Copilot
+    // commit-mode counters; compare the rest byte for byte.
     return source.replace(
       "const checkedInExample = await readFile(examplePath, 'utf8')",
-      String.raw`const checkedInExample = (await readFile(examplePath, 'utf8')).replace(/^ *"(?:copilot\w*|openInCopilotAppCount|initiateResolveConflictsWithCopilotCount|generateCommitMessage\w*)": [^\n]*\n/gm, '')`
+      String.raw`const checkedInExample = (await readFile(examplePath, 'utf8')).replace(/^ *"(?:copilot\w*|openInCopilotAppCount|initiateResolveConflictsWithCopilotCount|generateCommitMessage\w*|commitMode\w*|manualCommitWorkflowCount)": [^\n]*\n/gm, '')`
     )
   }
   return source

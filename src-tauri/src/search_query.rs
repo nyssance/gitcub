@@ -370,6 +370,14 @@ fn has_pathspec_characters(value: &str) -> bool {
 
 /// `parseSearchQueryGitCommand(search, currentUser)`
 pub fn parse_search_query_git_command(search: &SearchQuery, current_user: Option<&GitUser>) -> SearchQueryGitCommand {
+    parse_search_query_git_command_with(search, current_user, &[])
+}
+
+/// `parseSearchQueryGitCommand(search, currentUser, { hiddenRefExcludes })`: the excludes precede
+/// `--all` and leave with it when a `ref:` operator names the revisions.
+pub fn parse_search_query_git_command_with(
+    search: &SearchQuery, current_user: Option<&GitUser>, hidden_ref_excludes: &[String],
+) -> SearchQueryGitCommand {
     let ParsedSearchQuery { operations, .. } = parse_search_query(search, false);
 
     let mut search_args = OrderedSet::default();
@@ -384,6 +392,9 @@ pub fn parse_search_query_git_command(search: &SearchQuery, current_user: Option
         }
         shas = Some(search_args.0.clone());
     } else {
+        for exclude in hidden_ref_excludes {
+            search_args.add(exclude.as_str());
+        }
         search_args.add("--all");
 
         for (op, values) in &operations {
@@ -532,6 +543,9 @@ pub fn parse_search_query_git_command(search: &SearchQuery, current_user: Option
                         filters.refs = true;
                         // Replace --all with the specific ref or ref range
                         search_args.delete("--all");
+                        for exclude in hidden_ref_excludes {
+                            search_args.delete(exclude);
+                        }
                         search_args.add(value);
                     }
                 }

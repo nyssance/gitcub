@@ -649,7 +649,7 @@ impl WorktreeReason {
 /// 还原 Git 的 C 风格引号（`"a\nb"`、`\303\251` 八进制 UTF-8 字节）；没加引号的原样返回。
 /// 锁定/可清理原因带换行或非 ASCII 时 Git 会这样输出（core.quotePath 默认开）。
 /// 对齐 GitLens c1f6e5f3c3097bbc03a250050b1f7009411d9d56 `worktreeParser.ts` 的 `unquoteCString`。
-fn unquote_c_string(value: &str) -> String {
+pub(crate) fn unquote_c_string(value: &str) -> String {
     if !value.starts_with('"') {
         return value.into();
     }

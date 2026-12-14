@@ -2,22 +2,36 @@
 import { CloningRepository } from "../../models/cloning-repository"
 import { type RetryAction, RetryActionType } from "../../models/retry-actions"
 import { BaseStore } from "../../upstream/lib/stores/base-store"
-import type { CloneOptions } from "../../upstream/models/clone-options"
+import type { CloneOptions, CloneRepositoryOptions } from "../../upstream/models/clone-options"
 import type { ICloneProgress } from "../../upstream/models/progress"
 import { clone as cloneRepo } from "../clone"
 import { ErrorWithMetadata } from "../error-with-metadata"
+import type { CloneAssignment } from "../repository-matching"
 
 /** The store in charge of repository currently being cloned. */
 export class CloningRepositoriesStore extends BaseStore {
   private readonly _repositories = [] as CloningRepository[]
   private readonly stateByID = new Map<number, ICloneProgress>()
+  private readonly completedAssignments = new Map<string, CloneAssignment | null>()
+
+  /** Consume the account selected for a successfully completed clone. */
+  public takeCompletedAssignment(path: string) {
+    const assignment = this.completedAssignments.get(path)
+    this.completedAssignments.delete(path)
+    return assignment
+  }
 
   /**
    * Clone the repository at the URL to the path.
    *
    * Returns a {Promise} which resolves to whether the clone was successful.
    */
-  public async clone(url: string, path: string, options: CloneOptions): Promise<boolean> {
+  public async clone(
+    url: string,
+    path: string,
+    options: CloneRepositoryOptions,
+    chooseAccount?: () => Promise<CloneAssignment | null | undefined>
+  ): Promise<boolean> {
     const repository = new CloningRepository(path, url)
     this._repositories.push(repository)
 
@@ -28,10 +42,30 @@ export class CloningRepositoriesStore extends BaseStore {
 
     let success = true
     try {
-      await cloneRepo(url, path, options, progress => {
+      const assignment = await chooseAccount?.()
+      if (chooseAccount !== undefined && assignment === undefined) {
+        this.remove(repository)
+        return false
+      }
+      const fallbackAccount =
+        assignment != null
+          ? {
+              endpoint: assignment.account.endpoint,
+              login: assignment.account.login
+            }
+          : options.account
+      const cloneOptions: CloneOptions = {
+        branch: options.branch,
+        defaultBranch: options.defaultBranch,
+        fallbackAccount
+      }
+      await cloneRepo(url, path, cloneOptions, progress => {
         this.stateByID.set(repository.id, progress)
         this.emitUpdate()
       })
+      if (assignment !== undefined) {
+        this.completedAssignments.set(path, assignment)
+      }
     } catch (caught) {
       let e = caught as Error
       success = false

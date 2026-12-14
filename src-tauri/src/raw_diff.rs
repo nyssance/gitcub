@@ -170,7 +170,7 @@ pub fn is_bad_revision(error: &str) -> bool {
 }
 
 /// 多选连续提交时某个文件的合并 diff（Desktop `getCommitRangeDiff`，app/src/lib/git/diff.ts）：
-/// `git diff <oldest>^ <latest> [-w] --patch-with-raw --format= -z --no-color -- <file> [<oldPath>]`。
+/// `git diff <oldest>^ <latest> [-w] --no-ext-diff --patch-with-raw --format= -z --no-color -- <file> [<oldPath>]`。
 /// 最老的提交没有父提交时 `<oldest>^` 是 bad revision，改用空树重试。
 pub fn commit_range_file_diff(
     repo: &Path, oldest: &str, latest: &str, file: &str, old_path: Option<&str>, hide_whitespace: bool,
@@ -180,7 +180,7 @@ pub fn commit_range_file_diff(
         if hide_whitespace {
             g = g.arg("-w");
         }
-        g = g.args(["--patch-with-raw", "--format=", "-z", "--no-color", "--"]);
+        g = g.args(["--no-ext-diff", "--patch-with-raw", "--format=", "-z", "--no-color", "--"]);
         g.args(file_diff_pathspecs(file, old_path)).stdout()
     };
     match run(&format!("{oldest}^")) {

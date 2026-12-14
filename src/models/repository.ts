@@ -43,6 +43,7 @@ export class Repository {
   public readonly isTutorialRepository: boolean
   public readonly gitDir: string | undefined
   public readonly login: string | null
+  public readonly accountEndpoint: string | null
   public readonly mainWorktreePath: string | undefined
 
   public constructor(
@@ -75,9 +76,17 @@ export class Repository {
      * records the main worktree while it is still known.
      */
     mainWorktreePath: string | undefined = undefined,
-    login: string | null = null
+    /** The explicitly assigned account login, or null if no account is assigned. */
+    login: string | null = null,
+    /**
+     * The endpoint of the assigned account when the repository has no GitHub
+     * repository, otherwise null. A GitHub repository's endpoint identifies
+     * its account instead.
+     */
+    accountEndpoint: string | null = null
   ) {
     this.login = login
+    this.accountEndpoint = accountEndpoint
     this.path = path
     this.id = id
     this.gitHubRepository = gitHubRepository
@@ -98,7 +107,8 @@ export class Repository {
       this.alias,
       this.workflowPreferences.forkContributionTarget,
       this.isTutorialRepository,
-      this.login
+      this.login,
+      this.accountEndpoint
     )
   }
 
@@ -113,10 +123,17 @@ export class Repository {
   }
 }
 
-/** Get the account explicitly assigned to a repository, if any. */
+/**
+ * Get the identity of the account assigned to the repository, or null when
+ * the repository has no assigned account.
+ *
+ * A GitHub repository's account is on its endpoint. Other repositories record
+ * the endpoint of their account explicitly.
+ */
 export function getRepositoryAccountIdentity(repository: Repository): IAccountIdentity | null {
-  const { gitHubRepository, login } = repository
-  return gitHubRepository === null || login === null ? null : { endpoint: gitHubRepository.endpoint, login }
+  const { gitHubRepository, login, accountEndpoint } = repository
+  const endpoint = gitHubRepository?.endpoint ?? accountEndpoint
+  return endpoint === null || login === null ? null : { endpoint, login }
 }
 
 export function getRepositoryStateKey(repository: Repository): string {

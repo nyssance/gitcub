@@ -163,7 +163,7 @@ export function BranchList(props: IBranchListProps) {
       renderItem={(item, matches) => props.renderBranch(item, matches, commitAuthorDates.get(item.branch.tip.sha))}
       renderRowFocusTooltip={item => {
         const authorDate = commitAuthorDates.get(item.branch.tip.sha)
-        const absoluteDate = authorDate ? formatDate(authorDate, { dateStyle: "full", timeStyle: "short" }) : null
+        const absoluteDate = authorDate ? formatDate(authorDate) : null
         return (
           <div className="branches-list-item-tooltip list-item-tooltip">
             <div>

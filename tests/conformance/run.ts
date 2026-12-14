@@ -758,6 +758,8 @@ const suites = [
       "../../../src/models/worktree": join(root, "../../src/models/worktree.ts"),
       "../../../src/ui/worktrees/worktree-list-item": join(root, "../../src/ui/worktrees/worktree-list-item.tsx"),
       "../../../src/lib/fuzzy-find": join(root, "../../src/upstream/lib/fuzzy-find.ts"),
+      "../../../src/lib/feature-flag": join(root, "../../src/lib/desktop-features.ts"),
+      "../../helpers/ui/timers": join(root, "upstream/desktop/helpers/ui/timers.ts"),
       "../../helpers/ui/render": join(root, "upstream/desktop/helpers/ui/render.tsx")
     }
   },
@@ -1217,6 +1219,179 @@ const suites = [
     imports: { "../../src/lib/release-notes": join(root, "../../src/lib/release-notes.ts") }
   },
   {
+    file: "desktop/account-repositories-test.ts",
+    globals: false,
+    imports: {
+      "../../src/lib/account-repositories": join(root, "../../src/lib/account-repositories.ts"),
+      "../../src/models/account": join(root, "../../src/models/account.ts"),
+      "../../src/models/github-repository": join(root, "../../src/models/github-repository.ts"),
+      "../../src/models/owner": join(root, "../../src/models/owner.ts"),
+      "../../src/models/repository": join(root, "../../src/models/repository.ts")
+    }
+  },
+  {
+    file: "desktop/account-friendly-endpoint-test.ts",
+    globals: false,
+    imports: {
+      "../../src/lib/api": join(root, "../../src/lib/api.ts"),
+      "../../src/models/account": join(root, "../../src/models/account.ts")
+    }
+  },
+  {
+    file: "desktop/cloning-repositories-accounts-test.ts",
+    unbundled: true,
+    globals: false,
+    imports: {
+      "../../src/models/account": join(root, "../../src/models/account.ts"),
+      "../../src/models/clone-options": join(root, "../../src/upstream/models/clone-options.ts"),
+      "../../src/lib/repository-matching": join(root, "../../src/lib/repository-matching.ts"),
+      "../../src/lib/stores/cloning-repositories-store": join(
+        root,
+        "../../src/lib/stores/cloning-repositories-store.ts"
+      ),
+      "../helpers/mock-api": join(root, "upstream/desktop/helpers/mock-api.ts")
+    },
+    // Desktop's store clones through lib/git; GitCub's goes through the Tauri clone command wrapper.
+    mocks: { "../../src/lib/git": join(root, "../../src/lib/clone.ts") }
+  },
+  {
+    file: "desktop/alive-store-test.ts",
+    unbundled: true,
+    globals: false,
+    imports: {
+      "../../src/models/account": join(root, "../../src/models/account.ts"),
+      "../../src/lib/api": join(root, "../../src/lib/api.ts"),
+      "../../src/lib/stores/accounts-store": join(root, "../../src/lib/stores/accounts-store.ts"),
+      "../../src/lib/stores/alive-store": join(root, "../../src/lib/stores/alive-store.ts"),
+      "../helpers/mock-api": join(root, "upstream/desktop/helpers/mock-api.ts"),
+      "../helpers/stores": join(root, "upstream/desktop/helpers/stores/index.ts")
+    }
+  },
+  {
+    file: "desktop/commit-status-store-test.ts",
+    globals: false,
+    imports: {
+      "../../src/lib/api": join(root, "../../src/lib/api.ts"),
+      "../../src/lib/ci-checks/ci-checks": join(root, "../../src/lib/ci-checks/ci-checks.ts"),
+      "../../src/models/account": join(root, "../../src/models/account.ts"),
+      "../../src/models/github-repository": join(root, "../../src/models/github-repository.ts"),
+      "../../src/models/owner": join(root, "../../src/models/owner.ts"),
+      "../../src/models/repository": join(root, "../../src/models/repository.ts"),
+      "../../src/lib/stores/accounts-store": join(root, "../../src/lib/stores/accounts-store.ts"),
+      "../helpers/stores": join(root, "upstream/desktop/helpers/stores/index.ts"),
+      "../helpers/mock-api": join(root, "upstream/desktop/helpers/mock-api.ts"),
+      "../../src/lib/stores/commit-status-store": join(root, "../../src/lib/stores/commit-status-store.ts")
+    }
+  },
+  {
+    file: "desktop/clone-info-test.ts",
+    globals: false,
+    imports: {
+      "../../src/lib/clone-info": join(root, "../../src/lib/clone-info.ts"),
+      "../../src/lib/api": join(root, "../../src/lib/api.ts"),
+      "../../src/models/account": join(root, "../../src/models/account.ts")
+    }
+  },
+  {
+    file: "desktop/group-accounts-by-host-test.ts",
+    globals: false,
+    imports: {
+      "../../src/lib/group-accounts-by-host": join(root, "../../src/lib/group-accounts-by-host.ts"),
+      "../../src/models/account": join(root, "../../src/models/account.ts")
+    }
+  },
+  {
+    file: "desktop/multi-account-stats-test.ts",
+    globals: false,
+    imports: {
+      "../../src/models/account": join(root, "../../src/models/account.ts"),
+      "../../src/models/repository": join(root, "../../src/models/repository.ts"),
+      "../../src/models/github-repository": join(root, "../../src/models/github-repository.ts"),
+      "../../src/models/owner": join(root, "../../src/models/owner.ts"),
+      "../../src/lib/stats/multi-account-stats": join(root, "../../src/lib/stats/multi-account-stats.ts"),
+      "../../src/lib/get-account-for-repository": join(root, "../../src/lib/get-account-for-repository.ts")
+    }
+  },
+  {
+    file: "desktop/tutorial-repository-accounts-test.ts",
+    globals: false,
+    imports: {
+      "../../src/lib/stores/repositories-store": join(root, "../../src/lib/stores/repositories-store.ts"),
+      "../helpers/databases": join(root, "upstream/desktop/helpers/databases/test-repositories-database.ts"),
+      "../helpers/mock-api": join(root, "upstream/desktop/helpers/mock-api.ts")
+    }
+  },
+  {
+    file: "desktop/repository-account-test.ts",
+    globals: false,
+    imports: {
+      "../../src/models/account": join(root, "../../src/models/account.ts"),
+      "../../src/models/repository": join(root, "../../src/models/repository.ts"),
+      "../../src/models/github-repository": join(root, "../../src/models/github-repository.ts"),
+      "../../src/models/owner": join(root, "../../src/models/owner.ts"),
+      "../../src/lib/get-account-for-repository": join(root, "../../src/lib/get-account-for-repository.ts"),
+      "../../src/lib/stores/repositories-store": join(root, "../../src/lib/stores/repositories-store.ts"),
+      "../helpers/databases": join(root, "upstream/desktop/helpers/databases/test-repositories-database.ts"),
+      "../helpers/mock-api": join(root, "upstream/desktop/helpers/mock-api.ts")
+    }
+  },
+  {
+    file: "desktop/trampoline-credential-helper-test.ts",
+    unbundled: true,
+    globals: false,
+    imports: {
+      "../../src/models/account": join(root, "../../src/models/account.ts"),
+      "../../src/models/repository": join(root, "../../src/models/repository.ts"),
+      "../../src/models/github-repository": join(root, "../../src/models/github-repository.ts"),
+      "../../src/models/owner": join(root, "../../src/models/owner.ts"),
+      "../../src/lib/stores/accounts-store": join(root, "../../src/lib/stores/accounts-store.ts"),
+      "../../src/lib/stores/repositories-store": join(root, "../../src/lib/stores/repositories-store.ts"),
+      "../helpers/databases": join(root, "upstream/desktop/helpers/databases/test-repositories-database.ts"),
+      "../helpers/stores": join(root, "upstream/desktop/helpers/stores/index.ts"),
+      "../../src/lib/trampoline/trampoline-command": join(root, "../../src/lib/trampoline/trampoline-command.ts"),
+      "../../src/lib/databases": join(root, "../../src/lib/databases/index.ts"),
+      "../../src/lib/trampoline/trampoline-environment": join(
+        root,
+        "../../src/lib/trampoline/trampoline-environment.ts"
+      ),
+      "../../src/lib/trampoline/trampoline-credential-helper": join(
+        root,
+        "../../src/lib/trampoline/trampoline-credential-helper.ts"
+      )
+    },
+    mocks: {
+      "../../src/lib/trampoline/trampoline-ui-helper": join(root, "../../src/lib/trampoline/trampoline-ui-helper.ts")
+    }
+  },
+  {
+    file: "desktop/notifications-account-test.ts",
+    unbundled: true,
+    globals: false,
+    imports: {
+      "../../src/lib/api": join(root, "../../src/lib/api.ts"),
+      "../../src/lib/stores/accounts-store": join(root, "../../src/lib/stores/accounts-store.ts"),
+      "../../src/lib/stores/alive-store": join(root, "../../src/lib/stores/alive-store.ts"),
+      "../../src/lib/stores/repositories-store": join(root, "../../src/lib/stores/repositories-store.ts"),
+      "../../src/lib/stores/pull-request-coordinator": join(root, "../../src/lib/stores/pull-request-coordinator.ts"),
+      "../../src/models/account": join(root, "../../src/models/account.ts"),
+      "../../src/models/github-repository": join(root, "../../src/models/github-repository.ts"),
+      "../../src/models/owner": join(root, "../../src/models/owner.ts"),
+      "../../src/models/pull-request": join(root, "../../src/models/pull-request.ts"),
+      "../../src/models/repository": join(root, "../../src/models/repository.ts"),
+      "../../src/models/workflow-preferences": join(root, "../../src/upstream/models/workflow-preferences.ts"),
+      "../helpers/mock-api": join(root, "upstream/desktop/helpers/mock-api.ts"),
+      "../../src/lib/stats": join(root, "../../src/lib/stats/index.ts"),
+      "../../src/models/commit": join(root, "../../src/models/commit.ts"),
+      "../../src/models/commit-identity": join(root, "../../src/upstream/models/commit-identity.ts"),
+      "../../src/lib/stores/notifications-store": join(root, "../../src/lib/stores/notifications-store.ts")
+    },
+    // Desktop mocks its module index files; GitCub keeps each of these in a single module.
+    mocks: {
+      "../../src/lib/git/index.ts": join(root, "../../src/lib/desktop-git.ts"),
+      "../../src/lib/notifications/show-notification.ts": join(root, "../../src/lib/notifications/show-notification.ts")
+    }
+  },
+  {
     file: "desktop/parse-app-url-test.ts",
     globals: false,
     imports: { "../../src/lib/parse-app-url": join(root, "../../src/lib/parse-app-url.ts") }
@@ -1658,7 +1833,10 @@ const suites = [
   {
     file: "desktop/list-selection-test.ts",
     globals: false,
-    imports: { "../../src/ui/lib/list/selection": upstream("ui/lib/list/selection.ts") }
+    imports: {
+      "../../src/ui/lib/list/selection": upstream("ui/lib/list/selection.ts"),
+      "../helpers/ui/render": join(root, "upstream/desktop/helpers/ui/render.tsx")
+    }
   },
   {
     file: "desktop/section-list-selection-test.ts",
@@ -2059,7 +2237,13 @@ const suites = [
             ["../../../src/lib/git", adapter],
             ["dugite", fixtures]
           ]),
-      ...(name === "checkout" ? [["../../helpers/status", adapter]] : []),
+      ...(name === "checkout"
+        ? [
+            ["../../helpers/status", adapter],
+            ["../../helpers/git", adapter],
+            ["../../helpers/repository-scaffolding", fixtures]
+          ]
+        : []),
       ["../../helpers/repositories", fixtures]
     ])
   })),

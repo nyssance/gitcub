@@ -1,5 +1,6 @@
 import "@/lib/browser-runtime"
 import "@/lib/log"
+import "@/lib/platform-flags"
 import { isTauri } from "@tauri-apps/api/core"
 import { platform } from "@tauri-apps/plugin-os"
 import { StrictMode } from "react"

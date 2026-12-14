@@ -179,8 +179,16 @@ export function parseSearchQuery(search: GitLensSearchQuery, validate = false): 
   const result = call("search/parse", { search, validate })
   return { ...result, operations: toOperations(result.operations) }
 }
-export function parseSearchQueryGitCommand(search: GitLensSearchQuery, currentUser?: { name?: string }) {
-  const result = call("search/git-command", { search, currentUser: currentUser ?? null })
+export function parseSearchQueryGitCommand(
+  search: GitLensSearchQuery,
+  currentUser?: { name?: string },
+  options?: { hiddenRefExcludes?: readonly string[] }
+) {
+  const result = call("search/git-command", {
+    search,
+    currentUser: currentUser ?? null,
+    hiddenRefExcludes: options?.hiddenRefExcludes ?? []
+  })
   return {
     ...result,
     shas: result.shas == null ? undefined : new Set<string>(result.shas),

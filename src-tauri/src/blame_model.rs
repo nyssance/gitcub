@@ -120,14 +120,15 @@ pub fn parse(repo: &str, data: Option<&str>, user: Option<&User>, modified_time:
             "previous" => {
                 if let Some((sha, path)) = value.split_once(' ') {
                     e.file.previous_sha = Some(sha.into());
-                    e.file.original_path = Some(path.into());
+                    // Git C-quotes a name holding a `"`, `\`, tab or newline.
+                    e.file.original_path = Some(crate::ops::unquote_c_string(path));
                 }
             }
             "filename" => {
                 // A filename line without its header is malformed porcelain; GitLens throws here too.
                 let mut e = entry.take()?;
-                e.file.path = value.into();
-                if e.file.original_path.as_deref() == Some(value) {
+                e.file.path = crate::ops::unquote_c_string(value);
+                if e.file.original_path.as_deref() == Some(e.file.path.as_str()) {
                     e.file.original_path = None;
                 }
                 if !result.commits.contains_key(&e.sha) {

@@ -63,6 +63,12 @@ export interface IDatabaseRepository {
    * onto one of its linked worktrees.
    */
   readonly login?: string | null
+
+  /**
+   * The endpoint of the assigned account, recorded only while the repository
+   * has no GitHub repository. Undefined is treated as null.
+   */
+  readonly accountEndpoint?: string | null
   readonly mainWorktreePath?: string
 
   /** The last time the stash entries were checked for the repository */

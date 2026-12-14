@@ -1,7 +1,6 @@
 import type { MenuLabelsEvent } from "../../models/menu-labels"
 import { truncateWithEllipsis } from "../../upstream/lib/truncate-with-ellipsis"
 import { releaseChannel as __RELEASE_CHANNEL__ } from "../build-environment"
-import { enableWorktreeSupport } from "../desktop-features"
 import { __DARWIN__, __WIN32__ } from "../platform-flags"
 import { buildTestMenu } from "./build-test-menu"
 import { ensureItemIds } from "./ensure-item-ids"
@@ -190,8 +189,7 @@ export function buildDefaultMenuTemplate({
         label: __DARWIN__ ? "Show Worktrees List" : "Wor&ktrees list",
         id: "show-worktrees-list",
         accelerator: "CmdOrCtrl+Alt+W",
-        click: emit("show-worktrees"),
-        visible: enableWorktreeSupport()
+        click: emit("show-worktrees")
       },
       separator,
       {
@@ -346,10 +344,9 @@ export function buildDefaultMenuTemplate({
         id: "create-worktree",
         label: __DARWIN__ ? "New Worktree…" : "New work&tree…",
         click: emit("create-worktree"),
-        accelerator: "CmdOrCtrl+Shift+W",
-        visible: enableWorktreeSupport()
+        accelerator: "CmdOrCtrl+Shift+W"
       },
-      ...(enableWorktreeSupport() ? [separator] : []),
+      separator,
       {
         label: __DARWIN__ ? "Repository Settings…" : "Repository &settings…",
         id: "show-repository-settings",

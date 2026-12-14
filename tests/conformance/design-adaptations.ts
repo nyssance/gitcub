@@ -18,6 +18,17 @@ export function withoutNativeDetails(file: string, source: string): string {
     if (start === -1) throw new Error("app-launch-test: Auto-update block not found")
     return source.slice(0, start)
   }
+  if (file === "desktop/release-notes-test.ts") {
+    // User decision 2026-11-03: updates follow ALwith Desktop; GitCub has no release-notes dialog or
+    // thank-you banner, so nothing fetches Desktop's changelog. Parsing and summary cases stay.
+    const start = source.indexOf("  describe('getChangeLog'")
+    if (start === -1) throw new Error("release-notes-test: getChangeLog block not found")
+    const kept = source
+      .slice(0, start)
+      .replace("  getChangeLog,\n  generateReleaseSummary,\n", "")
+      .replace(/^import \{ getUserContributions \}[^\n]*\n/m, "")
+    return `${kept}})\n`
+  }
   if (file === "desktop/repositories-list-grouping-test.ts") {
     // User decision 2026-11-24: the repository list is never split into per-account groups. The rail
     // is tabbed by platform (GitHub / GitLab / other) and does not fold into groups, so the seven
@@ -27,6 +38,45 @@ export function withoutNativeDetails(file: string, source: string): string {
     if (start === -1 || end === -1 || end < start)
       throw new Error("repositories-list-grouping-test: account grouping block not found")
     return source.slice(0, start) + source.slice(end)
+  }
+  if (file === "desktop/notifications-account-test.ts") {
+    // NotificationsDebugStore feeds Desktop's developer-only TestNotifications dialog, which GitCub does
+    // not have. The harness builds one for every case, so it is dropped together with the three cases
+    // that query it; the NotificationsStore account cases run unchanged.
+    const debugImport = /\n {2}const \{ NotificationsDebugStore \} = await import\(\n[^\n]*\n {2}\)/
+    const debugStore = /\n {2}const debug = new NotificationsDebugStore\([\s\S]*?\n {2}\)/
+    const second = source.indexOf("  it('does not use an account with the same login on a different endpoint'")
+    const third = source.indexOf("  it('enriches comments and reviews with the selected local identity")
+    const isolation = source.indexOf("describe('NotificationsDebugStore account isolation'")
+    if (!debugImport.test(source) || !debugStore.test(source) || second === -1 || third < second || isolation === -1)
+      throw new Error("notifications-account-test: NotificationsDebugStore usage not found")
+    return (source.slice(0, second) + source.slice(third, isolation))
+      .replace(debugImport, "")
+      .replace(debugStore, "")
+      .replace("    store,\n    debug,\n", "    store,\n")
+      .replace(
+        "  mock.module('../../src/ui/dispatcher/index.ts', {\n    namedExports: { defaultErrorHandler: mock.fn() },\n  })\n",
+        ""
+      )
+  }
+  if (file === "desktop/commit-status-store-test.ts") {
+    // User decision: GitHub CI reads the Checks API only; the legacy Commit Status API is not wired in.
+    // These four cases deliver their result through `fetchCombinedRefStatus` with no check runs, so no
+    // status ever reaches the subscriber. The token, endpoint, rerun and Actions cases stay.
+    for (const title of [
+      "isolates subscriptions and cached statuses for accounts on the same endpoint",
+      "clears cached status when the assigned account is removed",
+      "keeps cached status when an account is updated without changing who is signed in",
+      "ignores an in-flight result after the old assignment subscription is disposed"
+    ]) {
+      const start = source.indexOf(`  it('${title}'`)
+      if (start === -1) throw new Error(`commit-status-store-test: case not found: ${title}`)
+      const rest = source.slice(start + 1)
+      const next = rest.search(/\n {2}(?:it\(|for \()|\n\}\)/)
+      if (next === -1) throw new Error(`commit-status-store-test: end of case not found: ${title}`)
+      source = source.slice(0, start) + source.slice(start + 1 + next + 1)
+    }
+    return source
   }
   return source
 }

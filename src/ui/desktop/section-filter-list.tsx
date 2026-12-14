@@ -11,6 +11,7 @@ import {
   rowIndexPathEquals
 } from "../../upstream/ui/lib/list/list-row-index-path"
 import { findNextSelectableRow, type SelectionDirection } from "../../upstream/ui/lib/list/section-list-selection"
+import { isDownKeyEvent, isUpKeyEvent } from "../../upstream/ui/lib/list/selection"
 import { AriaLiveContainer } from "../accessibility/aria-live-container"
 import * as octicons from "../octicons/octicons.generated"
 import { type ClickSource, SectionList } from "./list/section-list"
@@ -513,9 +514,9 @@ export class SectionFilterList<T extends IFilterListItem, GroupIdentifier = stri
 
     let shouldFocus = false
 
-    if (event.key === "ArrowUp" && firstSelectableRow && rowIndexPathEquals(indexPath, firstSelectableRow)) {
+    if (isUpKeyEvent(event) && firstSelectableRow && rowIndexPathEquals(indexPath, firstSelectableRow)) {
       shouldFocus = true
-    } else if (event.key === "ArrowDown" && lastSelectableRow && rowIndexPathEquals(indexPath, lastSelectableRow)) {
+    } else if (isDownKeyEvent(event) && lastSelectableRow && rowIndexPathEquals(indexPath, lastSelectableRow)) {
       shouldFocus = true
     }
 
@@ -547,31 +548,14 @@ export class SectionFilterList<T extends IFilterListItem, GroupIdentifier = stri
 
     const rowCount = this.state.rows.map(r => r.length)
 
-    if (key === "ArrowDown") {
+    if (isDownKeyEvent(event) || isUpKeyEvent(event)) {
       if (rowCount.length > 0) {
-        const selectedRow = findNextSelectableRow(
-          rowCount,
-          { direction: "down", row: InvalidRowIndexPath },
-          this.canSelectRow
-        )
-        if (selectedRow != null) {
-          this.setState({ selectedRow }, () => {
-            list.focus()
-          })
-        }
-      }
-
-      event.preventDefault()
-    } else if (key === "ArrowUp") {
-      if (rowCount.length > 0) {
+        const direction = isDownKeyEvent(event) ? "down" : "up"
         const selectedRow = findNextSelectableRow(
           rowCount,
           {
-            direction: "up",
-            row: {
-              section: 0,
-              row: 0
-            }
+            direction,
+            row: direction === "down" ? InvalidRowIndexPath : { section: 0, row: 0 }
           },
           this.canSelectRow
         )

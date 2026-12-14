@@ -1,5 +1,6 @@
 // Desktop MIT full trampoline lifecycle; native process/environment boundaries adapted.
 
+import type { IAccountIdentity } from "../../models/account"
 import { getVersion } from "../app-version"
 import { development } from "../build-environment"
 import { GitError as DugiteError } from "../git-error-kinds"
@@ -54,6 +55,13 @@ export const holdCredentialLease = (trampolineToken: string, release: () => void
 
 const isBackgroundTaskEnvironment = new Map<string, boolean>()
 const trampolineEnvironmentPath = new Map<string, string>()
+const trampolineFallbackAccount = new Map<string, IAccountIdentity>()
+
+/**
+ * The account to use when no account can be resolved from the repository at
+ * the operation's path. See `IGitExecutionOptions.fallbackAccount`.
+ */
+export const getTrampolineFallbackAccount = (token: string) => trampolineFallbackAccount.get(token)
 
 export const getTrampolineEnvironmentPath = (trampolineToken: string) =>
   trampolineEnvironmentPath.get(trampolineToken) ?? getWorkingDirectory()
@@ -106,12 +114,17 @@ const fatalPromptsDisabledRe = /^fatal: could not read .*?: terminal prompts dis
  *
  * @param fn        Function to invoke with all the necessary environment
  *                  variables.
+ *
+ * @param fallbackAccount The account to use when no account can be resolved
+ *                        from the repository at `path`. Only intended for
+ *                        edge cases, see `IGitExecutionOptions.fallbackAccount`.
  */
 export async function withTrampolineEnv<T>(
   fn: (env: object) => Promise<T>,
   path: string,
   isBackgroundTask = false,
-  customEnv?: Record<string, string | undefined>
+  customEnv?: Record<string, string | undefined>,
+  fallbackAccount?: IAccountIdentity
 ): Promise<T> {
   const sshEnv = await getSSHEnvironment()
   const nativeEnvironment = await getGitEnvironment()
@@ -120,6 +133,12 @@ export async function withTrampolineEnv<T>(
   return withTrampolineToken(async token => {
     isBackgroundTaskEnvironment.set(token, isBackgroundTask)
     trampolineEnvironmentPath.set(token, path)
+    if (fallbackAccount !== undefined) {
+      // Copy the identity so that an Account (and its token) passed in by
+      // mistake isn't retained for the duration of the operation.
+      const { endpoint, login } = fallbackAccount
+      trampolineFallbackAccount.set(token, { endpoint, login })
+    }
 
     const existingGitEnvConfig = customEnv?.["GIT_CONFIG_PARAMETERS"] ?? nativeEnvironment.configParameters ?? ""
 
@@ -211,6 +230,7 @@ export async function withTrampolineEnv<T>(
       isBackgroundTaskEnvironment.delete(token)
       hasRejectedCredentialsForEndpoint.delete(token)
       trampolineEnvironmentPath.delete(token)
+      trampolineFallbackAccount.delete(token)
     }
   })
 }

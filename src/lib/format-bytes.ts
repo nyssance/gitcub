@@ -1,6 +1,4 @@
 // Desktop MIT port: original body; imports adapted to GitCub. See tests/conformance/sources.json.
-import { round } from "../upstream/ui/lib/round"
-import { enableFormattingPreferences } from "./desktop-features"
 import { formatCompactNumber } from "./format-number"
 
 const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB"]
@@ -23,21 +21,10 @@ const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB"]
  *                      to, defaults to zero
  */
 export function formatBytes(bytes: number, decimals = 0) {
-  if (enableFormattingPreferences()) {
-    return formatCompactNumber(bytes, {
-      base: 1024,
-      units,
-      decimals,
-      unitSeparator: " "
-    })
-  }
-
-  // Legacy behavior when feature flag is disabled
-  if (!Number.isFinite(bytes)) {
-    return `${bytes}`
-  }
-  const unitIx = Math.floor(Math.log(Math.abs(bytes)) / Math.log(1024))
-  // Preserve the upstream arithmetic result.
-  const value = round(bytes / 1024 ** unitIx, decimals)
-  return `${value} ${units[unitIx]}`
+  return formatCompactNumber(bytes, {
+    base: 1024,
+    units,
+    decimals,
+    unitSeparator: " "
+  })
 }

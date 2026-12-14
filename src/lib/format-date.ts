@@ -1,43 +1,13 @@
 // Desktop MIT port; platform imports adapted to Tauri.
 import { format } from "date-fns"
-import mem from "mem"
-import QuickLRU from "quick-lru"
 
 import { getDateFormatPreference, getTimeFormatPreference } from "../models/formatting-preferences"
-import { enableFormattingPreferences } from "./desktop-features"
-
-// Initializing a date formatter is expensive but formatting is relatively cheap
-// so we cache them based on the locale and their options. The maxSize of a 100
-// is only as an escape hatch, we don't expect to ever create more than a
-// handful different formatters.
-const getDateFormatter = mem(Intl.DateTimeFormat, {
-  cache: new QuickLRU({ maxSize: 100 }),
-  cacheKey: (...args) => JSON.stringify(args)
-})
 
 interface IFormatDateOptions {
   /** Whether to include the date portion. Defaults to true. */
   readonly date?: boolean
   /** Whether to include the time portion. Defaults to true. */
   readonly time?: boolean
-
-  /**
-   * @deprecated Will be removed in a future release. Temporarily supported for
-   *             backward compatibility with existing code when
-   *             enableFormattingPreferences is disabled. As soon as formatting
-   *             preferences is shipped to production, this option will be
-   *             removed.
-   */
-  readonly dateStyle?: "full" | "long" | "medium" | "short"
-
-  /**
-   * @deprecated Will be removed in a future release. Temporarily supported for
-   *             backward compatibility with existing code when
-   *             enableFormattingPreferences is disabled. As soon as formatting
-   *             preferences is shipped to production, this option will be
-   *             removed.
-   */
-  readonly timeStyle?: "full" | "long" | "medium" | "short"
 }
 
 /**
@@ -46,17 +16,10 @@ interface IFormatDateOptions {
  * By default both date and time are included. Pass `{ date: false }` or
  * `{ time: false }` to include only one.
  */
-export function formatDate(
-  value: Date,
-  { date = true, time = true, dateStyle, timeStyle }: IFormatDateOptions = {}
-): string {
+export function formatDate(value: Date, { date = true, time = true }: IFormatDateOptions = {}): string {
   // Preserve the original Desktop implementation and contract.
   if (Number.isNaN(value.valueOf())) {
     return "Invalid date"
-  }
-
-  if (!enableFormattingPreferences()) {
-    return getDateFormatter("en-US", { dateStyle, timeStyle }).format(value)
   }
 
   let formatString: string

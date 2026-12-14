@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 
 import type { Dispatcher } from "../../lib/account-dialog-contract"
 import type { IAccountTokenExpiration } from "../../lib/credential-sessions"
-import type { Account } from "../../models/account"
+import { type Account, getAccountKey } from "../../models/account"
 import { Button } from "../desktop/button"
 import { Dialog, DialogContent, DialogError, DialogFooter } from "../desktop/dialog"
 import { OkCancelButtonGroup } from "../desktop/dialog/ok-cancel-button-group"
@@ -20,12 +20,18 @@ interface ITestTokenExpirationDialogProps {
 }
 
 interface ITestTokenExpirationDialogState {
-  readonly endpoint: string
+  /** The selected account's `getAccountKey`, or '' when there is none. */
+  readonly accountKey: string
   readonly expiration: IAccountTokenExpiration | null
   readonly dateTime: string
   readonly busy: boolean
   readonly error: string | null
   readonly message: string | null
+}
+
+function firstAccountKey(accounts: ReadonlyArray<Account>): string {
+  const first = accounts.at(0)
+  return first === undefined ? "" : getAccountKey(first)
 }
 
 function localDateTime(expiresAt: number | undefined): string {
@@ -57,7 +63,7 @@ export class TestTokenExpirationDialog extends React.Component<
   public constructor(props: ITestTokenExpirationDialogProps) {
     super(props)
     this.state = {
-      endpoint: props.accounts[0]?.endpoint ?? "",
+      accountKey: firstAccountKey(props.accounts),
       expiration: null,
       dateTime: "",
       busy: false,
@@ -72,9 +78,9 @@ export class TestTokenExpirationDialog extends React.Component<
 
   public override componentDidUpdate(prevProps: ITestTokenExpirationDialogProps) {
     const account = this.getSelectedAccount()
-    const previousAccount = prevProps.accounts.find(a => a.endpoint === this.state.endpoint)
-    if (account === undefined && (this.state.endpoint !== "" || this.props.accounts.length > 0)) {
-      this.setState({ endpoint: this.props.accounts[0]?.endpoint ?? "" }, this.loadExpiration)
+    const previousAccount = prevProps.accounts.find(a => getAccountKey(a) === this.state.accountKey)
+    if (account === undefined && (this.state.accountKey !== "" || this.props.accounts.length > 0)) {
+      this.setState({ accountKey: firstAccountKey(this.props.accounts) }, this.loadExpiration)
     } else if (account !== previousAccount) {
       void this.loadExpiration()
     }
@@ -104,9 +110,9 @@ export class TestTokenExpirationDialog extends React.Component<
           ) : (
             <>
               <Row>
-                <Select label="Account" value={this.state.endpoint} disabled={busy} onChange={this.onAccountChanged}>
+                <Select label="Account" value={this.state.accountKey} disabled={busy} onChange={this.onAccountChanged}>
                   {this.props.accounts.map(account => (
-                    <option key={account.endpoint} value={account.endpoint}>
+                    <option key={getAccountKey(account)} value={getAccountKey(account)}>
                       {account.login} ({account.friendlyEndpoint})
                     </option>
                   ))}
@@ -178,7 +184,7 @@ export class TestTokenExpirationDialog extends React.Component<
   }
 
   private getSelectedAccount() {
-    return this.props.accounts.find(a => a.endpoint === this.state.endpoint)
+    return this.props.accounts.find(a => getAccountKey(a) === this.state.accountKey)
   }
 
   private getChosenExpiration(): number | undefined {
@@ -220,7 +226,7 @@ export class TestTokenExpirationDialog extends React.Component<
   }
 
   private onAccountChanged = (event: React.FormEvent<HTMLSelectElement>) => {
-    this.setState({ endpoint: event.currentTarget.value }, this.loadExpiration)
+    this.setState({ accountKey: event.currentTarget.value }, this.loadExpiration)
   }
 
   private onDateTimeChanged = (event: React.ChangeEvent<HTMLInputElement>) => {

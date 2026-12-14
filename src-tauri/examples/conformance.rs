@@ -762,9 +762,12 @@ fn execute(request: &Value) -> Result<Value, String> {
         "search/git-command" => {
             let user: Option<search_query::GitUser> =
                 serde_json::from_value(request["currentUser"].clone()).map_err(|error| error.to_string())?;
-            json!(search_query::parse_search_query_git_command(
+            let excludes: Vec<String> =
+                serde_json::from_value(request["hiddenRefExcludes"].clone()).unwrap_or_default();
+            json!(search_query::parse_search_query_git_command_with(
                 &serde_json::from_value(request["search"].clone()).map_err(|error| error.to_string())?,
-                user.as_ref()
+                user.as_ref(),
+                &excludes
             ))
         }
         "search/rebuild" => json!(search_query::rebuild_search_query_from_parsed(

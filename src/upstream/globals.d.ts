@@ -18,3 +18,9 @@ declare namespace JSX {
   type ElementClass = import("react").JSX.ElementClass;
   type IntrinsicElements = import("react").JSX.IntrinsicElements;
 }
+
+/** 原版由 webpack DefinePlugin 注入的平台常量；本项目在 `src/lib/platform-flags.ts`
+ *  启动时写到 globalThis 上。 */
+declare const __DARWIN__: boolean;
+declare const __WIN32__: boolean;
+declare const __LINUX__: boolean;

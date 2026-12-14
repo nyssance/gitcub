@@ -3,7 +3,7 @@
 import { type AliveEvent, AliveSession, type Subscription } from "@github/alive-client"
 import { Emitter } from "event-kit"
 
-import { type Account, accountEquals } from "../../models/account"
+import { type Account, accountEquals, getAccountKey } from "../../models/account"
 import { API } from "../api"
 import { supportsAliveSessions } from "../endpoint-capabilities"
 import type { AccountsStore } from "./accounts-store"
@@ -27,7 +27,7 @@ interface IAliveSubscription {
   readonly subscription: Subscription<AliveStore>
 }
 
-interface IAliveEndpointSession {
+interface IAliveAccountSession {
   readonly session: AliveSession<AliveStore>
   readonly webSocketUrl: string
 }
@@ -39,7 +39,11 @@ interface IAliveEndpointSession {
 export class AliveStore {
   private readonly ALIVE_EVENT_RECEIVED_EVENT = "alive-event-received"
 
-  private readonly sessionPerEndpoint: Map<string, IAliveEndpointSession> = new Map()
+  /**
+   * Sessions keyed by account, since several accounts can share an endpoint
+   * and each session is authenticated with its own account's token.
+   */
+  private readonly sessionPerAccount: Map<string, IAliveAccountSession> = new Map()
   private readonly emitter = new Emitter()
   private subscriptions: Array<IAliveSubscription> = []
   private enabled: boolean = false
@@ -128,11 +132,11 @@ export class AliveStore {
     }
   }
 
-  private sessionForAccount(account: Account): IAliveEndpointSession | undefined {
-    return this.sessionPerEndpoint.get(account.endpoint)
+  private sessionForAccount(account: Account): IAliveAccountSession | undefined {
+    return this.sessionPerAccount.get(getAccountKey(account))
   }
 
-  private async createSessionForAccount(account: Account): Promise<IAliveEndpointSession | null> {
+  private async createSessionForAccount(account: Account): Promise<IAliveAccountSession | null> {
     const session = this.sessionForAccount(account)
     if (session !== undefined) {
       return session
@@ -159,14 +163,14 @@ export class AliveStore {
       webSocketUrl
     }
 
-    this.sessionPerEndpoint.set(account.endpoint, newSession)
+    this.sessionPerAccount.set(getAccountKey(account), newSession)
 
     return newSession
   }
 
   private unsubscribeFromAccount(account: Account) {
-    const endpointSession = this.sessionForAccount(account)
-    if (endpointSession === undefined) {
+    const accountSession = this.sessionForAccount(account)
+    if (accountSession === undefined) {
       return
     }
 
@@ -175,12 +179,12 @@ export class AliveStore {
       return
     }
 
-    endpointSession.session.unsubscribe([subscription.subscription])
+    accountSession.session.unsubscribe([subscription.subscription])
     this.subscriptions = this.subscriptions.filter(s => !accountEquals(s.account, account))
 
-    this.sessionPerEndpoint.delete(account.endpoint)
+    this.sessionPerAccount.delete(getAccountKey(account))
 
-    endpointSession.session.offline()
+    accountSession.session.offline()
 
     log.info(`Unubscribed '${account.login}' from Alive channel`)
   }
@@ -190,11 +194,11 @@ export class AliveStore {
       return
     }
 
-    const endpointSession = await this.createSessionForAccount(account)
+    const accountSession = await this.createSessionForAccount(account)
     const api = API.fromAccount(account)
     const channelInfo = await api.getAliveDesktopChannel()
 
-    if (endpointSession === null || channelInfo === null) {
+    if (accountSession === null || channelInfo === null) {
       return
     }
 
@@ -207,7 +211,7 @@ export class AliveStore {
       }
     }
 
-    endpointSession.session.subscribe([subscription])
+    accountSession.session.subscribe([subscription])
 
     this.subscriptions.push({
       account,

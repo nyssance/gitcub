@@ -1,5 +1,7 @@
 import type { FileChange } from "@/models/repo-status"
 
+import { getDefaultFileAction } from "./ui/default-file-action"
+
 /** 改动列表行的右键菜单，一比一照 Desktop `filter-changes-list.tsx` 的 getDefaultContextMenu /
  *  getRebaseContextMenu 组装：丢弃、忽略（文件 / 文件夹子菜单 / 所选文件 / 按扩展名最多五条）、
  *  多选时的纳入 / 排除、复制路径、在 Finder 中显示、用外部编辑器打开、用默认程序打开。
@@ -43,13 +45,6 @@ export interface ChangesMenuContext {
 
 /** Desktop `models/status.ts` GitIgnoreFileName */
 const GitIgnoreFileName = ".gitignore"
-/** Desktop `ui/lib/context-menu.ts` RestrictedFileExtensions：只有 Windows 限制 */
-const RestrictedFileExtensions = [".cmd", ".exe", ".bat", ".sh"]
-
-export function isSafeFileExtension(extension: string, platform: MenuPlatform): boolean {
-  if (platform === "windows") return !RestrictedFileExtensions.includes(extension.toLowerCase())
-  return true
-}
 
 /** Node `path.basename` 的最后一段（Git 路径永远用 `/`） */
 export function basename(path: string): string {
@@ -268,7 +263,7 @@ function openItems(context: ChangesMenuContext): ChangesMenuEntry[] {
       type: "item",
       id: "open-with-default",
       label: t("changes.menu.openWithDefaultProgram"),
-      enabled: enabled && isSafeFileExtension(extname(file.path), platform),
+      enabled: enabled && getDefaultFileAction(file.path, platform) === "open",
       action: () => actions.openWithDefault(target)
     }
   ]

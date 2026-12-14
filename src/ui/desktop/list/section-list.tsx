@@ -35,6 +35,7 @@ import {
   type SelectionDirection,
   type SelectionSource
 } from "../../../upstream/ui/lib/list/section-list-selection"
+import { isDownKeyEvent, isUpKeyEvent } from "../../../upstream/ui/lib/list/selection"
 import { FocusContainer } from "../focus-container"
 import { InsertionFeedbackType, ListItemInsertionOverlay } from "./list-item-insertion-overlay"
 import { ListRow } from "./list-row"
@@ -572,8 +573,8 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
         this.moveSelectionToLastSelectableRow(direction, source)
       }
       event.preventDefault()
-    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-      const direction = event.key === "ArrowUp" ? "up" : "down"
+    } else if (isUpKeyEvent(event) || isDownKeyEvent(event)) {
+      const direction = isUpKeyEvent(event) ? "up" : "down"
       if (isRangeSelection) {
         this.addSelection(direction, source)
       } else {

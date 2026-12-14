@@ -92,6 +92,7 @@ export class CloneGithubRepository extends React.PureComponent<ICloneGithubRepos
         selectedAccount={this.props.account}
         onSelectedAccountChanged={this.props.onSelectedAccountChanged}
         openButtonClassName="dialog-preferred-focus"
+        groupByHost={true}
       />
     )
   }

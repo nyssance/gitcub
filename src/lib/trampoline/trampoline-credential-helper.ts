@@ -1,6 +1,8 @@
+import { type Account, isSameAccount } from "../../models/account"
 import type { IGitAccount } from "../../models/git-account"
+import { getRepositoryAccountIdentity, type Repository } from "../../models/repository"
 import { forceUnwrap } from "../../upstream/lib/fatal-error"
-import { getAPIEndpoint, isGitHubHost } from "../api"
+import { getAPIEndpoint, getHTMLURL, isGitHubHost } from "../api"
 import { development } from "../build-environment"
 import { AccountRequiresSignInError } from "../credential-sessions"
 import { isDotCom, isGHE, isGist } from "../endpoint-capabilities"
@@ -12,14 +14,17 @@ import {
   parseCredential,
   rejectCredential
 } from "../git/credential"
+import { matchExistingRepository } from "../repository-matching"
+import type { CredentialOutcome } from "../stats/multi-account-stats"
 // Desktop MIT port; platform imports adapted to Tauri.
-import type { AccountsStore } from "../stores"
+import type { AccountsStore, RepositoriesStore } from "../stores"
 import { findGenericTrampolineAccount, findGitHubTrampolineAccount } from "./find-account"
 import type { TrampolineCommandHandler } from "./trampoline-command"
 import {
   getCredentialUrl,
   getIsBackgroundTaskEnvironment,
   getTrampolineEnvironmentPath,
+  getTrampolineFallbackAccount,
   holdCredentialLease,
   setHasRejectedCredentialsForEndpoint
 } from "./trampoline-environment"
@@ -27,8 +32,16 @@ import { trampolineUIHelper as ui } from "./trampoline-ui-helper"
 import { urlWithoutCredentials } from "./url-without-credentials"
 import { useExternalCredentialHelper as isExternalCredentialHelperEnabled } from "./use-external-credential-helper"
 
+/** Memoize an async computation so it runs at most once. */
+function once<T>(fn: () => Promise<T>): () => Promise<T> {
+  let result: Promise<T> | undefined
+  return () => (result ??= fn())
+}
+
 type Credential = Map<string, string>
-type Store = AccountsStore
+type Store = Pick<AccountsStore, "getAll" | "leaseAccountToken">
+
+type OnCredentialOutcome = (outcome: CredentialOutcome) => void
 
 const info = (msg: string) => log.info(`credential-helper: ${msg}`)
 const debug = (msg: string) => log.debug(`credential-helper: ${msg}`)
@@ -45,26 +58,25 @@ const error = (msg: string, e: unknown) => log.error(`credential-helper: ${msg}`
 const credWithAccount = (c: Credential, a: IGitAccount | undefined) =>
   a && new Map(c).set("username", a.login).set("password", a.token)
 
-async function getGitHubCredential(cred: Credential, store: AccountsStore, token: string) {
-  const endpoint = `${getCredentialUrl(cred)}`
-  const account = await findGitHubTrampolineAccount(store, endpoint)
-  if (account) {
-    info(`found GitHub credential for ${endpoint} in store`)
-    try {
-      // Git LFS asks again under its parent Git's trampoline token, so it
-      // gets the token that process holds instead of waiting for it.
-      const lease = await store.leaseAccountToken(account, token)
-      holdCredentialLease(token, lease.release)
-      return credWithAccount(cred, lease.account)
-    } catch (e) {
-      if (!(e instanceof AccountRequiresSignInError)) {
-        throw e
-      }
-      // Fall through to the same path as having no account for the host.
-      info(`GitHub credential for ${endpoint} requires sign in`)
+/**
+ * Lease a fresh token for a signed-in account until the Git process exits.
+ *
+ * Git LFS asks again under its parent Git's trampoline token, so it gets the
+ * token that process holds instead of waiting for it. Returns undefined if the
+ * account must sign in again.
+ */
+async function getLeasedCredential(cred: Credential, store: Store, token: string, account: Account) {
+  try {
+    const lease = await store.leaseAccountToken(account, token)
+    holdCredentialLease(token, lease.release)
+    return credWithAccount(cred, lease.account)
+  } catch (e) {
+    if (!(e instanceof AccountRequiresSignInError)) {
+      throw e
     }
+    info(`GitHub credential for ${getCredentialUrl(cred)} requires sign in`)
+    return undefined
   }
-  return undefined
 }
 
 async function promptForCredential(cred: Credential, endpoint: string) {
@@ -101,39 +113,71 @@ async function getExternalCredential(input: Credential, token: string) {
   return cred
 }
 
+/**
+ * The signed-in account explicitly assigned to the repository. Desktop's `getAccountForRepository`: a
+ * credential is never lent to a repository on the strength of being the only account on its endpoint.
+ */
+function getAccountForRepository(accounts: ReadonlyArray<Account>, repository: Repository): Account | null {
+  const identity = getRepositoryAccountIdentity(repository)
+  return accounts.find(account => isSameAccount(account, identity)) ?? null
+}
+
+/** Whether the URL has the same origin as the endpoint's web URL. */
+function isSameOrigin(url: URL, endpoint: string) {
+  return new URL(getHTMLURL(endpoint)).origin === url.origin
+}
+
 /** Implementation of the 'get' git credential helper command */
-async function getCredential(cred: Credential, store: Store, token: string) {
-  const ghCred = await getGitHubCredential(cred, store, token)
-
-  if (ghCred) {
-    return ghCred
+async function getCredential(
+  cred: Credential,
+  store: Store,
+  token: string,
+  repositories: ReadonlyArray<Repository>,
+  onOutcome: OnCredentialOutcome
+) {
+  const credentialUrl = getCredentialUrl(cred)
+  const endpoint = `${credentialUrl}`
+  const endpointKind = once(() => getEndpointKind(cred, store))
+  const existing = matchExistingRepository(repositories, getTrampolineEnvironmentPath(token))
+  // A repository whose GitHub remote hasn't been recognized yet (an
+  // Enterprise Server host without a signed-in account, or a remote added
+  // outside Desktop) is associated with the endpoint now, so it's handled
+  // like any other unassigned repository below.
+  const repository =
+    existing?.gitHubRepository === null && (await endpointKind()) !== "generic"
+      ? await ui.associateRepositoryWithEndpoint(existing, getAPIEndpoint(endpoint))
+      : existing
+  // Require the request to target the account endpoint's exact origin
+  // (scheme, host, and port). Otherwise a token could be sent over plain HTTP
+  // or to another service on the same host.
+  const repositoryEndpoint = repository?.gitHubRepository?.endpoint
+  if (repository !== undefined && repositoryEndpoint !== undefined && isSameOrigin(credentialUrl, repositoryEndpoint)) {
+    const isBackgroundTask = getIsBackgroundTaskEnvironment(token)
+    const assigned = getAccountForRepository(await store.getAll(), repository)
+    const account = assigned ?? (isBackgroundTask ? undefined : await ui.promptForRepositoryAccount(repository))
+    const failure = isBackgroundTask ? "unavailable-in-background" : "not-provided"
+    const result =
+      account?.endpoint === repositoryEndpoint
+        ? await getLeasedCredential(cred, store, token, account).catch(e => {
+            onOutcome(failure)
+            throw e
+          })
+        : undefined
+    onOutcome(result === undefined ? failure : assigned !== null ? "assigned-account" : "after-prompt")
+    return result
   }
 
-  const endpointKind = await getEndpointKind(cred, store)
-  const accounts = await store.getAll()
-
-  const endpoint = `${getCredentialUrl(cred)}`
-  const apiEndpoint = getAPIEndpoint(endpoint)
-
-  // If it appears as if the endpoint is a GitHub host and we don't have an
-  // account for that endpoint then we should prompt the user to sign in.
-  if (endpointKind !== "generic" && !accounts.some(a => a.endpoint === apiEndpoint)) {
-    if (getIsBackgroundTaskEnvironment(token)) {
-      debug("background task environment, skipping prompt")
-      return undefined
-    }
-
-    const account = await ui.promptForGitHubSignIn(endpoint)
-
-    if (!account) {
-      setHasRejectedCredentialsForEndpoint(token, endpoint)
-    }
-
-    return credWithAccount(cred, account)
+  const fallbackAccount = getTrampolineFallbackAccount(token)
+  if (fallbackAccount !== undefined && isSameOrigin(credentialUrl, fallbackAccount.endpoint)) {
+    // Only signed-in accounts can be used, with their current token.
+    const account = (await store.getAll()).find(a => isSameAccount(a, fallbackAccount))
+    return account === undefined ? undefined : getLeasedCredential(cred, store, token, account)
   }
 
-  // GitHub.com/GHE creds are only stored internally
-  if (endpointKind !== "generic") {
+  // Never lend a repository's credentials to a different GitHub endpoint
+  // (for example a submodule hosted on another server).
+  if ((await endpointKind()) !== "generic") {
+    info(`no matching account for ${endpoint}`)
     return undefined
   }
 
@@ -205,8 +249,9 @@ const storeExternalCredential = (cred: Credential, token: string) => {
 }
 
 /** Implementation of the 'erase' git credential helper command */
-async function eraseCredential(cred: Credential, store: Store, token: string) {
+async function eraseCredential(cred: Credential, store: Store, token: string, onOutcome: OnCredentialOutcome) {
   if ((await getEndpointKind(cred, store)) !== "generic") {
+    onOutcome("rejected")
     return
   }
 
@@ -223,8 +268,41 @@ const eraseExternalCredential = (cred: Credential, token: string) => {
   return rejectCredential(cred, path, getGcmEnv(token))
 }
 
-export const createCredentialHelperTrampolineHandler: (store: AccountsStore) => TrampolineCommandHandler =
-  (store: Store) => async command => {
+export function createCredentialHelperTrampolineHandler(
+  accountsStore: AccountsStore,
+  repositoriesStore: RepositoriesStore,
+  onOutcome: OnCredentialOutcome = () => {}
+): TrampolineCommandHandler {
+  let accounts: ReadonlyArray<Account> = []
+  let repositories: ReadonlyArray<Repository> = []
+  let accountsUpdated = false
+  let repositoriesUpdated = false
+  accountsStore.onDidUpdate(updated => {
+    accountsUpdated = true
+    accounts = updated
+  })
+  repositoriesStore.onDidUpdate(updated => {
+    repositoriesUpdated = true
+    repositories = updated
+  })
+  const ready = Promise.all([
+    accountsStore.getAll().then(initial => {
+      if (!accountsUpdated) {
+        accounts = initial
+      }
+    }),
+    repositoriesStore.getAll().then(initial => {
+      if (!repositoriesUpdated) {
+        repositories = initial
+      }
+    })
+  ])
+  const store: Store = {
+    getAll: async () => accounts,
+    leaseAccountToken: (account, holder) => accountsStore.leaseAccountToken(account, holder)
+  }
+  return async command => {
+    await ready
     const firstParameter = command.parameters.at(0)
     if (!firstParameter) {
       return undefined
@@ -244,7 +322,7 @@ export const createCredentialHelperTrampolineHandler: (store: AccountsStore) => 
 
     try {
       if (firstParameter === "get") {
-        const cred = await getCredential(input, store, token)
+        const cred = await getCredential(input, store, token, repositories, onOutcome)
         if (!cred) {
           const endpoint = `${getCredentialUrl(input)}`
           info(`could not find credential for ${endpoint}`)
@@ -254,7 +332,7 @@ export const createCredentialHelperTrampolineHandler: (store: AccountsStore) => 
       } else if (firstParameter === "store") {
         await storeCredential(input, store, token)
       } else if (firstParameter === "erase") {
-        await eraseCredential(input, store, token)
+        await eraseCredential(input, store, token, onOutcome)
       }
       return undefined
     } catch (e) {
@@ -262,6 +340,7 @@ export const createCredentialHelperTrampolineHandler: (store: AccountsStore) => 
       return undefined
     }
   }
+}
 
 function getGcmEnv(token: string): Record<string, string | undefined> {
   const isBackgroundTask = getIsBackgroundTaskEnvironment(token)

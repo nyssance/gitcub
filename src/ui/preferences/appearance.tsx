@@ -5,7 +5,6 @@ import { platform } from "@tauri-apps/plugin-os"
 import * as React from "react"
 
 import { tabSizeDefault } from "../../lib/desktop-defaults"
-import { enableFormattingPreferences } from "../../lib/desktop-features"
 import { formatNumber } from "../../lib/format-number"
 import { ApplicationTheme, getCurrentlyAppliedTheme, supportsSystemThemeChanges } from "../../lib/ui/application-theme"
 import {
@@ -188,10 +187,6 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
   }
 
   private renderFormatting() {
-    if (!enableFormattingPreferences()) {
-      return null
-    }
-
     return (
       <div className="appearance-section formatting-section">
         <h2 id="formatting-heading">Formatting</h2>

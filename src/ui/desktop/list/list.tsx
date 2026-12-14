@@ -20,7 +20,9 @@ import {
   findNextSelectableRow,
   type IKeyboardSource,
   type IMouseClickSource,
+  isDownKeyEvent,
   type ISelectAllSource,
+  isUpKeyEvent,
   type SelectionDirection,
   type SelectionSource
 } from "../../../upstream/ui/lib/list/selection"
@@ -577,8 +579,8 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
         this.moveSelectionToLastSelectableRow(direction, source)
       }
       event.preventDefault()
-    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-      const direction = event.key === "ArrowUp" ? "up" : "down"
+    } else if (isUpKeyEvent(event) || isDownKeyEvent(event)) {
+      const direction = isUpKeyEvent(event) ? "up" : "down"
       if (isRangeSelection) {
         this.addSelection(direction, source)
       } else {

@@ -3,13 +3,21 @@ import memoizeOne from "memoize-one"
 import * as React from "react"
 
 import { API, type IAPIRepository, type IAPIRepositoryCloneInfo } from "../../lib/api"
-import { findAccountForRemoteURL } from "../../lib/find-account"
+import { resolveURLCloneInfo } from "../../lib/clone-info"
+import { groupAccountsByHost } from "../../lib/group-accounts-by-host"
 import { readdir } from "../../lib/native-files"
 // Desktop MIT port; platform imports adapted to Tauri.
 import * as Path from "../../lib/platform-path"
 import type { IAccountRepositories } from "../../lib/stores/api-repositories-store"
+import type { SignInResult } from "../../lib/stores/sign-in-store"
 import { getDefaultDir, setDefaultDir } from "../../lib/ui/default-dir"
-import { type Account, isDotComAccount, isEnterpriseAccount, isSameAccount } from "../../models/account"
+import {
+  type Account,
+  type IAccountIdentity,
+  isDotComAccount,
+  isEnterpriseAccount,
+  isSameAccount
+} from "../../models/account"
 import { FoldoutType } from "../../models/foldout"
 import { assertNever } from "../../upstream/lib/fatal-error"
 import { merge } from "../../upstream/lib/merge"
@@ -19,22 +27,19 @@ import {
   parseRepositoryIdentifier,
   sanitizeCloneName
 } from "../../upstream/lib/remote-parsing"
+import { CloneRepositoryTab } from "../../upstream/models/clone-repository-tab"
 import type { Dispatcher } from "../clone-dispatcher-contract"
 import { TabBar } from "../desktop-tab-bar"
 import { CallToAction } from "../desktop/call-to-action"
 import { Dialog, DialogContent, DialogError, DialogFooter } from "../desktop/dialog"
 import { isTopMostDialog } from "../desktop/dialog/is-top-most"
 import { OkCancelButtonGroup } from "../desktop/dialog/ok-cancel-button-group"
+import { LinkButton } from "../desktop/link-button"
 import type { ClickSource } from "../desktop/list/section-list"
+import { Row } from "../desktop/row"
 import { showOpenDialog, showSaveDialog } from "../native-dialogs"
 import { CloneGenericRepository } from "./clone-generic-repository"
 import { CloneGithubRepository } from "./clone-github-repository"
-
-enum CloneRepositoryTab {
-  DotCom,
-  Generic,
-  Enterprise
-}
 
 interface ICloneRepositoryProps {
   readonly dispatcher: Dispatcher
@@ -48,8 +53,11 @@ interface ICloneRepositoryProps {
   /** The currently select tab. */
   readonly selectedTab: CloneRepositoryTab
 
-  /** Account selected by the host while the dialog is open. */
-  readonly selectedAccount?: Account | null
+  /**
+   * The account last picked in the GitHub tab, or null to use the first
+   * signed-in account in picker order.
+   */
+  readonly selectedAccount: IAccountIdentity | null
 
   /** Called when the user selects a tab. */
   readonly onTabSelected: (tab: CloneRepositoryTab) => void
@@ -95,17 +103,8 @@ interface ICloneRepositoryState {
   /** Are we currently trying to load the entered repository? */
   readonly loading: boolean
 
-  /**
-   * The persisted state of the CloneGitHubRepository component for
-   * the GitHub.com account.
-   */
-  readonly dotComTabState: IGitHubTabState
-
-  /**
-   * The persisted state of the CloneGitHubRepository component for
-   * the GitHub Enterprise account.
-   */
-  readonly enterpriseTabState: IGitHubTabState
+  /** The persisted state of the CloneGitHubRepository component. */
+  readonly gitHubTabState: IGitHubTabState
 
   /**
    * The persisted state of the CloneGenericRepository component.
@@ -131,8 +130,6 @@ interface IBaseTabState {
 
   /** The user-entered URL or `owner/name` shortcut. */
   readonly url: string
-
-  readonly selectedAccount: Account | null
 }
 
 interface IUrlTabState extends IBaseTabState {
@@ -143,7 +140,7 @@ interface IUrlTabState extends IBaseTabState {
  * Persisted state for the CloneGitHubRepository component.
  */
 interface IGitHubTabState extends IBaseTabState {
-  readonly kind: "dotComTabState" | "enterpriseTabState"
+  readonly kind: "gitHubTabState"
 
   /**
    * The contents of the filter text box used to filter the list of
@@ -158,9 +155,22 @@ interface IGitHubTabState extends IBaseTabState {
   readonly selectedItem: IAPIRepository | null
 }
 
+/** What to clone, captured when the user starts cloning. */
+interface ICloneRequest {
+  readonly tab: CloneRepositoryTab
+  readonly url: string
+  readonly lastParsedIdentifier: IRepositoryIdentifier | null
+  readonly path: string | null
+
+  /**
+   * The account selected in the GitHub tab, or null when cloning from the
+   * URL tab.
+   */
+  readonly account: Account | null
+}
+
 /** The component for cloning a repository. */
 export class CloneRepository extends React.Component<ICloneRepositoryProps, ICloneRepositoryState> {
-  private githubTabAccount: Account | null = null
   private checkIsTopMostDialog = isTopMostDialog(
     () => {
       this.validatePath()
@@ -171,11 +181,19 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     }
   )
 
-  private getAccountsForTab = memoizeOne((tab: CloneRepositoryTab, accounts: ReadonlyArray<Account>) =>
-    tab === CloneRepositoryTab.Generic
-      ? []
-      : accounts.filter(tab === CloneRepositoryTab.DotCom ? isDotComAccount : isEnterpriseAccount)
-  )
+  /** The signed-in accounts in the order the account picker lists them. */
+  private getAccountsInPickerOrder = memoizeOne((accounts: ReadonlyArray<Account>) => [
+    ...accounts.filter(isDotComAccount),
+    ...groupAccountsByHost(accounts.filter(isEnterpriseAccount)).flatMap(([, hostAccounts]) => hostAccounts)
+  ])
+
+  private mounted = false
+
+  /**
+   * The account whose repositories the GitHub tab's selection and filter
+   * belong to. See `resetGitHubTabSelectionIfAccountChanged`.
+   */
+  private gitHubTabAccount: Account | null
 
   public constructor(props: ICloneRepositoryProps) {
     super(props)
@@ -186,21 +204,14 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
       error: null,
       lastParsedIdentifier: null,
       path: defaultDirectory,
-      url: this.props.initialURL || "",
-      selectedAccount: null
+      url: this.props.initialURL || ""
     }
 
     this.state = {
       initialPath: defaultDirectory,
       loading: false,
-      dotComTabState: {
-        kind: "dotComTabState",
-        filterText: "",
-        selectedItem: null,
-        ...initialBaseTabState
-      },
-      enterpriseTabState: {
-        kind: "enterpriseTabState",
+      gitHubTabState: {
+        kind: "gitHubTabState",
         filterText: "",
         selectedItem: null,
         ...initialBaseTabState
@@ -211,8 +222,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
       }
     }
 
-    this.githubTabAccount = this.getAccountForTab(CloneRepositoryTab.DotCom)
-
+    this.gitHubTabAccount = this.getSelectedAccount()
     this.initializePath()
   }
 
@@ -225,14 +235,17 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
       this.updateUrl(this.props.initialURL || "")
     }
 
+    // The effective account can also change without the picker, e.g. when the
+    // selected account is signed out while the dialog is open.
     if (prevProps.accounts !== this.props.accounts || prevProps.selectedAccount !== this.props.selectedAccount) {
-      this.resetGitHubTabSelectionIfAccountChanged(this.getAccountForTab(CloneRepositoryTab.DotCom))
+      this.resetGitHubTabSelectionIfAccountChanged(this.getSelectedAccount())
     }
 
     this.checkIsTopMostDialog(this.props.isTopMost)
   }
 
   public override componentDidMount() {
+    this.mounted = true
     const initialURL = this.props.initialURL
     if (initialURL) {
       this.updateUrl(initialURL)
@@ -242,30 +255,19 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
   }
 
   public override componentWillUnmount(): void {
+    this.mounted = false
     this.checkIsTopMostDialog(false)
   }
 
   private initializePath = async () => {
     const initialPath = await getDefaultDir()
-    const dotComTabState = { ...this.state.dotComTabState, path: initialPath }
-    const enterpriseTabState = {
-      ...this.state.enterpriseTabState,
-      path: initialPath
-    }
+    const gitHubTabState = { ...this.state.gitHubTabState, path: initialPath }
     const urlTabState = { ...this.state.urlTabState, path: initialPath }
-    this.setState(
-      {
-        initialPath,
-        dotComTabState,
-        enterpriseTabState,
-        urlTabState
-      },
-      () => {
-        // React 19 batches promise continuations; use the committed initial path.
-        const selectedTabState = this.getSelectedTabState()
-        this.updateUrl(selectedTabState.url)
-      }
-    )
+    this.setState({ initialPath, gitHubTabState, urlTabState }, () => {
+      // React 19 batches promise continuations; use the committed initial path.
+      const selectedTabState = this.getSelectedTabState()
+      this.updateUrl(selectedTabState.url)
+    })
   }
 
   public override render() {
@@ -279,8 +281,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
         loading={this.state.loading}
         disabled={this.state.loading}>
         <TabBar onTabClicked={this.onTabClicked} selectedIndex={this.props.selectedTab}>
-          <span id="dotcom-tab">GitHub.com</span>
-          <span id="enterprise-tab">GitHub Enterprise</span>
+          <span id="github-tab">GitHub</span>
           <span id="url-tab">URL</span>
         </TabBar>
 
@@ -296,11 +297,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
   }
 
   private getSelectedTabId = () => {
-    return this.props.selectedTab === CloneRepositoryTab.DotCom
-      ? "dotcom-tab"
-      : this.props.selectedTab === CloneRepositoryTab.Enterprise
-        ? "enterprise-tab"
-        : "url-tab"
+    return this.props.selectedTab === CloneRepositoryTab.GitHub ? "github-tab" : "url-tab"
   }
 
   private checkIfCloningDisabled = () => {
@@ -315,7 +312,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
 
   private renderFooter() {
     const selectedTab = this.props.selectedTab
-    if (selectedTab !== CloneRepositoryTab.Generic && !this.getAccountForTab(selectedTab)) {
+    if (selectedTab === CloneRepositoryTab.GitHub && this.getSelectedAccount() === null) {
       return null
     }
 
@@ -352,40 +349,36 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
           />
         )
       }
-      case CloneRepositoryTab.DotCom:
-      case CloneRepositoryTab.Enterprise: {
-        const tabState = this.getGitHubTabState(tab)
-        const tabAccounts = this.getAccountsForTab(tab, this.props.accounts)
-        const selectedAccount = this.getAccountForTab(tab)
+      case CloneRepositoryTab.GitHub: {
+        const tabState = this.state.gitHubTabState
+        const selectedAccount = this.getSelectedAccount()
 
-        if (!selectedAccount) {
-          return <DialogContent>{this.renderSignIn(tab)}</DialogContent>
-        } else {
-          const accountState =
-            this.props.apiRepositories.get(selectedAccount) ??
-            [...this.props.apiRepositories.entries()].find(([account]) => isSameAccount(account, selectedAccount))?.[1]
-          const repositories = accountState === undefined ? null : accountState.repositories
-          const loading = accountState === undefined ? false : accountState.loading
-
-          return (
-            <CloneGithubRepository
-              path={tabState.path ?? ""}
-              account={selectedAccount}
-              accounts={tabAccounts}
-              selectedItem={tabState.selectedItem}
-              onSelectionChanged={this.onSelectionChanged}
-              onPathChanged={this.onPathChanged}
-              onChooseDirectory={this.onChooseDirectory}
-              repositories={repositories}
-              loading={loading}
-              onRefreshRepositories={this.props.onRefreshRepositories}
-              filterText={tabState.filterText}
-              onFilterTextChanged={this.onFilterTextChanged}
-              onItemClicked={this.onItemClicked}
-              onSelectedAccountChanged={this.onSelectedAccountChanged}
-            />
-          )
+        if (selectedAccount === null) {
+          return <DialogContent>{this.renderSignIn()}</DialogContent>
         }
+
+        const accountState = this.props.apiRepositories.get(selectedAccount)
+        const repositories = accountState === undefined ? null : accountState.repositories
+        const loading = accountState === undefined ? false : accountState.loading
+
+        return (
+          <CloneGithubRepository
+            path={tabState.path ?? ""}
+            account={selectedAccount}
+            accounts={this.props.accounts}
+            selectedItem={tabState.selectedItem}
+            onSelectionChanged={this.onSelectionChanged}
+            onPathChanged={this.onPathChanged}
+            onChooseDirectory={this.onChooseDirectory}
+            repositories={repositories}
+            loading={loading}
+            onRefreshRepositories={this.props.onRefreshRepositories}
+            filterText={tabState.filterText}
+            onFilterTextChanged={this.onFilterTextChanged}
+            onItemClicked={this.onItemClicked}
+            onSelectedAccountChanged={this.onSelectedAccountChanged}
+          />
+        )
       }
       default:
         assertNever(tab, `Unknown tab: ${tab}`)
@@ -393,62 +386,60 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
   }
 
   private onSelectedAccountChanged = (account: Account) => {
-    if (this.props.selectedTab !== CloneRepositoryTab.Generic) {
-      if (!isSameAccount(account, this.getAccountForTab(this.props.selectedTab))) {
-        this.setGitHubTabState(
-          {
-            selectedAccount: account,
-            selectedItem: null,
-            filterText: "",
-            url: "",
-            lastParsedIdentifier: null,
-            error: null
-          },
-          this.props.selectedTab
-        )
-      }
-      this.githubTabAccount = account
-      this.props.dispatcher.changeCloneRepositoriesAccount?.(account)
-    }
+    this.resetGitHubTabSelectionIfAccountChanged(account)
+    this.props.dispatcher.changeCloneRepositoriesAccount(account)
   }
 
+  /**
+   * Reset the GitHub tab's selection when it's about to show another
+   * account's repositories.
+   *
+   * The selected repository was listed for the previous account, so it
+   * mustn't carry over to an account that may not be able to access it, or
+   * that is on another host. The account is tracked rather than compared
+   * between renders so that picking an account resets the tab only once, even
+   * though the picked account also arrives later through props.
+   */
   private resetGitHubTabSelectionIfAccountChanged(account: Account | null) {
-    const previous = this.githubTabAccount
-    const changed = previous === null || account === null ? previous !== account : !isSameAccount(previous, account)
-    this.githubTabAccount = account
-    if (!changed) return
-    this.setGitHubTabState({ selectedAccount: account, selectedItem: null, filterText: "" }, CloneRepositoryTab.DotCom)
-    this.setTabState({ url: "", lastParsedIdentifier: null, error: null }, CloneRepositoryTab.DotCom)
-  }
+    const previous = this.gitHubTabAccount
+    const changed = account === null || previous === null ? account !== previous : !isSameAccount(account, previous)
+    this.gitHubTabAccount = account
 
-  private getAccountForTab(tab: CloneRepositoryTab): Account | null {
-    const tabState = this.getTabState(tab)
-    const tabAccounts = this.getAccountsForTab(tab, this.props.accounts)
-    const hostSelected = tab === CloneRepositoryTab.DotCom || tab === CloneRepositoryTab.Enterprise ? this.props.selectedAccount : null
-    const persisted = tabState.selectedAccount
-      ? tabAccounts.find(account => isSameAccount(account, tabState.selectedAccount))
-      : undefined
-    const selected = hostSelected
-      ? tabAccounts.find(account => isSameAccount(account, hostSelected))
-      : undefined
-    return selected ?? persisted ?? tabAccounts.at(0) ?? null
-  }
-
-  private getGitHubTabState(tab: CloneRepositoryTab.DotCom | CloneRepositoryTab.Enterprise): IGitHubTabState {
-    if (tab === CloneRepositoryTab.DotCom) {
-      return this.state.dotComTabState
-    } else if (tab === CloneRepositoryTab.Enterprise) {
-      return this.state.enterpriseTabState
-    } else {
-      assertNever(tab, `Unknown tab: ${tab}`)
+    if (changed) {
+      this.resetGitHubTabSelection()
     }
+  }
+
+  /**
+   * Clear the GitHub tab's selected repository, filter text and URL.
+   *
+   * The filter is cleared as well since the filter list would otherwise
+   * select the first match on its own without reporting it, leaving the
+   * repository selected but the URL empty.
+   */
+  private resetGitHubTabSelection() {
+    this.setGitHubTabState({ selectedItem: null, filterText: "" })
+    if (this.props.selectedTab === CloneRepositoryTab.GitHub) {
+      this.updateUrl("")
+    } else {
+      this.setTabState({ url: "" }, CloneRepositoryTab.GitHub)
+    }
+  }
+
+  /**
+   * The account to browse and clone with in the GitHub tab: the account last
+   * picked while it's still signed in, otherwise the first account in picker
+   * order. Null when no account is signed in.
+   */
+  private getSelectedAccount(): Account | null {
+    const accounts = this.getAccountsInPickerOrder(this.props.accounts)
+    const { selectedAccount } = this.props
+    return accounts.find(a => isSameAccount(a, selectedAccount)) ?? accounts.at(0) ?? null
   }
 
   private getTabState(tab: CloneRepositoryTab): IBaseTabState {
-    if (tab === CloneRepositoryTab.DotCom) {
-      return this.state.dotComTabState
-    } else if (tab === CloneRepositoryTab.Enterprise) {
-      return this.state.enterpriseTabState
+    if (tab === CloneRepositoryTab.GitHub) {
+      return this.state.gitHubTabState
     } else if (tab === CloneRepositoryTab.Generic) {
       return this.state.urlTabState
     } else {
@@ -479,23 +470,10 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     tab: CloneRepositoryTab,
     callback?: () => void
   ): void {
-    if (tab === CloneRepositoryTab.DotCom) {
+    if (tab === CloneRepositoryTab.GitHub) {
       this.setState(
         prevState => ({
-          dotComTabState: {
-            ...prevState.dotComTabState,
-            ...state
-          }
-        }),
-        callback
-      )
-    } else if (tab === CloneRepositoryTab.Enterprise) {
-      this.setState(
-        prevState => ({
-          enterpriseTabState: {
-            ...prevState.enterpriseTabState,
-            ...state
-          }
+          gitHubTabState: { ...prevState.gitHubTabState, ...state }
         }),
         callback
       )
@@ -511,64 +489,55 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     }
   }
 
-  private setGitHubTabState<K extends keyof IGitHubTabState>(
-    tabState: Pick<IGitHubTabState, K>,
-    tab: CloneRepositoryTab.DotCom | CloneRepositoryTab.Enterprise
-  ): void {
-    if (tab === CloneRepositoryTab.DotCom) {
-      this.setState(prevState => ({
-        dotComTabState: merge(prevState.dotComTabState, tabState)
-      }))
-    } else if (tab === CloneRepositoryTab.Enterprise) {
-      this.setState(prevState => ({
-        enterpriseTabState: merge(prevState.enterpriseTabState, tabState)
-      }))
-    } else {
-      assertNever(tab, `Unknown tab: ${tab}`)
-    }
+  private setGitHubTabState<K extends keyof IGitHubTabState>(tabState: Pick<IGitHubTabState, K>): void {
+    this.setState(prevState => ({
+      gitHubTabState: merge(prevState.gitHubTabState, tabState)
+    }))
   }
 
-  private renderSignIn(tab: CloneRepositoryTab) {
+  private renderSignIn() {
     const signInTitle = platform() === "macos" ? "Sign In" : "Sign in"
-    switch (tab) {
-      case CloneRepositoryTab.DotCom:
-        return (
-          <CallToAction actionTitle={signInTitle} onAction={this.signInDotCom}>
-            <div>Sign in to your GitHub.com account to access your repositories.</div>
-          </CallToAction>
-        )
-      case CloneRepositoryTab.Enterprise:
-        return (
-          <CallToAction actionTitle={signInTitle} onAction={this.signInEnterprise}>
-            <div>If you are using GitHub Enterprise at work, sign in to it to get access to your repositories.</div>
-          </CallToAction>
-        )
-      case CloneRepositoryTab.Generic:
-        return null
-      default:
-        return assertNever(tab, `Unknown sign in tab: ${tab}`)
+    return (
+      <>
+        <CallToAction actionTitle={signInTitle} onAction={this.signInDotCom}>
+          <div>Sign in to your GitHub.com account to access your repositories.</div>
+        </CallToAction>
+        <Row className="sign-in-enterprise">
+          <LinkButton onClick={this.signInEnterprise}>
+            {platform() === "macos" ? "Sign In to GitHub Enterprise" : "Sign in to GitHub Enterprise"}
+          </LinkButton>
+        </Row>
+      </>
+    )
+  }
+
+  /** Select the account the user signed in to from this dialog. */
+  private onSignInResult = (result: SignInResult) => {
+    if (result.kind !== "success") {
+      return
+    }
+    if (this.mounted) {
+      this.onSelectedAccountChanged(result.account)
+    } else {
+      this.props.dispatcher.changeCloneRepositoriesAccount(result.account)
     }
   }
 
   private signInDotCom = () => {
-    this.props.dispatcher.showDotComSignInDialog()
+    this.props.dispatcher.showDotComSignInDialog(this.onSignInResult)
   }
 
   private signInEnterprise = () => {
-    this.props.dispatcher.showEnterpriseSignInDialog()
+    this.props.dispatcher.showEnterpriseSignInDialog(undefined, this.onSignInResult)
   }
 
   private onFilterTextChanged = (filterText: string) => {
-    if (this.props.selectedTab !== CloneRepositoryTab.Generic) {
-      this.setGitHubTabState({ filterText }, this.props.selectedTab)
-    }
+    this.setGitHubTabState({ filterText })
   }
 
   private onSelectionChanged = (selectedItem: IAPIRepository | null) => {
-    if (this.props.selectedTab !== CloneRepositoryTab.Generic) {
-      this.setGitHubTabState({ selectedItem }, this.props.selectedTab)
-      this.updateUrl(selectedItem === null ? "" : selectedItem.clone_url)
-    }
+    this.setGitHubTabState({ selectedItem })
+    this.updateUrl(selectedItem === null ? "" : selectedItem.clone_url)
   }
 
   private validatePath = async () => {
@@ -588,12 +557,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
       // We only care about the result if the path hasn't
       // changed since we went async
       const tab = this.props.selectedTab
-      const key =
-        tab === CloneRepositoryTab.DotCom
-          ? "dotComTabState"
-          : tab === CloneRepositoryTab.Enterprise
-            ? "enterpriseTabState"
-            : "urlTabState"
+      const key = tab === CloneRepositoryTab.GitHub ? "gitHubTabState" : "urlTabState"
       // React 19 may batch this with an earlier path update. Check the path
       // when applying the update so stale validation cannot restore it.
       this.setState(current =>
@@ -696,10 +660,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
       return new Error("Unable to read path on disk. Please check the path and try again.")
     }
 
-    const isMacOS =
-      platform() === "macos" ||
-      (globalThis as typeof globalThis & { __DARWIN__?: boolean }).__DARWIN__ === true
-    if (isMacOS && Path.basename(Path.resolve(path)).toLowerCase().endsWith(".app")) {
+    if (__DARWIN__ && Path.basename(Path.resolve(path)).toLowerCase().endsWith(".app")) {
       return new Error(
         "The local path cannot end in .app on macOS. Choose a different folder name to avoid creating an application bundle."
       )
@@ -738,22 +699,17 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
    * the repository alias to the clone URL and the repository default branch,
    * if possible.
    */
-  private async resolveCloneInfo(
-    { url, lastParsedIdentifier }: IBaseTabState,
-    selectedAccount: Account | null
-  ): Promise<IAPIRepositoryCloneInfo | null> {
+  private async resolveCloneInfo(request: ICloneRequest): Promise<IAPIRepositoryCloneInfo | null> {
+    const { tab, url, lastParsedIdentifier, account } = request
+
     if (url.endsWith(".wiki.git")) {
       return { url }
     }
 
-    // SSH remotes are intentionally cloned verbatim when API access cannot be
-    // established; an SSH key may still grant access even without a matching
-    // application account. HTTPS remotes require an API lookup to resolve the
-    // repository alias and access error.
-    if (selectedAccount === null && parseRemote(url)?.protocol === "ssh") {
-      return { url }
+    if (tab === CloneRepositoryTab.Generic) {
+      return resolveURLCloneInfo(url, this.props.accounts)
     }
-    const account = selectedAccount ?? (await findAccountForRemoteURL(url, this.props.accounts))
+
     if (lastParsedIdentifier !== null && account !== null) {
       const api = API.fromAccount(account)
       const { owner, name } = lastParsedIdentifier
@@ -784,14 +740,11 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     // before snapshotting the request when a form is submitted directly.
     await Promise.resolve()
 
-    const request = this.getSelectedTabState()
+    // Capture what's being cloned before going async, so that changes made
+    // while the clone is being prepared can't mix one account's repository
+    // with another account.
+    const request = this.getCloneRequest()
     const { path } = request
-    const tab = this.props.selectedTab
-    const account = this.getAccountForTab(tab)
-    if (tab !== CloneRepositoryTab.Generic && !account) {
-      this.setState({ loading: false })
-      return
-    }
 
     if (path == null) {
       const error = new Error(`Directory could not be created at this path.`)
@@ -807,7 +760,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
       return
     }
 
-    const cloneInfo = await this.resolveCloneInfo(request, account)
+    const cloneInfo = await this.resolveCloneInfo(request)
     if (!cloneInfo) {
       const error = new Error(
         `We couldn't find that repository. Check that you are logged in, the network is accessible, and the URL or repository alias are spelled correctly.`
@@ -830,7 +783,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
 
     this.props.dispatcher.closeFoldout(FoldoutType.Repository)
     try {
-      this.cloneImpl(url.trim(), path, account, defaultBranch)
+      this.cloneImpl(request, url.trim(), path, defaultBranch)
     } catch (e) {
       log.error(`CloneRepository: clone failed to complete to ${path}`, e)
       this.setState({ loading: false })
@@ -838,13 +791,31 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     }
   }
 
-  private cloneImpl(url: string, path: string, account: Account | null, defaultBranch?: string) {
+  /** Snapshot the selected tab's clone request. */
+  private getCloneRequest(): ICloneRequest {
+    const tab = this.props.selectedTab
+    const { url, lastParsedIdentifier, path } = this.getTabState(tab)
+    return {
+      tab,
+      url,
+      lastParsedIdentifier,
+      path,
+      account: tab === CloneRepositoryTab.GitHub ? this.getSelectedAccount() : null
+    }
+  }
+
+  private cloneImpl(request: ICloneRequest, url: string, path: string, defaultBranch?: string) {
+    const { account } = request
     this.props.dispatcher.clone(
       url,
       path,
-      account
-        ? { defaultBranch, fromCloneDialog: true, account: { endpoint: account.endpoint, login: account.login } }
-        : { defaultBranch, fromCloneDialog: true }
+      account === null
+        ? { defaultBranch, fromCloneDialog: true }
+        : {
+            defaultBranch,
+            account: { endpoint: account.endpoint, login: account.login },
+            fromCloneDialog: true
+          }
     )
     this.props.onDismissed()
 
