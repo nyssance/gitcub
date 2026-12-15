@@ -63,7 +63,7 @@ import { getSquashedCommitDescription } from "@/lib/squashed-commit-description"
 import { applySelection, discardLines } from "@/lib/stage"
 import { applyTheme } from "@/lib/theme"
 import { getUniqueCoauthorsAsAuthors } from "@/lib/unique-coauthors-as-authors"
-import type { CommitOptions } from "@/models/app-state"
+import type { CommitOptions, RepositoryAccount } from "@/models/app-state"
 import { Branch, BranchType } from "@/models/branch"
 import type { CommitOneLine } from "@/models/commit"
 import { MultiCommitOperationKind } from "@/models/multi-commit-operation"
@@ -624,13 +624,42 @@ export function App() {
   const newRepo = async () => {
     const dir = await open({ directory: true, multiple: false })
     if (typeof dir !== "string" || !state) return
+    // Desktop 4.0.0 create-repository.tsx：新建时可选一个账号，默认不选。这里没有新建对话框，
+    // 只在「每个账号使用各自的身份」开着时才问——这时它决定新仓库提交用的姓名与邮箱；
+    // 其余情况下账号在发布或仓库设置里选。
+    let repositoryAccount: RepositoryAccount | null = null
+    const identities = await ipc.commitIdentitySettings().catch(() => null)
+    if (identities?.mode === "desktop") {
+      const signedIn = Object.entries(accounts).flatMap(([host, account]) => [
+        ...(account.login && !account.ignored && !account.unauthorized
+          ? [{ host, login: account.login, primary: true }]
+          : []),
+        ...(state.additionalAccounts?.[host] ?? []).map(login => ({ host, login, primary: false }))
+      ])
+      if (signedIn.length > 0) {
+        const none = t("prefs.noAccount")
+        const labels = signedIn.map(account => `@${account.login} · ${account.host}`)
+        const choice = await askText(t("prefs.accountForTheNewRepository"), none, [none, ...labels])
+        if (choice === null) return
+        repositoryAccount = signedIn[labels.indexOf(choice)] ?? null
+      }
+    }
     await run(async () => {
       await ipc.initRepo(dir, (await getGlobalConfigValue("init.defaultBranch")) ?? "main")
+      // 原版：先指派账号再写文件，之后的提交才用它的身份
+      if (repositoryAccount) await ipc.assignRepositoryAccount(dir, repositoryAccount)
       await ipc.writeGitAttributes(dir)
-      patch({
-        selectedRepository: dir,
-        repositories: [dir, ...state.repositories.filter(r => r !== dir)]
-      })
+      const assigned = repositoryAccount
+      setState(current =>
+        current
+          ? {
+              ...current,
+              ...(assigned && { repositoryAccounts: { ...current.repositoryAccounts, [dir]: assigned } }),
+              selectedRepository: dir,
+              repositories: [dir, ...current.repositories.filter(r => r !== dir)]
+            }
+          : current
+      )
     })
   }
 

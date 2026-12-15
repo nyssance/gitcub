@@ -12,9 +12,10 @@ import { getDesktopRuntime } from "../../lib/desktop-runtime"
 import { appStatus } from "../../lib/desktop-status"
 import i18n from "../../lib/i18n"
 import { ipc } from "../../lib/ipc"
+import { getManagedAccountIdentity } from "../../lib/managed-commit-identity"
 import { emitMenuEvent } from "../../lib/menu/native-menu"
 import { useRepositoryPolicy } from "../../lib/use-repository-policy"
-import type { CommitOptions, Issue, Remote } from "../../models/app-state"
+import type { CommitOptions, GitIdentity, Issue, Remote } from "../../models/app-state"
 import type { Commit, ICommitContext } from "../../models/commit"
 import type { FileChange } from "../../models/repo-status"
 import type { Author, UnknownAuthor } from "../../upstream/models/author"
@@ -39,7 +40,7 @@ interface Props {
   changes: FileChange[]
   includeOf(path: string): DiffSelectionType
   selectionOf(path: string): DiffSelection | null
-  author?: { name: string; email: string }
+  author?: GitIdentity
   issues: Issue[]
   mentionables: IMentionableUser[]
   remote: Remote | null
@@ -92,6 +93,7 @@ export function DesktopCommitForm(props: Props) {
     }
   }, [runtime])
   useEffect(() => setAuthor(props.author), [props.author])
+  const managedAccount = useMemo(() => getManagedAccountIdentity(author), [author])
   const files = props.changes
     .filter(file => props.includeOf(file.path) !== DiffSelectionType.None)
     .map(
@@ -196,6 +198,7 @@ export function DesktopCommitForm(props: Props) {
         accounts={accounts}
         branch={props.branch}
         commitAuthor={author ? new CommitIdentity(author.name, author.email, new Date()) : null}
+        managedAccount={managedAccount}
         anyFilesSelected={!props.unresolved && files.length > 0}
         anyFilesAvailable={props.changes.length > 0}
         filesSelected={files}

@@ -67,7 +67,9 @@
     "behindTrackedBranch_other": "当前分支落后跟踪分支 {{count}} 个提交",
     "aheadOfTrackedBranch_one": "当前分支领先跟踪分支 {{count}} 个提交",
     "aheadOfTrackedBranch_other": "当前分支领先跟踪分支 {{count}} 个提交",
-    "uncommittedChanges": "这个仓库有未提交的改动"
+    "uncommittedChanges": "这个仓库有未提交的改动",
+    "account": "账号",
+    "loginSignedOut": "@{{login}}（已登出）"
   },
   "tabs": {
     "changes": "更改",
@@ -505,7 +507,46 @@
     "whenEnabledGitCubWillAttemptToLoadEnvironmentVariablesFromYourShell": "开启后，GitCub 执行 Git 钩子时会尝试从你的 shell 加载环境变量。如果钩子依赖 shell 配置文件里设置的环境变量（nvm、rbenv、asdf 等版本管理工具的常见做法），这会很有用。",
     "cacheGitHookEnvironmentVariables": "缓存 Git 钩子的环境变量",
     "cacheHookEnvironmentVariablesToImprovePerformance": "缓存钩子的环境变量以提升速度。如果钩子依赖经常变化的环境变量，请关闭。",
-    "checkingOutACommit": "检出提交"
+    "checkingOutACommit": "检出提交",
+    "commitNameAndEmail": "提交的姓名与邮箱",
+    "useGitConfiguration": "使用 Git 配置",
+    "commitsUseYourGitNameAndEmail": "提交使用 Git 里的姓名与邮箱，包括仓库自己的设置。在这里修改会更新全局 Git 配置，其他应用也用它。",
+    "useASeparateIdentityForEachAccount": "每个账号使用各自的身份",
+    "commitsUseTheIdentityConfiguredForTheRepositorysAssignedAccount": "提交使用仓库所指派账号的身份。没有指派账号的仓库继续使用 Git 配置。",
+    "signInToAnAccountToConfigureItsCommitIdentity": "登录一个账号后才能设置它的提交身份。",
+    "signedOutAccount": "已登出",
+    "needsAValidNameAndEmail": "需要合法的姓名与邮箱",
+    "edit": "编辑",
+    "editAccount": "编辑 {{host}} 上的 @{{login}}",
+    "doneEditingAccount": "完成编辑 {{host}} 上的 @{{login}}",
+    "noName": "没有姓名",
+    "noEmail": "没有邮箱",
+    "custom": "自定义",
+    "fromYourProfile": "来自账号资料",
+    "enterAName": "请输入姓名。",
+    "nameCantConsistOnlyOfPunctuation": "姓名不能只由标点组成。",
+    "nameCantContainLineBreaks": "姓名不能包含换行。",
+    "enterAnEmail": "请输入邮箱。",
+    "emailCantContainAngleBracketsOrLineBreaks": "邮箱不能包含尖括号或换行。",
+    "manageRepositories": "管理仓库",
+    "manageRepositoriesForLogin": "管理 @{{login}} 的仓库",
+    "thereAreNoRepositoriesOnHostToAssign": "{{host}} 上没有可以指派给 @{{login}} 的仓库。",
+    "chooseTheRepositoriesOnHostThatShouldUseLogin": "选择 {{host}} 上哪些仓库用 @{{login}} 发 API 请求和做 HTTPS 认证。这不会改动 Git 远端。如果在 Git 设置里为每个账号配置了各自的提交姓名与邮箱，这里也决定这些仓库提交时用的姓名与邮箱。",
+    "filterRepositories": "筛选仓库",
+    "countOfTotalSelected": "已选 {{count}} / {{total}}",
+    "selectAll": "全选",
+    "selectNone": "全不选",
+    "noRepositoriesMatchYourFilter": "没有符合筛选条件的仓库。",
+    "repositoriesOnHost": "{{host}} 上的仓库",
+    "unselectingARepositoryAssignedToLoginLeavesItUnassigned": "取消勾选原本指派给 @{{login}} 的仓库会让它变成未指派；其余没勾选的仓库保持各自的账号。",
+    "assignSelected": "指派所选",
+    "unassigned": "未指派",
+    "thisAccount": "@{{login}}（当前账号）",
+    "signedOutLogin": "@{{login}}（已登出）",
+    "noAccount": "不指定账号",
+    "accountForTheNewRepository": "新仓库使用的账号",
+    "manageAuthorshipForExternalApplications": "同时管理外部应用的署名",
+    "useTheseIdentitiesAsGitDefaultsForRepositoriesTrackedByGitCub": "把这些身份设为 GitCub 所跟踪仓库（含链接工作树）的 Git 默认值，其他应用提交时也会用到。仓库自己的 Git 设置仍然优先。关闭时只有 GitCub 使用这些身份。"
   },
   "autolinks": {
     "gitlabIssue": "在 GitLab 打开 Issue #{{num}}",
@@ -545,7 +586,10 @@
     "issuesWillBeCreatedIn": "Issue 会建在 <strong>{{name}}</strong>。",
     "viewOnWebWillOpen": "「在 {{platform}} 上查看」会在浏览器打开 <strong>{{name}}</strong>。",
     "newBranchesWillBeBasedOn": "新分支基于 <strong>{{name}}</strong> 的默认分支。",
-    "autocompletionOfUserAndIssuesWillBeBasedOn": "用户和 Issue 的自动补全基于 <strong>{{name}}</strong>。"
+    "autocompletionOfUserAndIssuesWillBeBasedOn": "用户和 Issue 的自动补全基于 <strong>{{name}}</strong>。",
+    "gitCubManagesThisRepositorysCommitIdentity": "这个仓库的提交身份由 GitCub 管理",
+    "signInToThisRepositorysAccountOnce": "先登录一次这个仓库的账号，才能初始化它的提交身份。",
+    "editThisAccountsIdentityInSettingsGit": "在 设置 > Git 里修改这个账号的身份。外部应用继续使用仓库已有的 Git 配置。"
   },
   "unknownAuthors": {
     "title": "未知的共同作者",
@@ -560,7 +604,8 @@
     "confirm": "确定",
     "create": "新建",
     "delete": "删除",
-    "save": "保存"
+    "save": "保存",
+    "close": "关闭"
   },
   "canvas": {
     "label": "工作区导航",

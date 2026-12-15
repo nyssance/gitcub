@@ -29,7 +29,7 @@ import { getDesktopRuntime } from "@/lib/desktop-runtime"
 import { contributionRepository } from "@/lib/fork-contribution"
 import { toPresentableError } from "@/lib/presentable-error"
 import { getRepositoryType } from "@/lib/repository-access"
-import type { Issue, LfsState, Remote, StashEntry } from "@/models/app-state"
+import type { GitIdentity, Issue, LfsState, Remote, StashEntry } from "@/models/app-state"
 import { MultiCommitOperationKind } from "@/models/multi-commit-operation"
 import type { RepoStatus } from "@/models/repo-status"
 import { getStringArray, setStringArray } from "@/upstream/lib/local-storage"
@@ -84,7 +84,7 @@ interface RepositoryStore {
   issues: Issue[]
   /** 提交信息 `@` 补全与共同作者候选 */
   mentionables: IMentionableUser[]
-  author: { name: string; email: string } | undefined
+  author: GitIdentity | undefined
   /** 每次刷新加一：提交图、文件历史、LFS 跟着重新查询 */
   reloadKey: number
   /** 状态返回后加一：选中文件的 diff 跟着刷新后的状态取（Desktop 在 loadStatus 之后才重新加载 diff） */
@@ -142,7 +142,7 @@ interface RepositoryStore {
   setError: (error: string | null) => void
   showProgress: (text: string) => void
   setLfs: (lfs: LfsState | null) => void
-  setAuthor: (author: { name: string; email: string }) => void
+  setAuthor: (author: GitIdentity) => void
   setStatus: (next: Updater<RepoStatus>) => void
   /** Desktop buildAutocompletionProviders：Issue 与用户都取贡献目标（fork 为上游贡献时是上游） */
   loadCompletions: (repo: string | null, remote: Remote | null | undefined) => () => void

@@ -193,6 +193,8 @@ export interface TokenStatus {
 export interface GitIdentity {
   name: string
   email: string
+  /** 身份来自仓库所指派账号的托管身份（设置 → Git → 每个账号使用各自的身份）时，是哪个账号 */
+  managedAccount?: { host: string; login: string } | null
 }
 
 export interface Branch {

@@ -4,6 +4,9 @@
 use std::path::Path;
 use std::process::Command;
 
+mod external_authorship;
+mod managed_commit_identity;
+
 fn git(root: &Path, args: &[&str]) -> String {
     let out = Command::new("git").arg("-C").arg(root).args(args).output().unwrap();
     assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));

@@ -56,7 +56,7 @@ export function ToolbarDropdown({
     grow ? "w-full flex-1" : "shrink-0",
     "border-toolbar-border h-full justify-start gap-2 rounded-none border-0 border-r px-3",
     "text-toolbar-foreground hover:bg-toolbar-hover hover:text-toolbar-foreground",
-    open && "bg-toolbar-hover"
+    open && !disabled && "bg-toolbar-hover"
   )
 
   if (!children) {
@@ -68,7 +68,8 @@ export function ToolbarDropdown({
   }
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    // Desktop a48546f1d：禁用时一律按关闭渲染，不留一个打开着却无法操作的 foldout。
+    <Popover open={disabled ? false : open} onOpenChange={onOpenChange}>
       {/* Base UI 用 render 传自定义触发器，不是 Radix 的 asChild */}
       <PopoverTrigger
         render={

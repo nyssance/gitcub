@@ -8,6 +8,7 @@ import { usePreferencesStore } from "../../features/preferences/store"
 import { useRepositoryStore } from "../../features/repository/store"
 import { getDesktopRuntime } from "../../lib/desktop-runtime"
 import { ipc } from "../../lib/ipc"
+import { getManagedAccountIdentity } from "../../lib/managed-commit-identity"
 import { emitMenuEvent } from "../../lib/menu/native-menu"
 import { useRepositoryPolicy } from "../../lib/use-repository-policy"
 import type { Remote } from "../../models/app-state"
@@ -81,6 +82,7 @@ export function CommitMessageDialog(props: ICommitMessageDialogProps) {
   const storedAuthor = useRepositoryStore(s => s.author)
   const [author, setAuthor] = useState(storedAuthor)
   useEffect(() => setAuthor(storedAuthor), [storedAuthor])
+  const managedAccount = useMemo(() => getManagedAccountIdentity(author), [author])
   const providers = useAutocompletionProviders(issues, mentionables, props.remote, accounts, props.repo)
   const showCommitLengthWarning = usePreferencesStore(s => s.showCommitLengthWarning)
   const [spellcheck, setSpellcheck] = useState(true)
@@ -101,6 +103,7 @@ export function CommitMessageDialog(props: ICommitMessageDialogProps) {
             branch={props.branch}
             mostRecentLocalCommit={null}
             commitAuthor={author ? new CommitIdentity(author.name, author.email, new Date()) : null}
+            managedAccount={managedAccount}
             isShowingModal={true}
             isShowingFoldout={false}
             commitButtonText={props.dialogButtonText}

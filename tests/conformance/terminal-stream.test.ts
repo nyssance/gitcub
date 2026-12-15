@@ -1,17 +1,20 @@
-import { describe, it } from 'node:test'
-import assert from 'node:assert'
-import { createReadStream } from 'fs'
-import { Readable } from 'stream'
-import { createTerminalStream } from '../../../src/lib/create-terminal-stream'
-import { getFixturePath } from '../../helpers/fixture'
+// From Desktop app/test/unit/git/create-terminal-stream-test.ts (MIT), removed upstream in a48546f1d
+// with its unused JS stream. Kept because it drives the Rust terminal filter the Git runner uses.
+import assert from "node:assert"
+import { createReadStream } from "node:fs"
+import { Readable } from "node:stream"
+import { describe, it } from "node:test"
 
-describe('terminal-stream', () => {
-  it('can handle git clone progress', async () => {
+import { getFixturePath } from "./fixtures"
+import { createTerminalStream } from "./terminal"
+
+describe("terminal-stream", () => {
+  it("can handle git clone progress", async () => {
     const ts = createTerminalStream()
-    createReadStream(getFixturePath('clone-with-progress-output')).pipe(ts)
+    createReadStream(getFixturePath("clone-with-progress-output")).pipe(ts)
     const actual = await Readable.from(ts)
       .toArray()
-      .then(chunks => chunks.join(''))
+      .then(chunks => chunks.join(""))
     const expected =
       `Cloning into 'linux'...\n` +
       `remote: Enumerating objects: 10460179, done.        \n` +
@@ -25,15 +28,15 @@ describe('terminal-stream', () => {
     assert.equal(actual, expected)
   })
 
-  it('can handle all kinds of chunk sizes', async () => {
+  it("can handle all kinds of chunk sizes", async () => {
     const ts = createTerminalStream()
     const buf = Buffer.alloc(2048)
-    buf.fill('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
+    buf.fill("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
     const buffers = new Array<Buffer>()
 
     const outputPromise = Readable.from(ts)
       .toArray()
-      .then(chunks => chunks.join(''))
+      .then(chunks => chunks.join(""))
 
     for (let i = 1; i < 2048; i++) {
       ts.write(buf.subarray(0, i))
@@ -53,18 +56,18 @@ describe('terminal-stream', () => {
     assert.equal(actual, expected)
   })
 
-  it('can handle empty buffers', async () => {
+  it("can handle empty buffers", async () => {
     const ts = createTerminalStream()
 
     const outputPromise = Readable.from(ts)
       .toArray()
-      .then(chunks => chunks.join(''))
+      .then(chunks => chunks.join(""))
 
     ts.write(Buffer.alloc(0))
     ts.end()
 
     const actual = await outputPromise
-    const expected = ''
+    const expected = ""
 
     assert.equal(actual, expected)
   })

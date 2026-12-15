@@ -67,7 +67,9 @@
     "behindTrackedBranch_other": "The checked out branch is {{count}} commits behind its tracked branch",
     "aheadOfTrackedBranch_one": "The checked out branch is {{count}} commit ahead of its tracked branch",
     "aheadOfTrackedBranch_other": "The checked out branch is {{count}} commits ahead of its tracked branch",
-    "uncommittedChanges": "There are uncommitted changes in this repository"
+    "uncommittedChanges": "There are uncommitted changes in this repository",
+    "account": "Account",
+    "loginSignedOut": "@{{login}} (Signed out)"
   },
   "tabs": {
     "changes": "Changes",
@@ -509,7 +511,46 @@
     "whenEnabledGitCubWillAttemptToLoadEnvironmentVariablesFromYourShell": "When enabled, GitCub will attempt to load environment variables from your shell when executing Git hooks. This is useful if your Git hooks depend on environment variables set in your shell configuration files, a common practice for version managers such as nvm, rbenv, asdf, etc.",
     "cacheGitHookEnvironmentVariables": "Cache Git hook environment variables",
     "cacheHookEnvironmentVariablesToImprovePerformance": "Cache hook environment variables to improve performance. Disable if your hooks rely on frequently changing environment variables.",
-    "checkingOutACommit": "Checking out a commit"
+    "checkingOutACommit": "Checking out a commit",
+    "commitNameAndEmail": "Commit name and email",
+    "useGitConfiguration": "Use Git configuration",
+    "commitsUseYourGitNameAndEmail": "Commits use your Git name and email, including any repository-specific settings. Changes here update your global Git config, which other apps also use.",
+    "useASeparateIdentityForEachAccount": "Use a separate identity for each account",
+    "commitsUseTheIdentityConfiguredForTheRepositorysAssignedAccount": "Commits use the identity configured for the repository's assigned account. Unassigned repositories keep using Git configuration.",
+    "signInToAnAccountToConfigureItsCommitIdentity": "Sign in to an account to configure its commit identity.",
+    "signedOutAccount": "Signed out",
+    "needsAValidNameAndEmail": "Needs a valid name and email",
+    "edit": "Edit",
+    "editAccount": "Edit @{{login}} on {{host}}",
+    "doneEditingAccount": "Done editing @{{login}} on {{host}}",
+    "noName": "No name",
+    "noEmail": "No email",
+    "custom": "Custom",
+    "fromYourProfile": "From your profile",
+    "enterAName": "Enter a name.",
+    "nameCantConsistOnlyOfPunctuation": "Name can’t consist only of punctuation.",
+    "nameCantContainLineBreaks": "Name can’t contain line breaks.",
+    "enterAnEmail": "Enter an email.",
+    "emailCantContainAngleBracketsOrLineBreaks": "Email can’t contain angle brackets or line breaks.",
+    "manageRepositories": "Manage repositories",
+    "manageRepositoriesForLogin": "Manage repositories for @{{login}}",
+    "thereAreNoRepositoriesOnHostToAssign": "There are no repositories on {{host}} to assign to @{{login}}.",
+    "chooseTheRepositoriesOnHostThatShouldUseLogin": "Choose the repositories on {{host}} that should use @{{login}} for API requests and HTTPS authentication. This does not change your Git remotes. If you've configured a separate commit name and email for each account in Git settings, this also determines the name and email used for commits in these repositories.",
+    "filterRepositories": "Filter repositories",
+    "countOfTotalSelected": "{{count}} of {{total}} selected",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "noRepositoriesMatchYourFilter": "No repositories match your filter.",
+    "repositoriesOnHost": "Repositories on {{host}}",
+    "unselectingARepositoryAssignedToLoginLeavesItUnassigned": "Unselecting a repository assigned to @{{login}} leaves it unassigned; other unselected repositories keep their current account.",
+    "assignSelected": "Assign selected",
+    "unassigned": "Unassigned",
+    "thisAccount": "@{{login}} (this account)",
+    "signedOutLogin": "@{{login}} (signed out)",
+    "noAccount": "No account",
+    "accountForTheNewRepository": "Account for the new repository",
+    "manageAuthorshipForExternalApplications": "Manage authorship for external applications",
+    "useTheseIdentitiesAsGitDefaultsForRepositoriesTrackedByGitCub": "Use these identities as Git defaults for repositories tracked by GitCub, including linked worktrees. Repository-specific Git settings still take precedence. When off, only GitCub uses these identities."
   },
   "autolinks": {
     "gitlabIssue": "Open Issue #{{num}} on GitLab",
@@ -549,7 +590,10 @@
     "issuesWillBeCreatedIn": "Issues will be created in <strong>{{name}}</strong>.",
     "viewOnWebWillOpen": "“View on {{platform}}” will open <strong>{{name}}</strong> in the browser.",
     "newBranchesWillBeBasedOn": "New branches will be based on <strong>{{name}}</strong>'s default branch.",
-    "autocompletionOfUserAndIssuesWillBeBasedOn": "Autocompletion of user and issues will be based on <strong>{{name}}</strong>."
+    "autocompletionOfUserAndIssuesWillBeBasedOn": "Autocompletion of user and issues will be based on <strong>{{name}}</strong>.",
+    "gitCubManagesThisRepositorysCommitIdentity": "GitCub manages this repository's commit identity",
+    "signInToThisRepositorysAccountOnce": "Sign in to this repository's account once to initialize its commit identity.",
+    "editThisAccountsIdentityInSettingsGit": "Edit this account's identity in Settings > Git. External applications continue using the repository's existing Git configuration."
   },
   "unknownAuthors": {
     "title": "Unknown Co-Authors",
@@ -564,7 +608,8 @@
     "confirm": "OK",
     "create": "Create",
     "delete": "Delete",
-    "save": "Save"
+    "save": "Save",
+    "close": "Close"
   },
   "canvas": {
     "label": "Workspace navigation",

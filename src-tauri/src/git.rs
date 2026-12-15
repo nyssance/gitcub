@@ -259,7 +259,25 @@ impl Git {
         self
     }
 
+    /// Desktop core.ts `git()`：会写入的命令和 `git var` 带上仓库所指派账号的提交身份
+    /// （`gitCommandNeedsIdentity` + `getManagedCommitEnvironment`）。调用方显式给的变量优先。
+    fn apply_commit_identity(&mut self) -> Result<(), String> {
+        let args: Vec<String> = self.cmd.get_args().map(|arg| arg.to_string_lossy().into_owned()).collect();
+        if args.first().is_none_or(|arg| arg != "-C") {
+            return Ok(());
+        }
+        let Some(repo) = args.get(1).map(PathBuf::from) else {
+            return Ok(());
+        };
+        let explicit: Vec<String> = self.cmd.get_envs().map(|(key, _)| key.to_string_lossy().into_owned()).collect();
+        for (key, value) in crate::commit_identity::environment(&repo, &args, &explicit)? {
+            self.cmd.env(key, value);
+        }
+        Ok(())
+    }
+
     pub fn output(mut self) -> Result<Output, String> {
+        self.apply_commit_identity()?;
         match self.stdin.take() {
             None => self.cmd.output().map_err(started),
             Some(data) => {
@@ -287,6 +305,7 @@ impl Git {
 
     fn stream_output(mut self, render: bool, mut on_output: impl FnMut(TerminalChunk)) -> Result<Output, String> {
         use std::io::Read;
+        self.apply_commit_identity()?;
         self.cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = self.cmd.spawn().map_err(started)?;
         let stdout = child.stdout.take().ok_or("Missing Git stdout")?;
@@ -345,6 +364,7 @@ impl Git {
         if self.stdin.is_some() {
             return Err("Prefix reads do not accept stdin".into());
         }
+        self.apply_commit_identity()?;
         self.cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = self.cmd.spawn().map_err(started)?;
         let stderr = child.stderr.take().ok_or("Missing Git stderr")?;

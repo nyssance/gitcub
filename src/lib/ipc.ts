@@ -1,5 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core"
 
+import type { CommitIdentityMode, ICommitIdentityEdit, ICommitIdentitySettings } from "@/lib/managed-commit-identity"
 import type {
   Accounts,
   AppState,
@@ -199,6 +200,12 @@ export const ipc = {
   gitIdentity: (repo?: string) => invoke<GitIdentity>("git_identity", { repo }),
   setGitIdentity: (name: string, email: string, repo?: string) =>
     invoke<void>("set_git_identity", { repo, name, email }),
+  commitIdentitySettings: () => invoke<ICommitIdentitySettings>("commit_identity_settings"),
+  updateCommitIdentitySettings: (
+    mode: CommitIdentityMode,
+    edits: ReadonlyArray<ICommitIdentityEdit>,
+    manageExternalApplications?: boolean
+  ) => invoke<ICommitIdentitySettings>("update_commit_identity_settings", { mode, edits, manageExternalApplications }),
   saveState: (state: AppState) => invoke<void>("save_state", { state }),
   branches: (repo: string) => invoke<Branch[]>("branches", { repo }),
   branchDetails: (repo: string, pattern?: string) => invoke<BranchDetails[]>("branch_details", { repo, pattern }),

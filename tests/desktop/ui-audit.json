@@ -13,7 +13,6 @@
     "donut.tsx",
     "lib/errors.tsx",
     "lib/focus-container.tsx",
-    "lib/horizontal-rule.tsx",
     "lib/ref.tsx",
     "lib/vertical-segmented-control/segmented-item.tsx",
     "suggested-actions/suggested-action.tsx"
@@ -111,7 +110,6 @@
     "lib/sign-in.tsx",
     "lib/text-area.tsx",
     "lib/text-box.tsx",
-    "lib/toggle-button.tsx",
     "lib/toggletipped-content.tsx",
     "lib/tooltip.tsx",
     "lib/tooltipped-content.tsx",

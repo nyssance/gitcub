@@ -48,6 +48,49 @@ pub struct Account {
     pub name: Option<String>,
     #[serde(default)]
     pub avatar_url: Option<String>,
+    /// 这个账号提交时默认用的邮箱（Desktop `lookupPreferredEmail`），给「每个账号一套提交身份」用
+    #[serde(default)]
+    pub email: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct GithubEmail {
+    email: String,
+    #[serde(default)]
+    primary: bool,
+    /// 老版本 Enterprise 没有可见性的概念，缺省视为公开
+    #[serde(default)]
+    visibility: Option<String>,
+}
+
+/// Desktop `getStealthEmailHostForEndpoint`：Enterprise Server 用实例自己的主机名，其余用 github.com。
+fn github_stealth_host(host: &str) -> String {
+    let host = host.to_lowercase();
+    if host == "github.com" || host.ends_with(".ghe.com") {
+        "users.noreply.github.com".into()
+    } else {
+        format!("users.noreply.{host}")
+    }
+}
+
+/// Desktop `lookupPreferredEmail`：公开的主邮箱 → 匿名邮箱 → 接口给的第一个 → 按 id 与登录名生成的匿名邮箱。
+fn github_preferred_email(host: &str, id: Option<u64>, login: &str, emails: &[GithubEmail]) -> Option<String> {
+    let stealth_host = github_stealth_host(host.split(':').next().unwrap_or(host));
+    let Some(first) = emails.first() else {
+        return id.map(|id| format!("{id}+{login}@{stealth_host}"));
+    };
+    if let Some(primary) = emails.iter().find(|email| email.primary)
+        && primary.visibility.as_deref().is_none_or(|visibility| visibility == "public")
+    {
+        return Some(primary.email.clone());
+    }
+    let suffix = format!("@{stealth_host}");
+    Some(
+        emails
+            .iter()
+            .find(|email| email.email.to_lowercase().ends_with(&suffix))
+            .map_or_else(|| first.email.clone(), |email| email.email.clone()),
+    )
 }
 
 /// `/user` 响应里的显示名与头像；两家都叫 `name` / `avatar_url`，空串当作没有
@@ -212,10 +255,28 @@ async fn cached_identity(
 }
 
 async fn identify_uncached(host: &str, found: &credentials::Found) -> Result<Account, String> {
-    if host == "github.com" {
-        return github(host, &found.token, found.source, crate::host_url::DOT_COM_API_ENDPOINT).await;
-    }
-    identify_at(host, found, &format!("https://{host}/api/v4"), &format!("https://{host}/api/v3")).await
+    let account = if host == "github.com" {
+        github(host, &found.token, found.source, crate::host_url::DOT_COM_API_ENDPOINT).await?
+    } else {
+        identify_at(host, found, &format!("https://{host}/api/v4"), &format!("https://{host}/api/v3")).await?
+    };
+    remember_commit_identity(host, &account).await;
+    Ok(account)
+}
+
+/// Desktop accounts-store.ts：每次拿到账号资料就刷新它的提交身份里未被用户覆盖的字段。
+/// 主账号与同一实例上的附加账号都经过这里，所以指派给附加账号的仓库也有身份可用。
+async fn remember_commit_identity(host: &str, account: &Account) {
+    let (Some(login), Some(email)) = (account.login.clone(), account.email.clone()) else {
+        return;
+    };
+    let profile = crate::commit_identity::Profile {
+        host: host.to_owned(),
+        name: account.name.clone().unwrap_or_else(|| login.clone()),
+        login,
+        email,
+    };
+    let _ = tauri::async_runtime::spawn_blocking(move || crate::commit_identity::refresh_profiles(&[profile])).await;
 }
 
 /// 自建实例先按 GitLab 问，再按 GitHub Enterprise 问；只有两边都失败、又分不清是哪家时才合并两条错误。
@@ -290,6 +351,12 @@ async fn github(host: &str, token: &str, source: Source, base: &str) -> Result<A
         }
     }
     let (name, avatar_url) = profile(&me);
+    // 读不到邮箱列表（令牌没有 user:email）时按没有邮箱处理，落到匿名邮箱，不让账号验证失败。
+    let emails: Vec<GithubEmail> = crate::host_api::list(&format!("{base}/user/emails?per_page=100"), token, None)
+        .await
+        .map(|list| list.into_iter().filter_map(|email| serde_json::from_value(email).ok()).collect())
+        .unwrap_or_default();
+    let email = github_preferred_email(host, me.get("id").and_then(|id| id.as_u64()), &login, &emails);
     Ok(Account {
         kind: Some(Kind::Github),
         login: Some(login),
@@ -297,6 +364,7 @@ async fn github(host: &str, token: &str, source: Source, base: &str) -> Result<A
         source: Some(source),
         name,
         avatar_url,
+        email,
         ..Account::default()
     })
 }
@@ -319,6 +387,9 @@ async fn gitlab(base: &str, token: &str, source: Source) -> Result<Account, Stri
         }
     }
     let (name, avatar_url) = profile(&me);
+    // GitLab 自己记着「提交用哪个邮箱」（可以是私密的 noreply 地址），没有再退到账号邮箱。
+    let text = |key: &str| me.get(key).and_then(|v| v.as_str()).filter(|v| !v.is_empty()).map(str::to_string);
+    let email = text("commit_email").or_else(|| text("email")).or_else(|| text("public_email"));
     Ok(Account {
         kind: Some(Kind::Gitlab),
         login: Some(login),
@@ -326,6 +397,7 @@ async fn gitlab(base: &str, token: &str, source: Source) -> Result<Account, Stri
         source: Some(source),
         name,
         avatar_url,
+        email,
         ..Account::default()
     })
 }

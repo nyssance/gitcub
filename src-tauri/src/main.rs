@@ -13,6 +13,7 @@ mod cache;
 #[cfg(unix)]
 mod changed_paths;
 mod commands;
+mod commit_identity;
 mod credential_protocol;
 mod credentials;
 mod cygwin;
@@ -20,6 +21,7 @@ mod desktop_import;
 mod desktop_log;
 #[cfg(test)]
 mod desktop_tests;
+mod external_authorship;
 mod file_history;
 mod file_system;
 mod file_tail;
@@ -116,6 +118,12 @@ fn main() {
                 eprintln!("Notifications unavailable: {error}");
             }
             named_store::init(app.handle())?;
+            named_store::install_commit_identity(app.handle())?;
+            // 启动后按已保存的设置对一遍外部署名（仓库增减、路径恢复）；失败只记日志，不拦启动。
+            let authorship = app.handle().clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                named_store::synchronize_external_authorship(&authorship, false)
+            });
             #[cfg(windows)]
             watch::yield_to_explorer(app.handle().clone());
             // 把资源目录告诉 git 模块，好让它优先用打包进来的 git
@@ -314,7 +322,8 @@ fn main() {
             commands::parse_ssh_host_prompt,
             commands::config_lock_file_path,
             commands::git_execute,
-            commands::terminal_tail,
+            commands::commit_identity_settings,
+            commands::update_commit_identity_settings,
             commands::commit_details,
             commands::file_size,
             commands::file_metadata,

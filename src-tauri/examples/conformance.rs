@@ -5,6 +5,8 @@
 mod blame_model;
 #[path = "../src/branch.rs"]
 mod branch;
+#[path = "../src/commit_identity.rs"]
+mod commit_identity;
 #[path = "../src/credential_protocol.rs"]
 mod credential_protocol;
 #[path = "../src/cygwin.rs"]
@@ -330,17 +332,6 @@ fn execute(request: &Value) -> Result<Value, String> {
         "readme/write" => {
             repository::write_default_readme(repo, request["name"].as_str().unwrap(), request["description"].as_str())?;
             Value::Null
-        }
-        "terminal/tail" => {
-            let mut tail = terminal::Tail::default();
-            let capacity = request["capacity"].as_u64().ok_or("Invalid capacity")? as usize;
-            if capacity == 0 {
-                return Err("The capacity argument must be greater than 0".into());
-            }
-            for chunk in serde_json::from_value::<Vec<Vec<u8>>>(request["chunks"].clone()).map_err(|e| e.to_string())? {
-                tail.push(capacity, &chunk);
-            }
-            json!(tail.bytes())
         }
         "format/rebase" => json!(ops::format_rebase_value(
             request["value"].as_str().unwrap().parse().map_err(|e: std::num::ParseFloatError| e.to_string())?
@@ -801,7 +792,10 @@ fn execute(request: &Value) -> Result<Value, String> {
             json!(search_query::is_uncommitted_staged(request["rev"].as_str().unwrap_or("")))
         }
         "gitlens/shorten-revision" => json!(search_query::shorten_revision(request["rev"].as_str().unwrap_or(""))),
-        "gitlens/is-revision-range" => json!(search_query::RANGE.is_match(request["rev"].as_str().unwrap_or(""))),
+        "gitlens/is-revision-range" => json!(search_query::is_revision_range(
+            request["rev"].as_str().unwrap_or(""),
+            request["rangeType"].as_str().unwrap_or("any")
+        )),
         "gitlens/file-diff-pathspecs" => {
             json!(raw_diff::file_diff_pathspecs(request["path"].as_str().unwrap(), request["originalPath"].as_str()))
         }

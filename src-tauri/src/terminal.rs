@@ -61,27 +61,3 @@ impl Terminal {
         result
     }
 }
-#[derive(Default)]
-pub struct Tail {
-    chunks: std::collections::VecDeque<Vec<u8>>,
-    length: usize,
-}
-impl Tail {
-    pub fn push(&mut self, capacity: usize, chunk: &[u8]) {
-        self.length += chunk.len();
-        self.chunks.push_back(chunk.to_vec());
-        while self.length > capacity {
-            let first = self.chunks.pop_front().expect("Nonempty tail");
-            let overrun = self.length - capacity;
-            if overrun >= first.len() {
-                self.length -= first.len();
-            } else {
-                self.chunks.push_front(first[overrun..].to_vec());
-                self.length -= overrun;
-            }
-        }
-    }
-    pub fn bytes(&self) -> Vec<u8> {
-        self.chunks.iter().flatten().copied().collect()
-    }
-}

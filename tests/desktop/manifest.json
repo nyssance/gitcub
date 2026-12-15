@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/desktop/desktop",
-  "commit": "e4077b9954ead436f396fcbace2123f09d176830",
+  "commit": "a48546f1da49d8ac54ec7e99d7ceee7062246aee",
   "note": "File inventory, not a test coverage percentage. ported means the complete original file is connected to the executable runner; pending/partial/stale fail the completeness gate. Execution results and platform limits are recorded separately.",
   "files": {
     "app/test/e2e/app-launch.e2e.ts": {
@@ -111,7 +111,7 @@
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/assisted-commit-metrics-test.ts": {
-      "sha256": "faf1e55704162d1fb033ff99e77555effbaa018e231b8b6cbd1be71cea051c60",
+      "sha256": "d365fd62048e3bad0b39473aa3bcd28fec782e5e83cfa13ea881aa774aabd899",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -276,7 +276,7 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "app/test/unit/copilot-assisted-commit-sdk-test.ts": {
-      "sha256": "ba77c22739d8830fabd398a1ed3cbc6a792cc258f54f8a05b36c23117f4e62e7",
+      "sha256": "bdc770b1e833d6918115a6afbb55baf984de89f84bdba367ef7419d007689e5f",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -376,7 +376,7 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "app/test/unit/copilot-evaluation-test.ts": {
-      "sha256": "8284808676d165d485564fd8e255a11943f882056506f9ade7ec9e397b5e027e",
+      "sha256": "04f9ad426ac95c22a21602fd456545f10d504eb7bd17e3adb8918df3d9ab617a",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -393,7 +393,7 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "app/test/unit/copilot-operation-test.ts": {
-      "sha256": "1490e8d658c1d40e84eb5abf489d9d6216d4a165ac10cbde896b81b1842efb6c",
+      "sha256": "8db731f54fb1f949cdb921dbafb420c2a62c1996c466fa801f169d2f78bde761",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -518,7 +518,7 @@
       }
     },
     "app/test/unit/endpoint-capabilities-test.ts": {
-      "sha256": "4e60c9d9987759f4aaa1b5bd2ed2e8db4a1a11fe099f8f166b1201aedf8f77a8",
+      "sha256": "c7621d3b1ebe26e9d38ed2f6ee0cd36f3fcd3b67c9ea586191fe5b2a209aea01",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -549,8 +549,69 @@
     },
     "app/test/unit/external-authorship-test.ts": {
       "sha256": "264d82929bd23761f0f704a78954e42716f82435819cacc79c9550193f21ef2a",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [
+        {
+          "rust": "external_authorship_is_inert_until_enabled",
+          "upstream": "does not discover or create configuration until explicitly enabled",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_routes_repositories_and_uninstalls_cleanly",
+          "upstream": "installs after earlier includes, creates actual external commits, and preserves local overrides",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_routes_repositories_and_uninstalls_cleanly",
+          "upstream": "covers future linked worktrees and uses the last assigned entry for the entire network",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_routes_repositories_and_uninstalls_cleanly",
+          "upstream": "removes routes on unassignment and removal without restoring stale global values",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_routes_repositories_and_uninstalls_cleanly",
+          "upstream": "removes its include and every generated identity on disable while preserving other global edits",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_moves_its_include_only_when_applying",
+          "upstream": "repairs precedence only when explicitly applying authorship changes",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_moves_its_include_only_when_applying",
+          "upstream": "does not restore an externally removed include on routing updates or restart",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_matches_glob_characters_literally",
+          "upstream": "matches literal glob characters in repository paths without affecting a neighbor",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_refuses_what_it_does_not_own",
+          "upstream": "refuses to use an existing unowned directory",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_refuses_what_it_does_not_own",
+          "upstream": "fails safely on a global lock and can retry or disable after failure",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_refuses_what_it_does_not_own",
+          "upstream": "removes the include but preserves an unexpected file and retries cleanup after it is moved",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_keeps_saved_routes_and_requires_identities",
+          "upstream": "retains offline routing after restart but disables without accessing the repository",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。 只覆盖沿用已保存路由。"
+        }
+      ]
     },
     "app/test/unit/fatal-error-test.ts": {
       "sha256": "bf8b0308c02c7773b1a0a6316a916ffce7febb4bce15a208a4bcc57e8b632ed2",
@@ -921,26 +982,6 @@
         "adaptation": "Original suite unchanged against production code via API shape adapter; verified by the unchanged upstream suite."
       }
     },
-    "app/test/unit/git/create-tail-stream-test.ts": {
-      "sha256": "b363fa82298f34a9619657dbcbadda30675247f9378f1ea265edd8882db4a553",
-      "status": "ported",
-      "rust_tests": [],
-      "runner": {
-        "snapshot": "tests/conformance/upstream/desktop/create-tail-stream-test.ts",
-        "command": "bun run test:upstream",
-        "adaptation": "Original suite unchanged against production code via API shape adapter; verified by the unchanged upstream suite."
-      }
-    },
-    "app/test/unit/git/create-terminal-stream-test.ts": {
-      "sha256": "b985ef9182ff9b6890a961cc8c845162cf9b65404c1dc707d3e4d792fdcb289b",
-      "status": "ported",
-      "rust_tests": [],
-      "runner": {
-        "snapshot": "tests/conformance/upstream/desktop/create-terminal-stream-test.ts",
-        "command": "bun run test:upstream",
-        "adaptation": "Original suite unchanged against production code via API shape adapter; verified by the unchanged upstream suite."
-      }
-    },
     "app/test/unit/git/credential-test.ts": {
       "sha256": "6b048f4b383bde201c946fa8eb594e9d9b163b4328409209a13749f3af25fef9",
       "status": "ported",
@@ -1120,8 +1161,35 @@
     },
     "app/test/unit/git/managed-commit-identity-test.ts": {
       "sha256": "dac9a87362e8375d82f551164abae24061672563fb107d37d1d898796fca8f33",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [
+        {
+          "rust": "assigned_repository_without_identity_blocks_mutations_only",
+          "upstream": "allows repository reads without a managed identity but blocks authorship",
+          "adaptation": "Desktop 把身份放在 JS 的 AccountsStore 与 git() 包装里；GitCub 的提交身份在 Rust（src-tauri/src/commit_identity.rs），账号按主机 + 登录名记。Rust 测试用真实仓库验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "caller_supplied_identity_takes_precedence",
+          "upstream": "honors explicit unset identity keys but still resolves a partially supplied identity",
+          "adaptation": "Desktop 把身份放在 JS 的 AccountsStore 与 git() 包装里；GitCub 的提交身份在 Rust（src-tauri/src/commit_identity.rs），账号按主机 + 登录名记。Rust 测试用真实仓库验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "managed_identity_reaches_real_commits_without_touching_git_config",
+          "upstream": "isolates repositories and leaves native config and external Git untouched",
+          "adaptation": "Desktop 把身份放在 JS 的 AccountsStore 与 git() 包装里；GitCub 的提交身份在 Rust（src-tauri/src/commit_identity.rs），账号按主机 + 登录名记。Rust 测试用真实仓库验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "managed_identity_reaches_real_commits_without_touching_git_config",
+          "upstream": "preserves the original author on amend, cherry-pick, and rebase",
+          "adaptation": "Desktop 把身份放在 JS 的 AccountsStore 与 git() 包装里；GitCub 的提交身份在 Rust（src-tauri/src/commit_identity.rs），账号按主机 + 登录名记。Rust 测试用真实仓库验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "managed_identity_reaches_real_commits_without_touching_git_config",
+          "upstream": "uses managed identity for merge and revert commits",
+          "adaptation": "Desktop 把身份放在 JS 的 AccountsStore 与 git() 包装里；GitCub 的提交身份在 Rust（src-tauri/src/commit_identity.rs），账号按主机 + 登录名记。Rust 测试用真实仓库验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        }
+      ],
+      "exclusion_note": "其余 5 个用例属于 Copilot assisted commit（用户 2026-10-21 移除），不移植。"
     },
     "app/test/unit/git/merge-test.ts": {
       "sha256": "ea6096ec4b03b324ad3f679612b9956e655fabdfd9965176d444e4d03bd2e654",
@@ -1583,8 +1651,24 @@
     },
     "app/test/unit/managed-commit-identity-test.ts": {
       "sha256": "5d411b1397cf3dad16873f2e61d36098fc9edc5e8c5cb71e0ac692f3de9515a6",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [
+        {
+          "rust": "refresh_keeps_overrides_and_signed_out_identities",
+          "upstream": "refreshes each API-derived field independently without overwriting an edit",
+          "adaptation": "Desktop 把身份放在 JS 的 AccountsStore 与 git() 包装里；GitCub 的提交身份在 Rust（src-tauri/src/commit_identity.rs），账号按主机 + 登录名记。Rust 测试用真实仓库验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "update_rejects_invalid_and_unknown_edits",
+          "upstream": "rejects invalid edits without changing persisted preferences",
+          "adaptation": "Desktop 把身份放在 JS 的 AccountsStore 与 git() 包装里；GitCub 的提交身份在 Rust（src-tauri/src/commit_identity.rs），账号按主机 + 登录名记。Rust 测试用真实仓库验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "update_rejects_invalid_and_unknown_edits",
+          "upstream": "remembers external management through mode changes, profile refresh, and restart",
+          "adaptation": "Desktop 把身份放在 JS 的 AccountsStore 与 git() 包装里；GitCub 的提交身份在 Rust（src-tauri/src/commit_identity.rs），账号按主机 + 登录名记。Rust 测试用真实仓库验证同一可观察结果，不宣称原版对象断言逐条等价。 只覆盖开关在模式切换间保留；重启后的持久化由命名存储负责，未单独断言。"
+        }
+      ]
     },
     "app/test/unit/mock-api-test.ts": {
       "sha256": "7c4341e4966be90b118582970f6a3ff4fa9938324faba674faf01bcfe959feff",
@@ -1687,7 +1771,7 @@
       }
     },
     "app/test/unit/oauth-authentication-test.ts": {
-      "sha256": "61a9c040ce2de15f0efcc2cf0c86f8ab6ff580f8ace320ce6e01a6f0a9688921",
+      "sha256": "f815abd8325ab00ce68b883f2f9bdd48d02b0d2e0a27bb391357b62d9d3c75ab",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1697,7 +1781,7 @@
       }
     },
     "app/test/unit/oauth-token-test.ts": {
-      "sha256": "6669455a3bc4564926fa8435e368b7e3e33a43661e044a1608c617618cda1079",
+      "sha256": "54d36c13164fbb425d144b0f040f9270418f330a4c34bf10c824199807ec20f0",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1727,7 +1811,7 @@
       }
     },
     "app/test/unit/open-file-test.ts": {
-      "sha256": "df5ab368428cf5bcfc016a5f3bf2dbf41ff770e0f35b6b340753559cb81439c1",
+      "sha256": "a9f39937f0820982f522ed1809ab77a134748bb3f078bb6cb9544afdc0d1f40d",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1737,7 +1821,7 @@
       }
     },
     "app/test/unit/parse-app-url-test.ts": {
-      "sha256": "517a631b8777065a61867c48505e03143b091551c17d71ef5c72b500fe687349",
+      "sha256": "df13636e4836e6b1c591238483d4a42c8d6aa986810c1cc6d901d26b07c0413b",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1777,7 +1861,7 @@
       }
     },
     "app/test/unit/path-test.ts": {
-      "sha256": "3dc46a96407674761ee6248b8d8d1ace0ec06ef5f7405626f8b0d15131836592",
+      "sha256": "de40662ed44a6b05a73f9c9d0c743802123a6a0ca293b3f820907389dbb35798",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -1960,7 +2044,7 @@
       }
     },
     "app/test/unit/repository-account-test.ts": {
-      "sha256": "bd7f03637b728fac4867ff3fbc08f6eaee59455f0948ea0bbda8e9ae9099f94f",
+      "sha256": "de73ee3d0215979b393ea32e8341b65662e77d68b35867f54d8bb8feea221df8",
       "status": "partial",
       "rust_tests": [],
       "runner": {
@@ -2061,7 +2145,7 @@
       }
     },
     "app/test/unit/short-lived-token-rollout-test.ts": {
-      "sha256": "077ba1c7a7b5ceebd285339bee964c57e4eb23a67517272362b6452d3243f622",
+      "sha256": "91447d9fd968423e4ab3278a022c9fcce40990fc4bc66a3d8b47f67b5607a333",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -2081,7 +2165,7 @@
       }
     },
     "app/test/unit/sign-in-store-test.ts": {
-      "sha256": "43d99403bdd2d0c3759a90c60c18f8f4f44643c93ba7cf1e3b1f4922f1650165",
+      "sha256": "cfa8f3f06a58e078a806d6344555a1bc3cf24e2988966262ba68df06f2497488",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -2127,8 +2211,8 @@
       }
     },
     "app/test/unit/stats-store-test.ts": {
-      "sha256": "7736837a5029fc57103d3b359842e19dcf3100ac7cc283fd690c2eb9cdcfc6f0",
-      "status": "ported",
+      "sha256": "f85e7a29947a01f1233653b9c197cbf5950891cfbceab6881aa1b1e72be2c2fa",
+      "status": "excluded",
       "rust_tests": [],
       "runner": {
         "snapshot": "tests/conformance/upstream/desktop/stats-store-test.ts",
@@ -2253,7 +2337,7 @@
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/assisted-commit-upstream-integration-test.ts": {
-      "sha256": "84b8fdd1931b646d3c4359fc062f1671659caa295bc2bf26b02efb5d8a08e28e",
+      "sha256": "d628ace22fa4f7224bcc15b8bba233fb6b0ac16a3689f874297274505a1d3970",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -2265,7 +2349,7 @@
       "exclusion": "User decided on 2026-11-12 not to adopt Desktop's \"Push after committing\"; commit and push stay separate steps. Not executed and not counted as compatible."
     },
     "app/test/unit/stores/copilot-assisted-commit-test.ts": {
-      "sha256": "bd0cee75d0a980538b38f132af1e578038795c6473289ce5418d31f71829eceb",
+      "sha256": "b6ab7fdd81e235ec4adbab04a8aa33c7f573b3b0e2fd0ba0a356dd203679f81a",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -2465,7 +2549,7 @@
       }
     },
     "app/test/unit/ui/binary-file-test.tsx": {
-      "sha256": "3613290a7dbc6590c8e8da9c9fec061a563a27444c6cc9f7e03ada98b42bee3a",
+      "sha256": "ab1d0481f79095e7d820334b868a20fb302479c1278eb6cbb3c5565f384f9f02",
       "status": "pending",
       "rust_tests": []
     },
@@ -2511,11 +2595,16 @@
     },
     "app/test/unit/ui/commit-message-avatar-test.tsx": {
       "sha256": "9aab528721bb806a099c4c527828b7a6c1289cee9c75ae968a1051d850492693",
-      "status": "pending",
-      "rust_tests": []
+      "status": "ported",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/ui/commit-message-avatar-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite unchanged against GitCub's CommitMessageAvatar; only import paths are mapped by the runner."
+      }
     },
     "app/test/unit/ui/commit-message-test.tsx": {
-      "sha256": "ce850d6d871fa8ec044f156a50e3ed6be7b1bf54eb3f59b3041afe4da63f7b3f",
+      "sha256": "75e8abe70f3e4da9606895afd1d82ce4f4bc49e6752451af17250af54ecf51bd",
       "status": "excluded",
       "rust_tests": [],
       "runner": {
@@ -2543,7 +2632,7 @@
       "exclusion": "User decided on 2026-11-12 not to adopt Desktop's \"Push after committing\"; commit and push stay separate steps. Not executed and not counted as compatible."
     },
     "app/test/unit/ui/component-primitives-test.tsx": {
-      "sha256": "95332cf1db3dca5a6521ae37ae23ea1d53a157a3f516512d6a30eed58617d413",
+      "sha256": "18a8dc486ebd21a9db68272b3270c003afb9aa4f96cb79f0c4c801a9dc34d0dd",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -2568,7 +2657,7 @@
       }
     },
     "app/test/unit/ui/copilot-animation-test.tsx": {
-      "sha256": "22fd70dcbf3b7eac75e11ffcd95102df0ca5907833f1eecaaeb8f479573a5909",
+      "sha256": "76f1c1cc1d13ee19b60ce4c4749073de112168fbeea2dd52cb006436fdf17e2f",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "Copilot and assisted commit were removed at the user's request on 2026-10-21; this file only covers that feature. Not executed and not counted as compatible."
@@ -2591,7 +2680,7 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     },
     "app/test/unit/ui/copilot-preferences-test.tsx": {
-      "sha256": "62d2c0ba57832a28ec55e2e93955e7e31fd07a3fc359482ae6976ec23d063f36",
+      "sha256": "f952af608f09324c656ca80593d72f766f43a29eda7d081714586cd155de687e",
       "status": "excluded",
       "rust_tests": [],
       "runner": {
@@ -2613,8 +2702,9 @@
     },
     "app/test/unit/ui/create-repository-account-test.tsx": {
       "sha256": "c2913724731a2fad085908334a3b45f27cca72a5f5628634753da4b2e39e9b29",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitCub 的这块界面是自己的函数组件（用户 2026-10-30 定的 React 写法与 2026-11-03 的导航设计），不存在可供套件驱动的 Desktop 类组件；GitCub 新建仓库没有对话框（选目录后直接 git init，不写 README、不做首次提交）。「新建时选账号、默认不选、先指派再写文件」实现在 src/ui/app.tsx newRepo，只在「每个账号使用各自的身份」开启时询问。"
     },
     "app/test/unit/ui/delete-worktree-dialogs-test.tsx": {
       "sha256": "914b7a928928bee05e833f34b9f81da492757e075b6a0c5aaf245e9a5a80638c",
@@ -2647,7 +2737,7 @@
       }
     },
     "app/test/unit/ui/dialog-composition-and-toggle-test.tsx": {
-      "sha256": "8f57a727b04aca5d8172dee56857e74b820b6d0e1e669e1702dc97d7aa12b004",
+      "sha256": "d2921b5459fc895ab30a3d40dec5e815f5013cb479181185367f70096a20fe36",
       "status": "ported",
       "rust_tests": [],
       "runner": {
@@ -2714,12 +2804,12 @@
     },
     "app/test/unit/ui/invalidated-token-test.tsx": {
       "sha256": "6e5dcb76e2c8be558c069deed9cbd2330515263b7a8d585339c83abf8a5d0bdf",
-      "status": "stale",
+      "status": "partial",
       "rust_tests": [],
       "runner": {
         "snapshot": "tests/conformance/upstream/desktop/ui/invalidated-token-test.ts",
         "command": "bun run test:upstream",
-        "adaptation": "Two of three cases pass against the production dialog (showAccountSignInDialog with the account's endpoint and login). The third drives the Accounts preferences redesign of Desktop 3.7.3 beta (Add account menu, Manage repositories); per the user's rule beta account features wait for Desktop's stable release, so the file stays stale."
+        "adaptation": "Original suite against GitCub's contract components; import paths mapped by the runner. One case is removed (tests/conformance/design-adaptations.ts): it picks an Add account menu item by stubbing Electron's ipcRenderer.invoke result, while GitCub's native Tauri menu delivers the selection through the item action."
       }
     },
     "app/test/unit/ui/issues-autocompletion-provider-test.tsx": {
@@ -2744,13 +2834,15 @@
     },
     "app/test/unit/ui/manage-account-repositories-test.tsx": {
       "sha256": "f660a48bcc8a5465dcb69b13bb6ce94bd7c8c8f087f77b249a60ac0de23a5114",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitCub 的这块界面是自己的函数组件（用户 2026-10-30 定的 React 写法与 2026-11-03 的导航设计），不存在可供套件驱动的 Desktop 类组件；行为已按原版规则实现在 src/ui/preferences/manage-account-repositories.tsx，选择规则由 tests/conformance/account-repository-selection.test.ts 覆盖（默认勾选、指派与清空、按名称／全名／路径筛选、对话框开着时新增仓库的默认勾选）。"
     },
     "app/test/unit/ui/managed-commit-identity-test.tsx": {
       "sha256": "3a797ddf2eab126790f8624fdcc6e5734e4bd99a07bcd15de59f93d7a5afae36",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitCub 的这块界面是自己的函数组件（用户 2026-10-30 定的 React 写法与 2026-11-03 的导航设计），不存在可供套件驱动的 Desktop 类组件；Git 设置里的身份模式、外部署名开关、逐账号编辑与校验实现在 src/ui/preferences/commit-identity.tsx；保存与校验规则由 Rust 测试 desktop_tests::managed_commit_identity 覆盖。"
     },
     "app/test/unit/ui/multi-account-pickers-test.tsx": {
       "sha256": "3a84ec9f48cf3531689c57737d7452d97ebd8a360cdf45fb9fbb8801485342f9",
@@ -2800,8 +2892,13 @@
     },
     "app/test/unit/ui/preferences-accounts-test.tsx": {
       "sha256": "7dda32a57dfbe43319949a978e6958aaac801970fe9d02b9eccb777fb359fffd",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [],
+      "runner": {
+        "snapshot": "tests/conformance/upstream/desktop/ui/preferences-accounts-test.ts",
+        "command": "bun run test:upstream",
+        "adaptation": "Original suite against GitCub's contract Accounts component (a 1:1 port; the product's own accounts tab is src/ui/preferences/preferences.tsx). Two cases are removed (tests/conformance/design-adaptations.ts): they pick a contextual menu item by stubbing Electron's ipcRenderer.invoke result, while GitCub's native Tauri menu delivers the selection through the item action."
+      }
     },
     "app/test/unit/ui/publish-repository-test.tsx": {
       "sha256": "4646b76980db94646d68d11b5a797601a0179071e66d60875d29c3a00897e4c0",
@@ -2825,11 +2922,12 @@
     },
     "app/test/unit/ui/repositories-list-test.tsx": {
       "sha256": "b20f9ddd607ee68e2065b4debc85d1e9d314100b21fc314749ab7b3e116ec1ec",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "两个用例都断言仓库列表按账号分组的标题。用户 2026-11-24 明确仓库列表不按账号拆分分组。"
     },
     "app/test/unit/ui/repository-account-test.tsx": {
-      "sha256": "c83a28937d7f8bd0f87c8de714b75480e9877840b7a80c15e592dd112a1a59d2",
+      "sha256": "8d6dd1bf92a76d268802f12d3c5f88562422e86cf454aae20b3bf7b601c0d124",
       "status": "pending",
       "rust_tests": []
     },
@@ -2845,8 +2943,9 @@
     },
     "app/test/unit/ui/repository-list-item-context-menu-test.ts": {
       "sha256": "99adf533ea523ea53298c6785e0097343e857bfba86ee8b5d8f63840e6fd63dc",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitCub 的这块界面是自己的函数组件（用户 2026-10-30 定的 React 写法与 2026-11-03 的导航设计），不存在可供套件驱动的 Desktop 类组件；Account 子菜单的规则（列出同实例已登录账号、已登出的指派账号勾选且禁用、不区分大小写、没得选时隐藏、无托管远端时隐藏）实现在 src/lib/account-repository-selection.ts buildRepositoryAccountMenu，由 tests/conformance/account-repository-selection.test.ts 覆盖；仓库设置入口的 3 个用例针对 Desktop 的菜单构造函数，GitCub 左栏菜单没有这一项。"
     },
     "app/test/unit/ui/repository-list-item-test.tsx": {
       "sha256": "01118000f1fc847f9347a46cc188cd6cc634944c4acfa63144e46237c7ef4611",
@@ -2989,6 +3088,12 @@
         "command": "bun run test:upstream",
         "adaptation": "Original suite unchanged against production code via API shape adapter; original assertions verified; platform and module paths adapted."
       }
+    },
+    "app/test/unit/ui/toolbar-dropdown-test.tsx": {
+      "sha256": "0234fcbd52fb792751fb8df41a9359746681230b2ba7764ebff75afb2c662c27",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件针对 Desktop ToolbarDropdown 的 focus-trap（没有可聚焦内容时抛错）。GitCub 的工具栏下拉是 shadcn Popover（src/ui/toolbar/toolbar-dropdown.tsx），不使用 focus-trap，这个崩溃路径不存在；其中 2 个用例还依赖 Copilot assisted commit 的仓库锁（用户 2026-10-21 移除）。同一次上游修改里「禁用时按关闭渲染」的行为已移植。"
     },
     "app/test/unit/ui/tooltip-test.tsx": {
       "sha256": "942852e905a63ac67fa70013a7a3b25effb18256e841122f2da9e1fad7bb7fcd",
@@ -3217,5 +3322,5 @@
   "gitcub_regressions": [
     "empty_repository_can_exclude_a_file"
   ],
-  "support_sha256": "536c3a4a069299239dc6eadc5c64e48ced127d66e1a4a9570d360dce80729d8a"
+  "support_sha256": "204affe5b15803e7a7e3e4df7f618669e9976e2b3e536517b87c7f5d2af6a021"
 }

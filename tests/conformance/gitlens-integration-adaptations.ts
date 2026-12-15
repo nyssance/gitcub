@@ -145,7 +145,11 @@ export const gitLensIntegrationAdaptations: Record<string, Adaptation> = {
       "OperationsGitSubProvider — failed writes still announce": `onChanged 通知，${cache}`,
       "OperationsGitSubProvider — naming the branch a HEAD-moving write moved": `onChanged/onReset 通知，${cache}`,
       "OperationsGitSubProvider — beforeIndexLockRetry rejection":
-        "GitLens 宿主 index.lock 重试钩子（runOptions.beforeIndexLockRetry），GitCub 无此运行选项"
+        "GitLens 宿主 index.lock 重试钩子（runOptions.beforeIndexLockRetry），GitCub 无此运行选项",
+      "OperationsGitSubProvider.revert — merge commits":
+        "采用 Desktop 语义：回滚合并提交固定沿第一父线（Desktop lib/git/revert.ts 第 29 行 -m 1，GitCub ops::revert 照搬），没有 mainline 选择与一次回滚多个提交的入口",
+      "OperationsGitSubProvider.revert — octopus merge commits":
+        "采用 Desktop 语义：回滚合并提交固定沿第一父线（Desktop lib/git/revert.ts 第 29 行 -m 1，GitCub ops::revert 照搬），没有 mainline 选择与一次回滚多个提交的入口"
     }
   },
   "gitlens/integration/operations.upstreamRemote.test.ts": {

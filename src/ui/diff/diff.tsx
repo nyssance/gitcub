@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event"
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { Button } from "@/components/ui/button"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -10,10 +11,11 @@ import {
   ContextMenuItem,
   ContextMenuTrigger
 } from "@/components/ui/context-menu"
+import { fullPath } from "@/lib/changes-context-menu"
 import { diffKind, type DiffTokens, expandDiff, fileKindOf, getDiff, selectableLines } from "@/lib/diff"
 import { diffLineMapping, projectDiffSelection, restoreDiffSelection } from "@/lib/diff-selection-mapping"
 import { ipc } from "@/lib/ipc"
-import { __DARWIN__ } from "@/lib/platform-flags"
+import { __DARWIN__, __WIN32__ } from "@/lib/platform-flags"
 import type { ImageDiff as ImageDiffData } from "@/models/app-state"
 import { ImageDiffView } from "@/ui/diff/image"
 import { Path } from "@/ui/shared/path"
@@ -376,7 +378,24 @@ function TextDiffView({
     return diffKind(diff, file) === DiffType.Image && repo ? (
       <ImagePane repo={repo} file={file} sha={sha ?? null} oldestSha={oldestSha ?? null} />
     ) : (
-      <Centered>{t("diff.binary")}</Centered>
+      <Centered className="flex-col gap-1">
+        <span>{t("diff.binary")}</span>
+        {repo && (
+          // Desktop 4.0.0：二进制 diff 只在文件管理器里显示文件，不再交给默认程序打开。
+          <Button
+            variant="link"
+            size="sm"
+            onClick={() => void ipc.revealInFileManager(fullPath(repo, file, __WIN32__ ? "windows" : "macos"))}>
+            {t(
+              __DARWIN__
+                ? "changes.menu.revealInFinder"
+                : __WIN32__
+                  ? "changes.menu.showInExplorer"
+                  : "changes.menu.showInFileManager"
+            )}
+          </Button>
+        )}
+      </Centered>
     )
   }
 

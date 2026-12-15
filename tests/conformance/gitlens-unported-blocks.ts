@@ -40,11 +40,14 @@ const unported: Record<string, Unported> = {
       "returns custom uncommitted string when provided",
       "returns custom uncommittedStaged string when provided",
       "respects custom abbreviated length via setAbbreviatedShaLength",
-      "enforces minimum length of 5 even if abbreviatedShaLength is smaller",
-      "qualified requires both sides",
-      "qualified-double-dot only matches ..",
-      "qualified-triple-dot only matches ..."
+      "enforces minimum length of 5 even if abbreviatedShaLength is smaller"
     ]
+  },
+  // 这条比较的是 scheme：桥里的 scheme 取自 Desktop 的 parseRemote（一比一保留在 src/upstream），它不认
+  // 无用户名的 scp 简写，给不出 protocol；host 与 path 由 Rust remote::parse 给出，同一文件里
+  // `myalias:org/repo.git` 等 4 条 host／path 用例照常执行。
+  "gitlens/remote.test.ts": {
+    tests: ["parses a user-less scp-like url like one with a user"]
   },
   // branch::split_remote_branch_name 的输入是 refs/remotes/ 之下的名字；其余是 GitLens 模型辅助。
   "gitlens/branch.utils.test.ts": {

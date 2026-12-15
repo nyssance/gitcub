@@ -509,6 +509,26 @@ const suites = [
     }
   },
   {
+    file: "desktop/ui/commit-message-avatar-test.ts",
+    globals: false,
+    imports: {
+      "../../../src/ui/changes/commit-message-avatar": join(root, "../../src/ui/changes/commit-message-avatar.tsx"),
+      "../../../src/models/repository": join(root, "../../src/models/repository.ts"),
+      "../../../src/lib/git": adapter,
+      "../../helpers/repositories": fixtures,
+      "../../helpers/ui/render": join(root, "upstream/desktop/helpers/ui/render.tsx")
+    }
+  },
+  {
+    file: "desktop/ui/preferences-accounts-test.ts",
+    globals: false,
+    imports: {
+      "../../../src/ui/preferences/accounts": join(root, "../../src/ui/preferences/accounts.tsx"),
+      "../../../src/models/account": join(root, "../../src/models/account.ts"),
+      "../../helpers/ui/render": join(root, "upstream/desktop/helpers/ui/render.tsx")
+    }
+  },
+  {
     file: "desktop/ui/invalidated-token-test.ts",
     globals: false,
     imports: {
@@ -941,7 +961,6 @@ const suites = [
       ),
       "../../../src/ui/dialog/header": join(root, "../../src/ui/desktop/dialog/header.tsx"),
       "../../../src/ui/lib/call-to-action": join(root, "../../src/ui/desktop/call-to-action.tsx"),
-      "../../../src/ui/lib/toggle-button": join(root, "../../src/ui/desktop/toggle-button.tsx"),
       "../../helpers/ui/render": join(root, "upstream/desktop/helpers/ui/render.tsx")
     }
   },
@@ -1100,7 +1119,6 @@ const suites = [
     imports: {
       "../../../src/ui/changes/files-changed-badge": join(root, "../../src/ui/changes/files-changed-badge.tsx"),
       "../../../src/ui/dialog/footer": join(root, "../../src/ui/desktop/dialog/footer.tsx"),
-      "../../../src/ui/lib/horizontal-rule": join(root, "../../src/ui/desktop/horizontal-rule.tsx"),
       "../../../src/ui/lib/loading": join(root, "../../src/ui/desktop/loading.tsx"),
       "../../../src/ui/lib/ref": join(root, "../../src/ui/desktop/ref.tsx"),
       "../../../src/ui/toolbar/toolbar": join(root, "../../src/ui/toolbar/desktop-toolbar.tsx"),
@@ -1662,16 +1680,6 @@ const suites = [
     imports: { "../../../src/lib/git/push-terminal-chunk": join(root, "../../src/lib/terminal-chunks.ts") }
   },
   {
-    file: "desktop/create-tail-stream-test.ts",
-    globals: false,
-    imports: { "../../../src/lib/git/create-tail-stream": join(root, "terminal.ts") }
-  },
-  {
-    file: "desktop/create-terminal-stream-test.ts",
-    globals: false,
-    imports: { "../../../src/lib/create-terminal-stream": join(root, "terminal.ts"), "../../helpers/fixture": fixtures }
-  },
-  {
     file: "desktop/enterprise-validate-url-test.ts",
     globals: false,
     imports: { "../../src/ui/lib/enterprise-validate-url": join(root, "../../src/lib/enterprise-validate-url.ts") }
@@ -1738,7 +1746,11 @@ const suites = [
     }
   },
   { file: "desktop/get-file-hash-test.ts", globals: false, imports: { "../../src/lib/get-file-hash": adapter } },
-  { file: "desktop/path-test.ts", globals: false, imports: { "../../src/lib/path": adapter } },
+  {
+    file: "desktop/path-test.ts",
+    globals: false,
+    imports: { "../../src/lib/path": adapter, "../helpers/temp": fixtures }
+  },
   {
     file: "desktop/is-application-bundle-test.ts",
     globals: false,
@@ -2517,7 +2529,14 @@ try {
         "./upstream/desktop/e2e/test-helpers.ts": join(root, "upstream/desktop/e2e/test-helpers.ts")
       }
     },
+    {
+      file: "terminal-stream.test.ts",
+      local: true,
+      globals: false,
+      imports: { "./fixtures": fixtures, "./terminal": join(root, "terminal.ts") }
+    },
     { file: "workflow-navigation.test.ts", local: true, globals: false, imports: {} },
+    { file: "account-repository-selection.test.ts", local: true, globals: false, imports: {} },
     { file: "branch-workflows.test.ts", local: true, globals: false, imports: {} },
     { file: "autolinks.test.ts", local: true, globals: false, imports: {} },
     { file: "coalescing-runner.test.ts", local: true, globals: false, imports: {} },

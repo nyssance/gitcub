@@ -63,7 +63,19 @@ pub async fn read_desktop_import(app: tauri::AppHandle) -> Result<crate::desktop
 
 #[tauri::command]
 pub async fn save_state(app: tauri::AppHandle, state: store::AppState) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || store::save(&app, state)).await.map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        // 仓库列表变了，外部署名的路由跟着变（只在这项功能开着时才比对）。
+        let authorship = crate::commit_identity::settings().manage_external_applications;
+        let previous = if authorship { store::load(&app).ok().map(|saved| saved.repositories) } else { None };
+        let repositories = state.repositories.clone();
+        store::save(&app, state)?;
+        if previous.is_some_and(|previous| previous != repositories) {
+            let _ = crate::named_store::synchronize_external_authorship(&app, false);
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 /// origin 远端的 host / owner / 名字。没有 origin 或 URL 不认识就是 None。
@@ -141,6 +153,32 @@ pub async fn account_info(
                 out.insert(host, last);
             }
         }
+    }
+    // Desktop accounts-store.ts：账号资料一到就刷新未被用户覆盖的提交身份字段。
+    let profiles: Vec<_> = out
+        .iter()
+        .filter_map(|(host, account)| {
+            let login = account.login.clone()?;
+            Some(crate::commit_identity::Profile {
+                host: host.clone(),
+                name: account.name.clone().unwrap_or_else(|| login.clone()),
+                email: account.email.clone()?,
+                login,
+            })
+        })
+        .collect();
+    if !profiles.is_empty() {
+        let authorship = app.clone();
+        let _ = tauri::async_runtime::spawn_blocking(move || {
+            let previous = crate::commit_identity::settings();
+            crate::commit_identity::refresh_profiles(&profiles);
+            let current = crate::commit_identity::settings();
+            // 资料刷新改了身份：外部应用用的身份文件跟着更新
+            if current.manage_external_applications && current != previous {
+                let _ = crate::named_store::synchronize_external_authorship(&authorship, false);
+            }
+        })
+        .await;
     }
     out
 }
@@ -239,15 +277,52 @@ pub async fn set_account_ignored(host: String, ignored: bool) -> Result<(), Stri
 
 #[tauri::command]
 pub async fn git_identity(repo: Option<String>) -> Result<settings::GitIdentity, String> {
-    tauri::async_runtime::spawn_blocking(move || settings::git_identity(repo.as_deref().map(Path::new)))
-        .await
-        .map_err(|error| error.to_string())
+    tauri::async_runtime::spawn_blocking(move || {
+        let repo = repo.as_deref().map(Path::new);
+        // Desktop 模式下仓库实际提交用的是所指派账号的身份（原版经 `git var GIT_AUTHOR_IDENT` 得到同一结果）。
+        match repo.map(crate::commit_identity::identity_for) {
+            Some(Ok(Some(identity))) => settings::GitIdentity {
+                name: identity.name,
+                email: identity.email,
+                managed_account: Some(settings::ManagedAccount { host: identity.host, login: identity.login }),
+            },
+            _ => settings::git_identity(repo),
+        }
+    })
+    .await
+    .map_err(|error| error.to_string())
+}
+
+/// Desktop 4.0.0 提交身份设置（Git 配置，或每个账号一套身份）。
+#[tauri::command]
+pub fn commit_identity_settings() -> crate::commit_identity::Settings {
+    crate::commit_identity::settings()
+}
+
+#[tauri::command]
+pub async fn update_commit_identity_settings(
+    app: tauri::AppHandle, mode: crate::commit_identity::Mode, edits: Vec<crate::commit_identity::Edit>,
+    manage_external_applications: Option<bool>,
+) -> Result<crate::commit_identity::Settings, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let previous = crate::commit_identity::settings();
+        let settings = crate::commit_identity::update_settings(mode, &edits, manage_external_applications)?;
+        // Desktop _updateCommitIdentitySettings：设置真的变了才重排全局 include；设置已经保存，
+        // 对账失败照原样报给界面（原版 emitError），不回滚已保存的编辑。
+        crate::named_store::synchronize_external_authorship(&app, previous != settings)?;
+        Ok(settings)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
 pub async fn set_git_identity(repo: Option<String>, name: String, email: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || {
-        settings::set_git_identity(repo.as_deref().map(Path::new), &settings::GitIdentity { name, email })
+        settings::set_git_identity(
+            repo.as_deref().map(Path::new),
+            &settings::GitIdentity { name, email, managed_account: None },
+        )
     })
     .await
     .map_err(|error| error.to_string())?
@@ -1731,17 +1806,6 @@ pub async fn git_execute(
     })
     .await
     .map_err(|e| e.to_string())?
-}
-#[tauri::command]
-pub fn terminal_tail(capacity: usize, chunks: Vec<Vec<u8>>) -> Result<Vec<u8>, String> {
-    if capacity == 0 {
-        return Err("The capacity argument must be greater than 0".into());
-    }
-    let mut tail = crate::terminal::Tail::default();
-    for chunk in chunks {
-        tail.push(capacity, &chunk);
-    }
-    Ok(tail.bytes())
 }
 
 #[tauri::command]

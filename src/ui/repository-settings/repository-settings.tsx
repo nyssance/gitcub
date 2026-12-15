@@ -31,6 +31,7 @@ import {
 } from "@/lib/desktop-git"
 import { forkParent, readForkContributionTarget, writeForkContributionTarget } from "@/lib/fork-contribution"
 import { ipc } from "@/lib/ipc"
+import { getCommitIdentityKey, type ICommitIdentitySettings } from "@/lib/managed-commit-identity"
 import type { Remote } from "@/models/app-state"
 import { Repository } from "@/models/repository"
 import type { IRemote } from "@/upstream/models/remote"
@@ -83,6 +84,20 @@ export function RepositorySettings({
   const [login, setLogin] = useState(assigned?.login ?? "")
   const choices = [...new Set([...(primaryLogin ? [primaryLogin] : []), ...(profiles ?? [])])]
   const [tab, setTab] = useState<Tab>("remote")
+  const [identitySettings, setIdentitySettings] = useState<ICommitIdentitySettings | null>(null)
+  useEffect(() => {
+    let active = true
+    void ipc
+      .commitIdentitySettings()
+      .then(settings => active && setIdentitySettings(settings))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+  const managedIdentityEnabled = identitySettings?.mode === "desktop" && !!assigned
+  const managedIdentity =
+    assigned && identitySettings?.identities.find(i => getCommitIdentityKey(i) === getCommitIdentityKey(assigned))
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [remoteUrl, setRemoteUrl] = useState<string | null>(null)
   const [ignoreText, setIgnoreText] = useState<string | null>(null)
@@ -388,55 +403,74 @@ export function RepositorySettings({
             </TabsContent>
 
             <TabsContent value="gitConfig" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-              <FieldGroup>
-                <FieldSet>
-                  <FieldLegend id="git-config-heading">{t("repositorySettings.forThisRepositoryIWishTo")}</FieldLegend>
-                  <RadioGroup
-                    aria-labelledby="git-config-heading"
-                    value={location}
-                    disabled={!loaded}
-                    onValueChange={value => {
-                      if (!loaded) return
-                      const next = value as GitConfigLocation
-                      setLocation(next)
-                      // Desktop GitConfig：全局时显示全局值（只读），本地时编辑本地草稿
-                      setName(next === "local" ? (loaded.localName ?? loaded.globalName) : loaded.globalName)
-                      setEmail(next === "local" ? (loaded.localEmail ?? loaded.globalEmail) : loaded.globalEmail)
-                    }}>
-                    {(["global", "local"] as const).map(option => (
-                      <Field key={option} orientation="horizontal">
-                        <RadioGroupItem id={`git-config-${option}`} value={option} />
-                        <FieldLabel htmlFor={`git-config-${option}`} className="font-normal">
-                          {t(
-                            option === "global"
-                              ? "repositorySettings.useMyGlobalGitConfig"
-                              : "repositorySettings.useALocalGitConfig"
-                          )}
-                        </FieldLabel>
-                      </Field>
-                    ))}
-                  </RadioGroup>
-                </FieldSet>
-                <Field>
-                  <FieldLabel htmlFor="git-config-name">{t("prefs.name")}</FieldLabel>
-                  <Input
-                    id="git-config-name"
-                    disabled={!loaded || location === "global"}
-                    value={name}
-                    onChange={event => setName(event.currentTarget.value)}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="git-config-email">{t("prefs.email")}</FieldLabel>
-                  <Input
-                    id="git-config-email"
-                    type="email"
-                    disabled={!loaded || location === "global"}
-                    value={email}
-                    onChange={event => setEmail(event.currentTarget.value)}
-                  />
-                </Field>
-              </FieldGroup>
+              {managedIdentityEnabled ? (
+                // Desktop 4.0.0 git-config.tsx：仓库的提交身份由所指派账号管理时，这里只说明，不给本地配置表单
+                <div className="grid gap-2 text-sm">
+                  <h2 className="font-medium">{t("repositorySettings.gitCubManagesThisRepositorysCommitIdentity")}</h2>
+                  {managedIdentity ? (
+                    <p>
+                      {managedIdentity.name} &lt;{managedIdentity.email}&gt;
+                    </p>
+                  ) : (
+                    <p role="alert">{t("repositorySettings.signInToThisRepositorysAccountOnce")}</p>
+                  )}
+                  <p className="text-muted-foreground text-xs">
+                    {t("repositorySettings.editThisAccountsIdentityInSettingsGit")}
+                  </p>
+                </div>
+              ) : (
+                <FieldGroup>
+                  <FieldSet>
+                    <FieldLegend id="git-config-heading">
+                      {t("repositorySettings.forThisRepositoryIWishTo")}
+                    </FieldLegend>
+                    <RadioGroup
+                      aria-labelledby="git-config-heading"
+                      value={location}
+                      disabled={!loaded}
+                      onValueChange={value => {
+                        if (!loaded) return
+                        const next = value as GitConfigLocation
+                        setLocation(next)
+                        // Desktop GitConfig：全局时显示全局值（只读），本地时编辑本地草稿
+                        setName(next === "local" ? (loaded.localName ?? loaded.globalName) : loaded.globalName)
+                        setEmail(next === "local" ? (loaded.localEmail ?? loaded.globalEmail) : loaded.globalEmail)
+                      }}>
+                      {(["global", "local"] as const).map(option => (
+                        <Field key={option} orientation="horizontal">
+                          <RadioGroupItem id={`git-config-${option}`} value={option} />
+                          <FieldLabel htmlFor={`git-config-${option}`} className="font-normal">
+                            {t(
+                              option === "global"
+                                ? "repositorySettings.useMyGlobalGitConfig"
+                                : "repositorySettings.useALocalGitConfig"
+                            )}
+                          </FieldLabel>
+                        </Field>
+                      ))}
+                    </RadioGroup>
+                  </FieldSet>
+                  <Field>
+                    <FieldLabel htmlFor="git-config-name">{t("prefs.name")}</FieldLabel>
+                    <Input
+                      id="git-config-name"
+                      disabled={!loaded || location === "global"}
+                      value={name}
+                      onChange={event => setName(event.currentTarget.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="git-config-email">{t("prefs.email")}</FieldLabel>
+                    <Input
+                      id="git-config-email"
+                      type="email"
+                      disabled={!loaded || location === "global"}
+                      value={email}
+                      onChange={event => setEmail(event.currentTarget.value)}
+                    />
+                  </Field>
+                </FieldGroup>
+              )}
             </TabsContent>
 
             {parent && hosted && (

@@ -21,9 +21,13 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger
 } from "@/components/ui/context-menu"
 import {
@@ -51,8 +55,12 @@ import {
   SidebarProvider
 } from "@/components/ui/sidebar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useAccountsStore } from "@/features/accounts/store"
+import { useAppStateStore } from "@/features/app-state/store"
 import { useRepositoryIndicatorsStore } from "@/features/repository-indicators/store"
 import { useRepositoryStore } from "@/features/repository/store"
+import { accountRemoteFor } from "@/lib/account-host"
+import { buildRepositoryAccountMenu } from "@/lib/account-repository-selection"
 import { accountEmptyState } from "@/lib/account-state"
 import { avatarUrl } from "@/lib/avatar"
 import { ipc } from "@/lib/ipc"
@@ -274,6 +282,7 @@ export function RepositoryRail({
             </ContextMenuItem>
           )}
           {remotes[r] && <ContextMenuItem onClick={() => onSyncUpstream(r)}>{t("rail.syncUpstream")}</ContextMenuItem>}
+          <RepositoryAccountMenu repo={r} remote={remotes[r] ?? null} />
           <ContextMenuSeparator />
           <ContextMenuItem onClick={() => onOwnershipChange(r, "mine")}>{t("rail.moveToMine")}</ContextMenuItem>
           <ContextMenuItem onClick={() => onOwnershipChange(r, "third")}>{t("rail.moveToThird")}</ContextMenuItem>
@@ -479,5 +488,53 @@ export function RepositoryRail({
         </SidebarFooter>
       </Sidebar>
     </SidebarProvider>
+  )
+}
+
+/** Desktop 3.7.0 仓库列表右键的 Account 子菜单：把仓库改指派给同一实例上另一个已登录的账号。
+ *  没得选时（没有托管远端、实例上只有一个账号）不显示；已登出的指派账号照样列出，勾着但不能点。 */
+function RepositoryAccountMenu({ repo, remote }: { repo: string; remote: Remote | null }) {
+  const { t } = useTranslation()
+  const knownHosts = useAppStateStore(store => store.state?.accountHosts)
+  const host = remote ? accountRemoteFor(remote, knownHosts ?? []).host : null
+  const assigned = useAppStateStore(store => store.state?.repositoryAccounts?.[repo] ?? null)
+  const additional = useAppStateStore(store => (host ? store.state?.additionalAccounts?.[host] : undefined))
+  const primary = useAccountsStore(store => {
+    const account = host ? store.accounts[host] : undefined
+    return account?.login && !account.ignored && !account.unauthorized ? account.login : null
+  })
+  const items = buildRepositoryAccountMenu(host, assigned, [
+    ...new Set([...(primary ? [primary] : []), ...(additional ?? [])])
+  ])
+  if (!items || !host) return null
+  const assign = async (login: string) => {
+    const account = { host, login, primary: login === primary && !additional?.includes(login) }
+    try {
+      await ipc.assignRepositoryAccount(repo, account)
+      useAppStateStore
+        .getState()
+        .update(state => ({ ...state, repositoryAccounts: { ...state.repositoryAccounts, [repo]: account } }))
+    } catch (error) {
+      log.error(`Unable to assign @${login} to ${repo}`, error)
+    }
+  }
+  return (
+    <>
+      <ContextMenuSeparator />
+      <ContextMenuSub>
+        <ContextMenuSubTrigger>{t("rail.account")}</ContextMenuSubTrigger>
+        <ContextMenuSubContent>
+          {items.map(item => (
+            <ContextMenuCheckboxItem
+              key={item.login}
+              checked={item.checked}
+              disabled={item.signedOut}
+              onClick={() => !item.checked && void assign(item.login)}>
+              {item.signedOut ? t("rail.loginSignedOut", { login: item.login }) : `@${item.login}`}
+            </ContextMenuCheckboxItem>
+          ))}
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+    </>
   )
 }

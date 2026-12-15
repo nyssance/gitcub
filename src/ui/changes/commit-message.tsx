@@ -9,19 +9,21 @@ import { Button as StandardButton } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group"
 import { Separator } from "@/components/ui/separator"
 
+import { getHTMLURL } from "../../lib/api"
 import { enableHooksEnvironment } from "../../lib/desktop-features"
 import { setGlobalConfigValue } from "../../lib/desktop-git"
 import { getStealthEmailForUser, isAttributableEmailFor, lookupPreferredEmail } from "../../lib/email"
 import { isDotCom } from "../../lib/endpoint-capabilities"
 import { formatCommitMessage } from "../../lib/format-commit-message"
 import i18n from "../../lib/i18n"
+import { ipc } from "../../lib/ipc"
 import { isEmptyOrWhitespace } from "../../lib/is-empty-or-whitespace"
 import { type IMenuItem, showContextualMenu } from "../../lib/menu/menu-item"
 import { __DARWIN__ } from "../../lib/platform-flags"
 import { useRepoRulesLogic as shouldUseRepoRulesLogic } from "../../lib/repo-rules"
 import { startTimer } from "../../lib/ui/timing"
 import { IdealSummaryLength } from "../../lib/wrap-rich-text-commit-message"
-import { type Account, isEnterpriseAccount } from "../../models/account"
+import { type Account, type IAccountIdentity, isEnterpriseAccount } from "../../models/account"
 import { getAvatarUserFromAuthor, type IAvatarUser } from "../../models/avatar"
 import type { IAheadBehind } from "../../models/branch"
 import type { Commit, ICommitContext } from "../../models/commit"
@@ -180,6 +182,13 @@ interface ICommitMessageProps {
   readonly onFilesToCommitNotVisible?: (onCommitAnyway: () => void) => void
   readonly onSuccessfulCommitCreated?: () => void
   readonly accounts: ReadonlyArray<Account>
+
+  /**
+   * Assigned account whose managed identity authors commits in this repository, if any.
+   * Desktop derives it from `commitIdentityMode` and the repository model; here the
+   * identity is resolved natively and handed in.
+   */
+  readonly managedAccount?: IAccountIdentity
 
   /** Optional to add an id to a message that should be provided as an aria
    * description of the submit button */
@@ -670,6 +679,8 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
 
     return (
       <CommitMessageAvatar
+        managedAccount={this.props.managedAccount}
+        managedAccountSignedOut={repositoryAccount == null}
         user={avatarUser}
         email={commitAuthor?.email}
         isEnterpriseAccount={repositoryAccount !== null && isEnterpriseAccount(repositoryAccount)}
@@ -690,7 +701,15 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
   }
 
   private onUpdateUserEmail = async (email: string) => {
-    await setGlobalConfigValue("user.email", email)
+    // Desktop app-store.ts _updateCommitEmail: a managed identity keeps the email, not Git config.
+    const { managedAccount } = this.props
+    if (managedAccount === undefined) {
+      await setGlobalConfigValue("user.email", email)
+    } else {
+      await ipc.updateCommitIdentitySettings("desktop", [
+        { host: new URL(getHTMLURL(managedAccount.endpoint)).host, login: managedAccount.login, email }
+      ])
+    }
     this.props.onRefreshAuthor()
   }
 

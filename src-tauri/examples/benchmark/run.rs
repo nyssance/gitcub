@@ -13,6 +13,8 @@ mod branch;
 #[cfg(unix)]
 #[path = "../../src/changed_paths.rs"]
 mod changed_paths;
+#[path = "../../src/commit_identity.rs"]
+mod commit_identity;
 #[path = "../../src/credential_protocol.rs"]
 mod credential_protocol;
 #[path = "../../src/cygwin.rs"]

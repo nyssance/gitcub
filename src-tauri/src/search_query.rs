@@ -639,13 +639,40 @@ const ABBREVIATED_SHA_LENGTH: usize = 7;
 const JS_NON_SPACE: &str =
     r"[^\t\n\x0B\x0C\r \u{00A0}\u{1680}\u{2000}-\u{200A}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}\u{FEFF}]";
 
+/// `revision.utils.ts` 的 `[^\s.]+(?:\.[^\s.]+)*`：一侧的修订，不含空白，点只单个出现。
+fn range_side() -> String {
+    let part = JS_NON_SPACE.replacen("[^", "[^.", 1);
+    format!(r"{part}+(?:\.{part}+)*")
+}
+
 /// `revision.utils.ts` 的 `rangeRegex`（`isRevisionRange(rev)` 的默认 `'any'` 分支）。
 pub(crate) static RANGE: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(
-        r"^([0-9A-Za-z_\-/]+(?:\.[0-9A-Za-z_\-/]+)*)?(\.\.\.?)([0-9A-Za-z_\-/]+(?:\.[0-9A-Za-z_\-/]+)*)?$",
-    )
-    .expect("range regex")
+    let side = range_side();
+    regex::Regex::new(&format!(r"^({side})?(\.\.\.?)({side})?$")).expect("range regex")
 });
+static QUALIFIED_RANGE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    let side = range_side();
+    regex::Regex::new(&format!(r"^({side})(\.\.\.?)({side})$")).expect("qualified range regex")
+});
+static QUALIFIED_DOUBLE_DOT_RANGE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    let side = range_side();
+    regex::Regex::new(&format!(r"^({side})(\.\.)({side})$")).expect("double-dot range regex")
+});
+static QUALIFIED_TRIPLE_DOT_RANGE: LazyLock<regex::Regex> = LazyLock::new(|| {
+    let side = range_side();
+    regex::Regex::new(&format!(r"^({side})(\.\.\.)({side})$")).expect("triple-dot range regex")
+});
+
+/// `revision.utils.ts` 的 `isRevisionRange(rev, rangeType)`。
+#[allow(dead_code)] // Upstream entry point exercised by the GitLens conformance bridge; the app only uses the default range form.
+pub(crate) fn is_revision_range(rev: &str, range_type: &str) -> bool {
+    match range_type {
+        "qualified" => QUALIFIED_RANGE.is_match(rev),
+        "qualified-double-dot" => QUALIFIED_DOUBLE_DOT_RANGE.is_match(rev),
+        "qualified-triple-dot" => QUALIFIED_TRIPLE_DOT_RANGE.is_match(rev),
+        _ => RANGE.is_match(rev),
+    }
+}
 /// `revision.utils.ts` 的 `shaWithOptionalRevisionSuffixRegex`（`isShaWithOptionalRevisionSuffix`）。
 pub(crate) static SHA_WITH_OPTIONAL_REVISION_SUFFIX: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(&format!(r"(^[0-9a-f]{{40}}([\^@~:]{JS_NON_SPACE}*)?$)|(^[0]{{40}}(:|-)$)")).expect("sha regex")

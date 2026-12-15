@@ -34,14 +34,17 @@ import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { activeRepository } from "@/features/app-state/store"
 import { type PreferencesTab, PreferencesTabs, usePreferencesStore } from "@/features/preferences/store"
+import { useRepositoryStore } from "@/features/repository/store"
 import { getGlobalConfigValue, setGlobalConfigValue } from "@/lib/desktop-git"
 import { getDesktopRuntime } from "@/lib/desktop-runtime"
 import { pollDeviceAuthorization } from "@/lib/device-authorization"
 import i18n from "@/lib/i18n"
 import { ipc } from "@/lib/ipc"
+import type { CommitIdentityMode } from "@/lib/managed-commit-identity"
 import { useTrackpadAvailability } from "@/lib/ui/use-trackpad-availability"
-import type { Account, Accounts, AppState, DeviceStart } from "@/models/app-state"
+import type { Account, Accounts, AppState, DeviceStart, RepositoryAccount } from "@/models/app-state"
 import { sanitizedRefName } from "@/upstream/lib/sanitize-ref-name"
 import { gitAuthorNameIsValid, InvalidGitAuthorNameMessage } from "@/upstream/ui/lib/identifier-rules"
 
@@ -49,6 +52,7 @@ import { instanceFromURL } from "../../lib/account-host"
 import { validateURL } from "../../lib/enterprise-validate-url"
 import { Select } from "../desktop/select"
 import { AutolinkRules } from "./autolink-rules"
+import { CommitIdentity } from "./commit-identity"
 import {
   AccessibilityTab,
   AppearanceFormatting,
@@ -64,6 +68,7 @@ import {
   type PreferenceValues,
   usePreferencesDraft
 } from "./draft"
+import { ManageAccountRepositories } from "./manage-account-repositories"
 
 /** Settings use the project's shadcn/Base UI Dialog and vertical Tabs.
  * The navigation, active state, focus and panel relationships belong to Tabs. */
@@ -182,8 +187,11 @@ export function Preferences({
     setSaveError(null)
     try {
       // 先写 git config 这类会失败的，失败就留在对话框里，不把其余设置写一半
+      // Desktop onSave：姓名、邮箱或提交身份设置变了就 refreshAuthor，提交框的作者跟着变
+      const authorChanged = staged.current.has("gitIdentity") || staged.current.has("commitIdentity")
       for (const apply of staged.current.values()) await apply()
       staged.current.clear()
+      if (authorChanged) useRepositoryStore.getState().loadAuthor(activeRepository())
       for (const [key, value] of Object.entries(preferenceDraft))
         applyPreference(key as keyof PreferenceValues, value as never)
       if (Object.keys(statePatch).length) onPatch(statePatch)
@@ -358,6 +366,8 @@ export function AccountsTab({
   useEffect(() => () => loginAttempt.current?.abort(), [])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Desktop 4.0.0 accounts.tsx「Manage repositories…」：选哪些仓库用这个账号
+  const [managing, setManaging] = useState<RepositoryAccount | null>(null)
 
   const save = async (host: string) => {
     setBusy(true)
@@ -491,6 +501,13 @@ export function AccountsTab({
             </ItemContent>
             <ItemActions>
               {retry}
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => a.login && setManaging({ host, login: a.login, primary: true })}>
+                {t("prefs.manageRepositories")}
+              </Button>
               <Button size="sm" variant="outline" disabled={busy} onClick={() => void signOut(host, true)}>
                 {t("prefs.signOut")}
               </Button>
@@ -577,6 +594,13 @@ export function AccountsTab({
               <Item size="sm" key={login} className="px-0">
                 <ItemContent>{login}</ItemContent>
                 <ItemActions>
+                  <Button
+                    disabled={busy}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setManaging({ host, login, primary: false })}>
+                    {t("prefs.manageRepositories")}
+                  </Button>
                   <Button
                     disabled={busy}
                     size="sm"
@@ -704,6 +728,7 @@ export function AccountsTab({
   const instances = hosts.filter(host => host !== "github.com" && host !== "gitlab.com")
   return (
     <SettingGroup>
+      {managing && <ManageAccountRepositories account={managing} onDismissed={() => setManaging(null)} />}
       <FieldGroup className="gap-6">
         {["github.com", "gitlab.com"].map(host => (
           <FieldSet key={host} className="gap-0">
@@ -831,47 +856,60 @@ function GitTab() {
       active = false
     }
   }, [])
-  const nameInvalid = !!id && !gitAuthorNameIsValid(id.name)
+  // Desktop preferences.tsx：Git 配置模式才校验并写回全局姓名与邮箱；每个账号一套身份时两者都不碰。
+  const [identityMode, setIdentityMode] = useState<CommitIdentityMode>("git")
+  const identityModeRef = useRef(identityMode)
+  identityModeRef.current = identityMode
+  const nameInvalid = identityMode === "git" && !!id && !gitAuthorNameIsValid(id.name)
   useEffect(() => setInvalid("gitAuthorName", nameInvalid), [nameInvalid, setInvalid])
   const changeIdentity = (next: { name: string; email: string }) => {
     if (!id) return
     setId({ ...id, ...next })
     const { initial } = id
     stage("gitIdentity", () =>
-      next.name !== initial.name || next.email !== initial.email ? ipc.setGitIdentity(next.name, next.email) : undefined
+      identityModeRef.current === "git" && (next.name !== initial.name || next.email !== initial.email)
+        ? ipc.setGitIdentity(next.name, next.email)
+        : undefined
     )
   }
 
   return (
     <SettingGroup>
-      <SettingRow
-        title={t("prefs.name")}
-        description={
-          nameInvalid && (
-            <span role="alert" className="text-destructive">
-              {InvalidGitAuthorNameMessage}
-            </span>
-          )
-        }>
-        <Input
-          disabled={!id}
-          value={id?.name ?? ""}
-          aria-label={t("prefs.name")}
-          aria-invalid={nameInvalid || undefined}
-          onChange={e => id && changeIdentity({ name: e.currentTarget.value, email: id.email })}
-          className="h-8 w-56"
-        />
-      </SettingRow>
-      <Separator />
-      <SettingRow title={t("prefs.email")} description={t("prefs.globalOnly")}>
-        <Input
-          disabled={!id}
-          value={id?.email ?? ""}
-          aria-label={t("prefs.email")}
-          onChange={e => id && changeIdentity({ name: id.name, email: e.currentTarget.value })}
-          className="h-8 w-56"
-        />
-      </SettingRow>
+      <CommitIdentity
+        onModeChange={setIdentityMode}
+        git={
+          <>
+            <SettingRow
+              title={t("prefs.name")}
+              description={
+                nameInvalid && (
+                  <span role="alert" className="text-destructive">
+                    {InvalidGitAuthorNameMessage}
+                  </span>
+                )
+              }>
+              <Input
+                disabled={!id}
+                value={id?.name ?? ""}
+                aria-label={t("prefs.name")}
+                aria-invalid={nameInvalid || undefined}
+                onChange={e => id && changeIdentity({ name: e.currentTarget.value, email: id.email })}
+                className="h-8 w-56"
+              />
+            </SettingRow>
+            <Separator />
+            <SettingRow title={t("prefs.email")} description={t("prefs.globalOnly")}>
+              <Input
+                disabled={!id}
+                value={id?.email ?? ""}
+                aria-label={t("prefs.email")}
+                onChange={e => id && changeIdentity({ name: id.name, email: e.currentTarget.value })}
+                className="h-8 w-56"
+              />
+            </SettingRow>
+          </>
+        }
+      />
       <>
         <Separator />
         <SettingRow

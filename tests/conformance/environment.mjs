@@ -1,5 +1,6 @@
 // Same DOM package as Desktop test globals, without Electron IPC stubs. Desktop's IndexedDB
 // databases now live in the Rust named store; tests use the in-memory stub in tauri.ts.
+import "./undici-decompress.mjs"
 import "global-jsdom/register"
 globalThis.log = console
 

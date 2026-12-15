@@ -1,8 +1,9 @@
 import { isRecord } from "../upstream/lib/is-record"
 // Desktop MIT port; platform imports adapted to Tauri.
+import { probeEndpointVersion } from "./api"
 import { getVersion } from "./app-version"
 import { enableShortLivedTokens } from "./desktop-features"
-import { isGHES } from "./endpoint-capabilities"
+import { isGHES, supportsShortLivedTokens } from "./endpoint-capabilities"
 import { getRendererGUID } from "./get-renderer-guid"
 import { getUserAgent } from "./http"
 
@@ -15,7 +16,10 @@ const requestTimeout = 5_000
  */
 export async function shouldRequestShortLivedTokens(endpoint: string): Promise<boolean> {
   if (isGHES(endpoint)) {
-    return false
+    await probeEndpointVersion(endpoint, requestTimeout)
+    if (!supportsShortLivedTokens(endpoint)) {
+      return false
+    }
   }
 
   if (enableShortLivedTokens()) {

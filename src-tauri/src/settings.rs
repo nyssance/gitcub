@@ -318,12 +318,22 @@ pub fn is_ignored(host: &str) -> bool {
 pub struct GitIdentity {
     pub name: String,
     pub email: String,
+    /// 这份身份来自仓库所指派账号的托管身份（Desktop 模式）时，是哪个账号
+    pub managed_account: Option<ManagedAccount>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ManagedAccount {
+    pub host: String,
+    pub login: String,
 }
 
 pub fn git_identity(repo: Option<&Path>) -> GitIdentity {
     GitIdentity {
         name: crate::git_config::get(repo, "user.name", false, false).ok().flatten().unwrap_or_default(),
         email: crate::git_config::get(repo, "user.email", false, false).ok().flatten().unwrap_or_default(),
+        managed_account: None,
     }
 }
 

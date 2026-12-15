@@ -973,9 +973,8 @@ export function shortenRevision(rev: string | undefined, ...options: unknown[]):
   withoutOptions("shortenRevision", options)
   return call("gitlens/shorten-revision", { rev })
 }
-export function isRevisionRange(rev: string | undefined, ...options: unknown[]): boolean {
-  withoutOptions("isRevisionRange", options)
-  return call("gitlens/is-revision-range", { rev })
+export function isRevisionRange(rev: string | undefined, rangeType = "any"): boolean {
+  return rev != null && call("gitlens/is-revision-range", { rev, rangeType })
 }
 export function getFileDiffPathspecs(file: { path: string; originalPath?: string }): string[] {
   return call("gitlens/file-diff-pathspecs", { path: file.path, originalPath: file.originalPath ?? null })

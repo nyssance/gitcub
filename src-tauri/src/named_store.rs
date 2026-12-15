@@ -65,6 +65,75 @@ pub fn repository_accounts(app: &AppHandle) -> Result<std::sync::Arc<Store>, Str
     open(app, StoreScope::Data, "repository-accounts")
 }
 
+/// 载入提交身份设置并接上仓库指派。读不出合法设置时报错，不把损坏的身份当成 Git 模式悄悄放行。
+pub fn install_commit_identity(app: &AppHandle) -> Result<(), String> {
+    const KEY: &str = "settings";
+    let store = open(app, StoreScope::Data, "commit-identity")?;
+    let settings = match store.get(KEY) {
+        Some(value) => serde_json::from_value(value)
+            .map_err(|error| format!("Unable to load managed commit identity settings: {error}"))?,
+        None => crate::commit_identity::Settings::default(),
+    };
+    let lookup = app.clone();
+    crate::commit_identity::install(
+        settings,
+        std::sync::Arc::new(move |path| {
+            assigned_account(&lookup, path).ok().flatten().map(|account| (account.host, account.login))
+        }),
+        std::sync::Arc::new(move |settings| {
+            store.set(KEY.to_string(), serde_json::to_value(settings).map_err(|error| error.to_string())?)
+        }),
+    )
+}
+
+struct AuthorshipStorage(std::sync::Arc<Store>);
+
+const AUTHORSHIP_KEY: &str = "external-authorship-installation";
+
+impl crate::external_authorship::Storage for AuthorshipStorage {
+    fn read(&self) -> Result<Option<crate::external_authorship::Installation>, String> {
+        self.0
+            .get(AUTHORSHIP_KEY)
+            .map(serde_json::from_value)
+            .transpose()
+            .map_err(|_| "Unable to read the external authorship installation.".to_string())
+    }
+    fn write(&self, installation: &crate::external_authorship::Installation) -> Result<(), String> {
+        self.0.set(AUTHORSHIP_KEY.to_string(), serde_json::to_value(installation).map_err(|error| error.to_string())?)
+    }
+    fn remove(&self) -> Result<(), String> {
+        self.0.remove(AUTHORSHIP_KEY)
+    }
+}
+
+/// 按当前的身份设置、仓库列表与指派对账外部署名。出错时返回原因，同时记日志；
+/// 后台触发的调用方忽略返回值，用户刚保存设置的那次把它交给界面。
+pub fn synchronize_external_authorship(app: &AppHandle, apply_global_config: bool) -> Result<(), String> {
+    let result = (|| {
+        let storage = AuthorshipStorage(open(app, StoreScope::Data, "commit-identity")?);
+        let settings = crate::commit_identity::settings();
+        let repositories: Vec<_> = crate::store::load(app)?
+            .repositories
+            .into_iter()
+            .map(|path| {
+                let account = assigned_account(app, &path).ok().flatten().map(|account| (account.host, account.login));
+                crate::external_authorship::Repository { path, account }
+            })
+            .collect();
+        crate::external_authorship::synchronize(
+            &settings,
+            &repositories,
+            &storage,
+            &crate::external_authorship::locate_global_config,
+            apply_global_config,
+        )
+    })();
+    if let Err(error) = &result {
+        log::error!("Unable to synchronize external Git authorship: {error}");
+    }
+    result
+}
+
 pub fn assigned_account(app: &AppHandle, path: &str) -> Result<Option<crate::branch::RepositoryAccount>, String> {
     repository_accounts(app)?.get(path).map(serde_json::from_value).transpose().map_err(|error| error.to_string())
 }
@@ -83,7 +152,13 @@ pub async fn account_for_path(
 pub async fn assign_repository_account(
     app: AppHandle, path: String, account: Option<crate::branch::RepositoryAccount>,
 ) -> Result<(), String> {
-    blocking(move || write_assignment(&app, path, account, false).map(|_| ())).await
+    blocking(move || {
+        write_assignment(&app, path, account, false)?;
+        // 改了指派，外部署名的路由跟着变；失败已记日志，不让指派本身失败。
+        let _ = synchronize_external_authorship(&app, false);
+        Ok(())
+    })
+    .await
 }
 
 pub fn write_assignment(

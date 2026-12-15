@@ -8,7 +8,14 @@ import {
   clearCertificateErrorSuppressionFor,
   suppressCertificateErrorFor
 } from "../upstream/lib/suppress-certificate-error"
-import { getEndpointVersion, isDotCom, isGHE, isGHES, updateEndpointVersion } from "./endpoint-capabilities"
+import {
+  getEndpointVersion,
+  isDotCom,
+  isGHE,
+  isGHES,
+  supportsShortLivedTokens,
+  updateEndpointVersion
+} from "./endpoint-capabilities"
 import { APIError, getUserAgent, type HTTPMethod, parsedResponse, request, urlWithQueryString } from "./http"
 
 const envEndpoint = import.meta.env?.VITE_DESKTOP_GITHUB_DOTCOM_API_ENDPOINT
@@ -1970,12 +1977,10 @@ export function getOAuthAuthorizationURL(
 ): string {
   const urlBase = getHTMLURL(endpoint)
   const scope = encodeURIComponent(
-    (shortLived && !isGHES(endpoint) ? [...oauthScopes, "offline_access"] : oauthScopes).join(" ")
+    (shortLived && supportsShortLivedTokens(endpoint) ? [...oauthScopes, "offline_access"] : oauthScopes).join(" ")
   )
   const accountParameters =
-    login === undefined
-      ? "&prompt=select_account"
-      : `&login=${encodeURIComponent(login)}&allow_signup=false`
+    login === undefined ? "&prompt=select_account" : `&login=${encodeURIComponent(login)}&allow_signup=false`
 
   return new window.URL(
     `/login/oauth/authorize?client_id=${ClientID}&scope=${scope}&state=${state}${accountParameters}`,
@@ -1987,6 +1992,44 @@ function tryUpdateEndpointVersionFromResponse(endpoint: string, response: Respon
   const gheVersion = response.headers.get("x-github-enterprise-version")
   if (gheVersion !== null) {
     updateEndpointVersion(endpoint, gheVersion)
+  }
+}
+
+/**
+ * Probe an Enterprise Server endpoint's `/meta` route with an unauthenticated
+ * `HEAD` request so `x-github-enterprise-version` is cached before features
+ * that depend on host capabilities.
+ *
+ * Failures are logged and ignored so callers can fall back to the cached or
+ * assumed capability set.
+ */
+export async function probeEndpointVersion(endpoint: string, timeoutMs = 5_000): Promise<void> {
+  if (!isGHES(endpoint)) {
+    return
+  }
+
+  // Add a unique identifier to the URL to make sure our certificate error
+  // suppression only catches this request.
+  const metaUrl = new window.URL(`${endpoint.replace(/\/+$/, "")}/meta`)
+  metaUrl.searchParams.set("ghd", crypto.randomUUID())
+  const url = metaUrl.toString()
+
+  suppressCertificateErrorFor(url)
+  try {
+    const response = await fetch(url, {
+      method: "HEAD",
+      headers: { "User-Agent": getUserAgent() },
+      signal: AbortSignal.timeout(timeoutMs),
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store"
+    })
+
+    tryUpdateEndpointVersionFromResponse(endpoint, response)
+  } catch (error) {
+    log.debug(`probeEndpointVersion: failed with endpoint ${endpoint}`, error)
+  } finally {
+    clearCertificateErrorSuppressionFor(url)
   }
 }
 

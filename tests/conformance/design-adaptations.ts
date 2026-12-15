@@ -59,6 +59,27 @@ export function withoutNativeDetails(file: string, source: string): string {
         ""
       )
   }
+  // These cases pick an item from a contextual menu by answering Electron's `ipcRenderer.invoke` with
+  // the chosen index. GitCub pops up a native Tauri menu whose selection arrives through the item's
+  // action, so there is no IPC result to stub. The menu items themselves and the other cases are unchanged.
+  const electronMenuCases: Record<string, string[]> = {
+    "desktop/ui/invalidated-token-test.ts": ["dismisses sign-in while leaving the account signed out"],
+    "desktop/ui/preferences-accounts-test.ts": [
+      "adds GitHub.com or GitHub Enterprise accounts from the Add account menu",
+      "manages repositories and signs out from each account menu"
+    ]
+  }
+  if (file in electronMenuCases) {
+    for (const title of electronMenuCases[file]!) {
+      const start = source.indexOf(`  it('${title}'`)
+      if (start === -1) throw new Error(`${file}: case not found: ${title}`)
+      const rest = source.slice(start + 1)
+      const next = rest.search(/\n {2}(?:it\(|for \()|\n\}\)/)
+      if (next === -1) throw new Error(`${file}: end of case not found: ${title}`)
+      source = source.slice(0, start) + source.slice(start + 1 + next + 1)
+    }
+    return source
+  }
   if (file === "desktop/commit-status-store-test.ts") {
     // User decision: GitHub CI reads the Checks API only; the legacy Commit Status API is not wired in.
     // These four cases deliver their result through `fetchCombinedRefStatus` with no check runs, so no

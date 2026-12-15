@@ -240,11 +240,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
   }
 
   /** Begin reauthentication for a specific login at a known API endpoint. */
-  public beginSignInForAccount(
-    endpoint: string,
-    login: string,
-    resultCallback?: (result: SignInResult) => void
-  ) {
+  public beginSignInForAccount(endpoint: string, login: string, resultCallback?: (result: SignInResult) => void) {
     if (this.state !== null) {
       this.reset()
     }
@@ -366,6 +362,11 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
     }
 
     const { endpoint, expectedLogin, oauthState } = this.state
+    if ("error" in action) {
+      oauthState.onAuthError(new Error(action.errorDescription ?? action.error))
+      return
+    }
+
     if (this.resolvingOAuthState === oauthState.state) {
       return
     }
