@@ -6738,7 +6738,7 @@
     "upstream/desktop/production/lib/feature-flag.ts": {
       "project": "desktop",
       "source": "app/src/lib/feature-flag.ts",
-      "sha256": "50362b2d141798b964924eba628ce5a7c41ef0c6593cd90bfc220913487b8671"
+      "sha256": "ebd70d817832a4040085cef98559448b80ace8e7f25e2e2f508fd4c0493ad7b4"
     },
     "upstream/desktop/helpers/stores/index.ts": {
       "project": "desktop",

@@ -73,8 +73,14 @@ pub fn working_directory_diff(
 pub fn working_directory_diff_via_git(
     repo: &Path, file: &str, kind: FileKind, hide_whitespace: bool,
 ) -> Result<RawDiff, String> {
-    // 只读：`git diff HEAD` 会顺手刷新并回写索引，抢 index.lock 会让用户自己的 git 命令失败（status.rs 同一规则）
-    let mut g = Git::new(Some(repo)).args(["--no-optional-locks", "--literal-pathspecs", "diff"]);
+    // 只读：`git diff HEAD` 会顺手刷新并回写索引，抢 index.lock 会让用户自己的 git 命令失败（status.rs 同一规则）。
+    // 实测 git 2.54 下 `--no-optional-locks` 拦不住 diff 的这次回写，要靠 `diff.autoRefreshIndex=false`
+    // （GitLens 4190f0efc 同一修法，见 git::NO_INDEX_REFRESH）。
+    let mut g = Git::new(Some(repo)).args(crate::git::NO_INDEX_REFRESH).args([
+        "--no-optional-locks",
+        "--literal-pathspecs",
+        "diff",
+    ]);
     if hide_whitespace {
         g = g.arg("-w");
     }
@@ -653,6 +659,55 @@ pub(crate) mod in_process {
         }))
     }
 
+    /// 索引文件的身份：长度、修改时间和尾部校验和（git 每次写索引都会重算它）。
+    #[derive(PartialEq, Eq)]
+    struct IndexStamp {
+        length: u64,
+        modified: Option<std::time::SystemTime>,
+        checksum: Vec<u8>,
+    }
+
+    fn index_stamp(path: &Path) -> std::io::Result<IndexStamp> {
+        use std::io::{Read, Seek, SeekFrom};
+        let mut file = std::fs::File::open(path)?;
+        let metadata = file.metadata()?;
+        // SHA-256 仓库的校验和是 32 字节；多读的那几个字节同样随内容变化
+        let tail = metadata.len().min(32);
+        file.seek(SeekFrom::End(-(tail as i64)))?;
+        let mut checksum = vec![0; tail as usize];
+        file.read_exact(&mut checksum)?;
+        Ok(IndexStamp { length: metadata.len(), modified: metadata.modified().ok(), checksum })
+    }
+
+    /// 解析好的索引，按文件身份复用最近一份。
+    ///
+    /// History 里每点一个提交都要查属性，属性栈要用索引找没检出的 `.gitattributes`；5 万个文件的索引
+    /// 解析一次约 3 ms（2026-12-16 `bench --commit-files-only`：整条路径 4.5 ms 里占 3.2 ms），而连续点提交时
+    /// 索引并没有变。身份不同（任何一次 git 写入都会改尾部校验和）就重新解析；读不到身份时不缓存。
+    pub(crate) fn shared_index(repo: &gix::Repository) -> Result<std::sync::Arc<gix::index::File>, Fallback> {
+        type Cached = (std::path::PathBuf, IndexStamp, std::sync::Arc<gix::index::File>);
+        static CACHE: std::sync::Mutex<Option<Cached>> = std::sync::Mutex::new(None);
+        let path = repo.index_path();
+        let stamp = index_stamp(&path).ok();
+        if let Some(stamp) = &stamp
+            && let Ok(cache) = CACHE.lock()
+            && let Some((cached_path, cached_stamp, index)) = cache.as_ref()
+            && *cached_path == path
+            && cached_stamp == stamp
+        {
+            return Ok(std::sync::Arc::clone(index));
+        }
+        let index = std::sync::Arc::new(repo.open_index().map_err(|e| e.to_string())?);
+        // 解析期间索引被改写的话，身份对不上，这一份只用这一次
+        if let Some(stamp) = stamp
+            && index_stamp(&path).ok().as_ref() == Some(&stamp)
+            && let Ok(mut cache) = CACHE.lock()
+        {
+            *cache = Some((path, stamp, std::sync::Arc::clone(&index)));
+        }
+        Ok(index)
+    }
+
     /// 一个路径上生效的属性（每个属性取优先级最高的那条，宏已展开），一批路径复用同一个属性栈。
     /// 让位条件同 [`attribute_checker`]。
     pub(crate) type AttributeList<'r> =
@@ -669,7 +724,7 @@ pub(crate) mod in_process {
             Err(error) => return Err(error.to_string()),
         }
         repo.workdir().ok_or("裸仓库")?;
-        let index = repo.open_index().map_err(|e| e.to_string())?;
+        let index = shared_index(repo)?;
         if index.is_sparse() {
             return Err("稀疏索引".into());
         }
@@ -965,7 +1020,7 @@ pub(crate) mod in_process {
             }
         }
         let min_len = crate::history::abbreviation_length(&repo)?;
-        let index = repo.open_index().map_err(|e| e.to_string())?;
+        let index = shared_index(&repo)?;
         if index.is_sparse() {
             return Err("稀疏索引".into());
         }
@@ -1100,7 +1155,7 @@ pub(crate) mod in_process {
         if references.prefixed("refs/replace/").map_err(|e| e.to_string())?.next().is_some() {
             return Err("refs/replace".into());
         }
-        let index = repo.open_index().map_err(|e| e.to_string())?;
+        let index = shared_index(&repo)?;
         if index.is_sparse() {
             return Err("稀疏索引".into());
         }
@@ -1188,7 +1243,7 @@ pub(crate) mod in_process {
                 return Err("路径需要 precompose".into());
             }
         }
-        let index = repo.open_index().map_err(|e| e.to_string())?;
+        let index = shared_index(&repo)?;
         if index.is_sparse() {
             return Err("稀疏索引".into());
         }
@@ -2926,5 +2981,53 @@ mod tests {
                 assert!(!answered(&r, file, FileKind::Normal, "拣选").is_empty());
             }
         }
+    }
+}
+
+#[cfg(all(test, unix))]
+mod shared_index_tests {
+    use std::process::Command;
+    use std::sync::Arc;
+
+    fn git(repo: &std::path::Path, args: &[&str]) {
+        let out = Command::new("git").arg("-C").arg(repo).args(args).output().unwrap();
+        assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+    }
+
+    // 自有回归：解析好的索引只在文件身份不变时复用；任何一次 git 写入之后读到的都是新内容。
+    #[test]
+    fn 索引缓存在索引被改写后失效() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path();
+        git(path, &["init", "-q", "-b", "main", "."]);
+        std::fs::write(path.join("a.txt"), "a\n").unwrap();
+        git(path, &["add", "--", "a.txt"]);
+        let open = || super::in_process::shared_index(&gix::open(path).unwrap()).unwrap();
+        let first = open();
+        assert_eq!(first.entries().len(), 1);
+        // 没变：同一份解析结果，跨两次打开仓库也一样
+        assert!(Arc::ptr_eq(&first, &open()));
+
+        std::fs::write(path.join("b.txt"), "b\n").unwrap();
+        git(path, &["add", "--", "b.txt"]);
+        let second = open();
+        assert!(!Arc::ptr_eq(&first, &second));
+        assert_eq!(second.entries().len(), 2);
+
+        // 同样长度、同一路径集合，只是内容（对象名）变了：尾部校验和不同，照样失效
+        std::fs::write(path.join("b.txt"), "c\n").unwrap();
+        git(path, &["add", "--", "b.txt"]);
+        let third = open();
+        assert!(!Arc::ptr_eq(&second, &third));
+        assert_ne!(second.entries()[1].id, third.entries()[1].id);
+
+        // 另一个仓库不会拿到这一份
+        let other = tempfile::tempdir().unwrap();
+        git(other.path(), &["init", "-q", "-b", "main", "."]);
+        std::fs::write(other.path().join("only.txt"), "x\n").unwrap();
+        git(other.path(), &["add", "--", "only.txt"]);
+        let elsewhere = super::in_process::shared_index(&gix::open(other.path()).unwrap()).unwrap();
+        assert_eq!(elsewhere.entries().len(), 1);
+        assert_eq!(open().entries().len(), 2);
     }
 }

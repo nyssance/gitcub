@@ -550,7 +550,13 @@
     "noAccount": "No account",
     "accountForTheNewRepository": "Account for the new repository",
     "manageAuthorshipForExternalApplications": "Manage authorship for external applications",
-    "useTheseIdentitiesAsGitDefaultsForRepositoriesTrackedByGitCub": "Use these identities as Git defaults for repositories tracked by GitCub, including linked worktrees. Repository-specific Git settings still take precedence. When off, only GitCub uses these identities."
+    "useTheseIdentitiesAsGitDefaultsForRepositoriesTrackedByGitCub": "Use these identities as Git defaults for repositories tracked by GitCub, including linked worktrees. Repository-specific Git settings still take precedence. When off, only GitCub uses these identities.",
+    "chooseAnAccountForRepositoryOnHost": "Choose an account for {{name}} on {{host}}",
+    "signOutOfLogin": "Sign out of @{{login}}",
+    "repositoriesAreAssignedToThisAccount_one": "{{count}} repository is assigned to @{{login}}. Keep the assignment so it works again when you sign back in, or clear it.",
+    "repositoriesAreAssignedToThisAccount_other": "{{count}} repositories are assigned to @{{login}}. Keep the assignments so they work again when you sign back in, or clear them.",
+    "keepAssignments": "Keep assignments",
+    "clearAssignments": "Clear assignments"
   },
   "autolinks": {
     "gitlabIssue": "Open Issue #{{num}} on GitLab",
@@ -741,7 +747,8 @@
     "host": "Publish to",
     "private": "Private repository",
     "submit": "Create and push",
-    "action": "Publish repository…"
+    "action": "Publish repository…",
+    "chooseAnAccount": "Choose an account"
   },
   "inbox": {
     "title": "Needs you",

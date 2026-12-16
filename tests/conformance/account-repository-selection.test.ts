@@ -7,7 +7,10 @@ import {
   buildRepositoryAccountMenu,
   getAccountRepositoryChanges,
   getInitialAccountRepositorySelection,
+  getPreselectedPublishAccount,
+  getRepositoriesAssignedTo,
   getRepositoriesForAccountHost,
+  getRepositoryAccountChoices,
   getRepositoryAssignment,
   isAssignedAccountSignedIn,
   matchesAccountRepositoryFilter
@@ -100,5 +103,55 @@ describe("repository account menu", () => {
       { login: "hubot", checked: true, signedOut: true },
       { login: "mona", checked: false, signedOut: false }
     ])
+  })
+})
+
+// Desktop publish-repository-test.tsx, account selection cases.
+describe("publish account preselection", () => {
+  it("selects the only signed-in account", () => {
+    assert.equal(getPreselectedPublishAccount([mona], null), mona)
+  })
+
+  it("preselects the account assigned when the repository was created", () => {
+    assert.equal(getPreselectedPublishAccount([mona, hubot], { host: "GitHub.com", login: "HUBOT" }), hubot)
+  })
+
+  it("requires a choice when several accounts are signed in", () => {
+    assert.equal(getPreselectedPublishAccount([mona, hubot], null), undefined)
+    // 指派的账号已经登出、或在另一台实例上：同样要重新选
+    assert.equal(getPreselectedPublishAccount([mona, hubot], { host: "github.com", login: "ghost" }), undefined)
+    assert.equal(getPreselectedPublishAccount([mona, hubot], { host: "gitlab.com", login: "mona" }), undefined)
+  })
+
+  it("has nothing to select when no account is signed in", () => {
+    assert.equal(getPreselectedPublishAccount([], mona), undefined)
+  })
+})
+
+// Desktop repository-account-test.tsx / app-store-accounts-test.ts, the choice before Git authenticates.
+describe("repository account choice", () => {
+  it("asks only for an unassigned hosted repository with several accounts, preselecting none", () => {
+    assert.deepEqual(getRepositoryAccountChoices("github.com", null, ["mona", "hubot"]), ["mona", "hubot"])
+    assert.equal(getRepositoryAccountChoices("github.com", null, ["mona"]), null)
+    assert.equal(getRepositoryAccountChoices("github.com", null, []), null)
+    assert.equal(getRepositoryAccountChoices(null, null, ["mona", "hubot"]), null)
+  })
+
+  it("does not ask again once an account is assigned, even a signed-out one", () => {
+    assert.equal(getRepositoryAccountChoices("github.com", hubot, ["mona", "hubot"]), null)
+    assert.equal(
+      getRepositoryAccountChoices("github.com", { host: "github.com", login: "ghost" }, ["mona", "hubot"]),
+      null
+    )
+  })
+
+  it("counts the same login once whatever its casing", () => {
+    assert.equal(getRepositoryAccountChoices("github.com", null, ["mona", "Mona"]), null)
+  })
+
+  it("lists the repositories assigned to an account for the sign-out question", () => {
+    const all = { "/work/zeta": mona, "/work/beta": hubot, "/work/alpha": { host: "GitHub.com", login: "MONA" } }
+    assert.deepEqual(getRepositoriesAssignedTo(all, mona), ["/work/alpha", "/work/zeta"])
+    assert.deepEqual(getRepositoriesAssignedTo(all, { host: "gitlab.com", login: "mona" }), [])
   })
 })

@@ -114,6 +114,12 @@ fn config_parameters(pairs: &[&str]) -> String {
     pairs.iter().map(|p| format!("'{}'", p.replace('\'', r"'\''"))).collect::<Vec<_>>().join(" ")
 }
 
+/// 对工作区的 `git diff` 读取前置的全局选项：时间戳变了但内容没变的文件会让 diff 刷新索引并回写，
+/// `--no-optional-locks` 拦不住这次写（git 2.54 实测）。后台读取不能动索引，也不能占它的锁。
+/// 代价：`--raw`／`--name-only`／`--name-status` 形式会把这种文件报成已修改，所以只用在读补丁、
+/// `--numstat` 与 `--check` 上（这三种按内容比较，实测输出不变）。
+pub const NO_INDEX_REFRESH: [&str; 2] = ["-c", "diff.autoRefreshIndex=false"];
+
 const REPOSITORY_LOCATION_ENV: [&str; 9] = [
     "GIT_DIR",
     "GIT_WORK_TREE",

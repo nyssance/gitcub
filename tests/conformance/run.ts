@@ -2530,6 +2530,13 @@ try {
       }
     },
     {
+      file: "account-identity-ui.test.ts",
+      local: true,
+      unbundled: true,
+      globals: false,
+      imports: { "./e2e/fixtures.ts": join(root, "e2e/fixtures.ts") }
+    },
+    {
       file: "terminal-stream.test.ts",
       local: true,
       globals: false,

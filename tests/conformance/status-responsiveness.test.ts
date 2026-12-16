@@ -289,6 +289,8 @@ test("the native Trending board opens lazily and leaves the mounted workspace re
     }
     const before = await views()
     const workspace = document.querySelector('[data-floating-board="workspace"]')
+    // 工作屏的原位由 Atlas 的标准边距决定（导航栏宽 + gutter），不写死像素：回来时回到出发前的位置。
+    const home = workspace!.getBoundingClientRect().x
     const navigation = document.querySelector("[data-canvas-navigation]")
     try {
       await swipe(0.8)
@@ -303,7 +305,7 @@ test("the native Trending board opens lazily and leaves the mounted workspace re
       const { x, y, width, height } = document.querySelector("[data-trending-webview]")!.getBoundingClientRect()
       const navigationOnRight = navigation!.getBoundingClientRect().x > innerWidth / 2
       await swipe(-0.8)
-      await wait("return", () => Math.abs(workspace!.getBoundingClientRect().x - 256) < 1)
+      await wait("return", () => Math.abs(workspace!.getBoundingClientRect().x - home) < 1)
       await invoke("load_state")
       return {
         lazy: !before.some(view => view.label === "github-trending"),

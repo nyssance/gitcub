@@ -278,6 +278,7 @@ pub(crate) fn conflict_details(
 
 pub fn binary_paths(root: &Path, revision: &str, conflicts: &[String]) -> Result<Vec<String>, String> {
     let output = crate::git::Git::new(Some(root))
+        .args(crate::git::NO_INDEX_REFRESH)
         .args(["--no-optional-locks", "diff", "--numstat", "-z", "--end-of-options", revision, "--"])
         .stdout()?;
     let mut paths = Vec::new();
@@ -800,7 +801,10 @@ pub fn summary(repo_path: &Path) -> Result<RepoSummary, String> {
 
 /// Desktop diff-check.ts: count diagnostic records, not arbitrary file text.
 pub fn conflict_markers(root: &Path) -> Result<std::collections::BTreeMap<String, u32>, String> {
-    let output = crate::git::Git::new(Some(root)).args(["--no-optional-locks", "diff", "--check"]).output()?;
+    let output = crate::git::Git::new(Some(root))
+        .args(crate::git::NO_INDEX_REFRESH)
+        .args(["--no-optional-locks", "diff", "--check"])
+        .output()?;
     if !matches!(output.status.code(), Some(0 | 2)) {
         return Err(crate::git::stderr_of(&output));
     }

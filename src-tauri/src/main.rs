@@ -28,6 +28,8 @@ mod file_tail;
 mod git;
 mod git_config;
 mod gitignore;
+#[cfg(test)]
+mod gitlens_tests;
 mod graph;
 mod history;
 mod hooks;

@@ -281,3 +281,125 @@ fn external_authorship_keeps_saved_routes_and_requires_identities() {
     std::fs::rename(&moved, &repository).unwrap();
     assert_eq!(fixture.git(&repository, &["config", "user.name"]), "Alice");
 }
+
+// 「updates and removes a CRLF managed include …」
+#[test]
+fn external_authorship_preserves_crlf_line_endings() {
+    let fixture = Fixture::new();
+    let repository = fixture.repository("repo");
+    let original = "[user]\r\n\tname = Original\r\n\temail = original@example.com\r\n";
+    std::fs::write(&fixture.global, original).unwrap();
+    let enabled = settings(vec![identity("alice", "Alice", "alice@example.com")]);
+    fixture.sync(&enabled, &[assigned(&repository, "alice")], true).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(&fixture.global).unwrap(),
+        format!("{original}[include]\r\n\tpath = \".gitcub-identities/identities.gitconfig\"\r\n")
+    );
+    assert_eq!(fixture.git(&repository, &["config", "user.name"]), "Alice");
+    let mut disabled = enabled.clone();
+    disabled.manage_external_applications = false;
+    fixture.sync(&disabled, &[], true).unwrap();
+    assert_eq!(fixture.git(&repository, &["config", "user.name"]), "Original");
+    assert!(!std::fs::read_to_string(&fixture.global).unwrap().contains("gitcub-identities"));
+}
+
+// 「discovers the logical … global config path and preserves its symlink」
+// 「contains every generated file in one directory and resolves includes relative to it」
+#[cfg(unix)]
+#[test]
+fn external_authorship_keeps_a_symlinked_global_config() {
+    let fixture = Fixture::new();
+    let repository = fixture.repository("repo");
+    let dotfiles = fixture.root.join("dotfiles");
+    std::fs::create_dir(&dotfiles).unwrap();
+    let target = dotfiles.join("gitconfig");
+    std::fs::rename(&fixture.global, &target).unwrap();
+    std::os::unix::fs::symlink(&target, &fixture.global).unwrap();
+    let enabled = settings(vec![identity("alice", "Alice", "alice@example.com")]);
+    fixture.sync(&enabled, &[assigned(&repository, "alice")], true).unwrap();
+    // 链接还在，内容写进了真实文件；生成的目录在逻辑路径旁边——Git 就是按逻辑路径解析相对 include 的
+    assert!(std::fs::symlink_metadata(&fixture.global).unwrap().file_type().is_symlink());
+    assert!(std::fs::read_to_string(&target).unwrap().contains("gitcub-identities"));
+    assert!(fixture.generated().join("identities.gitconfig").is_file());
+    assert!(!dotfiles.join(".gitcub-identities").exists());
+    assert_eq!(fixture.git(&repository, &["config", "user.name"]), "Alice");
+    let entries: Vec<_> =
+        std::fs::read_dir(fixture.generated()).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+    assert_eq!(entries.len(), 3, "{entries:?}");
+}
+
+// 「installs a plain include and preserves ordinary Git edits when removing exact duplicate paths」
+// 「repairs ordering after conditional and nested includes without altering their settings」
+#[test]
+fn external_authorship_coexists_with_user_includes() {
+    let fixture = Fixture::new();
+    let repository = fixture.repository("repo");
+    let home = fixture.global.parent().unwrap();
+    std::fs::write(home.join("user.inc"), "[user]\n\tname = User include\n").unwrap();
+    std::fs::write(home.join("nested.inc"), "[user]\n\tname = Nested user\n").unwrap();
+    let pattern = format!("{}/", repository.to_string_lossy());
+    let original = format!(
+        "[user]\n\tname = Original\n\temail = original@example.com\n[include]\n\tpath = user.inc\n[includeIf \"gitdir:{pattern}\"]\n\tpath = nested.inc\n"
+    );
+    std::fs::write(&fixture.global, &original).unwrap();
+    assert_eq!(fixture.git(&repository, &["config", "user.name"]), "Nested user");
+    let enabled = settings(vec![identity("alice", "Alice", "alice@example.com")]);
+    fixture.sync(&enabled, &[assigned(&repository, "alice")], true).unwrap();
+    // 排在用户的普通 include 与条件 include 之后才生效，它们本身一字未动
+    assert_eq!(fixture.git(&repository, &["config", "user.name"]), "Alice");
+    assert!(std::fs::read_to_string(&fixture.global).unwrap().starts_with(&original));
+
+    // 用户又手动加了一条一模一样的 include：重排时收成最后一条，关掉时两条都去掉，别的 include 保留
+    fixture
+        .git(&repository, &["config", "--global", "--add", "include.path", ".gitcub-identities/identities.gitconfig"]);
+    fixture.sync(&enabled, &[assigned(&repository, "alice")], true).unwrap();
+    assert_eq!(
+        fixture.git(&repository, &["config", "--global", "--get-all", "include.path"]),
+        "user.inc\n.gitcub-identities/identities.gitconfig"
+    );
+    let mut disabled = enabled.clone();
+    disabled.manage_external_applications = false;
+    fixture.sync(&disabled, &[], true).unwrap();
+    assert_eq!(fixture.git(&repository, &["config", "--global", "--get-all", "include.path"]), "user.inc");
+    assert_eq!(fixture.git(&repository, &["config", "user.name"]), "Nested user");
+}
+
+// 「refuses an EOF append that changes the meaning of a continued user value」
+#[test]
+fn external_authorship_refuses_an_append_that_would_change_user_configuration() {
+    let fixture = Fixture::new();
+    let repository = fixture.repository("repo");
+    // 末尾是一个用反斜杠续行、没有换行的值：直接在后面追加会被 Git 当成这个值的一部分
+    let original = "[user]\n\tname = Original\n\temail = original@example.com\n[alias]\n\tlong = log \\";
+    std::fs::write(&fixture.global, original).unwrap();
+    let enabled = settings(vec![identity("alice", "Alice", "alice@example.com")]);
+    let error = fixture.sync(&enabled, &[assigned(&repository, "alice")], true).unwrap_err();
+    assert_eq!(error, "Unable to update external authorship without changing unrelated Git configuration.");
+    assert_eq!(std::fs::read_to_string(&fixture.global).unwrap(), original);
+    assert!(!fixture.global.with_file_name(".gitconfig.lock").exists());
+    assert_eq!(fixture.git(&repository, &["config", "user.name"]), "Original");
+}
+
+// 「rejects generated-file symlinks and unowned identity directories」
+#[cfg(unix)]
+#[test]
+fn external_authorship_rejects_symlinked_generated_files() {
+    let fixture = Fixture::new();
+    let repository = fixture.repository("repo");
+    let enabled = settings(vec![identity("alice", "Alice", "alice@example.com")]);
+    fixture.sync(&enabled, &[assigned(&repository, "alice")], true).unwrap();
+    let router = fixture.generated().join("identities.gitconfig");
+    let elsewhere = fixture.root.join("elsewhere.gitconfig");
+    std::fs::rename(&router, &elsewhere).unwrap();
+    std::os::unix::fs::symlink(&elsewhere, &router).unwrap();
+    let before = std::fs::read(&elsewhere).unwrap();
+    let renamed = settings(vec![identity("alice", "Renamed", "alice@example.com")]);
+    assert!(
+        fixture
+            .sync(&renamed, &[assigned(&repository, "alice")], true)
+            .unwrap_err()
+            .contains("regular configuration file")
+    );
+    // 链接指向的文件没有被写
+    assert_eq!(std::fs::read(&elsewhere).unwrap(), before);
+}

@@ -154,3 +154,43 @@ export function buildRepositoryAccountMenu(
     ...eligible.map(account => ({ login: account.login, checked: sameAccount(account, assigned), signedOut: false }))
   ]
 }
+
+/**
+ * Desktop publish.tsx: the account a publish starts from. The repository's assigned account when it is
+ * still signed in, otherwise the only signed-in account; with several accounts and no usable assignment
+ * the user has to choose.
+ */
+export function getPreselectedPublishAccount<T extends AccountIdentity>(
+  choices: ReadonlyArray<T>,
+  assigned: AccountIdentity | null | undefined
+): T | undefined {
+  return choices.find(account => sameAccount(account, assigned)) ?? (choices.length === 1 ? choices[0] : undefined)
+}
+
+/**
+ * Desktop repository-account-dialog.tsx: the accounts a repository has to choose between before Git can
+ * authenticate for it. A choice is needed only when the repository has a hosted remote, has no assigned
+ * account, and more than one account is signed in on that instance; nothing is preselected.
+ */
+export function getRepositoryAccountChoices(
+  host: string | null,
+  assigned: AccountIdentity | null | undefined,
+  signedIn: ReadonlyArray<string>
+): ReadonlyArray<string> | null {
+  if (host === null || assigned) return null
+  const choices = signedIn.filter(
+    (login, index) => signedIn.findIndex(other => other.toLowerCase() === login.toLowerCase()) === index
+  )
+  return choices.length > 1 ? choices : null
+}
+
+/** The repositories assigned to an account, for the keep-or-clear question when it signs out. */
+export function getRepositoriesAssignedTo(
+  assignments: Readonly<Record<string, RepositoryAccount>>,
+  account: AccountIdentity
+): ReadonlyArray<string> {
+  return Object.entries(assignments)
+    .filter(([, assigned]) => sameAccount(account, assigned))
+    .map(([path]) => path)
+    .toSorted()
+}

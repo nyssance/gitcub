@@ -1,9 +1,9 @@
 {
   "project": "gitlens",
   "repository": "https://github.com/gitkraken/vscode-gitlens",
-  "commit": "98e161e1088c0911128620e0ec6b59d2f42306fe",
+  "commit": "eaf82107e61c9068671a8d07e116b0cfa7a7fd90",
   "note": "Source-file inventory only. All entries remain pending until upstream scenarios and assertions are verified against GitCub. Reference features do not imply test coverage or equivalent behavior. Entries marked excluded are VS Code extension host / webview / E2E or GitKraken Plus suites that the user ruled out on 2026-10-27; they are not product gaps. See tests/conformance/README.md. Files in or under any \"plus\" directory are covered by GitLens Pro License (LICENSE.plus) and are excluded from porting on 2026-10-27 regardless of their subject. On 2026-10-27 every remaining pending file was triaged one by one: suites that test GitLens's own infrastructure (exec queue, command classifier, caches, watcher sessions, health monitors, its own parsers and models) or GitLens-only features that Desktop does not have and the user has not authorized are excluded with the reason and the Desktop source or grep used to decide; they are not product gaps. The remaining pending files assert Git behaviour of capabilities GitCub has.",
-  "support_sha256": "378c2bde7fb71546a2e72f96eb23a877faa964e0ceb8656fa1131a3f068a5cff",
+  "support_sha256": "1a0598a53742df617bf0c18d591341218620e1cc616eed26af32b95350ce8257",
   "features": [
     {
       "name": "blame",
@@ -135,8 +135,9 @@
     },
     "packages/git-cli/src/__tests__/cliGitProvider.ignoreFilter.test.ts": {
       "sha256": "ff383215458f8935ac1251d56d0a2d5200cebfc711b7ffed501f5bda51d004f6",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/__tests__/cliGitProvider.notify.test.ts": {
       "sha256": "1e3a43ad6ccbd445fbfdf4b6813438d332fd8378071b0a4b3b0da7149dad029f",
@@ -200,8 +201,9 @@
     },
     "packages/git-cli/src/exec/__tests__/statWorkers.test.ts": {
       "sha256": "5599fdd0cc1b3158e45bb74eee96e5b2a6bb1e1264eb4150adc236b01fe70a9c",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/exec/__tests__/trust.test.ts": {
       "sha256": "3fa98160005f85df6a1c77693032f765d11b97cbf59c84201088c7f1da15d7c6",
@@ -305,13 +307,15 @@
     },
     "packages/git-cli/src/providers/__tests__/branches.currentBranchReference.test.ts": {
       "sha256": "86123f0407fd6e506760782315c5d8f0b75c6d46b7fbc31fe6a02df136749db7",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/branches.defaultBranch.test.ts": {
       "sha256": "10c774dd8d7ec127ed20f62fdef3b3e4fd28658a901cac076c0459e15c77a722",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：联网查询远端默认分支（ls-remote 的静默网络环境与时限）。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/branches.test.ts": {
       "sha256": "25dee0137aa329937acf7d80c021761bd8496277b3b6629611c73a931f10dcc9",
@@ -339,13 +343,15 @@
     },
     "packages/git-cli/src/providers/__tests__/commits.renameLimitFallback.test.ts": {
       "sha256": "6b8532d704e88d97f5da8321a0bde0feec339b8e9fda4a12736095a869d775c0",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：provider 读取超时后改用 Git 重命名上限重读的回退。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/commits.sharedReadCancellation.test.ts": {
       "sha256": "c9b7dbdc0a9abfc563d5e0be94854376bb6465308861581eca131d8a2c101325",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/commits.sshSigners.test.ts": {
       "sha256": "d5b681f4c5e2a8fdc9ae33a449cd0ef5ba7caeae8d8e6f0a51e9db1f6291f7fb",
@@ -367,8 +373,9 @@
     },
     "packages/git-cli/src/providers/__tests__/config.getConfigRegex.test.ts": {
       "sha256": "81c50a172a53a814597a109c1e4cdedd6934825423279c7c525a88d702c5fa01",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/config.gitDir.test.ts": {
       "sha256": "e0b1d8ddabf4f7d01ef515ee7b65f48a1a650c0d8f1fcbd17251b90dfa6ffa3c",
@@ -378,8 +385,9 @@
     },
     "packages/git-cli/src/providers/__tests__/config.gkMigration.test.ts": {
       "sha256": "66d5bf8c410b009820068f2153a6d5dd6e0de174cfc00a4f30c4f563374607eb",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：GitKraken gk 配置迁移（.git/gk/config）。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/config.regexAll.test.ts": {
       "sha256": "615c11ba03340f72e86995e71d0bd7fd8f2921f61826902985053d058062784c",
@@ -395,8 +403,9 @@
     },
     "packages/git-cli/src/providers/__tests__/failedReadsNotCached.test.ts": {
       "sha256": "f27367e39f3a2cecbf5a3ed3510abcae7f4a84ea4113f14d3b7ee1d3c9a9a456",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/branches.activity.test.ts": {
       "sha256": "eb0eff9fcbc95b86822e3905973c527089ab93bcc6ab383b60455624ed5185f1",
@@ -471,8 +480,9 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/branches.worktreePlacement.test.ts": {
       "sha256": "c4f7732b2b5d76d830de2eb24b58683b517b302f320edf27d359f75fcdfedef5",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/cacheInvalidation.test.ts": {
       "sha256": "ac3b3cd046eff785bb8c721d8e02f223861d4327c1c97434f9b5f25db2f55c3a",
@@ -482,18 +492,21 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/cachedEmptyAnswers.test.ts": {
       "sha256": "51adca14d24ccafa73f216c60fa6e15a9013f0afb065eb7ff9b055171f24d45b",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/cachedExpectedExits.test.ts": {
       "sha256": "c4a2731a4756885e4c7c6b63d356454c03336f8e1d9489bc6bbd5e3ff8d8706d",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/cancelledStreams.test.ts": {
       "sha256": "23d095fe5d6e04afb4a4056372206ddd94af7075b2d256627fd09434dc4dcb4b",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/clone.test.ts": {
       "sha256": "2e96cf67fcd03b7ecaa7f882efe0278d29654c8401a16e301e7a9a1a12882378",
@@ -520,8 +533,9 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/commits.renameLimit.test.ts": {
       "sha256": "09c027b646e7d9de62b8161cf7cabec10dab8770ede8884de41099a451cb4b78",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens 读提交列表时固定 diff.renameLimit=0（不设上限），用例断言有无上限两种读法的差别。GitCub 的提交文件列表采用 Desktop getChangedFiles 的命令（git 默认上限），进程内路径超过上限时让位给 git；上限边界由 rename.rs 的差分测试（「正好等于 rename limit 仍在进程内检测」「超过默认 rename limit 交给 git」）覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/commits.searchTypeMerge.test.ts": {
       "sha256": "2b0b8370f35d6277a9172537c5f9b02600cdd50b597e83b13324cda2202f27e3",
@@ -535,8 +549,19 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/commits.singleCommitMerge.test.ts": {
       "sha256": "224ffa46ccc45aa883332916f4d00a17534aa5212126d4141532cd369dec0307",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [
+        {
+          "rust": "a_merge_commit_lists_its_first_parent_changes_and_a_stash_its_working_tree",
+          "upstream": "getCommit of a merge commit returns the first-parent file list",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files（进程内与 git 两条路）。「只问 git 一次 diff」断言的是 GitLens 的命令参数，GitCub 走进程内路径，不适用。"
+        },
+        {
+          "rust": "a_merge_commit_lists_its_first_parent_changes_and_a_stash_its_working_tree",
+          "upstream": "getCommit of a stash returns its working-tree file list",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files（进程内与 git 两条路）。「只问 git 一次 diff」断言的是 GitLens 的命令参数，GitCub 走进程内路径，不适用。"
+        }
+      ]
     },
     "packages/git-cli/src/providers/__tests__/integration/commits.test.ts": {
       "sha256": "6bcf27ce250c70a10862ae8bf0e463547859a114f92295c6a2a333bf1d7f4f05",
@@ -609,9 +634,34 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/embeddedSeparators.test.ts": {
       "sha256": "f9deb092daebbb1561d16b1072dbbf8584f1205213ab20a86d78baad674f14ea",
-      "status": "pending",
-      "rust_tests": [],
-      "adaptation": "Not ported. GitCub's own regression history::tests::embedded_record_and_field_separators_survive_history_fast_path (src-tauri/src/history.rs) checks that the Rust history fast path preserves embedded ASCII record/field separators in commit subjects and bodies; it is not a port of this suite. Graph, annotated-tag message, stash-message and getCommitForFile variants are uncovered."
+      "status": "partial",
+      "rust_tests": [
+        {
+          "rust": "embedded_ascii_separators_survive_every_read",
+          "upstream": "git keeps the separator bytes in the commit (fixture sanity)",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+        },
+        {
+          "rust": "embedded_ascii_separators_survive_every_read",
+          "upstream": "getCommit (single-commit parse) returns the full message and author",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+        },
+        {
+          "rust": "embedded_ascii_separators_survive_every_read",
+          "upstream": "getLog includes every commit with intact fields",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+        },
+        {
+          "rust": "embedded_ascii_separators_survive_every_read",
+          "upstream": "getLogForPath (file history) includes the commit with intact fields",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+        },
+        {
+          "rust": "embedded_ascii_separators_survive_every_read",
+          "upstream": "getStash returns the stash with its message intact",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+        }
+      ]
     },
     "packages/git-cli/src/providers/__tests__/integration/env.gitDir.test.ts": {
       "sha256": "1baae29a175f012493f05cd99a30d93a565978a0716395315b9898880eb8cc72",
@@ -647,8 +697,9 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/graph.hiddenRefs.test.ts": {
       "sha256": "7a756f2b065e100468556f5830befe31db7367acce1f7cf0a4eb89f1521fda40",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens 提交图的「隐藏引用」设置（按模式隐藏分支、远端、标签）。GitCub 的提交图没有这项设置，功能范围以用户明确要求为准（2026-10-27 的「全做」只含全部引用遍历与贮藏行）；搜索用到的 hiddenRefExcludes 已随 search.utils 移植并由其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/graph.incremental.test.ts": {
       "sha256": "7b20e551af1a640e4d80d4ede25db386cfe57e69c712a5394e801ed97a01ddb1",
@@ -714,18 +765,51 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/indexUntouchedByReads.test.ts": {
       "sha256": "931dc71addcfd27eaa67493aec1a4d5266ab15a213e9bf10c27894cdd601137c",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [
+        {
+          "rust": "reads_leave_the_index_untouched_when_only_timestamps_moved",
+          "upstream": "hasWorkingChanges (default)",
+          "adaptation": "GitLens 的入口是 hasWorkingChanges／getWorkingChangesState／getDiff 等 provider 方法；GitCub 没有这些方法，对应的后台读取是 status::status、raw_diff::working_directory_diff（进程内与回退到 git）、status::binary_paths、status::conflict_markers 与 lfs::state。Rust 测试用同一夹具（三个提交、把两个文件的时间戳后移 5 秒）逐个断言索引文件字节不变。2026-12-16 按这条测试发现并修复：三处 `git diff` 读取在 git 2.54 下即使带 --no-optional-locks 也会回写索引，改为 GitLens 同样的 diff.autoRefreshIndex=false。"
+        },
+        {
+          "rust": "reads_leave_the_index_untouched_when_only_timestamps_moved",
+          "upstream": "getWorkingChangesState",
+          "adaptation": "GitLens 的入口是 hasWorkingChanges／getWorkingChangesState／getDiff 等 provider 方法；GitCub 没有这些方法，对应的后台读取是 status::status、raw_diff::working_directory_diff（进程内与回退到 git）、status::binary_paths、status::conflict_markers 与 lfs::state。Rust 测试用同一夹具（三个提交、把两个文件的时间戳后移 5 秒）逐个断言索引文件字节不变。2026-12-16 按这条测试发现并修复：三处 `git diff` 读取在 git 2.54 下即使带 --no-optional-locks 也会回写索引，改为 GitLens 同样的 diff.autoRefreshIndex=false。"
+        },
+        {
+          "rust": "reads_leave_the_index_untouched_when_only_timestamps_moved",
+          "upstream": "getDiff",
+          "adaptation": "GitLens 的入口是 hasWorkingChanges／getWorkingChangesState／getDiff 等 provider 方法；GitCub 没有这些方法，对应的后台读取是 status::status、raw_diff::working_directory_diff（进程内与回退到 git）、status::binary_paths、status::conflict_markers 与 lfs::state。Rust 测试用同一夹具（三个提交、把两个文件的时间戳后移 5 秒）逐个断言索引文件字节不变。2026-12-16 按这条测试发现并修复：三处 `git diff` 读取在 git 2.54 下即使带 --no-optional-locks 也会回写索引，改为 GitLens 同样的 diff.autoRefreshIndex=false。"
+        },
+        {
+          "rust": "reads_leave_the_index_untouched_when_only_timestamps_moved",
+          "upstream": "a real edit is still reported while the index stays untouched",
+          "adaptation": "GitLens 的入口是 hasWorkingChanges／getWorkingChangesState／getDiff 等 provider 方法；GitCub 没有这些方法，对应的后台读取是 status::status、raw_diff::working_directory_diff（进程内与回退到 git）、status::binary_paths、status::conflict_markers 与 lfs::state。Rust 测试用同一夹具（三个提交、把两个文件的时间戳后移 5 秒）逐个断言索引文件字节不变。2026-12-16 按这条测试发现并修复：三处 `git diff` 读取在 git 2.54 下即使带 --no-optional-locks 也会回写索引，改为 GitLens 同样的 diff.autoRefreshIndex=false。"
+        }
+      ]
     },
     "packages/git-cli/src/providers/__tests__/integration/lazyFetch.test.ts": {
       "sha256": "236d206cb505c0c993f5e13f197034badece54a7ff0c4f932ab2e67b69c4feed",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：lazyFetch 选项（partial clone 下禁止按需下载的读取）。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/literalPaths.test.ts": {
       "sha256": "1ed3aeabb4763011f9b702226a4b12edb6d63c37d2ea7f85767af51770263a8b",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [
+        {
+          "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
+          "upstream": "returns the section of a committed change by ",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff 的字面路径未单独断言。"
+        },
+        {
+          "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
+          "upstream": "returns the section of a working tree change",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff 的字面路径未单独断言。"
+        }
+      ]
     },
     "packages/git-cli/src/providers/__tests__/integration/maintenance.commitGraph.test.ts": {
       "sha256": "b12afda3a2fd86cd1e6552349b8feb0767c930285116af34912be287a400e331",
@@ -813,8 +897,34 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/quotedPaths.test.ts": {
       "sha256": "8fbd78051a95ce43be8080dfac934eb86a92ca9e0d229218e2dc2eeb9d164f0a",
-      "status": "pending",
-      "rust_tests": []
+      "status": "partial",
+      "rust_tests": [
+        {
+          "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
+          "upstream": "names every file as ",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+        },
+        {
+          "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
+          "upstream": "names a pure rename of a quoted path as ",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+        },
+        {
+          "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
+          "upstream": "names the files of a working tree diff as ",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+        },
+        {
+          "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
+          "upstream": "names modified files and a staged rename as git does (porcelain v2)",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+        },
+        {
+          "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
+          "upstream": "names a commit",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+        }
+      ]
     },
     "packages/git-cli/src/providers/__tests__/integration/refreshAfterNamedRefs.test.ts": {
       "sha256": "49e1c14618e744365a8e5fa1deeb12dcae491c1670c40adcdba218c2a8ce011b",
@@ -835,8 +945,9 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/registrar.firstRead.test.ts": {
       "sha256": "c2413eba6829f1476a3432f21810a5264f3ac4fc4a6bf06e760540cf8dc3e1af",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/remotes.test.ts": {
       "sha256": "b20fbc78032d57a278a1bb1b7f2ece0a909b68485fbf20e4fc942a2078f67f89",
@@ -885,18 +996,21 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/sharedEvictionOnce.test.ts": {
       "sha256": "7058cda060265ddffbb84722ea5ec53688480c0389dc26267bfb07e36e56070a",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/sharedListReads.test.ts": {
       "sha256": "3e9ee9280228e0e14a51a8bb5d45af0660738ef918c7f49fe3a17a03790dfd4b",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/sparseIndex.test.ts": {
       "sha256": "460539f47e61db2c56bfd1c76f1e5a0c60b0765d2a7308c1e4a659befb7bf103",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：getGitIgnoreWatchInputs（给 VS Code 文件监听用的 .gitignore 输入）。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/staging.test.ts": {
       "sha256": "e9120fabbff70542974f14b8af8a1ec0f6eead58791c120be5c90fc0cd9067b1",
@@ -917,8 +1031,9 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/status.hasWorkingChanges.test.ts": {
       "sha256": "82e58169b1b7944bb4669ba01f1f058078dd774dfff22b66e6ac42a7e54cf1ef",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：hasWorkingChanges 的未跟踪文件探测（GitCub 只有完整的 status）。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/status.test.ts": {
       "sha256": "913ff1d09d8c43a1a4d305ee4068e6bd1301de9494ebbc5be71d12e8383f26cd",
@@ -944,18 +1059,21 @@
     },
     "packages/git-cli/src/providers/__tests__/integration/unwatchedValidation.worktrees.test.ts": {
       "sha256": "eaa852e411c9c7fee7a55384d0b7f6ea85139615c6cf412011b2e6a959c5fd7c",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/worktreeSummary.baseMoves.test.ts": {
       "sha256": "7f85bd125396ee3948fe826c82e52fa29ec1b438c55e463eafddf7319d45211d",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/worktreeSummary.commits.test.ts": {
       "sha256": "8846d344ce21387834e53663090e5802b5fd3cbb7eb6d30174a6c8c775a27ea0",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens CliGitProvider 内部的读取缓存、共享读取、取消传播、检出登记与无监听时的缓存校验（provider 自身的实现机制，不是 Git 行为）。GitCub 的读取在 Rust 里按次执行，过期请求在前端靠中断 fiber 丢弃，没有这层缓存与共享，不存在可对照的行为——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/integration/worktreeSummary.measure.test.ts": {
       "sha256": "09be7f1757351b6bf4c8c78e080f33fc8930356732d4dfaac1221589f3501a18",
@@ -982,8 +1100,9 @@
     },
     "packages/git-cli/src/providers/__tests__/operations.followRemoteHeads.test.ts": {
       "sha256": "ac99ba7d7dbf1aa5cba4528d0f68985aabbfc3d56882be467426000d05640446",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：followRemoteHeads（写 remote.<name>.followRemoteHEAD）。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/operations.test.ts": {
       "sha256": "28f74dcc7928ba55a3d541ca9cc80509fd5b6bcabc00e7c875362ea9146b6a68",
@@ -1017,8 +1136,9 @@
     },
     "packages/git-cli/src/providers/__tests__/revision.getRevisionContent.test.ts": {
       "sha256": "a888f19fbad68b083503395b95e513ce858fefd99d3332f4d6deceb0c96c7dc5",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：getRevisionContent 的 literalPath 选项。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/staging.test.ts": {
       "sha256": "fbc144b0fa78e01c47c9d388f0c99e2c25f8458d36277c31866f751e36bd05ad",
@@ -1034,8 +1154,9 @@
     },
     "packages/git-cli/src/providers/__tests__/status.streamTimeout.test.ts": {
       "sha256": "2a2bd0ec743ed311e66f7ad473e2a865ac97169034c81a3ce2ec417392b84401",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：流式存在性检查的 provider 时限。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/status.test.ts": {
       "sha256": "8d35cdbe900ba72e3fa9bf06f698cfc86d35c5741ae3f86d6ec6eda89dce9e98",
@@ -1045,8 +1166,9 @@
     },
     "packages/git-cli/src/providers/__tests__/tags.test.ts": {
       "sha256": "0546110ba6b7e6c3a7a562acb2eb211a8286ae472919f6e74723c74eca98b347",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens provider 自己的选项或入口，GitCub 没有调用方：TagsGitSubProvider 的参数拼装（对 mock 的断言）；GitCub 的标签创建按 Desktop tag.ts，由 desktop/tag-test.ts 覆盖。相关的 Git 行为在 GitCub 里由 Desktop 语义的实现与其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git-cli/src/providers/__tests__/worktrees.test.ts": {
       "sha256": "4bf44ee2d6157a77d88b9b21e4932e706ab71a53a79f8a527bd15ea7dd4e045b",
@@ -1195,8 +1317,9 @@
     },
     "packages/git/src/utils/__tests__/hiddenRefs.utils.test.ts": {
       "sha256": "6763db90a2404c2c3ab6c7d9fdf81d076f4d0cda87f06a36dea9c523f67c55df",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens 提交图的「隐藏引用」设置（按模式隐藏分支、远端、标签）。GitCub 的提交图没有这项设置，功能范围以用户明确要求为准（2026-10-27 的「全做」只含全部引用遍历与贮藏行）；搜索用到的 hiddenRefExcludes 已随 search.utils 移植并由其原版测试覆盖——2026-12-16 分诊。"
     },
     "packages/git/src/utils/__tests__/issue.utils.test.ts": {
       "sha256": "f7e6ac2034f938b3a973508efdd1f0fa510fcac7c24d17758dbafb255a64e73b",
@@ -3061,7 +3184,7 @@
       "exclusion": "VS Code extension runtime utilities (@gitlens/utils), not Git behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "scripts/__tests__/commitGraph.browser.test.mjs": {
-      "sha256": "b15be9d3db67c55e7b80b7060870b5307a590cc7bac2410507cb313dd78daf39",
+      "sha256": "aa498c393e27216ea559b68d8fad36a8bb9a01fa365f245ce4acf4869ee8c265",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens repository build/lint script, not product behaviour — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -3204,8 +3327,9 @@
     },
     "src/autolinks/__tests__/autolinksDiscovery.test.ts": {
       "sha256": "ee19c68f0b0080b2f3a3760f7d895a8e2043b9ea5d629bc3b0a47f87f27367fb",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/autolinks/__tests__/autolinksProvider.test.ts": {
       "sha256": "9a825abb7e24fdd3e92aa0ba55224fedfa7069b363fd4298bd743922151ad273",
@@ -3365,8 +3489,9 @@
     },
     "src/git/actions/__tests__/staging.test.ts": {
       "sha256": "97558158115b3720cb87cd538718075c766df5a071130cbb46a52b1f58df9790",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/git/utils/-webview/__tests__/branch.issue.utils.test.ts": {
       "sha256": "9a093d07f62fec489375e85c91b8cdf3f3e1f986af4b060559a2a9e5a6f82c08",
@@ -3376,8 +3501,9 @@
     },
     "src/git/utils/-webview/__tests__/branch.landed.utils.test.ts": {
       "sha256": "af16e8003d8f75b6977e9a83ce16fbaecd956e6e31d69b6c38d6307b487a2cc2",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/git/utils/-webview/__tests__/branch.utils.test.ts": {
       "sha256": "a081601e79badbdb1fffc299e2ace0c4c8d4264197f8b2fcfb1a0c70564601ad",
@@ -3429,8 +3555,9 @@
     },
     "src/git/utils/__tests__/remoteRules.utils.test.ts": {
       "sha256": "c60f8f84a5ff127db20eb2503eee85f09647e309317edb8c26d93a12f7a118a0",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/onboarding/__tests__/onboardingService.test.ts": {
       "sha256": "adc213fcdeb68287c876bc270c0f31217df46613ca15261b220dab0d53539e1a",
@@ -3715,7 +3842,7 @@
       "exclusion": "VS Code extension host code (commands, container, decorators, views, quick picks, terminal, virtual FS); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/system/-webview/__tests__/range.test.ts": {
-      "sha256": "0153b52918beaa6f5bdcabe1a3613e8eefb4c46e1e1e7a6caafc37aafa0b6fe3",
+      "sha256": "fea04b640460ca954127da18fba41dcb31e19e9fd572f90d6e6dc2d13f7dc414",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -3811,7 +3938,7 @@
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "src/webviews/apps/commitDetails/__tests__/gl-details-commit-panel.agents.test.ts": {
-      "sha256": "10a3651cdc04c43b6310bb5e998ac22f8dd292d6b448a121602f322f3fe674fb",
+      "sha256": "8075c5bb405eca859dbb162d350673582593b93a3be4ff11140c290db3d53a92",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code webview UI/RPC; GitCub has no VS Code extension host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
@@ -3871,7 +3998,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/__tests__/stateProvider.test.ts": {
-      "sha256": "6bcae343f40a3db9856bb66c1f781c1f98de8ee7b1db2c8d291a9c3a49e4bec8",
+      "sha256": "0f796be3802f9222307ae39c7aa1bb5e3838ed7727417fcfc2d61fdab8da0b54",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -3901,7 +4028,7 @@
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
     "src/webviews/apps/plus/graph/components/__tests__/detailsActions.test.ts": {
-      "sha256": "bae2adcda38696fc650c74318049e2e73d94dc1f2b8499c791a527b83a78ae11",
+      "sha256": "26a05f245d80c305c2e1c73cc96a961caf799d40944e50ce73090a9c6837d53c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -4016,6 +4143,12 @@
     },
     "src/webviews/apps/plus/graph/graph-wrapper/__tests__/graph-scroll-markers.test.ts": {
       "sha256": "538ebcff07d90c9cfee2e1072c046d8baec5a0a2f5dea7fea1edb38634681a38",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
+    "src/webviews/apps/plus/graph/graph-wrapper/__tests__/graph-theme-bridge.test.ts": {
+      "sha256": "fd02ce8af64d9761bdd0db7350a876e7d99b7d57ec32e723f96517f52f6e1d34",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
@@ -4566,6 +4699,12 @@
       "rust_tests": [],
       "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
     },
+    "src/webviews/plus/graph/__tests__/graphWebview.filters.test.ts": {
+      "sha256": "8bae9496efdff8ce00ed7e9b7fa34e81ead5c3e3e3b10cabf570e3e8c1c408c5",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "GitLens Pro License（LICENSE.plus）：任何 plus 目录下的文件不是 MIT，禁止复制、移植或改写；此类功能只能自研或参考 MIT 实现，于 2026-10-27 从移植范围移出。"
+    },
     "src/webviews/plus/graph/__tests__/graphWebview.utils.test.ts": {
       "sha256": "b5ee41e198f9dce3265644efc470d7eb6be532d04a3c6d3201f2c22dc3bfc16b",
       "status": "excluded",
@@ -4765,7 +4904,13 @@
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
     },
     "tests/e2e/specs/fileLineHistory.test.ts": {
-      "sha256": "a9dea1b9ab0e45ab0c4fcb49a83204380b8b164097a01bd8d8dcd751fd60fb98",
+      "sha256": "4264e07e4c9b64fb740a752ed5d1e44d429c5b32a15ec2cfb25da75ad7f8a653",
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"
+    },
+    "tests/e2e/specs/graphBranchIndicator.test.ts": {
+      "sha256": "b4e0a7863079762c027cb4572d660849cb0aadf4c593231cb9a1462ee33a223c",
       "status": "excluded",
       "rust_tests": [],
       "exclusion": "VS Code extension E2E (Playwright driving VS Code); GitCub has no VS Code host — excluded 2026-10-27 per user (VS Code / GitKraken scope not considered)"

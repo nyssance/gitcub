@@ -34,9 +34,11 @@ import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { activeRepository } from "@/features/app-state/store"
+import { useAccountsStore } from "@/features/accounts/store"
+import { activeRepository, useAppStateStore } from "@/features/app-state/store"
 import { type PreferencesTab, PreferencesTabs, usePreferencesStore } from "@/features/preferences/store"
 import { useRepositoryStore } from "@/features/repository/store"
+import { getRepositoriesAssignedTo, getRepositoriesForAccountHost } from "@/lib/account-repository-selection"
 import { getGlobalConfigValue, setGlobalConfigValue } from "@/lib/desktop-git"
 import { getDesktopRuntime } from "@/lib/desktop-runtime"
 import { pollDeviceAuthorization } from "@/lib/device-authorization"
@@ -368,6 +370,23 @@ export function AccountsTab({
   const [error, setError] = useState<string | null>(null)
   // Desktop 4.0.0 accounts.tsx「Manage repositories…」：选哪些仓库用这个账号
   const [managing, setManaging] = useState<RepositoryAccount | null>(null)
+  /** Desktop 4.0.0 app-store.ts：从账户设置登录了一个之前没有的账号，而且这台实例上有被跟踪的仓库时，
+   *  接着问哪些仓库用它；已有账号重新登录（刷新凭据）或实例上没有仓库时不问。 */
+  const offerRepositories = (host: string, login: string) => {
+    const known = [accounts[host]?.login, ...(additionalAccounts[host] ?? [])].some(
+      name => name?.toLowerCase() === login.toLowerCase()
+    )
+    if (known) return
+    const state = useAppStateStore.getState().state
+    const onHost = getRepositoriesForAccountHost(
+      state?.repositories ?? [],
+      useAccountsStore.getState().rawRemotes,
+      state?.accountHosts ?? [],
+      state?.repositoryAccounts ?? {},
+      { host, login }
+    )
+    if (onHost.length > 0) setManaging({ host, login, primary: false })
+  }
 
   const save = async (host: string) => {
     setBusy(true)
@@ -384,6 +403,39 @@ export function AccountsTab({
     }
   }
 
+  /** Desktop 4.0.0 app-store.ts：明确登出一个账号时，如果有仓库指派给它，先问保留还是清除这些指派，也可以取消。
+   *  保留的话仓库照旧记着这个账号（列表里标成已登出），重新登录后直接可用。 */
+  const [signingOut, setSigningOut] = useState<{
+    account: { host: string; login: string }
+    paths: ReadonlyArray<string>
+    proceed: () => Promise<void>
+  } | null>(null)
+  const confirmSignOut = (account: { host: string; login: string }, proceed: () => Promise<void>) => {
+    const paths = getRepositoriesAssignedTo(useAppStateStore.getState().state?.repositoryAccounts ?? {}, account)
+    if (paths.length === 0) void proceed()
+    else setSigningOut({ account, paths, proceed })
+  }
+  const finishSignOut = async (clear: boolean) => {
+    if (!signingOut) return
+    const { paths, proceed } = signingOut
+    setSigningOut(null)
+    if (clear) {
+      try {
+        for (const path of paths) {
+          await ipc.assignRepositoryAccount(path, null)
+          useAppStateStore.getState().update(state => {
+            const repositoryAccounts = { ...state.repositoryAccounts }
+            delete repositoryAccounts[path]
+            return { ...state, repositoryAccounts }
+          })
+        }
+      } catch (e) {
+        setError(String(e))
+        return
+      }
+    }
+    await proceed()
+  }
   const signOut = async (host: string, ignored: boolean) => {
     setBusy(true)
     setError(null)
@@ -431,6 +483,7 @@ export function AccountsTab({
           const status = await ipc.oauthDevicePoll(host, clientId, start.deviceCode, attemptId, additional)
           if (typeof status === "string") return status
           const login = status.accountAdded
+          offerRepositories(host, login)
           onProfilesChanged?.(host, [
             ...(additionalAccounts[host] ?? []).filter(name => name.toLowerCase() !== login.toLowerCase()),
             login
@@ -508,7 +561,15 @@ export function AccountsTab({
                 onClick={() => a.login && setManaging({ host, login: a.login, primary: true })}>
                 {t("prefs.manageRepositories")}
               </Button>
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => void signOut(host, true)}>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() =>
+                  a.login
+                    ? confirmSignOut({ host, login: a.login }, () => signOut(host, true))
+                    : void signOut(host, true)
+                }>
                 {t("prefs.signOut")}
               </Button>
             </ItemActions>
@@ -576,6 +637,7 @@ export function AccountsTab({
                       draft[`profile:${host}`]!,
                       a.kind ?? providers[host] ?? (host === "gitlab.com" ? "gitlab" : "github")
                     )
+                    offerRepositories(host, login)
                     onProfilesChanged(host, [
                       ...(additionalAccounts[host] ?? []).filter(name => name.toLowerCase() !== login.toLowerCase()),
                       login
@@ -605,21 +667,23 @@ export function AccountsTab({
                     disabled={busy}
                     size="sm"
                     variant="outline"
-                    onClick={async () => {
-                      setBusy(true)
-                      setError(null)
-                      try {
-                        await ipc.removeAccountToken(host, login)
-                        onProfilesChanged(
-                          host,
-                          (additionalAccounts[host] ?? []).filter(name => name !== login)
-                        )
-                      } catch (error) {
-                        setError(String(error))
-                      } finally {
-                        setBusy(false)
-                      }
-                    }}>
+                    onClick={() =>
+                      confirmSignOut({ host, login }, async () => {
+                        setBusy(true)
+                        setError(null)
+                        try {
+                          await ipc.removeAccountToken(host, login)
+                          onProfilesChanged(
+                            host,
+                            (additionalAccounts[host] ?? []).filter(name => name !== login)
+                          )
+                        } catch (error) {
+                          setError(String(error))
+                        } finally {
+                          setBusy(false)
+                        }
+                      })
+                    }>
                     {t("prefs.signOut")}
                   </Button>
                 </ItemActions>
@@ -729,6 +793,30 @@ export function AccountsTab({
   return (
     <SettingGroup>
       {managing && <ManageAccountRepositories account={managing} onDismissed={() => setManaging(null)} />}
+      {signingOut && (
+        <Dialog open onOpenChange={open => !open && setSigningOut(null)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{t("prefs.signOutOfLogin", { login: signingOut.account.login })}</DialogTitle>
+            </DialogHeader>
+            <p className="text-sm">
+              {t("prefs.repositoriesAreAssignedToThisAccount", {
+                count: signingOut.paths.length,
+                login: signingOut.account.login
+              })}
+            </p>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setSigningOut(null)}>
+                {t("common.cancel")}
+              </Button>
+              <Button variant="outline" onClick={() => void finishSignOut(true)}>
+                {t("prefs.clearAssignments")}
+              </Button>
+              <Button onClick={() => void finishSignOut(false)}>{t("prefs.keepAssignments")}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
       <FieldGroup className="gap-6">
         {["github.com", "gitlab.com"].map(host => (
           <FieldSet key={host} className="gap-0">

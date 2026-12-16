@@ -121,6 +121,7 @@ struct Options {
     refs_only: bool,
     /// 只跑老文件 blame 的分段测量
     blame_only: bool,
+    commit_files_only: bool,
     /// 分段测量指定这些文件（不给时自动选老文件）
     blame_files: Vec<String>,
     /// 分段测量用 `blame <rev>`（默认是 Desktop 的工作区形式）
@@ -138,6 +139,7 @@ fn parse_args() -> Options {
         status_only: false,
         refs_only: false,
         blame_only: false,
+        commit_files_only: false,
         blame_files: Vec::new(),
         blame_revision: None,
         system_git: false,
@@ -153,6 +155,7 @@ fn parse_args() -> Options {
             "--status-only" => options.status_only = true,
             "--refs-only" => options.refs_only = true,
             "--blame-only" => options.blame_only = true,
+            "--commit-files-only" => options.commit_files_only = true,
             "--system-git" => options.system_git = true,
             "--blame-file" => options.blame_files.push(value("--blame-file")),
             "--blame-revision" => options.blame_revision = Some(value("--blame-revision")),
@@ -860,6 +863,45 @@ fn main() {
         println!("{}", serde_json::to_string_pretty(&report).expect("序列化失败"));
         return;
     }
+    if options.commit_files_only {
+        // 选中提交列文件（History 里点提交）的分段：整条生产路径、其中读索引的那一步、git 的同一条命令。
+        let recent = git(repo, &["rev-list", "--max-count=20", "HEAD"]);
+        let recent: Vec<&str> = std::str::from_utf8(&recent).unwrap().lines().collect();
+        let via_git = |sha: &str| {
+            git(
+                repo,
+                &[
+                    "log",
+                    "-C",
+                    "-M",
+                    "-m",
+                    "-1",
+                    "--first-parent",
+                    "--raw",
+                    "--format=format:",
+                    "--numstat",
+                    "-z",
+                    sha,
+                    "--",
+                ],
+            )
+            .len()
+        };
+        let report = json!({
+            "repo": repo,
+            "commit_files": measure(iterations, || history::commit_files(repo, recent[0]).expect("commit_files 失败").len()),
+            "commit_files_recent": measure(iterations, || {
+                recent.iter().map(|sha| history::commit_files(repo, sha).expect("commit_files 失败").len()).sum()
+            }),
+            "open_index": measure(iterations, || {
+                gix::open(repo).expect("打开仓库失败").open_index().expect("读索引失败").entries().len()
+            }),
+            "desktop_commit_files": measure(iterations, || via_git(recent[0])),
+            "desktop_commit_files_recent": measure(iterations, || recent.iter().map(|sha| via_git(sha)).sum()),
+        });
+        println!("{}", serde_json::to_string_pretty(&report).expect("序列化失败"));
+        return;
+    }
     if options.blame_only {
         let files = if options.blame_files.is_empty() { old_files(repo, 4) } else { options.blame_files.clone() };
         let report = json!({ "repo": repo, "blame_breakdown": blame_breakdown(repo, &files, options.blame_revision.as_deref(), iterations) });
@@ -1430,6 +1472,47 @@ fn main() {
             "git_config::get --local user.name (打开仓库)",
             measure(iterations, || local_config().map_or(0, |value| value.len())),
             measure(iterations, local_config_via_git),
+        ),
+        (
+            "managed-identity",
+            "commit_identity::environment (每条会写入的 Git 命令前解析账号身份)",
+            {
+                // Desktop 模式、仓库已指派账号：这是每条写入命令在起 git 进程之前多做的全部工作。
+                let assigned = repo.to_string_lossy().into_owned();
+                let identity = commit_identity::ManagedIdentity {
+                    host: "github.com".into(),
+                    login: "mona".into(),
+                    name: "Mona".into(),
+                    email: "mona@example.invalid".into(),
+                    name_overridden: false,
+                    email_overridden: false,
+                };
+                commit_identity::install(
+                    commit_identity::Settings {
+                        mode: commit_identity::Mode::Desktop,
+                        identities: vec![identity],
+                        manage_external_applications: false,
+                    },
+                    std::sync::Arc::new(move |path| {
+                        (path == assigned).then(|| ("github.com".to_string(), "mona".to_string()))
+                    }),
+                    std::sync::Arc::new(|_| Ok(())),
+                )
+                .expect("安装身份设置失败");
+                let args: Vec<String> =
+                    ["-C", &repo.to_string_lossy(), "commit", "-m", "x"].iter().map(|arg| arg.to_string()).collect();
+                let timing =
+                    measure(iterations, || commit_identity::environment(repo, &args, &[]).expect("解析身份失败").len());
+                // 其余工作负载照旧按 Git 配置模式运行
+                commit_identity::install(
+                    commit_identity::Settings::default(),
+                    std::sync::Arc::new(|_| None),
+                    std::sync::Arc::new(|_| Ok(())),
+                )
+                .expect("还原身份设置失败");
+                timing
+            },
+            measure(iterations, || git(repo, &["var", "GIT_AUTHOR_IDENT"]).len()),
         ),
         (
             "stashes",

@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { useAccountsStore } from "@/features/accounts/store"
 import { useAppStateStore } from "@/features/app-state/store"
+import { accountHostFor } from "@/lib/account-host"
 import {
   addRemote,
   getConfigValue,
@@ -32,8 +33,9 @@ import {
 import { forkParent, readForkContributionTarget, writeForkContributionTarget } from "@/lib/fork-contribution"
 import { ipc } from "@/lib/ipc"
 import { getCommitIdentityKey, type ICommitIdentitySettings } from "@/lib/managed-commit-identity"
-import type { Remote } from "@/models/app-state"
+import type { Remote, RepositoryAccount } from "@/models/app-state"
 import { Repository } from "@/models/repository"
+import { parseRemote } from "@/upstream/lib/remote-parsing"
 import type { IRemote } from "@/upstream/models/remote"
 import { ForkContributionTarget } from "@/upstream/models/workflow-preferences"
 import { gitAuthorNameIsValid, InvalidGitAuthorNameMessage } from "@/upstream/ui/lib/identifier-rules"
@@ -83,6 +85,11 @@ export function RepositorySettings({
   const primaryLogin = useAccountsStore(s => (hosted ? s.accounts[hosted.host]?.login : null))
   const [login, setLogin] = useState(assigned?.login ?? "")
   const choices = [...new Set([...(primaryLogin ? [primaryLogin] : []), ...(profiles ?? [])])]
+  // Desktop 4.0.0 repository-settings.tsx：没有托管远端的仓库可以指派任何一台实例上已登录的账号
+  // （决定它的提交身份）；没有账号也没有指派时不显示这个选择。
+  const everyAccount = useEveryAccount()
+  const accountValue = (account: { host: string; login: string }) => `${account.host}\n${account.login}`
+  const [unhostedAccount, setUnhostedAccount] = useState(assigned && !hosted ? accountValue(assigned) : "")
   const [tab, setTab] = useState<Tab>("remote")
   const [identitySettings, setIdentitySettings] = useState<ICommitIdentitySettings | null>(null)
   useEffect(() => {
@@ -186,11 +193,20 @@ export function RepositorySettings({
     setDisabled(true)
     setErrors([])
     const failures: string[] = []
+    let remoteLeftAssignedHost = false
     if (primary && remoteUrl !== null) {
       const trimmed = remoteUrl.trim()
       if (trimmed !== primary.url) {
         try {
           await setRemoteURL(repository, primary.name, trimmed)
+          // Desktop app-store.ts：远端换到了另一台实例，原来指派的账号不再适用（它属于旧实例），清掉指派
+          const hostname = parseRemote(trimmed)?.hostname
+          const knownHosts = useAppStateStore.getState().state?.accountHosts ?? []
+          remoteLeftAssignedHost =
+            !!assigned &&
+            !!hostname &&
+            accountHostFor(hostname, knownHosts).toLowerCase() !== assigned.host.toLowerCase() &&
+            hostname.toLowerCase() !== assigned.host.split(/[:/]/)[0]!.toLowerCase()
         } catch (e) {
           failures.push(t("repositorySettings.failedSettingTheRemoteUrl", { error: String(e) }))
         }
@@ -221,11 +237,17 @@ export function RepositorySettings({
     } catch (e) {
       failures.push(String(e))
     }
-    if (failures.length === 0 && hosted && login !== (assigned?.login ?? "")) {
+    const unhostedChanged = !hosted && unhostedAccount !== (assigned ? accountValue(assigned) : "")
+    const accountChanged = (hosted && login !== (assigned?.login ?? "")) || unhostedChanged
+    if (failures.length === 0 && (accountChanged || remoteLeftAssignedHost)) {
       try {
-        const account = login
-          ? { host: hosted.host, login, primary: login === primaryLogin && !profiles?.includes(login) }
-          : null
+        const account = !accountChanged
+          ? null
+          : hosted
+            ? login
+              ? { host: hosted.host, login, primary: login === primaryLogin && !profiles?.includes(login) }
+              : null
+            : (everyAccount.find(candidate => accountValue(candidate) === unhostedAccount) ?? null)
         await ipc.assignRepositoryAccount(repo, account)
         useAppStateStore.getState().update(state => {
           const repositoryAccounts = { ...state.repositoryAccounts }
@@ -282,6 +304,27 @@ export function RepositorySettings({
             {nameInvalid && <p className="text-destructive px-4 pb-2 text-xs">{InvalidGitAuthorNameMessage}</p>}
 
             <TabsContent value="remote" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+              {loaded && !hosted && (everyAccount.length > 0 || assigned) && (
+                <div className="pb-4">
+                  <Select
+                    label={t("prefs.currentRepositoryAccount")}
+                    value={unhostedAccount}
+                    disabled={disabled}
+                    onChange={event => setUnhostedAccount(event.currentTarget.value)}>
+                    <option value="">{t("prefs.noAccount")}</option>
+                    {assigned && !everyAccount.some(account => accountValue(account) === accountValue(assigned)) && (
+                      <option disabled value={accountValue(assigned)}>
+                        @{assigned.login} · {assigned.host}
+                      </option>
+                    )}
+                    {everyAccount.map(account => (
+                      <option key={accountValue(account)} value={accountValue(account)}>
+                        @{account.login} · {account.host}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              )}
               {loaded &&
                 (primary ? (
                   <FieldGroup>
@@ -537,4 +580,20 @@ export function RepositorySettings({
       </DialogContent>
     </Dialog>
   )
+}
+
+/** 每台实例上已登录的账号：主账号加设置里登记的附加账号。 */
+function useEveryAccount(): RepositoryAccount[] {
+  const accounts = useAccountsStore(store => store.accounts)
+  const additional = useAppStateStore(store => store.state?.additionalAccounts)
+  const hosts = [...new Set([...Object.keys(accounts), ...Object.keys(additional ?? {})])].toSorted()
+  return hosts.flatMap(host => {
+    const account = accounts[host]
+    const primary = account?.login && !account.ignored && !account.unauthorized ? account.login : null
+    const profiles = (additional?.[host] ?? []).filter(login => login.toLowerCase() !== primary?.toLowerCase())
+    return [
+      ...(primary ? [{ host, login: primary, primary: true }] : []),
+      ...profiles.map(login => ({ host, login, primary: false }))
+    ]
+  })
 }

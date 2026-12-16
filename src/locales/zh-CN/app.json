@@ -546,7 +546,13 @@
     "noAccount": "不指定账号",
     "accountForTheNewRepository": "新仓库使用的账号",
     "manageAuthorshipForExternalApplications": "同时管理外部应用的署名",
-    "useTheseIdentitiesAsGitDefaultsForRepositoriesTrackedByGitCub": "把这些身份设为 GitCub 所跟踪仓库（含链接工作树）的 Git 默认值，其他应用提交时也会用到。仓库自己的 Git 设置仍然优先。关闭时只有 GitCub 使用这些身份。"
+    "useTheseIdentitiesAsGitDefaultsForRepositoriesTrackedByGitCub": "把这些身份设为 GitCub 所跟踪仓库（含链接工作树）的 Git 默认值，其他应用提交时也会用到。仓库自己的 Git 设置仍然优先。关闭时只有 GitCub 使用这些身份。",
+    "chooseAnAccountForRepositoryOnHost": "为 {{host}} 上的 {{name}} 选择账号",
+    "signOutOfLogin": "登出 @{{login}}",
+    "repositoriesAreAssignedToThisAccount_one": "有 {{count}} 个仓库指派给了 @{{login}}。保留指派的话重新登录后直接可用，也可以清除。",
+    "repositoriesAreAssignedToThisAccount_other": "有 {{count}} 个仓库指派给了 @{{login}}。保留指派的话重新登录后直接可用，也可以清除。",
+    "keepAssignments": "保留指派",
+    "clearAssignments": "清除指派"
   },
   "autolinks": {
     "gitlabIssue": "在 GitLab 打开 Issue #{{num}}",
@@ -736,7 +742,8 @@
     "host": "发布到",
     "private": "私有仓库",
     "submit": "创建并推送",
-    "action": "发布仓库…"
+    "action": "发布仓库…",
+    "chooseAnAccount": "选择一个账号"
   },
   "inbox": {
     "title": "待我处理",

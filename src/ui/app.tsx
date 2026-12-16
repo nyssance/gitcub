@@ -32,6 +32,7 @@ import { useRepositoryIndicatorsStore } from "@/features/repository-indicators/s
 import { type NetworkProgress, useRepositoryStore } from "@/features/repository/store"
 import { useWorkspaceStore } from "@/features/workspace/store"
 import { accountRemoteFor } from "@/lib/account-host"
+import { getRepositoryAccountChoices } from "@/lib/account-repository-selection"
 import {
   BranchWorkflowError,
   checkoutWithStash,
@@ -130,6 +131,11 @@ const withRetry =
       ...extra
     })
   }
+/** 每台实例上本次会话最近一次克隆选的账号（Desktop 的 selectedAccount，只在会话内记住）。 */
+const lastCloneAccount = new Map<string, string>()
+/** 正在问「这个仓库用哪个账号」的仓库：并发的操作共用同一次询问。 */
+const pendingAccountChoices = new Map<string, Promise<boolean>>()
+
 export function App() {
   const { t } = useTranslation()
   // 状态按功能分在 features/*/store.ts；这里只订阅、派生和组合。
@@ -292,6 +298,17 @@ export function App() {
       const hosted = rawRemotes[repository.path]
       const gitlab = !!hosted && accounts[hosted.host]?.kind === "gitlab"
       if (!repository.gitHubRepository && !gitlab) return
+      // 账号还没选定（未指派且实例上有多个账号）时后台不替用户选，等他自己发起一次操作时再问
+      const saved = useAppStateStore.getState().state
+      const host = hosted && saved ? accountRemoteFor(hosted, saved.accountHosts).host : null
+      const primary = host ? accounts[host] : undefined
+      if (
+        getRepositoryAccountChoices(host, saved?.repositoryAccounts?.[repository.path], [
+          ...(primary?.login && !primary.ignored && !primary.unauthorized ? [primary.login] : []),
+          ...((host && saved?.additionalAccounts?.[host]) || [])
+        ])
+      )
+        return
       try {
         await runBackground(() => backgroundFetch(repository.path))
       } finally {
@@ -436,7 +453,8 @@ export function App() {
   )
 
   // 提交人：头像用它的首字母
-  useEffect(() => useRepositoryStore.getState().loadAuthor(repo), [repo])
+  // 仓库改指派给另一个账号后，提交用的身份跟着变（Desktop 的账号指派走 _refreshAuthor）
+  useEffect(() => useRepositoryStore.getState().loadAuthor(repo), [repo, assignedLogin])
 
   // 切到 History 才拉提交图，避免打开仓库就白跑一次遍历。reloadKey 让命令行提交、压缩、变基之后
   // 列表跟着变，否则照着旧的几条再操作就会失败（实测：压缩一次后再压报「提交不在范围里」）。
@@ -554,8 +572,15 @@ export function App() {
     const profiles = host ? state.additionalAccounts?.[host] : undefined
     if (host && profiles?.length && url.startsWith("https://")) {
       const choices = [...new Set([...(account?.login ? [account.login] : []), ...profiles])]
-      const login = await askText(t("prefs.cloneWithAccount"), choices[0], choices)
+      // Desktop clone-repository.tsx：从本次会话里上次选的账号开始；它登出了就回到第一个
+      const last = lastCloneAccount.get(host)
+      const login = await askText(
+        t("prefs.cloneWithAccount"),
+        last && choices.includes(last) ? last : choices[0],
+        choices
+      )
       if (!login) return
+      lastCloneAccount.set(host, login)
       options = { repositoryAccount: { host, login, primary: !profiles.includes(login) } }
     }
     await cloneInto(url, `${parent}/${name}`, name, options)
@@ -723,7 +748,41 @@ export function App() {
     // any new branch will immediately report as protected
     useRepositoryStore.getState().refreshBranchProtection()
   }
+  /** Desktop repository-account-dialog：仓库没有指派账号、而它的实例上登录了不止一个账号时，Git 认证之前
+   *  先让用户选，不替他挑；选了就记在仓库上，取消则这次操作不做。同一个仓库同时只问一次。 */
+  const ensureRepositoryAccount = (path: string): Promise<boolean> => {
+    const pending = pendingAccountChoices.get(path)
+    if (pending) return pending
+    const current = useAppStateStore.getState().state
+    const remote = useAccountsStore.getState().rawRemotes[path]
+    const host = remote && current ? accountRemoteFor(remote, current.accountHosts).host : null
+    const primary = host ? useAccountsStore.getState().accounts[host] : undefined
+    const primaryLogin = primary?.login && !primary.ignored && !primary.unauthorized ? primary.login : null
+    const additional = (host && current?.additionalAccounts?.[host]) || []
+    const choices = getRepositoryAccountChoices(host, current?.repositoryAccounts?.[path], [
+      ...(primaryLogin ? [primaryLogin] : []),
+      ...additional
+    ])
+    if (!choices || !host) return Promise.resolve(true)
+    const choose = (async () => {
+      const login = await askText(
+        t("prefs.chooseAnAccountForRepositoryOnHost", { name: basename(path), host }),
+        "",
+        choices
+      )
+      if (!login) return false
+      const account = { host, login, primary: login === primaryLogin && !additional.includes(login) }
+      await ipc.assignRepositoryAccount(path, account)
+      setState(saved =>
+        saved ? { ...saved, repositoryAccounts: { ...saved.repositoryAccounts, [path]: account } } : saved
+      )
+      return true
+    })().finally(() => pendingAccountChoices.delete(path))
+    pendingAccountChoices.set(path, choose)
+    return choose
+  }
   const withNetworkProgress = async (path: string, operation: () => Promise<unknown>) => {
+    if (!(await ensureRepositoryAccount(path))) return
     try {
       await run(operation)
     } finally {
@@ -1651,6 +1710,11 @@ export function App() {
             label={askingText.message}
             value={askingText.value}
             onChange={event => setAskingTextValue(event.currentTarget.value)}>
+            {askingText.value === "" && (
+              <option value="" disabled>
+                {t("publish.chooseAnAccount")}
+              </option>
+            )}
             {askingText.choices.map(login => (
               <option key={login} value={login}>
                 {login}

@@ -350,10 +350,42 @@ before(
     await mkdir(artifacts, { recursive: true })
     ensureSmokeTestRepository()
     mockServer = await createMockUpdateServer()
+    // The account identity acceptance suite needs two things that only exist at launch: managed identities
+    // (the native side loads them once) and a second account on github.com to assign repositories to.
+    const accountIdentity = process.argv.some(arg => arg.includes("account-identity-ui"))
     await writeFile(
       join(directory, "state.json"),
-      JSON.stringify({ repositories: [smokeRepoPath], selectedRepository: smokeRepoPath, language: "en" })
+      JSON.stringify({
+        repositories: [smokeRepoPath],
+        selectedRepository: smokeRepoPath,
+        language: "en",
+        ...(accountIdentity && {
+          welcomed: true,
+          desktopImportHandled: true,
+          additionalAccounts: { "github.com": ["mona"] }
+        })
+      })
     )
+    if (accountIdentity) {
+      const identity = (login: string, name: string) => ({
+        host: "github.com",
+        login,
+        name,
+        email: `${login}@example.invalid`,
+        nameOverridden: false,
+        emailOverridden: false
+      })
+      await writeFile(
+        join(directory, "commit-identity.json"),
+        JSON.stringify({
+          settings: {
+            mode: "git",
+            identities: [identity("mona", "Managed Mona"), identity("hubot", "Hubot")],
+            manageExternalApplications: false
+          }
+        })
+      )
+    }
     const desktopProfile = join(directory, "desktop-profile")
     if (process.argv.some(arg => arg.includes("macos-workflows"))) await mkdir(desktopProfile)
     const output: string[] = []

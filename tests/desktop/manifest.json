@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/desktop/desktop",
-  "commit": "a48546f1da49d8ac54ec7e99d7ceee7062246aee",
+  "commit": "d31b40634ed6afba552dd8f2f2de85126989df37",
   "note": "File inventory, not a test coverage percentage. ported means the complete original file is connected to the executable runner; pending/partial/stale fail the completeness gate. Execution results and platform limits are recorded separately.",
   "files": {
     "app/test/e2e/app-launch.e2e.ts": {
@@ -610,6 +610,41 @@
           "rust": "external_authorship_keeps_saved_routes_and_requires_identities",
           "upstream": "retains offline routing after restart but disables without accessing the repository",
           "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。 只覆盖沿用已保存路由。"
+        },
+        {
+          "rust": "external_authorship_preserves_crlf_line_endings",
+          "upstream": "updates and removes a CRLF managed include",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_keeps_a_symlinked_global_config",
+          "upstream": "discovers the logical global config path and preserves its symlink",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。 逻辑路径由测试直接给出；locate_global_config 本身未单独断言。"
+        },
+        {
+          "rust": "external_authorship_keeps_a_symlinked_global_config",
+          "upstream": "contains every generated file in one directory and resolves includes relative to it",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_coexists_with_user_includes",
+          "upstream": "installs a plain include and preserves ordinary Git edits when removing exact duplicate paths",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_coexists_with_user_includes",
+          "upstream": "repairs ordering after conditional and nested includes without altering their settings",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_refuses_an_append_that_would_change_user_configuration",
+          "upstream": "refuses an EOF append that changes the meaning of a continued user value",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
+        },
+        {
+          "rust": "external_authorship_rejects_symlinked_generated_files",
+          "upstream": "rejects generated-file symlinks and unowned identity directories",
+          "adaptation": "Desktop 的实现在 JS（external-authorship.ts）；GitCub 在 Rust（src-tauri/src/external_authorship.rs），目录与文件头用 GitCub 自己的名字，每次完整对账、不保留进程内缓存。Rust 测试用真实仓库和临时全局配置验证同一可观察结果，不宣称原版对象断言逐条等价。"
         }
       ]
     },
@@ -2243,18 +2278,21 @@
     },
     "app/test/unit/stores/app-store-accounts-test.ts": {
       "sha256": "c2edd90ab999a9ecc17886bc6d8ba23bd342e584472b4fbe326ac93cee7ff07d",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件驱动 Desktop 的整体 AppStore；GitCub 按用户 2026-10-30 的决定把状态拆进 features/*/store.ts，没有这个对象。逐条对照——托管身份按仓库指派解析而不是按已登录凭据、链接工作树跟随主工作树：Rust commit_identity（desktop_tests::managed_commit_identity）；选择只问一次并记住：ensureRepositoryAccount；明确登出时问保留还是清除指派并可取消：src/ui/preferences/preferences.tsx（原生验收覆盖）；令牌被拒只登出那个账号并保留指派：账号按实例分别验证，指派存在 Rust 的 repository-accounts 里不随登出清除；改远端到另一实例时清指派：repository-settings.tsx（原生验收覆盖）；设置、资料、仓库变化后对账外部署名、失败照报但不回滚已保存的设置：commands.rs 与 named_store.rs（desktop_tests::external_authorship 覆盖对账本身）；从账户设置登录新账号后提供仓库：preferences.tsx offerRepositories。未做：实例上没有任何账号时在选择框位置直接给登录入口、按所指派账号刷新 PR 时对「途中改了指派」的丢弃（GitCub 的 PR 请求按仓库路径由 Rust 取账号，前端换仓库时中断 fiber）。这些对照没有逐条的自动化用例。"
     },
     "app/test/unit/stores/app-store-add-accounts-test.ts": {
       "sha256": "71969086aadf4c82706c83f2b7be0c012ee0996ed4b911d2b4548d497c69ee77",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件驱动 Desktop 的整体 AppStore（同上，GitCub 没有这个对象）。逐条对照——克隆时所选账号写进指派、不再重复询问：src/ui/app.tsx doClone／cloneInto；发布后指派所用账号：publish.tsx；账号变化后在途的提交与获取照常完成、草稿保留：操作锁与草稿都按仓库路径存，不随账号变化重置；改指派后提交身份跟着变：app.tsx（原生验收抓到并修复）。未做，且是有意的差异：添加本地仓库时逐个账号探测访问权限并自动指派唯一有权限的那个——GitCub 添加仓库时不发探测请求，未指派且只有一个账号时直接用它，有多个时在第一次需要认证的操作前询问；多账号统计事件的界面来源字段。Enterprise 首次登录确认、教程仓库的权限范围属于 Desktop 的登录与教程流程，GitCub 走自己的账户设置。"
     },
     "app/test/unit/stores/app-store-history-test.ts": {
       "sha256": "2747490a9edd0239c72e0c25992915558e4abed6532649fd71cc839c8345031f",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "用例检查 Desktop AppStore._loadNextCommitBatch 在翻页途中历史被刷新时不把过期批次接上去（4.0.0 #23234）。GitCub 没有这个对象：历史在 src/features/history/store.ts，翻页与刷新共用同一个任务组，刷新会中断在途的翻页请求（过期请求靠中断 fiber 丢弃），翻页在加载中时不再发起。任务组的这条语义由 tests/conformance/feature-stores.test.ts「任务组中断后，还在路上的请求不再写状态」覆盖；历史翻页本身没有专门的用例。"
     },
     "app/test/unit/stores/app-store-indicators-test.ts": {
       "sha256": "443254dec2f89d01087e7b28b8ddefab6f8768192b46d0340f649ee4b4ded7bf",
@@ -2550,8 +2588,9 @@
     },
     "app/test/unit/ui/binary-file-test.tsx": {
       "sha256": "ab1d0481f79095e7d820334b868a20fb302479c1278eb6cbb3c5565f384f9f02",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件驱动 Desktop 的 BinaryFile／SeamlessDiffSwitcher 类组件。GitCub 的二进制 diff 在 src/ui/diff/diff.tsx 的函数组件里：始终只提供「在访达中显示」（已随 4.0.0 移植），并且新 diff 载入期间显示的是加载状态而不是上一份 diff，不存在「对着过期的二进制文件点显示」这条路径。"
     },
     "app/test/unit/ui/branch-empty-states-test.tsx": {
       "sha256": "6400e6559f6a44ca300dec75f3558c0cdc0c11b96e9b33badc4a7201559a2215",
@@ -2643,8 +2682,9 @@
     },
     "app/test/unit/ui/conflict-file-opening-test.tsx": {
       "sha256": "106c4ca3599e203cc335c8475cdbd7d053e387cb6166010ea14e6fb13ae9827a",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "用例检查冲突文件菜单里「用默认程序打开」对受限文件的守卫。GitCub 的冲突列表没有这个菜单项；全应用唯一的「用默认程序打开」在 src/lib/changes-context-menu.ts，已用同一个 getDefaultFileAction 守卫，由 desktop/open-file-test.ts 覆盖。"
     },
     "app/test/unit/ui/control-primitives-test.tsx": {
       "sha256": "a95e59e30d597ecf0277af718e12b12f22ab3d207f85ccfd3aa67c6da389eeaa",
@@ -2846,13 +2886,15 @@
     },
     "app/test/unit/ui/multi-account-pickers-test.tsx": {
       "sha256": "3a84ec9f48cf3531689c57737d7452d97ebd8a360cdf45fb9fbb8801485342f9",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件驱动 Desktop 的类组件；GitCub 没有对应的组件可供驱动。逐条对照：发布用所选账号、预选仓库已指派的账号——src/ui/repository/publish.tsx（预选于 2026-12-16 补上，原生验收覆盖）；克隆只有一个账号时不问、多个账号时让用户选并记住本次会话上次的选择、所选账号写进仓库指派——src/ui/app.tsx doClone；未登录时的登录入口在账户设置。「单一 GitHub 页签 + URL 页签」与「按所选账号列出仓库」针对 Desktop 的克隆对话框组件，它在 GitCub 里只是契约组件（src/ui/clone-repository/clone-repository.tsx，由 desktop/ui/clone-repository 套件覆盖），产品的克隆入口是仓库列表。"
     },
     "app/test/unit/ui/notification-checks-account-test.tsx": {
       "sha256": "52b08e5b73b0c648822a8eab7e3932050322911e0cc5e1502a20b64a7954318f",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件驱动 Desktop 的类组件；GitCub 没有对应的组件可供驱动。用例检查「检查失败」通知对话框用仓库所指派的账号补全工作流与日志。GitCub 没有这个通知对话框；检查项与步骤经 Rust 以仓库所指派的账号请求（CI 界面只保留状态、步骤与重跑，日志详情打开网页——AGENTS.md）。"
     },
     "app/test/unit/ui/password-text-box-test.tsx": {
       "sha256": "760649d28f2040c9a491d5c58ad6b42a0058881b8cf5b47ab8431e293bf7596c",
@@ -2902,13 +2944,15 @@
     },
     "app/test/unit/ui/publish-repository-test.tsx": {
       "sha256": "4646b76980db94646d68d11b5a797601a0179071e66d60875d29c3a00897e4c0",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件驱动 Desktop 的类组件；GitCub 的对应界面是自己的函数组件（用户 2026-10-30 定的 React 写法），没有可供套件驱动的组件。逐条对照：单一账号列表（login · host）而非页签——有；只有一个账号时直接选中——有；预选仓库已指派的账号——2026-12-16 补上；多个账号且未指派时必须选择——2026-12-16 补上（src/ui/repository/publish.tsx）。组织列表随账号刷新、对话框内登录这两条不适用：GitCub 的发布只发到账号自己的命名空间，未登录时发布入口不可用。预选规则由 tests/conformance/account-repository-selection.test.ts 的 publish account preselection 覆盖，对话框里的预选与「必须选择」由原生验收 tests/conformance/account-identity-ui.test.ts 覆盖。"
     },
     "app/test/unit/ui/pull-request-quick-view-test.tsx": {
       "sha256": "486263ccec827de224472b20a97a610bedf93dc922622feb908a5182b96c1f10",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件驱动 Desktop 的类组件；GitCub 没有对应的组件可供驱动。用例检查 PullRequestQuickView 在本地仓库（账号）变化时用新的仓库重新订阅检查状态。GitCub 没有 PR 快览组件；检查状态由 src/ui/check-runs/native-checks-dispatcher.ts 按仓库路径向 Rust 请求，Rust 用该仓库所指派的账号取令牌，不存在按账号重新订阅的组件层逻辑。"
     },
     "app/test/unit/ui/relative-time-test.tsx": {
       "sha256": "cd381339100b3492fbf02fdb286df8798a38f9a04e7c0ad700dacdb8f25f6888",
@@ -2928,8 +2972,9 @@
     },
     "app/test/unit/ui/repository-account-test.tsx": {
       "sha256": "8d6dd1bf92a76d268802f12d3c5f88562422e86cf454aae20b3bf7b601c0d124",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件驱动 Desktop 的 RepositoryAccountDialog 类组件；GitCub 没有这个组件。用户 2026-12-16 决定照 Desktop：仓库未指派账号、而实例上登录了多个账号时，Git 认证前先让用户选。逐条对照——不预选任何账号、只列同一实例的账号、取消则不指派、已指派（含已登出）不再问、登录名不分大小写：src/lib/account-repository-selection.ts getRepositoryAccountChoices 与 src/ui/app.tsx ensureRepositoryAccount，由 tests/conformance/account-repository-selection.test.ts 与原生验收 tests/conformance/account-identity-ui.test.ts 覆盖。未做：在这个对话框里直接登录另一个账号（GitCub 的登录入口在账户设置）、对已登出的指派账号发起定向重新登录、对话框里高亮仓库 owner／name。"
     },
     "app/test/unit/ui/repository-directory-exceptions-test.tsx": {
       "sha256": "2c1f102d152fc4b7c8c8729d20f50a2dcdf7b4b4a217a329afc96d415b8025c3",
@@ -2959,8 +3004,9 @@
     },
     "app/test/unit/ui/repository-settings-account-test.tsx": {
       "sha256": "f8121ff6adfcb5f9a3d2630733604f29a5dbad1cdaaa6e32a8e01fc9906699a4",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "套件驱动 Desktop 的类组件；GitCub 的对应界面是自己的函数组件（用户 2026-10-30 定的 React 写法），没有可供套件驱动的组件。逐条对照：只列同实例账号、保存时不隐式指派、已登出的指派账号照样显示且不重复保存、显式指派不改 Git 署名、显式清除、保存失败留在对话框——src/ui/repository-settings/repository-settings.tsx 原有；没有托管远端的仓库可选任一实例的账号、可清除、没有账号也没有指派时不显示——2026-12-16 补上。远端换到另一台实例时清掉指派——2026-12-16 补上。原生验收 tests/conformance/account-identity-ui.test.ts 覆盖身份说明、无托管远端仓库选账号、远端换实例后清指派；同实例账号下拉的其余情形没有自动化用例。"
     },
     "app/test/unit/ui/repository-settings-test.tsx": {
       "sha256": "1bc09a2cb0cfb8ae60bc93da6846d8ed4a374ff2559bed1b0f6805494c078538",
@@ -3097,8 +3143,9 @@
     },
     "app/test/unit/ui/tooltip-test.tsx": {
       "sha256": "942852e905a63ac67fa70013a7a3b25effb18256e841122f2da9e1fad7bb7fcd",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "用例检查 Desktop Tooltip 类组件把 ResizeObserver 回调里的 setState 推迟到下一帧。GitCub 的 src/ui/desktop/tooltip.tsx 只保留 Desktop 的 target-ref 契约，定位与尺寸跟踪交给 Base UI，没有自己的 ResizeObserver，这条路径不存在。"
     },
     "app/test/unit/ui/tutorial-welcome-surfaces-test.tsx": {
       "sha256": "ce587b316802ba55117374788334d164fee3b621fb0fca3c1c564119a94f318f",
@@ -3113,8 +3160,9 @@
     },
     "app/test/unit/ui/uncaught-exception-test.ts": {
       "sha256": "14fc9f5250e9205ed18fc40edf231e11d97bb6aeee8f2659f9b2bc1bd0f410bb",
-      "status": "pending",
-      "rust_tests": []
+      "status": "excluded",
+      "rust_tests": [],
+      "exclusion": "用例针对 Desktop 渲染进程的 uncaughtException 上报与 Chromium 的「ResizeObserver loop」报错归一化（Electron 主进程通道）。GitCub 跑在 WebKit（Wry）上，没有这条 Electron 上报通道，也没有移植 uncaught-exception 模块。"
     },
     "app/test/unit/ui/visual-helper-surfaces-test.tsx": {
       "sha256": "a95cd72444c5dcfd2a9679aa07c10614a57eb320db78a0b61e59bc5721ef921e",

@@ -10,6 +10,7 @@ import { NativeSelect } from "@/components/ui/native-select"
 import { useAccountsStore } from "@/features/accounts/store"
 import { useAppStateStore } from "@/features/app-state/store"
 import { hookFailureHandling } from "@/features/dialogs/store"
+import { getPreselectedPublishAccount } from "@/lib/account-repository-selection"
 import { ipc } from "@/lib/ipc"
 
 /** 发布仓库：在远端建一个空仓库，配上 origin，把当前分支推上去。
@@ -46,7 +47,11 @@ export function PublishRepository({
     ]
   })
   const [choice, setChoice] = useState<string | null>(null)
-  const selected = choice === null ? choices[0] : choices.find(account => JSON.stringify(account) === choice)
+  // Desktop 4.0.0 publish.tsx：只有一个账号就用它；仓库已经指派过账号（新建时或仓库设置里）就预选它；
+  // 有多个账号又没有指派时必须由用户选，不替他挑第一个。
+  const assigned = useAppStateStore(s => s.state?.repositoryAccounts?.[repo])
+  const preselected = getPreselectedPublishAccount(choices, assigned)
+  const selected = choice === null ? preselected : choices.find(account => JSON.stringify(account) === choice)
   const [isPrivate, setPrivate] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -98,6 +103,11 @@ export function PublishRepository({
               disabled={busy}
               onChange={e => setChoice(e.currentTarget.value)}
               className="border-input h-8 rounded-md border bg-transparent px-2 text-xs">
+              {!selected && (
+                <option value="" disabled>
+                  {t("publish.chooseAnAccount")}
+                </option>
+              )}
               {choices.map(account => (
                 <option key={JSON.stringify(account)} value={JSON.stringify(account)}>
                   {account.login} · {account.host}
