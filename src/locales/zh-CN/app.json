@@ -552,7 +552,9 @@
     "repositoriesAreAssignedToThisAccount_one": "有 {{count}} 个仓库指派给了 @{{login}}。保留指派的话重新登录后直接可用，也可以清除。",
     "repositoriesAreAssignedToThisAccount_other": "有 {{count}} 个仓库指派给了 @{{login}}。保留指派的话重新登录后直接可用，也可以清除。",
     "keepAssignments": "保留指派",
-    "clearAssignments": "清除指派"
+    "clearAssignments": "清除指派",
+    "signInToLogin": "登录 @{{login}}",
+    "repositoryIsAssignedToLoginOnHostWhichIsSignedOut": "{{name}} 指派给了 {{host}} 上的 @{{login}}，这个账号已登出。"
   },
   "autolinks": {
     "gitlabIssue": "在 GitLab 打开 Issue #{{num}}",

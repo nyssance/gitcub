@@ -556,7 +556,9 @@
     "repositoriesAreAssignedToThisAccount_one": "{{count}} repository is assigned to @{{login}}. Keep the assignment so it works again when you sign back in, or clear it.",
     "repositoriesAreAssignedToThisAccount_other": "{{count}} repositories are assigned to @{{login}}. Keep the assignments so they work again when you sign back in, or clear them.",
     "keepAssignments": "Keep assignments",
-    "clearAssignments": "Clear assignments"
+    "clearAssignments": "Clear assignments",
+    "signInToLogin": "Sign in to @{{login}}",
+    "repositoryIsAssignedToLoginOnHostWhichIsSignedOut": "{{name}} is assigned to @{{login}} on {{host}}, which is signed out."
   },
   "autolinks": {
     "gitlabIssue": "Open Issue #{{num}} on GitLab",

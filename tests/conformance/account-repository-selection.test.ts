@@ -12,6 +12,7 @@ import {
   getRepositoriesForAccountHost,
   getRepositoryAccountChoices,
   getRepositoryAssignment,
+  getSignedOutAssignment,
   isAssignedAccountSignedIn,
   matchesAccountRepositoryFilter
 } from "../../src/lib/account-repository-selection"
@@ -153,5 +154,27 @@ describe("repository account choice", () => {
     const all = { "/work/zeta": mona, "/work/beta": hubot, "/work/alpha": { host: "GitHub.com", login: "MONA" } }
     assert.deepEqual(getRepositoriesAssignedTo(all, mona), ["/work/alpha", "/work/zeta"])
     assert.deepEqual(getRepositoriesAssignedTo(all, { host: "gitlab.com", login: "mona" }), [])
+  })
+})
+
+// Desktop repository-account-test.tsx, targeted sign-in cases.
+describe("signed-out assigned account", () => {
+  it("targets the assigned signed-out identity", () => {
+    assert.deepEqual(getSignedOutAssignment("github.com", hubot, []), { login: "hubot", others: [] })
+  })
+
+  it("accepts the assigned identity with different login casing", () => {
+    assert.equal(getSignedOutAssignment("github.com", hubot, ["HUBOT"]), null)
+  })
+
+  it("offers another account only when one is signed in on the endpoint", () => {
+    assert.deepEqual(getSignedOutAssignment("github.com", hubot, ["mona", "Mona"])?.others, ["mona"])
+    assert.deepEqual(getSignedOutAssignment("github.com", hubot, [])?.others, [])
+  })
+
+  it("has nothing to ask for an unassigned repository or one assigned on another instance", () => {
+    assert.equal(getSignedOutAssignment("github.com", null, ["mona"]), null)
+    assert.equal(getSignedOutAssignment("github.com", { host: "gitlab.com", login: "hubot" }, []), null)
+    assert.equal(getSignedOutAssignment(null, hubot, []), null)
   })
 })

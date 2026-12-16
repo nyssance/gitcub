@@ -194,3 +194,23 @@ export function getRepositoriesAssignedTo(
     .map(([path]) => path)
     .toSorted()
 }
+
+/**
+ * Desktop repository-account-dialog.tsx, targeted sign-in: the repository is assigned to an account that
+ * is no longer signed in. Git cannot authenticate for it until that account signs in again or the user
+ * moves the repository to another account signed in on the same instance (offered only when there is one).
+ */
+export function getSignedOutAssignment(
+  host: string | null,
+  assigned: AccountIdentity | null | undefined,
+  signedIn: ReadonlyArray<string>
+): { readonly login: string; readonly others: ReadonlyArray<string> } | null {
+  if (host === null || !assigned) return null
+  if (assigned.host.toLowerCase() !== host.toLowerCase()) return null
+  const login = assigned.login.toLowerCase()
+  if (signedIn.some(name => name.toLowerCase() === login)) return null
+  const others = signedIn.filter(
+    (name, index) => signedIn.findIndex(other => other.toLowerCase() === name.toLowerCase()) === index
+  )
+  return { login: assigned.login, others }
+}

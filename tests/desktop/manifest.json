@@ -2974,7 +2974,7 @@
       "sha256": "8d6dd1bf92a76d268802f12d3c5f88562422e86cf454aae20b3bf7b601c0d124",
       "status": "excluded",
       "rust_tests": [],
-      "exclusion": "套件驱动 Desktop 的 RepositoryAccountDialog 类组件；GitCub 没有这个组件。用户 2026-12-16 决定照 Desktop：仓库未指派账号、而实例上登录了多个账号时，Git 认证前先让用户选。逐条对照——不预选任何账号、只列同一实例的账号、取消则不指派、已指派（含已登出）不再问、登录名不分大小写：src/lib/account-repository-selection.ts getRepositoryAccountChoices 与 src/ui/app.tsx ensureRepositoryAccount，由 tests/conformance/account-repository-selection.test.ts 与原生验收 tests/conformance/account-identity-ui.test.ts 覆盖。未做：在这个对话框里直接登录另一个账号（GitCub 的登录入口在账户设置）、对已登出的指派账号发起定向重新登录、对话框里高亮仓库 owner／name。"
+      "exclusion": "套件驱动 Desktop 的 RepositoryAccountDialog 类组件；GitCub 没有这个组件。用户 2026-12-16 决定照 Desktop：仓库未指派账号、而实例上登录了多个账号时，Git 认证前先让用户选。逐条对照——不预选任何账号、只列同一实例的账号、取消则不指派、已指派（含已登出）不再问、登录名不分大小写：src/lib/account-repository-selection.ts getRepositoryAccountChoices 与 src/ui/app.tsx ensureRepositoryAccount，由 tests/conformance/account-repository-selection.test.ts 与原生验收 tests/conformance/account-identity-ui.test.ts 覆盖。指派的账号已登出时提示重新登录它，实例上另有已登录账号时才同时给出改用另一个账号的选择（getSignedOutAssignment，2026-12-16 补上；重新登录去账户设置完成，不在这个对话框里内嵌登录）。Desktop 本身也不在这里提供「登录另一个账号」。未做：对话框里高亮仓库 owner／name；登录完成后自动接着做被打断的操作（GitCub 需要用户再发起一次）。"
     },
     "app/test/unit/ui/repository-directory-exceptions-test.tsx": {
       "sha256": "2c1f102d152fc4b7c8c8729d20f50a2dcdf7b4b4a217a329afc96d415b8025c3",

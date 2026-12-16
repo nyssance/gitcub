@@ -140,6 +140,11 @@ fn embedded_ascii_separators_survive_every_read() {
         [after.clone(), evil.clone()]
     );
     assert_eq!(field(&history.commits[1], "summary"), subject);
+    // getCommitForFile：跳过最新的一条、只取一条，拿到的就是那个提交
+    let lookup = crate::file_history::file_history(repo, "file.txt", 1, 1, None).unwrap();
+    assert_eq!(lookup.commits.len(), 1);
+    assert_eq!(field(&lookup.commits[0], "sha"), evil);
+    assert_eq!(field(&lookup.commits[0], "summary"), subject);
 
     // 提交图
     let graph = serde_json::to_value(crate::graph::graph(repo, 100, 0, None).unwrap().rows).unwrap();
@@ -254,4 +259,72 @@ fn quoted_and_glob_like_paths_are_named_and_selected_exactly() {
             assert!(!diff.text.contains(&format!("+++ b/{neighbor}")), "{name} pulled in {neighbor}: {}", diff.text);
         }
     }
+}
+
+// quotedPaths.test.ts 的未跟踪文件名与暂存的重命名，literalPaths.test.ts 的提交内单文件 diff、根提交、
+// 以及按字面路径读提交里与索引里的内容。
+#[test]
+fn literal_paths_in_commit_diffs_blobs_and_status() {
+    let directory = repository();
+    let repo = directory.path();
+    std::fs::create_dir(repo.join("fol\\der")).unwrap();
+    let names = ["[glob]*.txt", "g.txt", "back\\slash.txt", "fol\\der/in side.txt"];
+    for name in names {
+        std::fs::write(repo.join(name), format!("{name}\n")).unwrap();
+    }
+    git(repo, &["add", "-A"]);
+    git(repo, &["commit", "-q", "-m", "Root"]);
+    let root = git(repo, &["rev-parse", "HEAD"]).trim().to_string();
+    for name in names {
+        std::fs::write(repo.join(name), format!("{name}\nsecond\n")).unwrap();
+    }
+    git(repo, &["commit", "-q", "-am", "Edit all"]);
+    let edit = git(repo, &["rev-parse", "HEAD"]).trim().to_string();
+
+    // 提交内的单文件 diff：只有被点名的那个文件，根提交也一样（对空树比较）
+    for name in names {
+        for (sha, expected) in [(&edit, "+second"), (&root, &*format!("+{name}"))] {
+            for diff in [
+                crate::raw_diff::commit_file_diff(repo, sha, name, None, false).unwrap(),
+                crate::raw_diff::commit_file_diff_via_git(repo, sha, name, None, true).unwrap(),
+            ] {
+                assert_eq!(
+                    diff.matches("\n@@ ").count() + usize::from(diff.starts_with("@@ ")),
+                    1,
+                    "{name} at {sha}: {diff}"
+                );
+                assert!(diff.contains(expected), "{name} at {sha}: {diff}");
+            }
+        }
+    }
+
+    // 按字面路径读提交里的内容与索引里的内容
+    assert_eq!(crate::raw_diff::blob_contents(repo, &root, "[glob]*.txt").unwrap(), b"[glob]*.txt\n");
+    assert_eq!(crate::raw_diff::blob_contents(repo, &edit, "back\\slash.txt").unwrap(), b"back\\slash.txt\nsecond\n");
+    assert_eq!(
+        crate::raw_diff::blob_contents(repo, &edit, "fol\\der/in side.txt").unwrap(),
+        b"fol\\der/in side.txt\nsecond\n"
+    );
+    std::fs::write(repo.join("[glob]*.txt"), "staged\n").unwrap();
+    git(repo, &["add", "--", ":(literal)[glob]*.txt"]);
+    assert_eq!(crate::raw_diff::blob_contents(repo, "", "[glob]*.txt").unwrap(), b"staged\n");
+    // 没有这个字面名字的文件就是读不到，不会落到通配能匹配到的邻居上
+    assert!(crate::raw_diff::blob_contents(repo, &edit, "[g]*.txt").is_err());
+
+    // 状态：未跟踪文件照磁盘上的名字，暂存的重命名两头都原样
+    std::fs::write(repo.join("un tracked \"q\".txt"), "new\n").unwrap();
+    std::fs::write(repo.join("tab\tnew.txt"), "new\n").unwrap();
+    git(repo, &["mv", "back\\slash.txt", "moved \\ here.txt"]);
+    let status = crate::status::status(repo).unwrap();
+    let mut untracked: Vec<&str> = status
+        .changes
+        .iter()
+        .filter(|change| matches!(change.kind, crate::status::ChangeKind::Untracked))
+        .map(|change| change.path.as_str())
+        .collect();
+    untracked.sort_unstable();
+    assert_eq!(untracked, ["tab\tnew.txt", "un tracked \"q\".txt"]);
+    let renamed = status.changes.iter().find(|change| change.path == "moved \\ here.txt").expect("staged rename");
+    assert_eq!(renamed.old_path.as_deref(), Some("back\\slash.txt"));
+    assert!(matches!(renamed.change, crate::status::ChangeType::Renamed));
 }

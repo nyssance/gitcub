@@ -48,6 +48,29 @@ const openSettings = async (page: Page, tab: string) => {
   await dialog(page).first().waitFor({ state: "visible" })
   await dialog(page).first().locator(`[role="tab"]:has-text("${tab}")`).click()
 }
+/** 重载并等新页面就绪。只等容器出现不够：重载发起后旧页面还在，会被当成「已就绪」，接下来的操作落在
+ *  正在卸载的页面上（驱动报 AUTOMATION_NOT_READY）。先在旧页面上留个记号，记号没了才是新页面。 */
+const reload = async (page: Page) => {
+  await page
+    .evaluate(() => {
+      ;(window as Window & { __stale?: boolean }).__stale = true
+      location.reload()
+    })
+    .catch(() => {})
+  await expect
+    .poll(
+      () =>
+        page
+          .evaluate(
+            () =>
+              (window as Window & { __stale?: boolean }).__stale !== true &&
+              !!document.querySelector("#desktop-app-container")
+          )
+          .catch(() => false),
+      { timeout: 30000 }
+    )
+    .toBe(true)
+}
 const identitySettings = (page: Page) =>
   page.evaluate(() => window.__TAURI_INTERNALS__.invoke<ICommitIdentitySettings>("commit_identity_settings"))
 const state = (page: Page) => page.evaluate(() => window.__TAURI_INTERNALS__.invoke<AppState>("load_state"))
@@ -69,10 +92,10 @@ test("the seeded identities load and the test repositories join the list", async
       await invoke("save_state", {
         state: { ...saved, repositories: [...paths, ...saved.repositories], selectedRepository: paths[0] }
       })
-      location.reload()
     },
     [alpha.path, beta.path, local.path]
   )
+  await reload(page)
   // 左栏按平台分页签：有 github.com 远端的两个在默认的 GitHub 页签里
   for (const repo of [alpha, beta])
     await page.locator(`[title="${repo.path}"]`).waitFor({ state: "visible", timeout: 30000 })
@@ -321,9 +344,8 @@ test("a repository without a hosted remote picks any account, and publishing sta
     await invoke("assign_repository_account", { path, account: null })
     const saved = await invoke<AppState>("load_state")
     await invoke("save_state", { state: { ...saved, additionalAccounts: { "github.com": ["mona", "hubot"] } } })
-    location.reload()
   }, local.path)
-  await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
+  await reload(page)
   await selectLocal()
   await openPublish()
   await expect.poll(() => page.locator("#publish-host").inputValue()).toBe("")
@@ -380,9 +402,8 @@ test("an unassigned repository with several accounts asks which one before Git a
   // github.com 上有 mona 和 hubot 两个账号；alpha 不再指派给谁
   await page.evaluate(async (path: string) => {
     await window.__TAURI_INTERNALS__.invoke("assign_repository_account", { path, account: null })
-    location.reload()
   }, alpha.path)
-  await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
+  await reload(page)
   await page.locator('[role="tab"][title="GitHub"]').click()
   await page.locator(`[title="${alpha.path}"]`).click()
   await expect.poll(async () => (await state(page)).selectedRepository).toBe(alpha.path)
@@ -437,8 +458,7 @@ test("an unassigned repository with several accounts asks which one before Git a
     primary: false
   })
   await expect.poll(() => page.evaluate(() => window.__networkCalls.length > 0)).toBe(true)
-  await page.evaluate(() => location.reload())
-  await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
+  await reload(page)
 })
 
 test("an operation the native side refuses for lack of an account asks, then runs again", async ({
@@ -447,9 +467,8 @@ test("an operation the native side refuses for lack of an account asks, then run
   // 「从上游同步」不在推送／拉取／获取那条事先询问的路径上：原生侧拒绝后才问
   await page.evaluate(async (path: string) => {
     await window.__TAURI_INTERNALS__.invoke("assign_repository_account", { path, account: null })
-    location.reload()
   }, alpha.path)
-  await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
+  await reload(page)
   await page.locator('[role="tab"][title="GitHub"]').click()
   await page.locator(`[title="${alpha.path}"]`).click()
   await expect.poll(async () => (await state(page)).selectedRepository).toBe(alpha.path)
@@ -495,8 +514,7 @@ test("an operation the native side refuses for lack of an account asks, then run
   assert.equal((await state(page)).repositoryAccounts?.[alpha.path]?.login, "hubot")
   // 没有把原生侧那句拒绝当成错误弹出来
   assert.equal(await page.locator("#app-error").isVisible(), false)
-  await page.evaluate(() => location.reload())
-  await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
+  await reload(page)
 })
 
 test("signing out of an account asks whether to keep or clear its repositories", async ({ mainWindow: page }) => {
@@ -522,4 +540,55 @@ test("signing out of an account asks whether to keep or clear its repositories",
   await expect.poll(() => hubot.isVisible()).toBe(false)
   await accounts.locator('button:has-text("Cancel")').click()
   await accounts.waitFor({ state: "hidden" })
+})
+
+test("a repository assigned to a signed-out account offers signing in or another account", async ({
+  mainWindow: page
+}) => {
+  // alpha 指派给一个没有登录的账号；github.com 上还登录着 mona
+  await page.evaluate(async (path: string) => {
+    await window.__TAURI_INTERNALS__.invoke("assign_repository_account", {
+      path,
+      account: { host: "github.com", login: "ghost", primary: false }
+    })
+  }, alpha.path)
+  await reload(page)
+  await page.locator('[role="tab"][title="GitHub"]').click()
+  await page.locator(`[title="${alpha.path}"]`).click()
+  await expect.poll(async () => (await state(page)).selectedRepository).toBe(alpha.path)
+  await page.evaluate(() => {
+    const original = window.fetch.bind(window)
+    window.__networkCalls = []
+    ;(window as Window).fetch = (input: RequestInfo | URL, options?: RequestInit) => {
+      const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url)
+      const command =
+        url.protocol === "ipc:" || url.hostname === "ipc.localhost" ? decodeURIComponent(url.pathname.slice(1)) : ""
+      if (!["pull_output", "fetch_output"].includes(command)) return original(input, options)
+      window.__networkCalls.push(command)
+      return Promise.resolve(
+        Response.json("stubbed network call", {
+          headers: { "Content-Type": "application/json", "Tauri-Response": "error" }
+        })
+      )
+    }
+  })
+  await page.evaluate(() => window.__TAURI_INTERNALS__.invoke("plugin:event|emit", { event: "menu", payload: "pull" }))
+  const prompt = page.locator(
+    '[role="alertdialog"]:has-text("alpha is assigned to @ghost on github.com, which is signed out.")'
+  )
+  await prompt.waitFor({ state: "visible" })
+  // 默认停在「登录 @ghost」；另一个已登录的账号也在选项里
+  await expect.poll(() => prompt.locator("select").inputValue()).toBe("Sign in to @ghost")
+  await expect(prompt.locator("select")).toContainText("mona")
+  await page.screenshot(join(artifacts, "signed-out-assignment.png"))
+  await prompt.locator("select").evaluate(element => {
+    const select = element as unknown as HTMLSelectElement
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "mona")
+    select.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+  await prompt.locator('button:has-text("OK")').click()
+  await prompt.waitFor({ state: "hidden" })
+  await expect.poll(async () => (await state(page)).repositoryAccounts?.[alpha.path]?.login ?? null).toBe("mona")
+  await expect.poll(() => page.evaluate(() => window.__networkCalls.length > 0)).toBe(true)
+  await reload(page)
 })

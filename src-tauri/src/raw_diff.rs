@@ -265,6 +265,23 @@ pub fn resolution_diff(
     Ok(ResolutionDiff { raw: String::from_utf8_lossy_owned(output.stdout), old_contents, new_contents })
 }
 
+/// 路径里有 pathspec 会特殊对待的字符（通配符，或开头的 `:` 魔法前缀）。
+fn looks_like_pathspec(file: &str) -> bool {
+    file.starts_with(':') || file.contains(['*', '?', '['])
+}
+
+/// `git show <rev>:<path>` 的参数。`<rev>:<path>` 解析不成修订时（文件不在那个提交里），git 会改把整个参数当
+/// 路径过滤：名字里带通配字符的就不报错，而是对 HEAD 输出空内容并以 0 退出——读一个不存在的文件得到「空文件」。
+/// 这类名字后面补一个 `--`，它就只能是修订，不存在照常报错。普通名字不加，保留 Desktop 依赖的那两句原话
+/// （`exists on disk, but not in` / `does not exist in`）。
+fn rev_path_show(revision: &str, file: &str) -> Vec<String> {
+    let mut args = vec!["show".to_string(), format!("{revision}:{file}")];
+    if looks_like_pathspec(file) {
+        args.push("--".into());
+    }
+    args
+}
+
 fn blob_revision(repo: &Path, revision: &str) -> Result<String, String> {
     if revision.starts_with('-') { crate::history::resolve_revision(repo, revision) } else { Ok(revision.into()) }
 }
@@ -280,7 +297,7 @@ pub fn blob_contents(repo: &Path, revision: &str, file: &str) -> Result<Vec<u8>,
         return Err(format!("fatal: invalid object name '{revision}'."));
     }
     let revision = blob_revision(repo, revision)?;
-    let output = Git::new(Some(repo)).args(["show", &format!("{revision}:{file}")]).output()?;
+    let output = Git::new(Some(repo)).args(rev_path_show(&revision, file)).output()?;
     if matches!(output.status.code(), Some(0 | 1)) { Ok(output.stdout) } else { Err(crate::git::stderr_of(&output)) }
 }
 
@@ -299,13 +316,15 @@ pub fn partial_blob_contents(
     }
     // Verify first even when a zero-byte preview is requested.
     let revision = crate::history::resolve_revision(repo, revision)?;
-    let (output, truncated) =
-        Git::new(Some(repo)).args(["show", &format!("{revision}:{file}")]).output_prefix(length.max(1))?;
+    let (output, truncated) = Git::new(Some(repo)).args(rev_path_show(&revision, file)).output_prefix(length.max(1))?;
     if truncated || output.status.success() {
         return Ok(Some(output.stdout.into_iter().take(length).collect()));
     }
     let error = crate::git::stderr_of(&output);
-    if error.contains("exists on disk, but not in") { Ok(None) } else { Err(error) }
+    // 修订号上面已经验证过，带 `--` 时的 bad revision 只可能是这个路径不在提交里；文件在磁盘上就是同一种情形
+    let on_disk_only = error.contains("exists on disk, but not in")
+        || (looks_like_pathspec(file) && error.contains("bad revision") && repo.join(file).exists());
+    if on_disk_only { Ok(None) } else { Err(error) }
 }
 
 pub fn merge_base_diff(

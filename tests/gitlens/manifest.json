@@ -639,27 +639,37 @@
         {
           "rust": "embedded_ascii_separators_survive_every_read",
           "upstream": "git keeps the separator bytes in the commit (fixture sanity)",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。getCommitForFile 对应「跳过一条、只取一条」的文件历史。带注解标签说明的用例没有对应入口（GitCub 不读标签说明），未覆盖。"
         },
         {
           "rust": "embedded_ascii_separators_survive_every_read",
           "upstream": "getCommit (single-commit parse) returns the full message and author",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。getCommitForFile 对应「跳过一条、只取一条」的文件历史。带注解标签说明的用例没有对应入口（GitCub 不读标签说明），未覆盖。"
         },
         {
           "rust": "embedded_ascii_separators_survive_every_read",
           "upstream": "getLog includes every commit with intact fields",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。getCommitForFile 对应「跳过一条、只取一条」的文件历史。带注解标签说明的用例没有对应入口（GitCub 不读标签说明），未覆盖。"
         },
         {
           "rust": "embedded_ascii_separators_survive_every_read",
           "upstream": "getLogForPath (file history) includes the commit with intact fields",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。getCommitForFile 对应「跳过一条、只取一条」的文件历史。带注解标签说明的用例没有对应入口（GitCub 不读标签说明），未覆盖。"
         },
         {
           "rust": "embedded_ascii_separators_survive_every_read",
           "upstream": "getStash returns the stash with its message intact",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。带注解标签说明与 getCommitForFile 的用例没有对应入口，未覆盖。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。getCommitForFile 对应「跳过一条、只取一条」的文件历史。带注解标签说明的用例没有对应入口（GitCub 不读标签说明），未覆盖。"
+        },
+        {
+          "rust": "embedded_ascii_separators_survive_every_read",
+          "upstream": "getCommitForFile (limit:1 file lookup) returns the commit with intact fields",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。getCommitForFile 对应「跳过一条、只取一条」的文件历史。带注解标签说明的用例没有对应入口（GitCub 不读标签说明），未覆盖。"
+        },
+        {
+          "rust": "embedded_ascii_separators_survive_every_read",
+          "upstream": "getGraph includes the commit row with intact fields",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::query_details、file_history::file_history、graph::graph、ops::stashes。getCommitForFile 对应「跳过一条、只取一条」的文件历史。带注解标签说明的用例没有对应入口（GitCub 不读标签说明），未覆盖。"
         }
       ]
     },
@@ -802,12 +812,42 @@
         {
           "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
           "upstream": "returns the section of a committed change by ",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff 的字面路径未单独断言。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff、根提交、按字面路径读提交与索引里的内容由 literal_paths_in_commit_diffs_blobs_and_status 断言；按这条测试于 2026-12-16 发现并修复：读一个不存在、名字带通配字符的文件时 `git show <rev>:<path>` 会返回空内容而不是报错。`uris` 形式（VS Code 的 URI 入口）与 getParsedDiff 的用例没有对应入口。"
         },
         {
           "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
           "upstream": "returns the section of a working tree change",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff 的字面路径未单独断言。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff、根提交、按字面路径读提交与索引里的内容由 literal_paths_in_commit_diffs_blobs_and_status 断言；按这条测试于 2026-12-16 发现并修复：读一个不存在、名字带通配字符的文件时 `git show <rev>:<path>` 会返回空内容而不是报错。`uris` 形式（VS Code 的 URI 入口）与 getParsedDiff 的用例没有对应入口。"
+        },
+        {
+          "rust": "literal_paths_in_commit_diffs_blobs_and_status",
+          "upstream": "returns the sections of a name inside a folder whose name holds a backslash",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff、根提交、按字面路径读提交与索引里的内容由 literal_paths_in_commit_diffs_blobs_and_status 断言；按这条测试于 2026-12-16 发现并修复：读一个不存在、名字带通配字符的文件时 `git show <rev>:<path>` 会返回空内容而不是报错。`uris` 形式（VS Code 的 URI 入口）与 getParsedDiff 的用例没有对应入口。"
+        },
+        {
+          "rust": "literal_paths_in_commit_diffs_blobs_and_status",
+          "upstream": "returns the section of a staged change",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff、根提交、按字面路径读提交与索引里的内容由 literal_paths_in_commit_diffs_blobs_and_status 断言；按这条测试于 2026-12-16 发现并修复：读一个不存在、名字带通配字符的文件时 `git show <rev>:<path>` 会返回空内容而不是报错。`uris` 形式（VS Code 的 URI 入口）与 getParsedDiff 的用例没有对应入口。"
+        },
+        {
+          "rust": "literal_paths_in_commit_diffs_blobs_and_status",
+          "upstream": "reads a root commit with ",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff、根提交、按字面路径读提交与索引里的内容由 literal_paths_in_commit_diffs_blobs_and_status 断言；按这条测试于 2026-12-16 发现并修复：读一个不存在、名字带通配字符的文件时 `git show <rev>:<path>` 会返回空内容而不是报错。`uris` 形式（VS Code 的 URI 入口）与 getParsedDiff 的用例没有对应入口。"
+        },
+        {
+          "rust": "literal_paths_in_commit_diffs_blobs_and_status",
+          "upstream": "reads the bytes at a commit with ",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff、根提交、按字面路径读提交与索引里的内容由 literal_paths_in_commit_diffs_blobs_and_status 断言；按这条测试于 2026-12-16 发现并修复：读一个不存在、名字带通配字符的文件时 `git show <rev>:<path>` 会返回空内容而不是报错。`uris` 形式（VS Code 的 URI 入口）与 getParsedDiff 的用例没有对应入口。"
+        },
+        {
+          "rust": "literal_paths_in_commit_diffs_blobs_and_status",
+          "upstream": "reads the bytes from the index with ",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff、根提交、按字面路径读提交与索引里的内容由 literal_paths_in_commit_diffs_blobs_and_status 断言；按这条测试于 2026-12-16 发现并修复：读一个不存在、名字带通配字符的文件时 `git show <rev>:<path>` 会返回空内容而不是报错。`uris` 形式（VS Code 的 URI 入口）与 getParsedDiff 的用例没有对应入口。"
+        },
+        {
+          "rust": "literal_paths_in_commit_diffs_blobs_and_status",
+          "upstream": "without it a name with no lookalike is not found",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 raw_diff::working_directory_diff（进程内与回退到 git）：带通配字符与反斜杠的文件名只取字面路径，不带上会被通配到的邻居。提交内单文件 diff、根提交、按字面路径读提交与索引里的内容由 literal_paths_in_commit_diffs_blobs_and_status 断言；按这条测试于 2026-12-16 发现并修复：读一个不存在、名字带通配字符的文件时 `git show <rev>:<path>` 会返回空内容而不是报错。`uris` 形式（VS Code 的 URI 入口）与 getParsedDiff 的用例没有对应入口。"
         }
       ]
     },
@@ -902,27 +942,32 @@
         {
           "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
           "upstream": "names every file as ",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名与暂存的重命名由 literal_paths_in_commit_diffs_blobs_and_status 断言。porcelain v1（GitCub 不用）、blame 与 ls-tree 的用例未覆盖。"
         },
         {
           "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
           "upstream": "names a pure rename of a quoted path as ",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名与暂存的重命名由 literal_paths_in_commit_diffs_blobs_and_status 断言。porcelain v1（GitCub 不用）、blame 与 ls-tree 的用例未覆盖。"
         },
         {
           "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
           "upstream": "names the files of a working tree diff as ",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名与暂存的重命名由 literal_paths_in_commit_diffs_blobs_and_status 断言。porcelain v1（GitCub 不用）、blame 与 ls-tree 的用例未覆盖。"
         },
         {
           "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
           "upstream": "names modified files and a staged rename as git does (porcelain v2)",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名与暂存的重命名由 literal_paths_in_commit_diffs_blobs_and_status 断言。porcelain v1（GitCub 不用）、blame 与 ls-tree 的用例未覆盖。"
         },
         {
           "rust": "quoted_and_glob_like_paths_are_named_and_selected_exactly",
           "upstream": "names a commit",
-          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名、porcelain v1、blame 与 ls-tree 的用例未覆盖；状态一条只断言了已修改文件，没有断言暂存的重命名。"
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名与暂存的重命名由 literal_paths_in_commit_diffs_blobs_and_status 断言。porcelain v1（GitCub 不用）、blame 与 ls-tree 的用例未覆盖。"
+        },
+        {
+          "rust": "literal_paths_in_commit_diffs_blobs_and_status",
+          "upstream": "names untracked files as they are on disk (porcelain v2)",
+          "adaptation": "GitLens 的入口是 provider 方法；GitCub 没有这些方法，用同样的夹具对 Rust 生产函数断言同一可观察结果（src-tauri/src/gitlens_tests/mod.rs），不宣称原版对象断言逐条等价。 对应 history::commit_files、status::status 与 raw_diff::working_directory_diff；夹具用空格、引号、反斜杠、制表符、非 ASCII 与冒号开头的文件名。未跟踪文件名与暂存的重命名由 literal_paths_in_commit_diffs_blobs_and_status 断言。porcelain v1（GitCub 不用）、blame 与 ls-tree 的用例未覆盖。"
         }
       ]
     },

@@ -4,7 +4,7 @@ import { useAccountsStore } from "@/features/accounts/store"
 import { useAppStateStore } from "@/features/app-state/store"
 import { useDialogsStore } from "@/features/dialogs/store"
 import { accountRemoteFor } from "@/lib/account-host"
-import { getRepositoryAccountChoices } from "@/lib/account-repository-selection"
+import { getRepositoryAccountChoices, getSignedOutAssignment } from "@/lib/account-repository-selection"
 import i18n from "@/lib/i18n"
 import { ipc } from "@/lib/ipc"
 import { basename } from "@/lib/platform-path"
@@ -15,11 +15,14 @@ export interface PendingRepositoryAccountChoice {
   readonly choices: ReadonlyArray<string>
   readonly primaryLogin: string | null
   readonly additional: ReadonlyArray<string>
+  /** Set when the repository is assigned to this login and it is no longer signed in. */
+  readonly signedOut?: string
 }
 
 /**
- * The choice a repository is still waiting for: it has a hosted remote, no assigned account, and more
- * than one account is signed in on its instance. Null when nothing has to be chosen.
+ * What a repository still needs before anything can authenticate for it: either a choice (hosted remote,
+ * no assigned account, more than one account signed in on its instance), or its assigned account signing
+ * in again (`signedOut`, with the other signed-in accounts as `choices`). Null when nothing is needed.
  */
 export function getPendingRepositoryAccountChoice(path: string): PendingRepositoryAccountChoice | null {
   const state = useAppStateStore.getState().state
@@ -30,10 +33,11 @@ export function getPendingRepositoryAccountChoice(path: string): PendingReposito
   const primary = accounts[host]
   const primaryLogin = primary?.login && !primary.ignored && !primary.unauthorized ? primary.login : null
   const additional = state.additionalAccounts?.[host] ?? []
-  const choices = getRepositoryAccountChoices(host, state.repositoryAccounts?.[path], [
-    ...(primaryLogin ? [primaryLogin] : []),
-    ...additional
-  ])
+  const signedIn = [...(primaryLogin ? [primaryLogin] : []), ...additional]
+  const assigned = state.repositoryAccounts?.[path]
+  const signedOut = getSignedOutAssignment(host, assigned, signedIn)
+  if (signedOut) return { host, choices: signedOut.others, primaryLogin, additional, signedOut: signedOut.login }
+  const choices = getRepositoryAccountChoices(host, assigned, signedIn)
   return choices ? { host, choices, primaryLogin, additional } : null
 }
 
@@ -55,11 +59,33 @@ export function ensureRepositoryAccount(path: string): Promise<boolean> {
   if (asking) return asking
   const choice = getPendingRepositoryAccountChoice(path)
   if (!choice) return Promise.resolve(true)
-  const { host, choices, primaryLogin, additional } = choice
+  const { host, choices, primaryLogin, additional, signedOut } = choice
   const choose = (async () => {
-    const login = await useDialogsStore
-      .getState()
-      .askText(i18n.t("prefs.chooseAnAccountForRepositoryOnHost", { name: basename(path), host }), "", choices)
+    const dialogs = useDialogsStore.getState()
+    const name = basename(path)
+    let login: string | null
+    if (signedOut === undefined) {
+      login = await dialogs.askText(i18n.t("prefs.chooseAnAccountForRepositoryOnHost", { name, host }), "", choices)
+    } else {
+      // 指派的账号已登出：重新登录它（去账户设置），或者改用这台实例上另一个已登录的账号——有的话才给这个选择
+      const signIn = i18n.t("prefs.signInToLogin", { login: signedOut })
+      const message = i18n.t("prefs.repositoryIsAssignedToLoginOnHostWhichIsSignedOut", {
+        name,
+        login: signedOut,
+        host
+      })
+      const answer =
+        choices.length > 0
+          ? await dialogs.askText(message, signIn, [signIn, ...choices])
+          : (await dialogs.ask(`${message} ${signIn}?`))
+            ? signIn
+            : null
+      if (answer === signIn) {
+        dialogs.openPreferences("accounts")
+        return false
+      }
+      login = answer
+    }
     if (!login) return false
     const account = { host, login, primary: login === primaryLogin && !additional.includes(login) }
     await ipc.assignRepositoryAccount(path, account)
