@@ -1921,9 +1921,11 @@ mod tests {
     fn 移动工作树不在被移动的目录里运行() {
         for case in ["own", "main", "sibling"] {
             let parent = tempfile::tempdir().unwrap();
+            // git 报的是解析过符号链接的路径；macOS 的临时目录在 /var → /private/var 后面，一开始就规范化
+            let root = parent.path().canonicalize().unwrap();
             // `canonicalize` returns an extended `\\?\` path on Windows;
             // Git for Windows rejects that spelling even though Win32 accepts it.
-            let main = parent.path().join("repo");
+            let main = root.join("repo");
             std::fs::create_dir(&main).unwrap();
             git(&main, &["init", "-b", "main"]);
             git(&main, &["config", "user.email", "t@example.com"]);
@@ -1931,9 +1933,9 @@ mod tests {
             std::fs::write(main.join("README"), "hello").unwrap();
             git(&main, &["add", "."]);
             git(&main, &["commit", "-m", "first"]);
-            let worktree = parent.path().join("repo-wt-a");
+            let worktree = root.join("repo-wt-a");
             git(&main, &["worktree", "add", "-b", "feature-a", "--", worktree.to_str().unwrap()]);
-            let sibling = parent.path().join("repo-wt-b");
+            let sibling = root.join("repo-wt-b");
             let repo = match case {
                 "own" => worktree.clone(),
                 "main" => main.clone(),
@@ -1942,7 +1944,7 @@ mod tests {
                     sibling.clone()
                 }
             };
-            let renamed = parent.path().join("repo-wt-renamed");
+            let renamed = root.join("repo-wt-renamed");
 
             let (cwd, args) =
                 move_worktree_command(&repo, worktree.to_str().unwrap(), renamed.to_str().unwrap()).unwrap();

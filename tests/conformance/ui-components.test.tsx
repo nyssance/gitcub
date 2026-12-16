@@ -123,7 +123,17 @@ function layout(width = 365, height = 384) {
   const Observer = class {
     constructor(private callback: ResizeObserverCallback) {}
     observe(target: Element) {
-      setTimeout(() => this.callback([{ target, contentRect: rect() } as never], this as never), 0)
+      // 真实的 ResizeObserverEntry 总带 borderBoxSize／contentBoxSize；react-resizable-panels 4.27 起直接读
+      // borderBoxSize[0]，少了它回调里就抛 TypeError，连带同一轮里别的断言一起失败。
+      const box = [{ inlineSize: width, blockSize: height }]
+      const entry = {
+        target,
+        contentRect: rect(),
+        borderBoxSize: box,
+        contentBoxSize: box,
+        devicePixelContentBoxSize: box
+      }
+      setTimeout(() => this.callback([entry as never], this as never), 0)
     }
     unobserve() {}
     disconnect() {}
