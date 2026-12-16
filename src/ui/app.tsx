@@ -32,7 +32,6 @@ import { useRepositoryIndicatorsStore } from "@/features/repository-indicators/s
 import { type NetworkProgress, useRepositoryStore } from "@/features/repository/store"
 import { useWorkspaceStore } from "@/features/workspace/store"
 import { accountRemoteFor } from "@/lib/account-host"
-import { getRepositoryAccountChoices } from "@/lib/account-repository-selection"
 import {
   BranchWorkflowError,
   checkoutWithStash,
@@ -58,6 +57,7 @@ import { toPresentableError } from "@/lib/presentable-error"
 import { cherryPickToPullRequest, findPullRequestBranch, sameHostedRepository } from "@/lib/pull-request-checkout"
 import { push } from "@/lib/push"
 import { getRepositoryType } from "@/lib/repository-access"
+import { getPendingRepositoryAccountChoice } from "@/lib/repository-account-choice"
 import { shasInDiff as getShasInDiff } from "@/lib/shas-in-diff"
 import { handleShortcut } from "@/lib/shortcuts"
 import { getSquashedCommitDescription } from "@/lib/squashed-commit-description"
@@ -299,16 +299,7 @@ export function App() {
       const gitlab = !!hosted && accounts[hosted.host]?.kind === "gitlab"
       if (!repository.gitHubRepository && !gitlab) return
       // 账号还没选定（未指派且实例上有多个账号）时后台不替用户选，等他自己发起一次操作时再问
-      const saved = useAppStateStore.getState().state
-      const host = hosted && saved ? accountRemoteFor(hosted, saved.accountHosts).host : null
-      const primary = host ? accounts[host] : undefined
-      if (
-        getRepositoryAccountChoices(host, saved?.repositoryAccounts?.[repository.path], [
-          ...(primary?.login && !primary.ignored && !primary.unauthorized ? [primary.login] : []),
-          ...((host && saved?.additionalAccounts?.[host]) || [])
-        ])
-      )
-        return
+      if (getPendingRepositoryAccountChoice(repository.path)) return
       try {
         await runBackground(() => backgroundFetch(repository.path))
       } finally {
@@ -753,17 +744,9 @@ export function App() {
   const ensureRepositoryAccount = (path: string): Promise<boolean> => {
     const pending = pendingAccountChoices.get(path)
     if (pending) return pending
-    const current = useAppStateStore.getState().state
-    const remote = useAccountsStore.getState().rawRemotes[path]
-    const host = remote && current ? accountRemoteFor(remote, current.accountHosts).host : null
-    const primary = host ? useAccountsStore.getState().accounts[host] : undefined
-    const primaryLogin = primary?.login && !primary.ignored && !primary.unauthorized ? primary.login : null
-    const additional = (host && current?.additionalAccounts?.[host]) || []
-    const choices = getRepositoryAccountChoices(host, current?.repositoryAccounts?.[path], [
-      ...(primaryLogin ? [primaryLogin] : []),
-      ...additional
-    ])
-    if (!choices || !host) return Promise.resolve(true)
+    const choice = getPendingRepositoryAccountChoice(path)
+    if (!choice) return Promise.resolve(true)
+    const { host, choices, primaryLogin, additional } = choice
     const choose = (async () => {
       const login = await askText(
         t("prefs.chooseAnAccountForRepositoryOnHost", { name: basename(path), host }),
@@ -1707,7 +1690,8 @@ export function App() {
         </AlertDialogHeader>
         {askingText.choices ? (
           <AccountSelect
-            label={askingText.message}
+            // 标题已经说了问的是什么，下拉不再重复同一句话
+            ariaLabel={askingText.message}
             value={askingText.value}
             onChange={event => setAskingTextValue(event.currentTarget.value)}>
             {askingText.value === "" && (

@@ -956,6 +956,23 @@ pub fn git_utf8_prefix(s: &[u8]) -> usize {
     i
 }
 
+/// 只要增删行数（`--numstat`）：和 [`unified_diff`] 走同一套比较，但不渲染补丁正文。
+/// 增行数是各改动块 `chg2` 之和，删行数是 `chg1` 之和，与数渲染结果里 `+`／`-` 开头的行一致。
+pub fn count_changes(a: &[u8], b: &[u8]) -> (u64, u64) {
+    let (mut x1, mut x2) = prepare(a, b);
+    let ndiags = x1.nreff() + x2.nreff() + 3;
+    let offset = x2.nreff() + 1;
+    let mut kvdf = Kv { data: vec![0; ndiags as usize], offset };
+    let mut kvdb = Kv { data: vec![0; ndiags as usize], offset };
+    let env = AlgoEnv { mxcost: bogosqrt(ndiags).max(XDL_MAX_COST_MIN) };
+    recs_cmp(&mut x1, &mut x2, &mut kvdf, &mut kvdb, &env);
+    change_compact(&mut x1, &x2);
+    change_compact(&mut x2, &x1);
+    build_script(&x1, &x2)
+        .iter()
+        .fold((0, 0), |(added, deleted), change| (added + change.chg2 as u64, deleted + change.chg1 as u64))
+}
+
 /// `xdl_diff` + `xdl_emit_diff`（XDL_EMIT_FUNCNAMES）：返回从第一个 `@@` 开始的补丁正文，
 /// 两边相同时为空。
 pub fn unified_diff(a: &[u8], b: &[u8]) -> Vec<u8> {

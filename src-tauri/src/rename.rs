@@ -673,13 +673,7 @@ pub(crate) fn write_numstat(out: &mut Vec<u8>, repo: &gix::Repository, pair: &Pa
     } else {
         let (mut added, mut deleted) = (0u64, 0u64);
         if may_differ {
-            for line in crate::xdiff::unified_diff(&one, &two).split(|b| *b == b'\n') {
-                match line.first() {
-                    Some(b'+') => added += 1,
-                    Some(b'-') => deleted += 1,
-                    _ => {}
-                }
-            }
+            (added, deleted) = crate::xdiff::count_changes(&one, &two);
             if pair.status == b'M' && added == 0 && deleted == 0 && pair.one.map(|s| s.mode) == pair.two.map(|s| s.mode)
             {
                 return Ok(());

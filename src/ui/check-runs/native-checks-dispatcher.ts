@@ -7,6 +7,7 @@ import { APICheckConclusion, APICheckStatus } from "../../lib/api"
 import { getCheckRunShortDescription, type ICombinedRefCheck, type IRefCheck } from "../../lib/ci-checks/ci-checks"
 import { createCoalescingRunner } from "../../lib/coalescing-runner"
 import { ipc } from "../../lib/ipc"
+import { getPendingRepositoryAccountChoice } from "../../lib/repository-account-choice"
 import type { CheckRun, Remote } from "../../models/app-state"
 import type { GitHubRepository } from "../../models/github-repository"
 
@@ -74,6 +75,8 @@ export class ChecksDispatcher {
     })
   }
   private async fetchChecks(signal: AbortSignal) {
+    // 账号还没选定时不拿主账号去读检查项
+    if (this.repo && getPendingRepositoryAccountChoice(this.repo)) return
     try {
       const runs = await ipc.checkRuns(
         this.remote.host,

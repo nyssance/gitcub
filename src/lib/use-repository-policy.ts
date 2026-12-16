@@ -11,6 +11,7 @@ import { RepoRulesInfo } from "../upstream/models/repo-rules"
 import { getHTMLURL } from "./api"
 import type { IAPIRepoRule, IAPIRepoRuleset } from "./api-rule-types"
 import { parseRepoRules } from "./repo-rules"
+import { getPendingRepositoryAccountChoice } from "./repository-account-choice"
 
 interface BranchPolicy {
   remote: Remote
@@ -65,6 +66,8 @@ export async function loadRepositoryPolicy(
   }
 ): Promise<RepositoryPolicy | null> {
   let value: BranchPolicy | null
+  // 账号还没选定时不拿主账号去读分支策略
+  if (getPendingRepositoryAccountChoice(path)) return null
   try {
     value = await io.branchPolicy(path, branch)
   } catch (error) {

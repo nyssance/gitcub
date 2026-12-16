@@ -896,6 +896,38 @@ fn main() {
             "open_index": measure(iterations, || {
                 gix::open(repo).expect("打开仓库失败").open_index().expect("读索引失败").entries().len()
             }),
+            // 以下各段都针对最近 20 个提交合计，拆的是 commit_files_recent
+            "phase_open": measure(iterations, || recent.iter().map(|_| gix::open(repo).is_ok() as usize).sum()),
+            "phase_pairs": measure(iterations, || {
+                recent.iter().map(|sha| rename::commit_pairs(repo, sha).map_or(0, |(_, pairs)| pairs.len())).sum()
+            }),
+            "phase_settings": measure_prepared(
+                iterations,
+                || gix::open(repo).expect("打开仓库失败"),
+                |opened| recent.iter().map(|_| raw_diff::in_process::check_numstat_settings(&opened).is_ok() as usize).sum(),
+            ),
+            "phase_attribute_stack": measure_prepared(
+                iterations,
+                || gix::open(repo).expect("打开仓库失败"),
+                |opened| recent.iter().map(|_| raw_diff::in_process::attribute_checker(&opened).is_ok() as usize).sum(),
+            ),
+            "phase_attributes_and_numstat": measure_prepared(
+                iterations,
+                || recent.iter().filter_map(|sha| rename::commit_pairs(repo, sha).ok()).collect::<Vec<_>>(),
+                |commits| {
+                    let mut bytes = 0;
+                    for (opened, pairs) in &commits {
+                        let Ok(mut attributes) = raw_diff::in_process::attribute_checker(opened) else { continue };
+                        let mut out = Vec::new();
+                        for pair in pairs {
+                            let _ = attributes(pair.path.as_ref());
+                            let _ = rename::write_numstat(&mut out, opened, pair);
+                        }
+                        bytes += out.len();
+                    }
+                    bytes
+                },
+            ),
             "desktop_commit_files": measure(iterations, || via_git(recent[0])),
             "desktop_commit_files_recent": measure(iterations, || recent.iter().map(|sha| via_git(sha)).sum()),
         });

@@ -370,6 +370,7 @@ pub async fn token_for_push(app: &tauri::AppHandle, repo: &Path, remote: &str) -
 
 async fn repository_token(app: &tauri::AppHandle, path: &str, urls: &[String]) -> Result<Option<String>, String> {
     let handle = app.clone();
+    let repository = path.to_owned();
     let path = path.to_owned();
     let (known, assigned) = tauri::async_runtime::spawn_blocking(move || {
         let assigned = crate::named_store::assigned_account(&handle, &path)?;
@@ -385,6 +386,13 @@ async fn repository_token(app: &tauri::AppHandle, path: &str, urls: &[String]) -
     }
     if assigned.is_some() {
         return Ok(None);
+    }
+    // 没有指派：实例上有附加账号时由 default_account 决定——候选不止一个就报错等用户选，
+    // 主账号没登录而附加账号恰好一个就用它；其余照旧用实例的主凭据。
+    if urls.iter().all(|url| url.starts_with("https://"))
+        && let Some(profile) = crate::named_store::unassigned_account(app, repository).await?
+    {
+        return crate::account::repository_auth(&profile.host, &profile).await.map(|(_, token)| Some(token));
     }
     token_for_instance(instance, &urls[0]).await
 }

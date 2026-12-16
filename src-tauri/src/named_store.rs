@@ -144,8 +144,74 @@ pub async fn account_for_path(
     let Some(path) = path else {
         return Ok(None);
     };
-    let app = app.clone();
-    blocking(move || assigned_account(&app, &path)).await
+    let handle = app.clone();
+    let lookup = path.clone();
+    if let Some(assigned) = blocking(move || assigned_account(&handle, &lookup)).await? {
+        return Ok(Some(assigned));
+    }
+    unassigned_account(app, path).await
+}
+
+pub const ACCOUNT_CHOICE_REQUIRED: &str = "Choose an account for this repository before continuing.";
+
+/// 没有指派账号的仓库用谁（Desktop repository-account-dialog：有多个候选时由用户选，不替他挑）。
+/// 候选是已登录的主账号加实例上的附加账号，登录名不分大小写去重。只剩主账号或一个都没有：`None`，
+/// 调用方照旧走实例的主凭据；只剩一个附加账号：就用它；不止一个：报错，等用户在界面上选定。
+pub fn default_account(
+    host: &str, primary_login: Option<&str>, additional: &[String],
+) -> Result<Option<crate::branch::RepositoryAccount>, String> {
+    let mut others: Vec<&String> = Vec::new();
+    for login in additional {
+        let same = |known: &str| known.eq_ignore_ascii_case(login);
+        if !primary_login.is_some_and(same) && !others.iter().any(|known| same(known)) {
+            others.push(login);
+        }
+    }
+    match (primary_login, others.as_slice()) {
+        (_, []) => Ok(None),
+        (None, [login]) => Ok(Some(crate::branch::RepositoryAccount {
+            primary: false,
+            host: host.to_owned(),
+            login: (*login).clone(),
+        })),
+        _ => Err(ACCOUNT_CHOICE_REQUIRED.into()),
+    }
+}
+
+/// 仓库 origin 所在实例上的候选账号。没有附加账号的实例（绝大多数用户）不去查凭据，直接返回 `None`。
+pub async fn unassigned_account(
+    app: &AppHandle, path: String,
+) -> Result<Option<crate::branch::RepositoryAccount>, String> {
+    let handle = app.clone();
+    let instance = blocking(move || {
+        let state = crate::store::load(&handle)?;
+        let Some(url) = crate::remote_ops::get_url(std::path::Path::new(&path), "origin")? else {
+            return Ok(None);
+        };
+        let Some(remote) = crate::remote::parse(&url) else {
+            return Ok(None);
+        };
+        let host = crate::remote::credential_instance(&remote, &state.account_hosts);
+        let additional = state.additional_accounts.get(&host).cloned().unwrap_or_default();
+        Ok((!additional.is_empty()).then_some((host, additional)))
+    })
+    .await?;
+    let Some((host, additional)) = instance else {
+        return Ok(None);
+    };
+    if crate::settings::is_ignored(&host) || crate::credentials::find_async(&host).await.is_none() {
+        return default_account(&host, None, &additional);
+    }
+    // 主账号登录着：它的登录名取最近一次验证的结果。还没验证过就不拦——宁可照旧用主凭据，
+    // 也不能因为不知道它是谁而把只有一个账号的用户卡住。
+    type ByHost = std::collections::HashMap<String, crate::account::Account>;
+    let cached = crate::cache::read::<ByHost>(app, &format!("account-{host}"), std::time::Duration::MAX)
+        .and_then(|(mut accounts, _)| accounts.remove(&host))
+        .and_then(|account| account.login);
+    match cached {
+        Some(login) => default_account(&host, Some(&login), &additional),
+        None => Ok(None),
+    }
 }
 
 #[tauri::command]

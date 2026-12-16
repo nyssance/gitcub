@@ -10,6 +10,7 @@ import { create } from "zustand"
 
 import { call, describeError, forkCancelable } from "@/features/effect-runtime"
 import { contributionRepository } from "@/lib/fork-contribution"
+import { getPendingRepositoryAccountChoice } from "@/lib/repository-account-choice"
 import type { PullRequest, Remote } from "@/models/app-state"
 
 interface PullRequestsStore {
@@ -36,6 +37,11 @@ let cancel = () => {}
 
 const fetchPullRequests = (repo: string, remote: Remote) =>
   Effect.gen(function* () {
+    // 账号还没选定时不拿主账号去读：等用户选了账号（指派变化会重新触发加载）再请求
+    if (getPendingRepositoryAccountChoice(repo)) {
+      usePullRequestsStore.setState({ list: [], loading: false })
+      return
+    }
     const target = yield* call("contributionRepository", () => contributionRepository(repo, remote))
     const list = yield* call("pullRequests", ipc =>
       ipc.pullRequests(target.host, target.owner, target.name, true, repo)

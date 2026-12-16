@@ -235,3 +235,22 @@ fn managed_identity_reaches_real_commits_without_touching_git_config() {
     assert_eq!(author(&linked, "HEAD"), managed);
     clear_for_tests();
 }
+
+// app/test/unit/ui/repository-account-test.tsx「does not preselect even one account and filters by endpoint」
+// 在 Rust 一侧的兜底：没有指派账号的仓库，候选不止一个时不替用户选。
+#[test]
+fn an_unassigned_repository_never_gets_an_account_picked_for_it() {
+    use crate::named_store::{ACCOUNT_CHOICE_REQUIRED, default_account};
+    let logins = |names: &[&str]| names.iter().map(|name| name.to_string()).collect::<Vec<_>>();
+    // 只有主账号，或一个账号都没有：照旧走实例的主凭据
+    assert!(default_account("github.com", Some("mona"), &[]).unwrap().is_none());
+    assert!(default_account("github.com", None, &[]).unwrap().is_none());
+    // 附加账号里那个就是主账号自己（大小写不同也算）：仍然只有一个候选
+    assert!(default_account("github.com", Some("mona"), &logins(&["Mona"])).unwrap().is_none());
+    // 主账号没登录，附加账号恰好一个：用它
+    let only = default_account("github.com", None, &logins(&["hubot", "HUBOT"])).unwrap().unwrap();
+    assert_eq!((only.host.as_str(), only.login.as_str(), only.primary), ("github.com", "hubot", false));
+    // 不止一个候选：等用户选
+    assert_eq!(default_account("github.com", Some("mona"), &logins(&["hubot"])).unwrap_err(), ACCOUNT_CHOICE_REQUIRED);
+    assert_eq!(default_account("github.com", None, &logins(&["mona", "hubot"])).unwrap_err(), ACCOUNT_CHOICE_REQUIRED);
+}
