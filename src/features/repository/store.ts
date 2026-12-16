@@ -29,6 +29,7 @@ import { getDesktopRuntime } from "@/lib/desktop-runtime"
 import { contributionRepository } from "@/lib/fork-contribution"
 import { toPresentableError } from "@/lib/presentable-error"
 import { getRepositoryType } from "@/lib/repository-access"
+import { ensureRepositoryAccount, isAccountChoiceRequired } from "@/lib/repository-account-choice"
 import type { GitIdentity, Issue, LfsState, Remote, StashEntry } from "@/models/app-state"
 import { MultiCommitOperationKind } from "@/models/multi-commit-operation"
 import type { RepoStatus } from "@/models/repo-status"
@@ -300,8 +301,19 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
     if (locked || get().busy) return Promise.resolve(undefined)
     locked = true
     set({ busy: true, error: null })
+    // 原生侧发现这个仓库还没选账号（未指派、候选不止一个）时会拒绝认证：这里问一次，选了就把操作重做一遍，
+    // 取消则当这次操作没发生，不弹错误。推送／拉取／获取在开始前就问过了，这是给其余入口兜底。
+    const withAccountChoice = async () => {
+      try {
+        return await operation()
+      } catch (error) {
+        const repo = activeRepository()
+        if (!repo || !isAccountChoiceRequired(error)) throw error
+        return (await ensureRepositoryAccount(repo)) ? operation() : undefined
+      }
+    }
     return runPromise(
-      attempt(operation).pipe(
+      attempt(withAccountChoice).pipe(
         // Desktop performFailableOperation → emitError：操作失败一律进错误对话框（不论是不是当前仓库）
         Effect.catch(error =>
           Effect.sync(() => {

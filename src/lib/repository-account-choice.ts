@@ -2,8 +2,12 @@
 // (Desktop repository-account-dialog.tsx). Reads the live stores so non-React callers can use it.
 import { useAccountsStore } from "@/features/accounts/store"
 import { useAppStateStore } from "@/features/app-state/store"
+import { useDialogsStore } from "@/features/dialogs/store"
 import { accountRemoteFor } from "@/lib/account-host"
 import { getRepositoryAccountChoices } from "@/lib/account-repository-selection"
+import i18n from "@/lib/i18n"
+import { ipc } from "@/lib/ipc"
+import { basename } from "@/lib/platform-path"
 
 export interface PendingRepositoryAccountChoice {
   readonly host: string
@@ -31,4 +35,39 @@ export function getPendingRepositoryAccountChoice(path: string): PendingReposito
     ...additional
   ])
   return choices ? { host, choices, primaryLogin, additional } : null
+}
+
+/** The native side's refusal to pick an account for an unassigned repository (named_store.rs). */
+const ACCOUNT_CHOICE_REQUIRED = "Choose an account for this repository before continuing."
+
+/** Whether an operation failed because the repository's account has not been chosen yet. */
+export const isAccountChoiceRequired = (error: unknown) => String(error).includes(ACCOUNT_CHOICE_REQUIRED)
+
+/** Repositories whose choice is being asked right now: concurrent operations share one prompt. */
+const pending = new Map<string, Promise<boolean>>()
+
+/**
+ * Ask which account the repository uses when that is still open, and store the answer on it.
+ * Resolves to false when the user cancels, in which case the operation that needed it does not run.
+ */
+export function ensureRepositoryAccount(path: string): Promise<boolean> {
+  const asking = pending.get(path)
+  if (asking) return asking
+  const choice = getPendingRepositoryAccountChoice(path)
+  if (!choice) return Promise.resolve(true)
+  const { host, choices, primaryLogin, additional } = choice
+  const choose = (async () => {
+    const login = await useDialogsStore
+      .getState()
+      .askText(i18n.t("prefs.chooseAnAccountForRepositoryOnHost", { name: basename(path), host }), "", choices)
+    if (!login) return false
+    const account = { host, login, primary: login === primaryLogin && !additional.includes(login) }
+    await ipc.assignRepositoryAccount(path, account)
+    useAppStateStore
+      .getState()
+      .update(state => ({ ...state, repositoryAccounts: { ...state.repositoryAccounts, [path]: account } }))
+    return true
+  })().finally(() => pending.delete(path))
+  pending.set(path, choose)
+  return choose
 }

@@ -57,7 +57,7 @@ import { toPresentableError } from "@/lib/presentable-error"
 import { cherryPickToPullRequest, findPullRequestBranch, sameHostedRepository } from "@/lib/pull-request-checkout"
 import { push } from "@/lib/push"
 import { getRepositoryType } from "@/lib/repository-access"
-import { getPendingRepositoryAccountChoice } from "@/lib/repository-account-choice"
+import { ensureRepositoryAccount, getPendingRepositoryAccountChoice } from "@/lib/repository-account-choice"
 import { shasInDiff as getShasInDiff } from "@/lib/shas-in-diff"
 import { handleShortcut } from "@/lib/shortcuts"
 import { getSquashedCommitDescription } from "@/lib/squashed-commit-description"
@@ -133,8 +133,6 @@ const withRetry =
   }
 /** 每台实例上本次会话最近一次克隆选的账号（Desktop 的 selectedAccount，只在会话内记住）。 */
 const lastCloneAccount = new Map<string, string>()
-/** 正在问「这个仓库用哪个账号」的仓库：并发的操作共用同一次询问。 */
-const pendingAccountChoices = new Map<string, Promise<boolean>>()
 
 export function App() {
   const { t } = useTranslation()
@@ -738,31 +736,6 @@ export function App() {
     // manually refresh branch protections after the push, to ensure
     // any new branch will immediately report as protected
     useRepositoryStore.getState().refreshBranchProtection()
-  }
-  /** Desktop repository-account-dialog：仓库没有指派账号、而它的实例上登录了不止一个账号时，Git 认证之前
-   *  先让用户选，不替他挑；选了就记在仓库上，取消则这次操作不做。同一个仓库同时只问一次。 */
-  const ensureRepositoryAccount = (path: string): Promise<boolean> => {
-    const pending = pendingAccountChoices.get(path)
-    if (pending) return pending
-    const choice = getPendingRepositoryAccountChoice(path)
-    if (!choice) return Promise.resolve(true)
-    const { host, choices, primaryLogin, additional } = choice
-    const choose = (async () => {
-      const login = await askText(
-        t("prefs.chooseAnAccountForRepositoryOnHost", { name: basename(path), host }),
-        "",
-        choices
-      )
-      if (!login) return false
-      const account = { host, login, primary: login === primaryLogin && !additional.includes(login) }
-      await ipc.assignRepositoryAccount(path, account)
-      setState(saved =>
-        saved ? { ...saved, repositoryAccounts: { ...saved.repositoryAccounts, [path]: account } } : saved
-      )
-      return true
-    })().finally(() => pendingAccountChoices.delete(path))
-    pendingAccountChoices.set(path, choose)
-    return choose
   }
   const withNetworkProgress = async (path: string, operation: () => Promise<unknown>) => {
     if (!(await ensureRepositoryAccount(path))) return

@@ -8,6 +8,7 @@ import { ForkContributionTarget } from "@/upstream/models/workflow-preferences"
 
 import { getDesktopRuntime } from "./desktop-runtime"
 import { ipc } from "./ipc"
+import { getPendingRepositoryAccountChoice } from "./repository-account-choice"
 
 const sameRepository = (a: Remote, b: Remote) => a.host === b.host && a.owner === b.owner && a.name === b.name
 
@@ -31,6 +32,8 @@ export async function writeForkContributionTarget(path: string, forkContribution
 
 /** 远端仓库 fork 自哪里；不是 fork 就是 null */
 export async function forkParent(remote: Remote, repo?: string) {
+  // 账号还没选定时不拿主账号去问平台；选定后调用方会随指派变化重新加载
+  if (repo && getPendingRepositoryAccountChoice(repo)) return null
   const parent = await ipc.pullRequestRepository(remote.host, remote.owner, remote.name, repo)
   return sameRepository(parent, remote) ? null : parent
 }

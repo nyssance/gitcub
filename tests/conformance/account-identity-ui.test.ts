@@ -441,6 +441,64 @@ test("an unassigned repository with several accounts asks which one before Git a
   await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
 })
 
+test("an operation the native side refuses for lack of an account asks, then runs again", async ({
+  mainWindow: page
+}) => {
+  // 「从上游同步」不在推送／拉取／获取那条事先询问的路径上：原生侧拒绝后才问
+  await page.evaluate(async (path: string) => {
+    await window.__TAURI_INTERNALS__.invoke("assign_repository_account", { path, account: null })
+    location.reload()
+  }, alpha.path)
+  await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
+  await page.locator('[role="tab"][title="GitHub"]').click()
+  await page.locator(`[title="${alpha.path}"]`).click()
+  await expect.poll(async () => (await state(page)).selectedRepository).toBe(alpha.path)
+  await page.evaluate(() => {
+    const original = window.fetch.bind(window)
+    window.__networkCalls = []
+    ;(window as Window).fetch = (input: RequestInfo | URL, options?: RequestInit) => {
+      const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url)
+      const command =
+        url.protocol === "ipc:" || url.hostname === "ipc.localhost" ? decodeURIComponent(url.pathname.slice(1)) : ""
+      if (command === "upstream_of")
+        return Promise.resolve(Response.json("desktop/upstream", { headers: { "Tauri-Response": "ok" } }))
+      if (command !== "sync_upstream") return original(input, options)
+      window.__networkCalls.push(command)
+      // 第一次照原生侧的原话拒绝，选了账号之后的那一次放行
+      return Promise.resolve(
+        window.__networkCalls.length === 1
+          ? Response.json("Choose an account for this repository before continuing.", {
+              headers: { "Tauri-Response": "error" }
+            })
+          : Response.json(null, { headers: { "Tauri-Response": "ok" } })
+      )
+    }
+  })
+  await page.evaluate((title: string) => {
+    const target = document.querySelector(`[title="${title}"]`)!
+    const rect = target.getBoundingClientRect()
+    target.dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, button: 2, clientX: rect.x + 4, clientY: rect.y + 4 })
+    )
+  }, alpha.path)
+  await page.locator('[role="menuitem"]:has-text("Sync from upstream")').click()
+  const prompt = page.locator('[role="alertdialog"]:has-text("Choose an account for alpha on github.com")')
+  await prompt.waitFor({ state: "visible" })
+  await prompt.locator("select").evaluate(element => {
+    const select = element as unknown as HTMLSelectElement
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "hubot")
+    select.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+  await prompt.locator('button:has-text("OK")').click()
+  await prompt.waitFor({ state: "hidden" })
+  await expect.poll(() => page.evaluate(() => window.__networkCalls.length)).toBe(2)
+  assert.equal((await state(page)).repositoryAccounts?.[alpha.path]?.login, "hubot")
+  // 没有把原生侧那句拒绝当成错误弹出来
+  assert.equal(await page.locator("#app-error").isVisible(), false)
+  await page.evaluate(() => location.reload())
+  await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
+})
+
 test("signing out of an account asks whether to keep or clear its repositories", async ({ mainWindow: page }) => {
   await openSettings(page, "Accounts")
   const accounts = dialog(page).first()
