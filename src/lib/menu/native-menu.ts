@@ -111,15 +111,13 @@ export async function buildItems(
     else if (template.role === "services") items.push(await PredefinedMenuItem.new({ item: "Services" }))
     else if (template.submenu) items.push(await Submenu.new({ ...options, items: await buildItems(template.submenu) }))
     else if (template.role && roles[template.role]) {
-      if (!__DARWIN__ && ["undo", "redo", "togglefullscreen"].includes(template.role)) {
+      if (!__DARWIN__ && template.role === "togglefullscreen") {
         items.push(
           await MenuItem.new({
             ...options,
             action: invokeAction(async () => {
-              if (template.role === "togglefullscreen") {
-                const w = getCurrentWindow()
-                await w.setFullscreen(!(await w.isFullscreen()))
-              } else document.execCommand(template.role ?? "")
+              const w = getCurrentWindow()
+              await w.setFullscreen(!(await w.isFullscreen()))
             })
           })
         )
