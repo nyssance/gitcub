@@ -8,8 +8,8 @@ import { DefaultDialogFooter, Dialog, DialogContent } from "../desktop/dialog"
 import { LinkButton } from "../desktop/link-button"
 import { Row } from "../desktop/row"
 
-// 安装包与发布说明在公开的发布仓，每个版本一个 gitcub-v<版本> Release；源码仓没有 Release。
-const releaseNotesUri = (version: string) => `https://github.com/nyssance/releases/releases/tag/gitcub-v${version}`
+// 安装包与发布说明在本仓的 Release，每个版本一个 v<版本>。
+const releaseNotesUri = (version: string) => `https://github.com/nyssance/gitcub/releases/tag/v${version}`
 
 const DesktopLogo = "/icon.png"
 

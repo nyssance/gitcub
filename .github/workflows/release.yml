@@ -1,6 +1,7 @@
-# 照 ALwith U 的发布流程：手动运行只出未签名的安装包当工件；推 v* 标签则签名、公证、
-# 生成更新器元数据并在公开仓 nyssance/releases 建草稿 Release `gitcub-v*`，
-# 人工检查发布后再把 latest.json 覆盖到固定的 `gitcub-latest` Release，更新器只读那里。
+# 手动运行只出未签名的安装包当工件；推 v* 标签则签名、公证、生成更新器元数据，
+# 并在本仓建草稿 Release `v*`（用工作流自带的 GITHUB_TOKEN，不需要另外的令牌）。
+# 人工检查后手动运行并填 publish_latest：公开该 Release 并标为 Latest，
+# 更新器读 releases/latest/download/latest.json，标为 Latest 后才看到新版本。
 # 出 macOS（Apple Silicon，签名公证）和 Windows x64（NSIS 安装包，没有代码签名证书，SmartScreen 会提示未知发布者）。
 # 两个平台并行构建，各自只上传安装包与签名；latest.json 由随后的 manifest 任务按两边的签名一次写出
 # （让 tauri-action 各自合并同一份 latest.json，并行会互相覆盖）。
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_latest:
-        description: 已发布的版本标签（如 v0.1.1）：把它的 latest.json 覆盖到 gitcub-latest
+        description: 要公开的版本标签（如 v0.1.1）：公开它的草稿 Release 并标为 Latest
         required: false
         type: string
   push:
@@ -93,19 +94,18 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: >-
           bun -e 'const required = ["APPLE_CERTIFICATE", "APPLE_CERTIFICATE_PASSWORD",
           "APPLE_SIGNING_IDENTITY", "APPLE_ID", "APPLE_PASSWORD", "APPLE_TEAM_ID",
-          "TAURI_SIGNING_PRIVATE_KEY", "TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "RELEASE_TOKEN"];
+          "TAURI_SIGNING_PRIVATE_KEY", "TAURI_SIGNING_PRIVATE_KEY_PASSWORD"];
           const missing = required.filter(name => !process.env[name]);
           if (missing.length) throw new Error(`Missing release secrets: ${missing.join(", ")}`)'
-      - name: 准备公开仓的草稿 Release
+      - name: 准备草稿 Release
         id: prepare-release
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          RELEASE_TAG: gitcub-${{ github.ref_name }}
-          RELEASE_REPO: nyssance/releases
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           releases=$(gh api --paginate "repos/$RELEASE_REPO/releases" |
@@ -113,7 +113,7 @@ jobs:
           count=$(jq 'length' <<< "$releases")
           if [ "$count" -eq 0 ]; then
             release_id=$(gh api --method POST "repos/$RELEASE_REPO/releases" \
-              -f tag_name="$RELEASE_TAG" -f target_commitish=main -f name="GitCub ${RELEASE_TAG#gitcub-}" \
+              -f tag_name="$RELEASE_TAG" -f name="GitCub $RELEASE_TAG" \
               -F draft=true --jq '.id')
           elif [ "$count" -eq 1 ]; then
             release_id=$(jq -er '.[0] | if .draft then .id else error("Release is already published") end' <<< "$releases")
@@ -165,7 +165,7 @@ jobs:
         run: bash scripts/macos-signing.sh setup
       - uses: tauri-apps/tauri-action@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
@@ -174,9 +174,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tauriScript: bun tauri
-          owner: nyssance
-          repo: releases
-          tagName: gitcub-${{ github.ref_name }}
+          tagName: ${{ github.ref_name }}
           releaseId: ${{ needs.release-preflight.outputs.release_id }}
           releaseName: GitCub ${{ github.ref_name }}
           releaseDraft: true
@@ -189,17 +187,17 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          RELEASE_TAG: gitcub-${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           dmg=$(ls src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg)
           xcrun notarytool submit "$dmg" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
           xcrun stapler staple "$dmg"
           cp "$dmg" "gitcub_${GITHUB_REF_NAME#v}_macos_aarch64.dmg"
-          gh release upload "$RELEASE_TAG" "gitcub_${GITHUB_REF_NAME#v}_macos_aarch64.dmg" --repo nyssance/releases --clobber
+          gh release upload "$RELEASE_TAG" "gitcub_${GITHUB_REF_NAME#v}_macos_aarch64.dmg" --repo "$GITHUB_REPOSITORY" --clobber
           # tauri-action 上传的是公证前的 DMG，只留上面公证并盖章的那份
-          gh release delete-asset "$RELEASE_TAG" "gitcub_${GITHUB_REF_NAME#v}_darwin_aarch64.dmg" --repo nyssance/releases --yes
+          gh release delete-asset "$RELEASE_TAG" "gitcub_${GITHUB_REF_NAME#v}_darwin_aarch64.dmg" --repo "$GITHUB_REPOSITORY" --yes
       - name: 清理签名钥匙串
         if: always() && env.GITCUB_SIGNING_DIR != ''
         shell: bash
@@ -209,19 +207,21 @@ jobs:
   manifest:
     needs: release
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - name: 生成并上传 latest.json
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          RELEASE_TAG: gitcub-${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
-          gh release download "$RELEASE_TAG" --repo nyssance/releases --pattern '*.sig'
-          gh release view "$RELEASE_TAG" --repo nyssance/releases --json assets --jq '.assets[].name' > assets.txt
-          python3 - "$RELEASE_TAG" "$version" <<'PY'
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.sig'
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > assets.txt
+          python3 - "$RELEASE_TAG" "$version" "$GITHUB_REPOSITORY" <<'PY'
           import datetime, json, sys
-          tag, version = sys.argv[1:]
+          tag, version, repo = sys.argv[1:]
           assets = set(open("assets.txt").read().split())
           bundles = {
               f"gitcub_{version}_darwin_aarch64.app.tar.gz": ["darwin-aarch64", "darwin-aarch64-app"],
@@ -237,7 +237,7 @@ jobs:
               for key in keys:
                   platforms[key] = {
                       "signature": signature,
-                      "url": f"https://github.com/nyssance/releases/releases/download/{tag}/{name}",
+                      "url": f"https://github.com/{repo}/releases/download/{tag}/{name}",
                   }
           now = datetime.datetime.now(datetime.timezone.utc)
           manifest = {
@@ -248,38 +248,21 @@ jobs:
           }
           json.dump(manifest, open("latest.json", "w"), indent=2)
           PY
-          gh release upload "$RELEASE_TAG" latest.json --repo nyssance/releases --clobber
+          gh release upload "$RELEASE_TAG" latest.json --repo "$GITHUB_REPOSITORY" --clobber
 
-  # 发布草稿后手动运行：把该版本的 latest.json 覆盖到固定的 gitcub-latest Release，更新器才看到新版本。
+  # 检查草稿后手动运行：公开并标为 Latest。更新器读 releases/latest/download/latest.json，
+  # 草稿和没标 Latest 的版本它都看不到（清单里的地址在生成时就是发布后的直链）。
   publish-latest:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_latest != ''
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
-      - name: 复制 latest.json 到 gitcub-latest
+      - name: 公开并标为 Latest
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          VERSION_TAG: gitcub-${{ inputs.publish_latest }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION_TAG: ${{ inputs.publish_latest }}
         run: |
           set -euo pipefail
-          # 先公开并标为 Latest：草稿按标签读不到（下面的下载会 404），releases/latest 也会停在旧版本上（曾停在 0.1.5）。
-          gh release edit "$VERSION_TAG" --repo nyssance/releases --draft=false --latest
-          gh release download "$VERSION_TAG" --repo nyssance/releases --pattern latest.json
-          # 草稿期上传的清单里是 API 资源地址，更新器不带 Accept 头下不到；按资源列表换成发布后的直链
-          gh api --paginate "repos/nyssance/releases/releases/tags/$VERSION_TAG" --jq '.assets[] | [.url, .name] | @tsv' > assets.tsv
-          python3 - "$VERSION_TAG" <<'PY'
-          import json, sys
-          tag = sys.argv[1]
-          names = dict(line.rstrip("\n").split("\t") for line in open("assets.tsv") if line.strip())
-          manifest = json.load(open("latest.json"))
-          for key, platform in manifest["platforms"].items():
-              url = platform["url"]
-              name = names.get(url) or url.rsplit("/", 1)[-1]
-              if name not in names.values():
-                  raise SystemExit(f"{key}: {url} 不在 {tag} 的资源里")
-              platform["url"] = f"https://github.com/nyssance/releases/releases/download/{tag}/{name}"
-          json.dump(manifest, open("latest.json", "w"), indent=2)
-          PY
-          gh release upload "$VERSION_TAG" latest.json --repo nyssance/releases --clobber
-          gh release view gitcub-latest --repo nyssance/releases >/dev/null 2>&1 ||
-            gh release create gitcub-latest --repo nyssance/releases --title "GitCub 更新清单" --notes "应用内更新器读取的 latest.json，始终指向最新发布版本。" --latest=false
-          gh release upload gitcub-latest latest.json --repo nyssance/releases --clobber
+          gh release view "$VERSION_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx latest.json
+          gh release edit "$VERSION_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

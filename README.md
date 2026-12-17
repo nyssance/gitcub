@@ -301,15 +301,16 @@ HTTPS 克隆、暂存、提交、推送、fetch/pull、MR 创建、流水线失�
 
 ### 发布
 
-发布流程照搬 ALwith U：推送 `v<版本>` 标签（必须等于 `src-tauri/tauri.conf.json` 的 `version`）后，
-`release.yml` 在 macOS runner 上用 Developer ID 签名、公证（.app 与 DMG 都盖章）、生成更新器包（`.app.tar.gz` + `.sig`）
-和 `latest.json`，在公开仓 [nyssance/releases](https://github.com/nyssance/releases) 建草稿 Release `gitcub-v<版本>`；安装包只发在那里，源码仓没有 Release。
-人工检查后手动运行工作流并填 `publish_latest=v<版本>`：公开该 Release 并标为 Latest，把 `latest.json` 覆盖到固定的 `gitcub-latest` Release，
-更新器端点只读那里。不带参数的手动运行只出未签名的安装包作为工件。目前只发 macOS（Apple Silicon）。
+推送 `v<版本>` 标签（必须等于 `src-tauri/tauri.conf.json` 的 `version`）后，
+`release.yml` 用 Developer ID 签名、公证（.app 与 DMG 都盖章）、生成更新器包（`.app.tar.gz` + `.sig`）
+和 `latest.json`，在本仓建草稿 Release `v<版本>`（用工作流自带的 `GITHUB_TOKEN`）。
+人工检查后手动运行工作流并填 `publish_latest=v<版本>`：公开该 Release 并标为 Latest，
+更新器读 `releases/latest/download/latest.json`。0.1.16 及更早的版本读的是 `nyssance/releases` 的 `gitcub-latest`，
+那份清单已指向本仓的安装包，之后不再更新。不带参数的手动运行只出未签名的安装包作为工件。目前只发 macOS（Apple Silicon）。
 
 仓库 secrets：`APPLE_CERTIFICATE`（Developer ID Application 证书导出的 .p12 做 base64）、`APPLE_CERTIFICATE_PASSWORD`、
 `APPLE_SIGNING_IDENTITY`（形如 `Developer ID Application: 名字 (TEAMID)`）、`APPLE_ID`、`APPLE_PASSWORD`（App 专用密码）、
-`APPLE_TEAM_ID`、`TAURI_SIGNING_PRIVATE_KEY`、`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`、`RELEASE_TOKEN`（只对 nyssance/releases 有 Contents 读写的 fine-grained token）。更新器私钥只在本机 `~/.tauri/gitcub.key`
+`APPLE_TEAM_ID`、`TAURI_SIGNING_PRIVATE_KEY`、`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。更新器私钥只在本机 `~/.tauri/gitcub.key`
 和仓库 secrets 里，公钥写在 `tauri.conf.json`；丢了私钥或密码就再也签不出已装用户认的更新。
 
 ### 原生菜单与双栏 Diff 的适配
