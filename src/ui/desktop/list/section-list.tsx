@@ -435,7 +435,8 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
     super(props)
 
     this.state = {
-      scrollTop: 0
+      scrollTop: 0,
+      rowIdPrefix: createUniqueId("ListRow")
     }
 
     // Preserve the original Desktop implementation and contract.
@@ -994,10 +995,6 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
         }
       }
     }
-  }
-
-  public override componentWillMount() {
-    this.setState({ rowIdPrefix: createUniqueId("ListRow") })
   }
 
   public override componentWillUnmount() {

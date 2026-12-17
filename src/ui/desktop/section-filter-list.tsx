@@ -179,6 +179,9 @@ interface IFilterListState<T extends IFilterListItem, GroupIdentifier> {
   readonly filterValueChanged: boolean
   // Indices of groups in the filtered list
   readonly groups: ReadonlyArray<number>
+  // The props the rows were derived from. A state-only update keeps the props
+  // object, so a different one means the parent rendered again.
+  readonly derivedFrom: ISectionFilterListProps<T, GroupIdentifier>
 }
 
 /** A List which includes the ability to filter based on its contents. */
@@ -196,11 +199,14 @@ export class SectionFilterList<T extends IFilterListItem, GroupIdentifier = stri
       this.filterTextBox = props.filterTextBox
     }
 
-    this.state = createStateUpdate(props, null)
+    this.state = { ...createStateUpdate(props, null), derivedFrom: props }
   }
 
-  public override componentWillReceiveProps(nextProps: ISectionFilterListProps<T, GroupIdentifier>) {
-    this.setState(createStateUpdate(nextProps, this.state))
+  public static getDerivedStateFromProps<T extends IFilterListItem, GroupIdentifier>(
+    props: ISectionFilterListProps<T, GroupIdentifier>,
+    state: IFilterListState<T, GroupIdentifier>
+  ): IFilterListState<T, GroupIdentifier> | null {
+    return props === state.derivedFrom ? null : { ...createStateUpdate(props, state), derivedFrom: props }
   }
 
   public override componentDidUpdate(

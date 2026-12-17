@@ -60,10 +60,10 @@ export class CommitListItem extends React.PureComponent<ICommitProps, ICommitLis
     }
   }
 
-  public override componentWillReceiveProps(nextProps: ICommitProps) {
-    if (nextProps.commit !== this.props.commit) {
+  public override componentDidUpdate(prevProps: ICommitProps) {
+    if (prevProps.commit !== this.props.commit) {
       this.setState({
-        avatarUsers: getAvatarUsersForCommit(nextProps.gitHubRepository, nextProps.commit)
+        avatarUsers: getAvatarUsersForCommit(this.props.gitHubRepository, this.props.commit)
       })
     }
   }

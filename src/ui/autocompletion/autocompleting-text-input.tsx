@@ -193,18 +193,10 @@ export abstract class AutocompletingTextInput<
 
     this.state = {
       autocompletionState: null,
-      caretCoordinates: null
+      caretCoordinates: null,
+      uniqueInternalElementId: props.inputId ?? createUniqueId("autocompleting-text-input"),
+      autocompleteContainerId: createUniqueId("autocomplete-container")
     }
-  }
-
-  public override componentWillMount() {
-    const elementId = this.props.inputId ?? createUniqueId("autocompleting-text-input")
-    const autocompleteContainerId = createUniqueId("autocomplete-container")
-
-    this.setState({
-      uniqueInternalElementId: elementId,
-      autocompleteContainerId
-    })
   }
 
   public override componentWillUnmount() {

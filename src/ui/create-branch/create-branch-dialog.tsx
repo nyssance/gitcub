@@ -130,7 +130,13 @@ export class CreateBranch extends React.Component<ICreateBranchProps, ICreateBra
     }
   }
 
-  public override componentWillReceiveProps(nextProps: ICreateBranchProps) {
+  public override componentDidUpdate(prevProps: ICreateBranchProps) {
+    // A state-only update keeps the props object, so a different one means the parent rendered again.
+    if (prevProps === this.props) {
+      return
+    }
+    const nextProps = this.props
+
     this.setState({
       startPoint: getStartPoint(nextProps, this.state.startPoint)
     })

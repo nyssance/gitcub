@@ -45,11 +45,11 @@ interface ISelectState {
  * Provide `children` elements for the contents of the `select` element.
  */
 export class Select extends React.Component<React.PropsWithChildren<ISelectProps>, ISelectState> {
-  public override componentWillMount() {
-    const friendlyName = this.props.label || "unknown"
-    const inputId = createUniqueId(`Select_${friendlyName}`)
+  public constructor(props: React.PropsWithChildren<ISelectProps>) {
+    super(props)
 
-    this.setState({ inputId })
+    const friendlyName = props.label || "unknown"
+    this.state = { inputId: createUniqueId(`Select_${friendlyName}`) }
   }
 
   public override componentWillUnmount() {

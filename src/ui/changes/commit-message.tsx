@@ -315,26 +315,20 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
    * Special case for the summary/description being reset (empty) after a commit
    * and the commit state changing thereafter, needing a sync with incoming props.
    * We prefer the current UI state values if the user updated them manually.
-   *
-   * NOTE: although using the lifecycle method is generally an anti-pattern, we
-   * (and the React docs) believe it to be the right answer for this situation, see:
-   * https://reactjs.org/docs/react-component.html#unsafe_componentwillreceiveprops
    */
-  public override componentWillReceiveProps(nextProps: ICommitMessageProps) {
-    const { commitMessage } = nextProps
+  public override async componentDidUpdate(prevProps: ICommitMessageProps, prevState: ICommitMessageState) {
+    const { commitMessage } = this.props
 
-    if (!commitMessage || commitMessage === this.props.commitMessage) {
-      return
-    }
-
-    if (commitMessage.timestamp > this.state.commitMessage.timestamp) {
+    if (
+      commitMessage &&
+      commitMessage !== prevProps.commitMessage &&
+      commitMessage.timestamp > this.state.commitMessage.timestamp
+    ) {
       this.setState({
         commitMessage
       })
     }
-  }
 
-  public override async componentDidUpdate(prevProps: ICommitMessageProps, prevState: ICommitMessageState) {
     if (this.props.autocompletionProviders !== prevProps.autocompletionProviders) {
       this.setState({
         commitMessageAutocompletionProviders: findCommitMessageAutoCompleteProvider(this.props.autocompletionProviders),

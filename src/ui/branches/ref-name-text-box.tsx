@@ -94,9 +94,9 @@ export class RefNameTextBox extends React.Component<IRefNameProps, IRefNameState
     }
   }
 
-  public override componentWillReceiveProps(nextProps: IRefNameProps): void {
-    if (nextProps.initialValue !== this.props.initialValue && this.state.sanitizedValue === "") {
-      this.setState(this.getStateForInitialValue(nextProps.initialValue))
+  public override componentDidUpdate(prevProps: IRefNameProps): void {
+    if (prevProps.initialValue !== this.props.initialValue && this.state.sanitizedValue === "") {
+      this.setState(this.getStateForInitialValue(this.props.initialValue))
     }
   }
 

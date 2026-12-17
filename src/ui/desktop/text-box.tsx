@@ -136,11 +136,11 @@ interface ITextBoxState {
 export class TextBox extends React.Component<ITextBoxProps, ITextBoxState> {
   private inputElement: HTMLInputElement | null = null
 
-  public override componentWillMount() {
-    const friendlyName = this.props.label || this.props.placeholder
-    const inputId = createUniqueId(`TextBox_${friendlyName}`)
+  public constructor(props: ITextBoxProps) {
+    super(props)
 
-    this.setState({ inputId, value: this.props.value, valueCleared: false })
+    const friendlyName = props.label || props.placeholder
+    this.state = { inputId: createUniqueId(`TextBox_${friendlyName}`), value: props.value, valueCleared: false }
   }
 
   public override componentWillUnmount() {
@@ -149,9 +149,10 @@ export class TextBox extends React.Component<ITextBoxProps, ITextBoxState> {
     }
   }
 
-  public override componentWillReceiveProps(nextProps: ITextBoxProps) {
-    if (this.state.value !== nextProps.value) {
-      this.setState({ value: nextProps.value })
+  // A state-only update keeps the props object, so a different one means the parent rendered again.
+  public override componentDidUpdate(prevProps: ITextBoxProps) {
+    if (prevProps !== this.props && this.state.value !== this.props.value) {
+      this.setState({ value: this.props.value })
     }
   }
 

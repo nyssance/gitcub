@@ -244,12 +244,6 @@ export class PathText extends React.PureComponent<IPathTextProps, IPathTextState
     this.state = createState(props.path)
   }
 
-  public override componentWillReceiveProps(nextProps: IPathTextProps) {
-    if (nextProps.path !== this.props.path) {
-      this.setState(createState(nextProps.path))
-    }
-  }
-
   public override componentDidMount() {
     this.resizeIfNecessary()
     document.addEventListener("dialog-show", this.onDialogShow)
@@ -259,7 +253,12 @@ export class PathText extends React.PureComponent<IPathTextProps, IPathTextState
     document.removeEventListener("dialog-show", this.onDialogShow)
   }
 
-  public override componentDidUpdate() {
+  public override componentDidUpdate(prevProps: IPathTextProps) {
+    if (prevProps.path !== this.props.path) {
+      // The update this starts measures the new path.
+      this.setState(createState(this.props.path))
+      return
+    }
     this.resizeIfNecessary()
   }
 

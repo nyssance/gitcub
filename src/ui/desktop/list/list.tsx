@@ -404,7 +404,7 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
   public constructor(props: IListProps) {
     super(props)
 
-    this.state = { keyboardInsertionIndexPath: null }
+    this.state = { keyboardInsertionIndexPath: null, rowIdPrefix: createUniqueId("ListRow") }
 
     const ResizeObserverClass: typeof ResizeObserver = window.ResizeObserver
 
@@ -952,10 +952,6 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
     if (prevState.keyboardInsertionIndexPath !== this.state.keyboardInsertionIndexPath) {
       this.updateKeyboardInsertionElementPosition()
     }
-  }
-
-  public override componentWillMount() {
-    this.setState({ rowIdPrefix: createUniqueId("ListRow") })
   }
 
   public override componentWillUnmount() {

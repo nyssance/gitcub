@@ -106,7 +106,8 @@ export class RelativeTime extends React.Component<IRelativeTimeProps, IRelativeT
 
   public constructor(props: IRelativeTimeProps) {
     super(props)
-    this.state = { absoluteText: "", relativeText: "" }
+    const { absoluteText, relativeText } = getRelativeTimeInfoFromDate(props.date, props.onlyRelative)
+    this.state = { absoluteText, relativeText }
   }
 
   private clearTimer() {
@@ -138,13 +139,13 @@ export class RelativeTime extends React.Component<IRelativeTimeProps, IRelativeT
     this.updateWithDate(this.props.date)
   }
 
-  public override componentWillReceiveProps(nextProps: IRelativeTimeProps) {
-    if (this.props.date !== nextProps.date) {
-      this.updateWithDate(nextProps.date)
+  public override componentDidUpdate(prevProps: IRelativeTimeProps) {
+    if (prevProps.date !== this.props.date) {
+      this.updateWithDate(this.props.date)
     }
   }
 
-  public override componentWillMount() {
+  public override componentDidMount() {
     this.updateWithDate(this.props.date)
   }
 

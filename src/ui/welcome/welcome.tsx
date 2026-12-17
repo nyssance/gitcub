@@ -49,8 +49,11 @@ export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
     }
   }
 
-  public override componentWillReceiveProps(nextProps: IWelcomeProps) {
-    this.advanceOnSuccessfulSignIn(nextProps)
+  public override componentDidUpdate(prevProps: IWelcomeProps) {
+    // A state-only update keeps the props object, so a different one means the parent rendered again.
+    if (prevProps !== this.props) {
+      this.advanceOnSuccessfulSignIn(prevProps, this.props)
+    }
   }
 
   public override componentDidMount() {
@@ -94,7 +97,7 @@ export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
    * signed in successfully. If both conditions hold true we move
    * the user to the configure git step.
    */
-  private advanceOnSuccessfulSignIn(nextProps: IWelcomeProps) {
+  private advanceOnSuccessfulSignIn(props: IWelcomeProps, nextProps: IWelcomeProps) {
     // If we're not currently in a sign in flow we don't care about
     // new props
     if (!this.inSignInStep) {
@@ -105,7 +108,7 @@ export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
     // We need to currently have a sign in state _and_ receive a new
     // one in order to be able to make any sort of determination about
     // what's going on in the sign in flow.
-    if (!this.props.signInState) {
+    if (!props.signInState) {
       log.info(`[Welcome] current sign in state not found. ignoring...`)
       return
     }
@@ -116,10 +119,8 @@ export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
     }
 
     // Only advance when the state first changes...
-    if (this.props.signInState.kind === nextProps.signInState.kind) {
-      log.info(
-        `[Welcome] kind ${this.props.signInState.kind} is the same as ${nextProps.signInState.kind}. ignoring...`
-      )
+    if (props.signInState.kind === nextProps.signInState.kind) {
+      log.info(`[Welcome] kind ${props.signInState.kind} is the same as ${nextProps.signInState.kind}. ignoring...`)
       return
     }
 
