@@ -30,7 +30,7 @@ interface ITextAreaProps {
   readonly disabled?: boolean
 
   /** Called when the user changes the value in the textarea field. */
-  readonly onChange?: (event: React.FormEvent<HTMLTextAreaElement>) => void
+  readonly onChange?: (event: React.ChangeEvent<HTMLTextAreaElement>) => void
 
   /**
    * Called when the user changes the value in the textarea.
@@ -62,7 +62,7 @@ interface ITextAreaProps {
 // Preserve the original Desktop implementation and contract.
 export class TextArea extends React.Component<ITextAreaProps, Record<string, never>> {
   private readonly fieldId = crypto.randomUUID()
-  private onChange = (event: React.FormEvent<HTMLTextAreaElement>) => {
+  private onChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     if (this.props.onChange) {
       this.props.onChange(event)
     }

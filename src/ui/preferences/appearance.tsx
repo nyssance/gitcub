@@ -85,11 +85,11 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
     this.props.onSelectedThemeChanged(theme)
   }
 
-  private onSelectedTabSizeChanged = (event: React.FormEvent<HTMLSelectElement>) => {
+  private onSelectedTabSizeChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
     this.props.onSelectedTabSizeChanged(Number.parseInt(event.currentTarget.value))
   }
 
-  private onDateFormatChanged = (event: React.FormEvent<HTMLSelectElement>) => {
+  private onDateFormatChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const value = event.currentTarget.value
     const match = dateFormats.find(f => f.pattern === value)
     if (match !== undefined) {
@@ -97,7 +97,7 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
     }
   }
 
-  private onTimeFormatChanged = (event: React.FormEvent<HTMLSelectElement>) => {
+  private onTimeFormatChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const value = event.currentTarget.value
     const match = timeFormats.find(f => f.pattern === value)
     if (match !== undefined) {
@@ -105,7 +105,7 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
     }
   }
 
-  private onNumberFormatChanged = (event: React.FormEvent<HTMLSelectElement>) => {
+  private onNumberFormatChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const match = numberFormats.find(n => numberFormatToKey(n) === event.currentTarget.value)
     if (match) {
       this.props.onSelectedNumberFormatChanged(match)

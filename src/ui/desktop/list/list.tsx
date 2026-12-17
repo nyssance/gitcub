@@ -434,7 +434,7 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
     return this.state.rowIdPrefix === undefined ? undefined : `${this.state.rowIdPrefix}-${row}`
   }
 
-  private onResized = (target: HTMLElement, _contentRect: ClientRect) => {
+  private onResized = (target: HTMLElement, _contentRect: DOMRect) => {
     this.updateSizeTimeoutId = null
 
     const [width, height] = [target.offsetWidth, target.offsetHeight]

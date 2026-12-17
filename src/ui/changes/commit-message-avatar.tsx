@@ -256,7 +256,7 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
     })
   }
 
-  private onAvatarClick = (event: React.FormEvent<HTMLButtonElement>) => {
+  private onAvatarClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
     if (this.props.isActive === false) {
       return
@@ -523,7 +523,7 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
     }
   }
 
-  private onSelectedGitHubEmailChange = (event: React.FormEvent<HTMLSelectElement>) => {
+  private onSelectedGitHubEmailChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const email = event.currentTarget.value
     if (email) {
       this.setState({ accountEmail: email })

@@ -189,7 +189,7 @@ export class TextBox extends React.Component<ITextBoxProps, ITextBoxState> {
     }
   }
 
-  private onChange = (event: React.FormEvent<HTMLInputElement>) => {
+  private onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.currentTarget.value
 
     // Even when the new value is '', we don't want to render the aria-live

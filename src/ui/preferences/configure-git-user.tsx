@@ -276,7 +276,7 @@ export class ConfigureGitUser extends React.Component<
     )
   }
 
-  private onSelectedGitHubEmailChange = (event: React.FormEvent<HTMLSelectElement>) => {
+  private onSelectedGitHubEmailChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const email = event.currentTarget.value
     if (email) {
       this.setState({ gitHubEmail: email })

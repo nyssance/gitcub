@@ -473,7 +473,7 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
       : `${this.state.rowIdPrefix}-${indexPath.section}-${indexPath.row}`
   }
 
-  private onResized = (target: HTMLElement, _contentRect: ClientRect) => {
+  private onResized = (target: HTMLElement, _contentRect: DOMRect) => {
     this.updateSizeTimeoutId = null
 
     const [width, height] = [target.offsetWidth, target.offsetHeight]

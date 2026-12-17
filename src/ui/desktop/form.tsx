@@ -24,7 +24,7 @@ export class Form extends React.Component<React.PropsWithChildren<IFormProps>, R
     )
   }
 
-  private onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  private onSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     if (this.props.onSubmit) {

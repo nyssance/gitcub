@@ -1,4 +1,4 @@
-import FocusTrap from "focus-trap-react"
+import { FocusTrap } from "focus-trap-react"
 import * as React from "react"
 
 /** jsdom has no layout boxes. Retain the real focus trap and keyboard handling,

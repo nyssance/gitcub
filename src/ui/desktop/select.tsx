@@ -27,7 +27,7 @@ interface ISelectProps {
   readonly disabled?: boolean
 
   /** Called when the user changes the selected valued. */
-  readonly onChange?: (event: React.FormEvent<HTMLSelectElement>) => void
+  readonly onChange?: (event: React.ChangeEvent<HTMLSelectElement>) => void
 }
 
 interface ISelectState {

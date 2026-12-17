@@ -225,7 +225,7 @@ export class TestTokenExpirationDialog extends React.Component<
     }
   }
 
-  private onAccountChanged = (event: React.FormEvent<HTMLSelectElement>) => {
+  private onAccountChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
     this.setState({ accountKey: event.currentTarget.value }, this.loadExpiration)
   }
 

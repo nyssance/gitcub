@@ -753,7 +753,7 @@ export abstract class AutocompletingTextInput<
     this.updateCaretCoordinates()
   }
 
-  private onChange = async (event: React.FormEvent<ElementType>) => {
+  private onChange = async (event: React.ChangeEvent<ElementType>) => {
     const str = event.currentTarget.value
 
     if (this.props.onValueChanged) {
