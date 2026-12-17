@@ -1512,7 +1512,8 @@ export function App() {
         // Desktop lets the focused component consume select-all before text fallback.
         if (active && !active.dispatchEvent(new CustomEvent("select-all", { bubbles: true, cancelable: true }))) break
         if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) active.select()
-        else if (active instanceof HTMLElement && active.isContentEditable) document.execCommand("selectAll")
+        else if (active instanceof HTMLElement && active.isContentEditable)
+          document.getSelection()?.selectAllChildren(active)
         else {
           const viewport = active?.closest(".side-by-side-diff-container, .gitcub-diff")
           if (viewport) document.getSelection()?.selectAllChildren(viewport)
