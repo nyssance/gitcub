@@ -75,7 +75,7 @@ export class Tailer {
           this.readNextChunk(watcher)
         }
       })
-      watcher.on("error", (error) => {
+      watcher.on("error", (error: Error) => {
         if (this.state?.watcher === watcher) {
           this.handleError(error)
         }

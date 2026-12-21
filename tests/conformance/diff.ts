@@ -6,6 +6,6 @@ export async function getWorkingDirectoryDiff(repo: { path: string }, file: File
   const { getWorkingDirectoryDiff } = await import("../../src/lib/diff")
   return getWorkingDirectoryDiff(repo.path, file, hideWhitespace)
 }
-export async function convertDiff(_repo: unknown, _file: unknown, raw: IRawDiff, ..._refs: unknown[]) {
-  return toTextDiff(raw)
+export function convertDiff(_repo: unknown, _file: unknown, raw: IRawDiff, ..._refs: unknown[]) {
+  return Promise.resolve(toTextDiff(raw))
 }

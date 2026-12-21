@@ -20,6 +20,10 @@ import type { BranchDetails } from "../../src/models/app-state"
 import type { GraphCursor, GraphRow } from "../../src/models/history"
 import { call } from "./bridge"
 
+// The snapshot modules are untyped (gitlens-snapshots.d.ts); these are the only signatures this file uses.
+type GitLensErrorClass = new (details: object, cause: Error) => Error
+type NormalizePath = (path: string) => string
+
 type NativeWorktree = {
   path: string
   branch: string | null
@@ -60,12 +64,12 @@ function guarded<T extends object>(name: string, target: T): T {
 }
 
 function repositoryType(path: string): NativeRepositoryType {
-  return call("repository/type", { repo: path })
+  return call<NativeRepositoryType>("repository/type", { repo: path })
 }
 
 // ops::worktrees（应用工作树列表同一函数）→ GitWorktree 的数据字段。
 function worktrees(repoPath: string) {
-  return (call("worktree/list", { repo: repoPath }) as NativeWorktree[]).map((worktree) => ({
+  return call<NativeWorktree[]>("worktree/list", { repo: repoPath }).map((worktree) => ({
     repoPath,
     path: worktree.path,
     isDefault: worktree.main,
@@ -79,7 +83,7 @@ function worktrees(repoPath: string) {
 
 // ops::all_tags（Desktop getAllTags，附注标签解到提交）→ GitTag 的 name/sha。
 function tags(repoPath: string) {
-  return Object.entries(call("tags/list", { repo: repoPath }) as Record<string, string>).map(([name, sha]) => ({
+  return Object.entries(call<Record<string, string>>("tags/list", { repo: repoPath })).map(([name, sha]) => ({
     repoPath,
     name,
     sha
@@ -89,30 +93,41 @@ function tags(repoPath: string) {
 const subProviders = {
   config: () => ({
     // git_config::get（应用 get_config 同一函数），不加 --local / --type。
-    async getConfig(repoPath: string | undefined, key: string, options?: object): Promise<string | undefined> {
-      unsupported("config.getConfig", options)
-      if (repoPath == null) throw new NotMappedError("config.getConfig", "global read")
-      return (call("config/get", { repo: repoPath, key }) as string | null) ?? undefined
+    getConfig(repoPath: string | undefined, key: string, options?: object): Promise<string | undefined> {
+      return Promise.try(() => {
+        unsupported("config.getConfig", options)
+        if (repoPath == null) throw new NotMappedError("config.getConfig", "global read")
+        return call<string | null>("config/get", { repo: repoPath, key }) ?? undefined
+      })
     },
     // git_config::set（--replace-all）；GitCub 没有取消设置的入口。
-    async setConfig(repoPath: string | undefined, key: string, value: string | undefined, options?: object) {
-      unsupported("config.setConfig", options)
-      if (repoPath == null) throw new NotMappedError("config.setConfig", "global write")
-      if (value === undefined) throw new NotMappedError("config.setConfig", "unset")
-      call("config/set", { repo: repoPath, key, value })
+    setConfig(repoPath: string | undefined, key: string, value: string | undefined, options?: object) {
+      return Promise.try(() => {
+        unsupported("config.setConfig", options)
+        if (repoPath == null) throw new NotMappedError("config.setConfig", "global write")
+        if (value === undefined) throw new NotMappedError("config.setConfig", "unset")
+        call("config/set", { repo: repoPath, key, value })
+      })
     },
     // repository::repository_type（打开仓库时的识别）→ GitLens 富对象或空数组。repository_type 不报告 common
     // gitDir 与 superproject，这两个字段因而缺省。
-    async getRepositoryInfo(cwd: string) {
-      const type = repositoryType(cwd)
-      if (type.kind === "missing") return []
-      if (type.kind !== "regular") throw new NotMappedError("config.getRepositoryInfo", type.kind)
-      return { repoPath: normalizePath(type.topLevelWorkingDirectory), gitDir: normalizePath(type.gitDir) }
+    getRepositoryInfo(cwd: string) {
+      return Promise.try(() => {
+        const type = repositoryType(cwd)
+        if (type.kind === "missing") return []
+        if (type.kind !== "regular") throw new NotMappedError("config.getRepositoryInfo", type.kind)
+        return {
+          repoPath: (normalizePath as NormalizePath)(type.topLevelWorkingDirectory),
+          gitDir: (normalizePath as NormalizePath)(type.gitDir)
+        }
+      })
     },
-    async getGitDir(repoPath: string) {
-      const type = repositoryType(repoPath)
-      if (type.kind !== "regular") return undefined
-      return { path: normalizePath(type.gitDir) }
+    getGitDir(repoPath: string) {
+      return Promise.try(() => {
+        const type = repositoryType(repoPath)
+        if (type.kind !== "regular") return undefined
+        return { path: (normalizePath as NormalizePath)(type.gitDir) }
+      })
     }
   }),
   // GitLens 按 checkout 缓存 git 结果，并靠 registerRepoPath 得知链接工作树的公共路径。GitCub 不做这种缓存：
@@ -125,59 +140,75 @@ const subProviders = {
   }),
   refs: () => ({
     // history::resolve_revision（rev-parse --verify --end-of-options）是否成功。
-    async isValidReference(repoPath: string, ref: string, pathOrUri?: unknown) {
-      if (pathOrUri !== undefined) throw new NotMappedError("refs.isValidReference", "pathOrUri")
-      try {
-        call("revision/resolve", { repo: repoPath, revision: ref })
-        return true
-      } catch {
-        return false
-      }
+    isValidReference(repoPath: string, ref: string, pathOrUri?: unknown) {
+      return Promise.try(() => {
+        if (pathOrUri !== undefined) throw new NotMappedError("refs.isValidReference", "pathOrUri")
+        try {
+          call("revision/resolve", { repo: repoPath, revision: ref })
+          return true
+        } catch {
+          return false
+        }
+      })
     },
     // ops::merge_base（分支比较同一函数）。
-    async getMergeBase(repoPath: string, ref1: string, ref2: string, options?: object) {
-      unsupported("refs.getMergeBase", options)
-      return (call("merge/base", { repo: repoPath, first: ref1, second: ref2 }) as string | null) ?? undefined
+    getMergeBase(repoPath: string, ref1: string, ref2: string, options?: object) {
+      return Promise.try(() => {
+        unsupported("refs.getMergeBase", options)
+        return call<string | null>("merge/base", { repo: repoPath, first: ref1, second: ref2 }) ?? undefined
+      })
     },
     // branch::list 与 ops::all_tags 是否有任一结果。
-    async hasBranchOrTag(repoPath: string | undefined, options?: object) {
-      unsupported("refs.hasBranchOrTag", options)
-      if (repoPath == null) throw new NotMappedError("refs.hasBranchOrTag", "no repository")
-      return call("branch/list", { repo: repoPath }).length > 0 || tags(repoPath).length > 0
+    hasBranchOrTag(repoPath: string | undefined, options?: object) {
+      return Promise.try(() => {
+        unsupported("refs.hasBranchOrTag", options)
+        if (repoPath == null) throw new NotMappedError("refs.hasBranchOrTag", "no repository")
+        return call<unknown[]>("branch/list", { repo: repoPath }).length > 0 || tags(repoPath).length > 0
+      })
     }
   }),
   remotes: () => ({
     // remote_ops::list（应用远端列表同一函数）→ GitRemote 的 name 与 fetch URL。
-    async getRemotes(repoPath: string | undefined, options?: object) {
-      unsupported("remotes.getRemotes", options)
-      if (repoPath == null) throw new NotMappedError("remotes.getRemotes", "no repository")
-      return (call("remote/list", { repo: repoPath }) as [string, string][]).map(([name, url]) => ({
-        repoPath,
-        name,
-        urls: [{ type: "fetch", url }]
-      }))
+    getRemotes(repoPath: string | undefined, options?: object) {
+      return Promise.try(() => {
+        unsupported("remotes.getRemotes", options)
+        if (repoPath == null) throw new NotMappedError("remotes.getRemotes", "no repository")
+        return call<[string, string][]>("remote/list", { repo: repoPath }).map(([name, url]) => ({
+          repoPath,
+          name,
+          urls: [{ type: "fetch", url }]
+        }))
+      })
     }
   }),
   tags: () => ({
-    async getTags(repoPath: string, options?: { filter?: (tag: { name: string; sha: string }) => boolean }) {
-      unsupported("tags.getTags", options, ["filter"])
-      const values = tags(repoPath)
-      return { values: options?.filter ? values.filter(options.filter) : values }
+    getTags(repoPath: string, options?: { filter?: (tag: { name: string; sha: string }) => boolean }) {
+      return Promise.try(() => {
+        unsupported("tags.getTags", options, ["filter"])
+        const values = tags(repoPath)
+        return { values: options?.filter ? values.filter(options.filter) : values }
+      })
     },
-    async getTag(repoPath: string, name: string) {
-      return tags(repoPath).find((tag) => tag.name === name)
+    getTag(repoPath: string, name: string) {
+      return Promise.try(() => {
+        return tags(repoPath).find((tag) => tag.name === name)
+      })
     }
   }),
   worktrees: () => ({
-    async getWorktrees(repoPath: string, options?: object) {
-      unsupported("worktrees.getWorktrees", options)
-      return worktrees(repoPath)
+    getWorktrees(repoPath: string, options?: object) {
+      return Promise.try(() => {
+        unsupported("worktrees.getWorktrees", options)
+        return worktrees(repoPath)
+      })
     },
     // ops::remove_worktree（应用删除工作树同一函数）。timeout 只是 GitLens 的子进程超时，桥本身有固定上限。
-    async deleteWorktree(repoPath: string, path: string, options?: object, runOptions?: RunOptions) {
-      unsupported("worktrees.deleteWorktree", options)
-      unsupported("worktrees.deleteWorktree", runOptions, ["timeout"])
-      call("worktree/remove", { repo: repoPath, path })
+    deleteWorktree(repoPath: string, path: string, options?: object, runOptions?: RunOptions) {
+      return Promise.try(() => {
+        unsupported("worktrees.deleteWorktree", options)
+        unsupported("worktrees.deleteWorktree", runOptions, ["timeout"])
+        call("worktree/remove", { repo: repoPath, path })
+      })
     }
   })
 }
@@ -249,7 +280,7 @@ const operationSubProviders = {
         const conflicts = status.changes.filter((change) => change.change === "conflicted")
         if (status.operation === "merge" && conflicts.length > 0)
           return { conflicted: true, conflicts: conflicts.map((change) => ({ path: change.path })) }
-        throw new MergeError({ ref }, toError(error))
+        throw new (MergeError as GitLensErrorClass)({ ref }, toError(error))
       }
     },
     // net::commit（Tauri commit）与 ops::amend（Tauri amend_commit）。GitLens 的整条信息即摘要，正文为空。
@@ -273,7 +304,7 @@ const operationSubProviders = {
             coAuthors: []
           })
       } catch (error) {
-        throw new CommitError({}, toError(error))
+        throw new (CommitError as GitLensErrorClass)({}, toError(error))
       }
     },
     // 工具栏推送：pushWithRecovery 读当前分支自己的上游（不用调用方给的 upstream），经 push.ts 走 net::push_with_tags。
@@ -290,11 +321,11 @@ const operationSubProviders = {
             push: (path, remote, branch, target, forceWithLease) =>
               push({ path }, { name: remote }, branch, target, null, { forceWithLease })
           },
-          async () => false
+          () => Promise.resolve(false)
         )
       } catch (error) {
         const reason = error instanceof BranchWorkflowError && error.code === "noUpstream" ? "noUpstream" : undefined
-        throw new PushError({ reason }, toError(error))
+        throw new (PushError as GitLensErrorClass)({ reason }, toError(error))
       }
     },
     // net::fetch_refspec（Tauri fetch_refspec，单条 refspec）；检出分支的 fetch 即工具栏 Fetch：
@@ -321,7 +352,7 @@ const operationSubProviders = {
       try {
         await run()
       } catch (error) {
-        throw new FetchError({ remote: options?.remote }, toError(error))
+        throw new (FetchError as GitLensErrorClass)({ remote: options?.remote }, toError(error))
       }
     }
   }),
@@ -429,19 +460,23 @@ export class CliGitProvider {
 
   // branch::clone_output（应用克隆同一函数）克隆到 parentPath/folderName。runOptions.env 作为进程环境传给桥，
   // 生产 git 子进程同样继承应用环境。没有 folderName 时 GitLens 自动编号目录，GitCub 由用户选路径，不映射。
-  async clone(url: string, parentPath: string, options?: { folderName?: string }, runOptions?: RunOptions) {
-    unsupported("clone", runOptions, ["env"])
-    if (!options?.folderName) throw new NotMappedError("clone", "default folder numbering")
-    const path = join(parentPath, options.folderName)
-    const result = call("clone", { url, path, options: {} }, runOptions?.env)
-    if (result.exitCode !== 0) throw new Error(result.stderr)
-    return path
+  clone(url: string, parentPath: string, options?: { folderName?: string }, runOptions?: RunOptions) {
+    return Promise.try(() => {
+      unsupported("clone", runOptions, ["env"])
+      if (!options?.folderName) throw new NotMappedError("clone", "default folder numbering")
+      const path = join(parentPath, options.folderName)
+      const result = call<{ exitCode: number; stderr: string }>("clone", { url, path, options: {} }, runOptions?.env)
+      if (result.exitCode !== 0) throw new Error(result.stderr)
+      return path
+    })
   }
 
   // system::init_repo（应用新建仓库同一函数）；省略 defaultBranch 时桥用应用默认的 main。
-  async init(targetPath: string, options?: { defaultBranch?: string; bare?: boolean }) {
-    unsupported("init", options, ["defaultBranch"])
-    call("init", { repo: targetPath, branch: options?.defaultBranch })
+  init(targetPath: string, options?: { defaultBranch?: string; bare?: boolean }) {
+    return Promise.try(() => {
+      unsupported("init", options, ["defaultBranch"])
+      call("init", { repo: targetPath, branch: options?.defaultBranch })
+    })
   }
 }
 
@@ -483,7 +518,7 @@ type WorkingChangesOptions = { staged?: boolean; unstaged?: boolean; untracked?:
 
 // status::status（应用状态栏与变更列表同一函数）。
 function nativeStatus(repoPath: string): NativeStatus {
-  return call("status", { repo: repoPath })
+  return call<NativeStatus>("status", { repo: repoPath })
 }
 
 // FileChange → GitStatusFile.status 字母：未跟踪 '?'、冲突 'U'，其余取改动类型。
@@ -522,129 +557,153 @@ Object.assign(subProviders, {
   status: () => ({
     // force 只绕过 GitLens 的状态缓存，GitCub 每次都重新读取；未跟踪文件固定逐个列出（Desktop
     // --untracked-files=all），所以只接受 untracked: 'all'。
-    async getStatus(repoPath: string, options?: { force?: boolean; untracked?: string }) {
-      unsupported("status.getStatus", options, ["force", "untracked"])
-      if (options?.untracked !== undefined && options.untracked !== "all")
-        throw new NotMappedError("status.getStatus", `untracked: ${options.untracked}`)
-      const status = nativeStatus(repoPath)
-      return {
-        repoPath,
-        branch: status.branch ?? undefined,
-        files: status.changes.map((change) => statusFile(repoPath, change))
-      }
+    getStatus(repoPath: string, options?: { force?: boolean; untracked?: string }) {
+      return Promise.try(() => {
+        unsupported("status.getStatus", options, ["force", "untracked"])
+        if (options?.untracked !== undefined && options.untracked !== "all")
+          throw new NotMappedError("status.getStatus", `untracked: ${options.untracked}`)
+        const status = nativeStatus(repoPath)
+        return {
+          repoPath,
+          branch: status.branch ?? undefined,
+          files: status.changes.map((change) => statusFile(repoPath, change))
+        }
+      })
     },
-    async getUntrackedFiles(repoPath: string, options?: object, cancellation?: AbortSignal) {
-      unsupported("status.getUntrackedFiles", options)
-      if (cancellation !== undefined) throw new NotMappedError("status.getUntrackedFiles", "cancellation")
-      return nativeStatus(repoPath)
-        .changes.filter((change) => change.kind === "untracked")
-        .map((change) => statusFile(repoPath, change))
+    getUntrackedFiles(repoPath: string, options?: object, cancellation?: AbortSignal) {
+      return Promise.try(() => {
+        unsupported("status.getUntrackedFiles", options)
+        if (cancellation !== undefined) throw new NotMappedError("status.getUntrackedFiles", "cancellation")
+        return nativeStatus(repoPath)
+          .changes.filter((change) => change.kind === "untracked")
+          .map((change) => statusFile(repoPath, change))
+      })
     },
-    async getWorkingChangesState(repoPath: string, options?: object, cancellation?: AbortSignal) {
-      unsupported("status.getWorkingChangesState", options)
-      if (cancellation !== undefined) throw new NotMappedError("status.getWorkingChangesState", "cancellation")
-      return workingChangesState(repoPath)
+    getWorkingChangesState(repoPath: string, options?: object, cancellation?: AbortSignal) {
+      return Promise.try(() => {
+        unsupported("status.getWorkingChangesState", options)
+        if (cancellation !== undefined) throw new NotMappedError("status.getWorkingChangesState", "cancellation")
+        return workingChangesState(repoPath)
+      })
     },
     // GitLens 的三个开关默认都为 true，只看打开的那几类。
-    async hasWorkingChanges(repoPath: string, options?: WorkingChangesOptions, cancellation?: AbortSignal) {
-      unsupported("status.hasWorkingChanges", options, ["staged", "unstaged", "untracked"])
-      if (cancellation !== undefined) throw new NotMappedError("status.hasWorkingChanges", "cancellation")
-      const state = workingChangesState(repoPath)
-      return (
-        (options?.staged !== false && state.staged) ||
-        (options?.unstaged !== false && state.unstaged) ||
-        (options?.untracked !== false && state.untracked)
-      )
+    hasWorkingChanges(repoPath: string, options?: WorkingChangesOptions, cancellation?: AbortSignal) {
+      return Promise.try(() => {
+        unsupported("status.hasWorkingChanges", options, ["staged", "unstaged", "untracked"])
+        if (cancellation !== undefined) throw new NotMappedError("status.hasWorkingChanges", "cancellation")
+        const state = workingChangesState(repoPath)
+        return (
+          (options?.staged !== false && state.staged) ||
+          (options?.unstaged !== false && state.unstaged) ||
+          (options?.untracked !== false && state.untracked)
+        )
+      })
     }
   }),
   stash: () => ({
     // ops::stashes（应用贮藏列表同一函数，`log -g refs/stash`）→ GitStashCommit 的 sha/stashName/message，
     // message 用 reflog 主题原文。
-    async getStash(repoPath: string, options?: object) {
-      unsupported("stash.getStash", options)
-      const stashes: NativeStashEntry[] = call("stash/list", { repo: repoPath })
-      return {
-        repoPath,
-        stashes: new Map(
-          stashes.map((stash) => [
-            stash.sha,
-            { repoPath, sha: stash.sha, stashName: stash.name, message: stash.message }
-          ])
-        )
-      }
+    getStash(repoPath: string, options?: object) {
+      return Promise.try(() => {
+        unsupported("stash.getStash", options)
+        const stashes = call<NativeStashEntry[]>("stash/list", { repo: repoPath })
+        return {
+          repoPath,
+          stashes: new Map(
+            stashes.map((stash) => [
+              stash.sha,
+              { repoPath, sha: stash.sha, stashName: stash.name, message: stash.message }
+            ])
+          )
+        }
+      })
     },
     // ops::stash_push（工具栏贮藏同一函数：未跟踪文件先 add，再 `stash push -m !!GitHub_Desktop<分支>`）。
     // Desktop 的贮藏只有这一种：消息固定为分支标记，调用方的 message 不进入贮藏；路径限定与
     // keepIndex / onlyStaged / includeUntracked 没有对应，一律不映射。
-    async saveStash(repoPath: string, _message?: string, pathspecs?: string[], options?: object) {
-      if (pathspecs !== undefined) throw new NotMappedError("stash.saveStash", "pathspecs")
-      unsupported("stash.saveStash", options)
-      const branch = nativeStatus(repoPath).branch
-      if (branch == null) throw new NotMappedError("stash.saveStash", "detached HEAD")
-      call("stash/push", { repo: repoPath, branch })
+    saveStash(repoPath: string, _message?: string, pathspecs?: string[], options?: object) {
+      return Promise.try(() => {
+        if (pathspecs !== undefined) throw new NotMappedError("stash.saveStash", "pathspecs")
+        unsupported("stash.saveStash", options)
+        const branch = nativeStatus(repoPath).branch
+        if (branch == null) throw new NotMappedError("stash.saveStash", "detached HEAD")
+        call("stash/push", { repo: repoPath, branch })
+      })
     },
     // ops::pop_stash_sha（应用「恢复」贮藏同一函数：按 sha 找到自家条目后 `stash pop --quiet`）。Desktop 只有
     // 恢复（pop）与丢弃，没有保留条目的 apply，deleteAfter 以外的形态不映射。冲突与否由随后的生产状态给出，同 merge。
-    async applyStash(repoPath: string, stashName: string, options?: { deleteAfter?: boolean }) {
-      unsupported("stash.applyStash", options, ["deleteAfter"])
-      if (!options?.deleteAfter) throw new NotMappedError("stash.applyStash", "apply without deleteAfter")
-      const stashes: NativeStashEntry[] = call("stash/list", { repo: repoPath })
-      const entry = stashes.find((stash) => stash.name === stashName)
-      if (!entry) throw new NotMappedError("stash.applyStash", `unknown stash ${stashName}`)
-      call("stash/pop", { repo: repoPath, sha: entry.sha })
-      const conflicts = nativeStatus(repoPath).changes.filter((change) => change.change === "conflicted")
-      return conflicts.length > 0
-        ? { conflicted: true, conflicts: conflicts.map((change) => ({ path: change.path })) }
-        : { conflicted: false }
+    applyStash(repoPath: string, stashName: string, options?: { deleteAfter?: boolean }) {
+      return Promise.try(() => {
+        unsupported("stash.applyStash", options, ["deleteAfter"])
+        if (!options?.deleteAfter) throw new NotMappedError("stash.applyStash", "apply without deleteAfter")
+        const stashes = call<NativeStashEntry[]>("stash/list", { repo: repoPath })
+        const entry = stashes.find((stash) => stash.name === stashName)
+        if (!entry) throw new NotMappedError("stash.applyStash", `unknown stash ${stashName}`)
+        call("stash/pop", { repo: repoPath, sha: entry.sha })
+        const conflicts = nativeStatus(repoPath).changes.filter((change) => change.change === "conflicted")
+        return conflicts.length > 0
+          ? { conflicted: true, conflicts: conflicts.map((change) => ({ path: change.path })) }
+          : { conflicted: false }
+      })
     }
   }),
   pausedOps: () => ({
     // status::status 的 operation（ops::in_progress，应用识别进行中的合并/变基/摘取/回滚同一判断）。
-    async hasPausedOperation(repoPath: string) {
-      return nativeStatus(repoPath).operation != null
+    hasPausedOperation(repoPath: string) {
+      return Promise.try(() => {
+        return nativeStatus(repoPath).operation != null
+      })
     },
     // 同一判断给出的操作类型；GitCub 没有 GitLens 状态模型里的 HEAD/incoming/steps，这些字段缺省。
-    async getPausedOperationStatus(repoPath: string, options?: { force?: boolean }) {
-      unsupported("pausedOps.getPausedOperationStatus", options, ["force"])
-      const operation = nativeStatus(repoPath).operation
-      return operation == null ? undefined : { repoPath, type: operation }
+    getPausedOperationStatus(repoPath: string, options?: { force?: boolean }) {
+      return Promise.try(() => {
+        unsupported("pausedOps.getPausedOperationStatus", options, ["force"])
+        const operation = nativeStatus(repoPath).operation
+        return operation == null ? undefined : { repoPath, type: operation }
+      })
     },
     // ops::continue_operation（应用「继续」同一函数）。GitCub 的继续总以 GIT_EDITOR=: 无头完成并保留 git 备好的
     // 提交信息，对应 GitLens 的 messageEditor: 'true'；其它编辑器与 skip/allowEmpty 不映射。
-    async continuePausedOperation(repoPath: string, options?: { messageEditor?: string }) {
-      unsupported("pausedOps.continuePausedOperation", options, ["messageEditor"])
-      if (options?.messageEditor !== "true")
-        throw new NotMappedError("pausedOps.continuePausedOperation", "GitCub continues headlessly only")
-      const operation = nativeStatus(repoPath).operation
-      if (operation == null) throw new NotMappedError("pausedOps.continuePausedOperation", "no paused operation")
-      call("operation/continue", { repo: repoPath, pausedOperation: operation })
+    continuePausedOperation(repoPath: string, options?: { messageEditor?: string }) {
+      return Promise.try(() => {
+        unsupported("pausedOps.continuePausedOperation", options, ["messageEditor"])
+        if (options?.messageEditor !== "true")
+          throw new NotMappedError("pausedOps.continuePausedOperation", "GitCub continues headlessly only")
+        const operation = nativeStatus(repoPath).operation
+        if (operation == null) throw new NotMappedError("pausedOps.continuePausedOperation", "no paused operation")
+        call("operation/continue", { repo: repoPath, pausedOperation: operation })
+      })
     }
   }),
   commits: () => ({
     // history::log（应用历史列表同一函数，从 HEAD 分页读取）。多读一条判断 hasMore，与 GitLens 的做法相同。
-    async getLog(repoPath: string, rev?: string, options?: { limit?: number }) {
-      unsupported("commits.getLog", options, ["limit"])
-      if (rev !== undefined) throw new NotMappedError("commits.getLog", "rev")
-      if (options?.limit == null) throw new NotMappedError("commits.getLog", "unlimited")
-      const infos: NativeCommitInfo[] = call("history", { repo: repoPath, limit: options.limit + 1 })
-      const commits = infos.slice(0, options.limit).map((info) => commit(repoPath, info))
-      return {
-        repoPath,
-        commits: new Map(commits.map((value) => [value.sha, value])),
-        count: commits.length,
-        limit: options.limit,
-        hasMore: infos.length > options.limit
-      }
+    getLog(repoPath: string, rev?: string, options?: { limit?: number }) {
+      return Promise.try(() => {
+        unsupported("commits.getLog", options, ["limit"])
+        if (rev !== undefined) throw new NotMappedError("commits.getLog", "rev")
+        if (options?.limit == null) throw new NotMappedError("commits.getLog", "unlimited")
+        const infos = call<NativeCommitInfo[]>("history", { repo: repoPath, limit: options.limit + 1 })
+        const commits = infos.slice(0, options.limit).map((info) => commit(repoPath, info))
+        return {
+          repoPath,
+          commits: new Map(commits.map((value) => [value.sha, value])),
+          count: commits.length,
+          limit: options.limit,
+          hasMore: infos.length > options.limit
+        }
+      })
     },
     // history::query（Desktop getCommits，`log --max-count=1 --end-of-options <rev>`）的第一条。
-    async getCommit(repoPath: string, rev: string) {
-      const [info]: NativeCommitInfo[] = call("history/query", {
-        repo: repoPath,
-        revision: rev,
-        limit: 1,
-        additional: []
+    getCommit(repoPath: string, rev: string) {
+      return Promise.try(() => {
+        const [info] = call<NativeCommitInfo[]>("history/query", {
+          repo: repoPath,
+          revision: rev,
+          limit: 1,
+          additional: []
+        })
+        return info ? commit(repoPath, info) : undefined
       })
-      return info ? commit(repoPath, info) : undefined
     }
   })
 })

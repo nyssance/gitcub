@@ -40,10 +40,13 @@ export class PullRequestStore {
   public onPullRequestsChanged(
     fn: (repository: GitHubRepository, pullRequests: ReadonlyArray<PullRequest>) => void
   ): Disposable {
-    return this.emitter.on("onPullRequestsChanged", (value) => {
-      const { repository, pullRequests } = value
-      fn(repository, pullRequests)
-    })
+    return this.emitter.on(
+      "onPullRequestsChanged",
+      (value: { repository: GitHubRepository; pullRequests: ReadonlyArray<PullRequest> }) => {
+        const { repository, pullRequests } = value
+        fn(repository, pullRequests)
+      }
+    )
   }
 
   /** Loads all pull requests against the given repository. */
@@ -106,7 +109,7 @@ export class PullRequestStore {
 
   private async fetchAndStoreUpdatedPullRequests(api: API, repository: GitHubRepository, lastUpdatedAt: Date) {
     const { name, owner } = getNameWithOwner(repository)
-    const updated = await api.fetchUpdatedPullRequests(owner, name, lastUpdatedAt).catch((e) =>
+    const updated = await api.fetchUpdatedPullRequests(owner, name, lastUpdatedAt).catch((e: Error) =>
       // Any other error we'll bubble up but these ones we
       // can handle, see below.
       e instanceof MaxResultsError || e instanceof APIError ? Promise.resolve(null) : Promise.reject(e)

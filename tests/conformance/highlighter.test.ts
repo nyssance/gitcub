@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { describe, it } from "node:test"
 
 import { tokenize } from "../../src/lib/highlighter/worker"
-import type { ITokens } from "../../src/upstream/lib/highlighter/types"
+import type { ILineTokens, ITokens } from "../../src/upstream/lib/highlighter/types"
 
 /** 高亮 worker 的词法输出快照。
  *
@@ -31,7 +31,7 @@ void describe("highlighter tokenize snapshot", () => {
       await writeFile(snapshotPath, `${JSON.stringify(actual, null, 2)}\n`)
       return
     }
-    const expected: Snapshot = JSON.parse(await readFile(snapshotPath, "utf8"))
+    const expected = JSON.parse(await readFile(snapshotPath, "utf8")) as Snapshot
     assert.deepEqual(Object.keys(actual), Object.keys(expected))
     for (const name of Object.keys(expected)) assert.deepEqual(actual[name], expected[name], name)
   })
@@ -47,7 +47,7 @@ void describe("highlighter tokenize snapshot", () => {
     const lines = content.split("\n")
     const tokens = tokenize(content, "sample.js")
     assert.ok(tokens)
-    for (const [line, bucket] of Object.entries(tokens)) {
+    for (const [line, bucket] of Object.entries(tokens) as [string, ILineTokens][]) {
       for (const start of Object.keys(bucket)) {
         const token = bucket[Number(start)]
         assert.ok(Number(start) + token.length <= lines[Number(line)].length, `${line}:${start}`)

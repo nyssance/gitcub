@@ -12,6 +12,8 @@ export function setNativeThemeSource(theme: "light" | "dark" | "system") {
       .setTheme(theme === "system" ? null : theme)
       .catch((error) => log.error("Unable to apply window theme", error))
 }
-export async function shouldUseDarkColors() {
-  return document.documentElement.classList.contains("dark")
+export function shouldUseDarkColors() {
+  return Promise.try(() => {
+    return document.documentElement.classList.contains("dark")
+  })
 }

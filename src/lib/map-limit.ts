@@ -5,7 +5,7 @@ export async function mapLimit<T>(items: readonly T[], limit: number, run: (item
   let next = 0
   const worker = async () => {
     while (next < items.length) {
-      const item = items[next] as T
+      const item = items[next]
       next += 1
       await run(item)
     }

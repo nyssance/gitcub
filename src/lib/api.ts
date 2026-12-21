@@ -759,6 +759,9 @@ function toGitHubIsoDateString(date: Date) {
   return date.toISOString().replace(/\.\d{3}Z$/, "Z")
 }
 
+/** `Response.status` is a plain number; read it as the status enum it is compared against. */
+const statusCode = (response: Response): HttpStatusCode => response.status
+
 interface IAPIAliveSignedChannel {
   readonly channel_name: string
   readonly signed_channel: string
@@ -861,7 +864,7 @@ export class API {
   public async getAliveWebSocketURL(): Promise<string | null> {
     try {
       const res = await this.ghRequest("GET", "/alive_internal/websocket-url")
-      if (res.status === HttpStatusCode.NotFound) {
+      if (statusCode(res) === HttpStatusCode.NotFound) {
         return null
       }
       const websocket = await parsedResponse<IAPIAliveWebSocket>(res)
@@ -885,7 +888,7 @@ export class API {
   public async fetchIssueComment(owner: string, name: string, commentId: string): Promise<IAPIComment | null> {
     try {
       const response = await this.ghRequest("GET", `repos/${owner}/${name}/issues/comments/${commentId}`)
-      if (response.status === HttpStatusCode.NotFound) {
+      if (statusCode(response) === HttpStatusCode.NotFound) {
         log.warn(`fetchIssueComment: '${owner}/${name}/issues/comments/${commentId}' returned a 404`)
         return null
       }
@@ -914,7 +917,7 @@ export class API {
   ): Promise<IAPIComment | null> {
     try {
       const response = await this.ghRequest("GET", `repos/${owner}/${name}/pulls/comments/${commentId}`)
-      if (response.status === HttpStatusCode.NotFound) {
+      if (statusCode(response) === HttpStatusCode.NotFound) {
         log.warn(`fetchPullRequestReviewComment: '${owner}/${name}/pulls/comments/${commentId}' returned a 404`)
         return null
       }
@@ -929,7 +932,7 @@ export class API {
   public async fetchRepository(owner: string, name: string): Promise<IAPIFullRepository | null> {
     try {
       const response = await this.ghRequest("GET", `repos/${owner}/${name}`)
-      if (response.status === HttpStatusCode.NotFound) {
+      if (statusCode(response) === HttpStatusCode.NotFound) {
         log.warn(`fetchRepository: '${owner}/${name}' returned a 404`)
         return null
       }
@@ -944,7 +947,7 @@ export class API {
    * HTTP and transport failures remain observable to the caller. */
   public async fetchRepositoryIfAccessible(owner: string, name: string): Promise<IAPIFullRepository | null> {
     const response = await this.ghRequest("GET", `repos/${owner}/${name}`, { reloadCache: true })
-    if (response.status === HttpStatusCode.NotFound) return null
+    if (statusCode(response) === HttpStatusCode.NotFound) return null
     return parsedResponse<IAPIFullRepository>(response)
   }
 
@@ -979,7 +982,7 @@ export class API {
       reloadCache: true
     })
 
-    if (response.status === HttpStatusCode.NotFound) {
+    if (statusCode(response) === HttpStatusCode.NotFound) {
       return null
     }
 
@@ -1041,7 +1044,7 @@ export class API {
       const response = await this.ghRequest("GET", "user/emails")
       const result = await parsedResponse<ReadonlyArray<IAPIEmail>>(response)
 
-      return Array.isArray(result) ? result : []
+      return Array.isArray(result) ? (result as ReadonlyArray<IAPIEmail>) : []
     } catch (e) {
       log.warn(`fetchEmails: failed with endpoint ${this.endpoint}`, e)
       return []
@@ -1681,7 +1684,7 @@ export class API {
     // behind a 401 is the fact that any kind of 2 factor auth is required.
     if (
       this.manageAccountToken &&
-      response.status === HttpStatusCode.Unauthorized &&
+      statusCode(response) === HttpStatusCode.Unauthorized &&
       response.headers.has("X-GitHub-Request-Id") &&
       !response.headers.has("X-GitHub-OTP")
     ) {
@@ -1735,12 +1738,12 @@ export class API {
         customHeaders: headers
       })
 
-      if (response.status === HttpStatusCode.NotFound) {
+      if (statusCode(response) === HttpStatusCode.NotFound) {
         log.warn(`fetchMentionables: '${path}' returned a 404`)
         return null
       }
 
-      if (response.status === HttpStatusCode.NotModified) {
+      if (statusCode(response) === HttpStatusCode.NotModified) {
         return null
       }
       const users = await parsedResponse<ReadonlyArray<IAPIMentionableUser>>(response)
@@ -1760,7 +1763,7 @@ export class API {
     try {
       const response = await this.ghRequest("GET", `users/${encodeURIComponent(login)}`)
 
-      if (response.status === HttpStatusCode.NotFound) {
+      if (statusCode(response) === HttpStatusCode.NotFound) {
         return null
       }
 

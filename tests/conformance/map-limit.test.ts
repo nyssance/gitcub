@@ -22,8 +22,9 @@ test("同时在跑的条目数不超过上限，且每个条目都跑到", async
 
 test("空列表立即完成，上限大于条目数时不多开", async () => {
   let calls = 0
-  await mapLimit([], 4, async () => {
+  await mapLimit([], 4, () => {
     calls += 1
+    return Promise.resolve()
   })
   expect(calls).toBe(0)
   let running = 0
@@ -39,8 +40,6 @@ test("空列表立即完成，上限大于条目数时不多开", async () => {
 
 test("一个条目出错整体 reject，和 Promise.all 一样", async () => {
   await expect(
-    mapLimit([1, 2, 3], 2, async (item) => {
-      if (item === 2) throw new Error("boom")
-    })
+    mapLimit([1, 2, 3], 2, (item) => (item === 2 ? Promise.reject(new Error("boom")) : Promise.resolve()))
   ).rejects.toThrow("boom")
 })

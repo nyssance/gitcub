@@ -204,7 +204,7 @@ function getDataFromLine(
   lineToUse: "oldLineNumber" | "newLineNumber",
   diffTokens: ILineTokens | undefined
 ): SimplifiedDiffRowData {
-  const lineNumber = forceUnwrap(`Expecting ${lineToUse} value for ${String(line)}`, line[lineToUse])
+  const lineNumber = forceUnwrap(`Expecting ${lineToUse} value for ${line.text}`, line[lineToUse])
 
   const tokens = new Array<ILineTokens>()
 

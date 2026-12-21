@@ -266,7 +266,7 @@ void test("the native Trending board opens lazily and leaves the mounted workspa
     const swipe = async (dx: number) => {
       const root = document.querySelector<HTMLElement>("[data-canvas-viewport]")!
       let x = 0
-      const emit = async (phase: string, delta = 0) => {
+      const emit = (phase: string, delta = 0) => {
         x += delta * root.clientWidth
         // Atlas keeps a middle-button pan only while `buttons` still has the middle bit set.
         root.dispatchEvent(
@@ -281,6 +281,7 @@ void test("the native Trending board opens lazily and leaves the mounted workspa
             clientX: x
           })
         )
+        return Promise.resolve()
       }
       await emit("began")
       for (let i = 0; i < 12; i++) {

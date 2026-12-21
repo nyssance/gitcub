@@ -171,7 +171,7 @@ function ImageComparison({ data }: { data: ImageDiffData }) {
             max={100}
             step={0.1}
             value={[percentage]}
-            onValueChange={(value) => setPercentage(Array.isArray(value) ? value[0] : value)}
+            onValueChange={(value) => setPercentage(typeof value === "number" ? value : value[0])}
             className="w-64"
             aria-label={t(`diff.image_${mode}`)}
           />

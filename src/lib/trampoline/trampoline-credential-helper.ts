@@ -298,7 +298,7 @@ export function createCredentialHelperTrampolineHandler(
     })
   ])
   const store: Store = {
-    getAll: async () => accounts,
+    getAll: () => Promise.resolve(accounts),
     leaseAccountToken: (account, holder) => accountsStore.leaseAccountToken(account, holder)
   }
   return async (command) => {

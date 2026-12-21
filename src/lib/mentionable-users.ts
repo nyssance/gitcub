@@ -30,17 +30,18 @@ export function mentionableUsersSource(
   return {
     getByLoginWithoutAccount: resolveWithoutAccount,
     // Desktop GitHubUserStore.getMentionableUsers：github.com 上补一个 Copilot
-    getMentionableUsersMatching: async (repository, query, maxHits) => {
-      let candidates = users
-      if (isDotCom(repository.endpoint) && !users.some((user) => user.login === "Copilot")) {
-        const { userId, login, avatarURL, endpoint } = copilotSweAgentBot
-        candidates = [
-          ...users,
-          { login, name: login, email: getStealthEmailForUser(userId, login, endpoint), avatarURL }
-        ]
-      }
-      return matchMentionableUsers(candidates, query, maxHits)
-    },
+    getMentionableUsersMatching: (repository, query, maxHits) =>
+      Promise.try(() => {
+        let candidates = users
+        if (isDotCom(repository.endpoint) && !users.some((user) => user.login === "Copilot")) {
+          const { userId, login, avatarURL, endpoint } = copilotSweAgentBot
+          candidates = [
+            ...users,
+            { login, name: login, email: getStealthEmailForUser(userId, login, endpoint), avatarURL }
+          ]
+        }
+        return matchMentionableUsers(candidates, query, maxHits)
+      }),
     getByLogin: (account, login) => gitHubUserStore.getByLogin(account, login)
   }
 }

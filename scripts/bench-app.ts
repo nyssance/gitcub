@@ -94,7 +94,7 @@ function parseArguments(argv: string[]): Options {
     heapSnapshot: null
   }
   for (let i = 0; i < argv.length; i++) {
-    const argument = argv[i]!
+    const argument = argv[i]
     const text = () => {
       const next = argv[++i]
       if (next === undefined) throw new Error(`${argument} needs a value`)
@@ -163,8 +163,7 @@ async function processes() {
   const rows: Array<{ pid: number; ppid: number; rssKiB: number; command: string }> = []
   for (const line of stdout.split("\n")) {
     const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.*)$/.exec(line)
-    if (match)
-      rows.push({ pid: Number(match[1]), ppid: Number(match[2]), rssKiB: Number(match[3]), command: match[4]! })
+    if (match) rows.push({ pid: Number(match[1]), ppid: Number(match[2]), rssKiB: Number(match[3]), command: match[4] })
   }
   return rows
 }
@@ -260,10 +259,10 @@ async function secondaryDisplay() {
   if (!primary || !secondary) return null
   // Cocoa frames grow upwards from the primary display's bottom-left corner; System Events counts from its top-left.
   return {
-    x: secondary[0]!,
-    y: primary[3]! - (secondary[1]! + secondary[3]!),
-    width: secondary[2]!,
-    height: secondary[3]!
+    x: secondary[0],
+    y: primary[3] - (secondary[1] + secondary[3]),
+    width: secondary[2],
+    height: secondary[3]
   }
 }
 
@@ -534,10 +533,10 @@ function summarizeFrames(raw: {
   rows: number[]
 }): ScrollFrames {
   const at = (values: number[], q: number) =>
-    values.toSorted((a, b) => a - b)[Math.min(values.length - 1, Math.floor(values.length * q))]!
+    values.toSorted((a, b) => a - b)[Math.min(values.length - 1, Math.floor(values.length * q))]
   const mean = (values: number[]) =>
     Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 100) / 100
-  const steps = raw.dispatch.map((dispatch, index) => dispatch + raw.layout[index]!)
+  const steps = raw.dispatch.map((dispatch, index) => dispatch + raw.layout[index])
   const period = at(raw.intervals, 0.5)
   return {
     steps: steps.length,
@@ -635,7 +634,10 @@ async function measureDiff(evaluate: (expression: string) => Promise<unknown>, l
       "scroll frames",
       100
     )
-    console.error("scroll frames", JSON.stringify(summarizeFrames(JSON.parse(raw))))
+    console.error(
+      "scroll frames",
+      JSON.stringify(summarizeFrames(JSON.parse(raw) as Parameters<typeof summarizeFrames>[0]))
+    )
     await sleep(300)
   }
   const profile = process.env.BENCH_SCROLL_PROFILE === "1"
@@ -922,7 +924,7 @@ function gitProcesses(directory: string, idleFrom: number): NonNullable<Sample["
     // argv[0] is git itself; skip `-C <dir>`, `-c <k=v>` and other leading options to the subcommand
     const args = event.argv.slice(1)
     let i = 0
-    while (i < args.length && args[i]!.startsWith("-")) i += args[i] === "-C" || args[i] === "-c" ? 2 : 1
+    while (i < args.length && args[i].startsWith("-")) i += args[i] === "-C" || args[i] === "-c" ? 2 : 1
     const name = args[i] ?? "?"
     commands[name] = (commands[name] ?? 0) + 1
   }
@@ -1135,7 +1137,7 @@ async function launchDesktop(repository: string, settle: number, expected: numbe
 function median(values: number[]) {
   const sorted = values.toSorted((a, b) => a - b)
   const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
 }
 
 function summarize(samples: Sample[]) {

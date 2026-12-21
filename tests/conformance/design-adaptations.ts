@@ -70,7 +70,7 @@ export function withoutNativeDetails(file: string, source: string): string {
     ]
   }
   if (file in electronMenuCases) {
-    for (const title of electronMenuCases[file]!) {
+    for (const title of electronMenuCases[file]) {
       const start = source.indexOf(`  it('${title}'`)
       if (start === -1) throw new Error(`${file}: case not found: ${title}`)
       const rest = source.slice(start + 1)

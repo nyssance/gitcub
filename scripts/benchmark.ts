@@ -78,7 +78,7 @@ function parseArguments(argv: string[]): Options {
     systemGit: false
   }
   for (let i = 0; i < argv.length; i++) {
-    const argument = argv[i]!
+    const argument = argv[i]
     const value = () => {
       const next = argv[++i]
       if (next === undefined) throw new Error(`${argument} needs a value`)

@@ -617,43 +617,44 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     return path
   }
 
-  private updateUrl = async (url: string) => {
-    const parsed = parseRepositoryIdentifier(url)
-    const tabState = this.getSelectedTabState()
-    const lastParsedIdentifier = tabState.lastParsedIdentifier
+  private updateUrl = (url: string) =>
+    Promise.try(() => {
+      const parsed = parseRepositoryIdentifier(url)
+      const tabState = this.getSelectedTabState()
+      const lastParsedIdentifier = tabState.lastParsedIdentifier
 
-    // If there is no path yet, just update the url
-    if (tabState.path === null) {
-      this.setSelectedTabState({ url }, () => void this.validatePath())
-      return
-    }
-
-    const safeName = parsed ? sanitizeCloneName(parsed.name) : null
-
-    let newPath: string
-
-    const dirPath = tabState.path
-    if (lastParsedIdentifier) {
-      if (safeName) {
-        newPath = Path.join(Path.dirname(dirPath), safeName)
-      } else {
-        newPath = Path.dirname(dirPath)
+      // If there is no path yet, just update the url
+      if (tabState.path === null) {
+        this.setSelectedTabState({ url }, () => void this.validatePath())
+        return
       }
-    } else if (safeName) {
-      newPath = Path.join(dirPath, safeName)
-    } else {
-      newPath = dirPath
-    }
 
-    this.setSelectedTabState(
-      {
-        url,
-        lastParsedIdentifier: parsed,
-        path: newPath
-      },
-      () => void this.validatePath()
-    )
-  }
+      const safeName = parsed ? sanitizeCloneName(parsed.name) : null
+
+      let newPath: string
+
+      const dirPath = tabState.path
+      if (lastParsedIdentifier) {
+        if (safeName) {
+          newPath = Path.join(Path.dirname(dirPath), safeName)
+        } else {
+          newPath = Path.dirname(dirPath)
+        }
+      } else if (safeName) {
+        newPath = Path.join(dirPath, safeName)
+      } else {
+        newPath = dirPath
+      }
+
+      this.setSelectedTabState(
+        {
+          url,
+          lastParsedIdentifier: parsed,
+          path: newPath
+        },
+        () => void this.validatePath()
+      )
+    })
 
   /** Validate the destination before cloning can create files in it. */
   private async validateClonePath(path: string | null): Promise<null | Error> {

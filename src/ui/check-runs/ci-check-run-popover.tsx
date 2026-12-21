@@ -100,20 +100,21 @@ export class CICheckRunPopover extends React.PureComponent<ICICheckRunPopoverPro
     }
   }
 
-  private onStatus = async (check: ICombinedRefCheck | null) => {
-    if (check === null) {
-      // Either this is on load -> we just want to continue to show loader
-      // status/cached header or while user has it open and we ant to continue
-      // to show last cache value to user closes popover
-      return
-    }
+  private onStatus = (check: ICombinedRefCheck | null) =>
+    Promise.try(() => {
+      if (check === null) {
+        // Either this is on load -> we just want to continue to show loader
+        // status/cached header or while user has it open and we ant to continue
+        // to show last cache value to user closes popover
+        return
+      }
 
-    this.setState({
-      checkRuns: [...check.checks],
-      checkRunSummary: this.getCombinedCheckSummary(check),
-      loadingActionWorkflows: false
+      this.setState({
+        checkRuns: [...check.checks],
+        checkRunSummary: this.getCombinedCheckSummary(check),
+        loadingActionWorkflows: false
+      })
     })
-  }
 
   private onViewCheckDetails = (checkRun: IRefCheck): void => {
     if (checkRun.htmlUrl === null && this.props.repository.htmlURL === null) {

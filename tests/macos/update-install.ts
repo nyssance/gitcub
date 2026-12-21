@@ -104,14 +104,14 @@ const app = spawn(join(bundle, "Contents/MacOS/gitcub"), [], {
 const logs: string[] = []
 app.stdout.on("data", (data) => logs.push(String(data)))
 app.stderr.on("data", (data) => logs.push(String(data)))
-async function hasgard(...args: string[]) {
+async function hasgard<Result = unknown>(...args: string[]): Promise<Result> {
   const { stdout } = await exec("tauri-hasgard", ["--socket", socket, "--json", ...args], {
     timeout: 20_000,
     maxBuffer: 4 * 1024 * 1024
   })
-  const result = JSON.parse(stdout)
+  const result = JSON.parse(stdout) as { error?: unknown } | null
   if (result?.error && !("events" in result)) throw new Error(JSON.stringify(result.error))
-  return result
+  return result as Result
 }
 async function until(check: () => Promise<void>, timeout = 30_000) {
   const deadline = Date.now() + timeout
@@ -152,7 +152,7 @@ try {
     `window.__TAURI_INTERNALS__.invoke(${JSON.stringify(shell("updater_install_and_relaunch"))}).catch(error => { window.__updateTestError = String(error); console.error(error); }); true`
   )
   await until(async () => {
-    const failure = await hasgard("eval", "window.__updateTestError ?? null").catch(() => null)
+    const failure = await hasgard<string | null>("eval", "window.__updateTestError ?? null").catch(() => null)
     if (failure) throw new Error(`Update installation failed: ${failure}`)
     assert.equal(
       await readFile(join(bundle, "Contents/Resources/update-test-marker"), "utf8"),

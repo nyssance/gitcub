@@ -118,44 +118,46 @@ export class IssueMentionFilter implements INodeFilter {
    * Node = "Issue #1234 is the same thing"
    * Output = ["Issue ", <a href="https://github.com/owner/repo/issues/1234">#1234</a>, " is the same thing"]
    */
-  public async filter(node: Node): Promise<ReadonlyArray<Node> | null> {
-    const { textContent: text } = node
-    if (node.nodeType !== node.TEXT_NODE || text === null || !IssueMentionMarker.test(text)) {
-      return null
-    }
-
-    let lastMatchEndingPosition = 0
-    const nodes: Array<Text | HTMLAnchorElement> = []
-    const matches = text.matchAll(this.issueReferenceWithLeader)
-    for (const match of matches) {
-      if (match.groups === undefined || match.index === undefined) {
-        continue
+  public filter(node: Node): Promise<ReadonlyArray<Node> | null> {
+    return Promise.try(() => {
+      const { textContent: text } = node
+      if (node.nodeType !== node.TEXT_NODE || text === null || !IssueMentionMarker.test(text)) {
+        return null
       }
 
-      const { marker, refNumber, ownerOrOwnerRepo } = match.groups
-      if (marker === undefined || refNumber === undefined) {
-        continue
+      let lastMatchEndingPosition = 0
+      const nodes: Array<Text | HTMLAnchorElement> = []
+      const matches = text.matchAll(this.issueReferenceWithLeader)
+      for (const match of matches) {
+        if (match.groups === undefined || match.index === undefined) {
+          continue
+        }
+
+        const { marker, refNumber, ownerOrOwnerRepo } = match.groups
+        if (marker === undefined || refNumber === undefined) {
+          continue
+        }
+
+        const link = this.createLinkElement(marker, refNumber, ownerOrOwnerRepo)
+        if (link === null) {
+          continue
+        }
+
+        const textBefore = text.slice(lastMatchEndingPosition, match.index)
+        const textNodeBefore = document.createTextNode(textBefore)
+        nodes.push(textNodeBefore)
+        nodes.push(link)
+
+        lastMatchEndingPosition = match.index + (ownerOrOwnerRepo?.length ?? 0) + marker.length + refNumber.length
       }
 
-      const link = this.createLinkElement(marker, refNumber, ownerOrOwnerRepo)
-      if (link === null) {
-        continue
+      const trailingText = text.slice(lastMatchEndingPosition)
+      if (trailingText !== "") {
+        nodes.push(document.createTextNode(trailingText))
       }
 
-      const textBefore = text.slice(lastMatchEndingPosition, match.index)
-      const textNodeBefore = document.createTextNode(textBefore)
-      nodes.push(textNodeBefore)
-      nodes.push(link)
-
-      lastMatchEndingPosition = match.index + (ownerOrOwnerRepo?.length ?? 0) + marker.length + refNumber.length
-    }
-
-    const trailingText = text.slice(lastMatchEndingPosition)
-    if (trailingText !== "") {
-      nodes.push(document.createTextNode(trailingText))
-    }
-
-    return nodes
+      return nodes
+    })
   }
 
   /**

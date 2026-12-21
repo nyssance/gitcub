@@ -1966,7 +1966,7 @@ const suites = [
               join(root, "upstream/desktop/helpers/repository-builder-long-rebase-test.ts")
             ]
           ])
-    ])
+    ]) as Record<string, string>
   })),
   {
     file: "desktop/diff-test.ts",
@@ -2015,7 +2015,7 @@ const suites = [
             ["../../../helpers/git", adapter],
             ["../../../helpers/local-config", fixtures]
           ])
-    ])
+    ]) as Record<string, string>
   })),
   {
     file: "desktop/stash-test.ts",
@@ -2081,7 +2081,7 @@ const suites = [
             ["../../helpers/random-data", join(root, "upstream/desktop/random-data.ts")]
           ]
         : [])
-    ])
+    ]) as Record<string, string>
   })),
   ...["description", "reflog", "submodule", "format-patch"].map((name) => ({
     file: `desktop/${name}-test.ts`,
@@ -2094,7 +2094,7 @@ const suites = [
       ...(name === "reflog" ? [["../../../src/lib/offset-from", upstream("lib/offset-from.ts")]] : []),
       ...(name === "submodule" ? [["../../../src/lib/git/submodule", adapter]] : []),
       ...(name === "format-patch" ? [["../../helpers/repository-scaffolding", fixtures]] : [])
-    ])
+    ]) as Record<string, string>
   })),
   {
     file: "desktop/worktree-test.ts",
@@ -2165,7 +2165,7 @@ const suites = [
             ["diff", join(root, "../../node_modules/diff/libesm/index.js")]
           ]
         : [])
-    ])
+    ]) as Record<string, string>
   })),
   { file: "desktop/remote-parsing-test.ts", globals: false, imports: { "../../src/lib/remote-parsing": adapter } },
   {
@@ -2257,7 +2257,7 @@ const suites = [
           ]
         : []),
       ["../../helpers/repositories", fixtures]
-    ])
+    ]) as Record<string, string>
   })),
 
   {
@@ -2401,7 +2401,7 @@ const suites = [
       ["../../helpers/git-config", fixtures],
       ["../../helpers/repositories", fixtures],
       ...(file === "remote-discovery-test.ts" ? [["../../../src/lib/git/config", fixtures]] : [])
-    ])
+    ]) as Record<string, string>
   })),
   { file: "gitlens/blameParser.test.ts", globals: true, imports: { "../blameParser.js": adapter } },
   // GitLens integration suites: original helpers.ts snapshot, CliGitProvider shim over the Rust bridge
@@ -2489,7 +2489,10 @@ const suites = [
   }
 ]
 try {
-  const registry = JSON.parse(await readFile(join(root, "sources.json"), "utf8"))
+  const registry = JSON.parse(await readFile(join(root, "sources.json"), "utf8")) as {
+    sources: Record<string, { sha256: string; source: string; excluded?: string }>
+    support: Record<string, { sha256: string }>
+  }
   const registered = Object.keys(registry.sources)
     .filter((file) => !registry.sources[file].excluded)
     .toSorted()
@@ -2600,7 +2603,7 @@ try {
   const native = (suite: { imports: Record<string, string> }) =>
     Object.values(suite.imports).some((path) => path.endsWith("e2e/fixtures.ts"))
   const allSuites = [...suites, ...regressions].filter(
-    (suite) => !process.argv.includes("--no-native") || !native(suite)
+    (suite) => !process.argv.includes("--no-native") || !native(suite as { imports: Record<string, string> })
   )
   for (const file of requested) {
     if (!allSuites.some((suite) => suite.file === file)) throw new Error(`Unknown suite: ${file}`)
@@ -2650,7 +2653,7 @@ try {
         stdin: new TextEncoder().encode(JSON.stringify({ operation: "trampoline/build-paths" }))
       })
       if (probe.exitCode !== 0) throw new Error("Cannot locate compiled original trampoline")
-      const paths = JSON.parse(new TextDecoder().decode(probe.stdout))
+      const paths = JSON.parse(new TextDecoder().decode(probe.stdout)) as { credentialHelper: string }
       await copyFile(
         paths.credentialHelper,
         join(bin, `desktop-credential-helper-trampoline${process.platform === "win32" ? ".exe" : ""}`)

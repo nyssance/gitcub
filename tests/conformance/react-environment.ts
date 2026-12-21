@@ -11,7 +11,7 @@ configure({
     const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT
     actGlobal.IS_REACT_ACT_ENVIRONMENT = false
     try {
-      const result = await callback()
+      const result: unknown = await callback()
       await new Promise<void>((resolve) => drain(resolve, 0))
       return result
     } finally {

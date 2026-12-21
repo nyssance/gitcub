@@ -66,19 +66,19 @@ void describe("account repository selection", () => {
 
   void it("describes each repository relative to the managed account", () => {
     const [alpha, beta, zeta] = hostRepositories()
-    assert.equal(getRepositoryAssignment(alpha!, mona), "unassigned")
-    assert.equal(getRepositoryAssignment(beta!, mona), "other-account")
-    assert.equal(getRepositoryAssignment(zeta!, mona), "this-account")
-    assert.equal(isAssignedAccountSignedIn(beta!, [mona]), false)
-    assert.equal(isAssignedAccountSignedIn(beta!, [mona, hubot]), true)
+    assert.equal(getRepositoryAssignment(alpha, mona), "unassigned")
+    assert.equal(getRepositoryAssignment(beta, mona), "other-account")
+    assert.equal(getRepositoryAssignment(zeta, mona), "this-account")
+    assert.equal(isAssignedAccountSignedIn(beta, [mona]), false)
+    assert.equal(isAssignedAccountSignedIn(beta, [mona, hubot]), true)
   })
 
   void it("filters by folder name, full name, or path", () => {
     const [alpha] = hostRepositories()
-    assert.equal(matchesAccountRepositoryFilter(alpha!, "alp"), true)
-    assert.equal(matchesAccountRepositoryFilter(alpha!, "desktop/"), true)
-    assert.equal(matchesAccountRepositoryFilter(alpha!, "/work"), true)
-    assert.equal(matchesAccountRepositoryFilter(alpha!, "zeta"), false)
+    assert.equal(matchesAccountRepositoryFilter(alpha, "alp"), true)
+    assert.equal(matchesAccountRepositoryFilter(alpha, "desktop/"), true)
+    assert.equal(matchesAccountRepositoryFilter(alpha, "/work"), true)
+    assert.equal(matchesAccountRepositoryFilter(alpha, "zeta"), false)
   })
 })
 

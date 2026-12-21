@@ -52,7 +52,7 @@ export function accountHostFor(host: string, knownHosts: readonly string[]): str
   if (knownHosts.includes(host)) return host
   const hostname = host.toLowerCase()
   const candidates = knownHosts.filter((known) => known !== host && hostnameOf(known) === hostname)
-  return candidates.length === 1 ? candidates[0]! : host
+  return candidates.length === 1 ? candidates[0] : host
 }
 
 /**

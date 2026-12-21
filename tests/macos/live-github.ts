@@ -25,9 +25,12 @@ const report: Record<string, unknown> = {
   cleanup: {}
 }
 const completed = report.completed as string[]
-const metadata = JSON.parse((await exec("gh", ["api", `repos/${repository}`])).stdout)
+const metadata = JSON.parse((await exec("gh", ["api", `repos/${repository}`])).stdout) as {
+  permissions: { push: boolean }
+  default_branch: string
+}
 assert.equal(metadata.permissions.push, true)
-const account = JSON.parse((await exec("gh", ["api", "user"])).stdout)
+const account = JSON.parse((await exec("gh", ["api", "user"])).stdout) as { id: number; login: string }
 const bundle = join(directory, "GitCub Live Acceptance.app")
 await cp(join(root, "src-tauri/target/debug/bundle/macos/GitCub.app"), bundle, { recursive: true })
 const credentialDirectory = join(directory, "day.dreamer.gitcub/dev-tokens")
@@ -40,18 +43,18 @@ let app: ChildProcess | undefined
 let pushed = false
 let pullNumber: number | undefined
 let requestId = 0
-async function evaluate(expression: string) {
+async function evaluate(expression: string): Promise<unknown> {
   const { stdout } = await exec("tauri-hasgard", ["--socket", socket, "--json", "eval", expression], {
     timeout: 20_000,
     maxBuffer: 4 * 1024 * 1024
   })
-  const result = JSON.parse(stdout)
+  const result = JSON.parse(stdout) as { error?: unknown } | null
   if (result?.error) throw new Error(JSON.stringify(result.error))
   return result
 }
 /** Stands in for a Tauri Channel argument in `invoke` */
 const CHANNEL = "__gitcubAcceptanceChannel__"
-async function invoke(command: string, args: unknown = {}) {
+async function invoke(command: string, args: unknown = {}): Promise<unknown> {
   const id = String(++requestId)
   // Hasgard limits each eval to 10s. Keep long native operations outside that
   // eval promise and poll their result; do not repeatedly invoke the operation.
@@ -69,12 +72,12 @@ async function invoke(command: string, args: unknown = {}) {
   })()`)
   const deadline = Date.now() + 180_000
   while (Date.now() < deadline) {
-    const result = await evaluate(`(() => {
+    const result = (await evaluate(`(() => {
       const calls = window.__gitcubAcceptanceCalls;
       const result = calls[${JSON.stringify(id)}];
       if (!result.pending) delete calls[${JSON.stringify(id)}];
       return result;
-    })()`)
+    })()`)) as { failure?: string; pending?: boolean; value?: unknown }
     if (result.failure) throw new Error(`${command}: ${result.failure}`)
     if (!result.pending) return result.value
     await new Promise((resolve) => setTimeout(resolve, 200))
@@ -128,7 +131,10 @@ try {
     45,
     "native application startup"
   )
-  const accounts = await invoke("account_info", { hosts: ["github.com"], refresh: true })
+  const accounts = (await invoke("account_info", { hosts: ["github.com"], refresh: true })) as Record<
+    string,
+    { login: string }
+  >
   assert.equal(accounts["github.com"].login, account.login)
   record("native account lookup against GitHub")
   await invoke("clone_repo", { url: `https://github.com/${repository}.git`, path: clone })
@@ -169,7 +175,7 @@ try {
   await invoke("pull", { repo: clone, remote: "origin" })
   assert.equal((await exec("git", ["-C", clone, "rev-parse", "@{upstream}"])).stdout.trim(), sha)
   record("native fetch/pull and upstream tracking")
-  const pull = await invoke("create_pull_request", {
+  const pull = (await invoke("create_pull_request", {
     host: "github.com",
     owner,
     name,
@@ -177,7 +183,7 @@ try {
     base: metadata.default_branch,
     title: "[Temporary acceptance] GitCub native GitHub workflow — do not merge",
     body: "Authorized GitCub acceptance run. Exercises native clone, stage, commit, push, PR creation, CI discovery and failed-job retry. The dedicated job intentionally fails on its first attempt. This PR will be closed and its temporary branch deleted after verification; no merge is intended."
-  })
+  })) as string
   pullNumber = Number(new URL(pull).pathname.split("/").at(-1))
   assert.ok(Number.isSafeInteger(pullNumber) && pullNumber > 0)
   report.pullRequest = pull
@@ -185,7 +191,11 @@ try {
   let retry: { kind: string; id: number } | undefined
   await until(
     async () => {
-      const checks = await invoke("check_runs", { host: "github.com", owner, name, sha })
+      const checks = (await invoke("check_runs", { host: "github.com", owner, name, sha })) as {
+        name: string
+        conclusion: string | null
+        retry?: { kind: string; id: number }
+      }[]
       const check = checks.find(
         (check: { name: string; conclusion: string | null }) =>
           check.name === "GitCub live retry" && check.conclusion === "failure"
@@ -201,7 +211,10 @@ try {
   record("native failed CI workflow retry")
   await until(
     async () => {
-      const run = JSON.parse((await exec("gh", ["api", `repos/${repository}/actions/runs/${retry!.id}`])).stdout)
+      const run = JSON.parse((await exec("gh", ["api", `repos/${repository}/actions/runs/${retry!.id}`])).stdout) as {
+        run_attempt: number
+        conclusion: string | null
+      }
       return run.run_attempt >= 2 && run.conclusion === "success"
     },
     480,

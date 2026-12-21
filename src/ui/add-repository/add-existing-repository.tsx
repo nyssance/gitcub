@@ -80,8 +80,10 @@ export class AddExistingRepository extends React.Component<IAddExistingRepositor
     }
   }
 
-  private async updatePath(path: string) {
-    this.setState({ path })
+  private updatePath(path: string) {
+    return Promise.try(() => {
+      this.setState({ path })
+    })
   }
 
   private async validatePath(path: string): Promise<boolean> {
@@ -240,11 +242,12 @@ export class AddExistingRepository extends React.Component<IAddExistingRepositor
     )
   }
 
-  private onPathChanged = async (path: string) => {
-    if (this.state.path !== path) {
-      void this.updatePath(path)
-    }
-  }
+  private onPathChanged = (path: string) =>
+    Promise.try(() => {
+      if (this.state.path !== path) {
+        void this.updatePath(path)
+      }
+    })
 
   private showFilePicker = async () => {
     const path = await showOpenDialog({

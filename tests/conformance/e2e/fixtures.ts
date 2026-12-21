@@ -65,7 +65,7 @@ async function hasgard<T = unknown>(...args: string[]): Promise<T> {
       timeout: 20_000,
       maxBuffer: 8 * 1024 * 1024
     })
-    const value = JSON.parse(stdout)
+    const value = JSON.parse(stdout) as { error?: unknown } | null
     if (value?.error) throw new Error(JSON.stringify(value.error))
     entry.result = value
     return value as T
@@ -317,7 +317,7 @@ export async function controlMockServer(action: string) {
   return (await fetch(`${MOCK_CONTROL_URL}/${action}`)).text()
 }
 export async function getMockRequests(): Promise<Array<{ method: string; url: string }>> {
-  return (await fetch(`${MOCK_CONTROL_URL}/requests`)).json()
+  return (await fetch(`${MOCK_CONTROL_URL}/requests`)).json() as Promise<Array<{ method: string; url: string }>>
 }
 export async function dismissMoveToApplicationsDialog(page: Page) {
   const dialog = page.locator("#move-to-applications-folder")
@@ -416,8 +416,8 @@ before(
       },
       stdio: ["ignore", "pipe", "pipe"]
     })
-    app.stdout?.on("data", (data) => output.push(data.toString()))
-    app.stderr?.on("data", (data) => output.push(data.toString()))
+    app.stdout?.on("data", (data: Buffer) => output.push(data.toString()))
+    app.stderr?.on("data", (data: Buffer) => output.push(data.toString()))
     app.once("error", (error) => output.push(`[spawn-error] ${error.stack ?? error}\n`))
     app.once("close", (code, signal) => {
       output.push(`[close] code=${code ?? "null"} signal=${signal ?? "null"}\n`)

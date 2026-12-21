@@ -139,7 +139,7 @@ export class TextBox extends React.Component<ITextBoxProps, ITextBoxState> {
   public constructor(props: ITextBoxProps) {
     super(props)
 
-    const friendlyName = props.label || props.placeholder
+    const friendlyName = typeof props.label === "string" && props.label ? props.label : props.placeholder
     this.state = { inputId: createUniqueId(`TextBox_${String(friendlyName)}`), value: props.value, valueCleared: false }
   }
 

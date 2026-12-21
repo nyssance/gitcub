@@ -12,7 +12,7 @@ const namedStores = new Map<string, Map<string, unknown>>()
 function namedStore(args: Record<string, unknown>) {
   const id = `${String(args.scope)}:${String(args.store)}`
   let store = namedStores.get(id)
-  if (!store) namedStores.set(id, (store = new Map()))
+  if (!store) namedStores.set(id, (store = new Map<string, unknown>()))
   return store
 }
 export function isTauri() {
@@ -26,7 +26,8 @@ export class Channel<T> {
   }
 }
 import { call, streamCall } from "./bridge.ts"
-export async function invoke(command: string, args: Record<string, unknown>) {
+type NativeOutcome = { failure?: unknown; value: unknown }
+export async function invoke(command: string, args: Record<string, unknown>): Promise<unknown> {
   // 组件测试（ui-*.test.tsx）装上的命令替身优先：整套 IPC 都由用例给定，不落到真实 Git
   const fixtures = (globalThis as { __gitcubNativeFixtures?: (command: string, args: unknown) => unknown })
     .__gitcubNativeFixtures
@@ -42,7 +43,7 @@ export async function invoke(command: string, args: Record<string, unknown>) {
       const requests = args.requests as Channel<unknown>
       const ready = new Promise<number>((resolve, reject) => {
         createInterface({ input: child.stdout }).on("line", (line) => {
-          const frame = JSON.parse(line)
+          const frame = JSON.parse(line) as { port?: number }
           if (frame.port) resolve(frame.port)
           else requests.onmessage(frame)
         })
@@ -67,7 +68,7 @@ export async function invoke(command: string, args: Record<string, unknown>) {
     case "printenvz_path":
       return call("shell/printenvz", {})
     case "shell_capture_environment": {
-      const result = call("shell/capture", args)
+      const result = call<{ failure?: { message: string }; value: unknown }>("shell/capture", args)
       if (result.failure) throw Object.assign(new Error(result.failure.message), result.failure)
       return result.value
     }
@@ -80,15 +81,15 @@ export async function invoke(command: string, args: Record<string, unknown>) {
     case "get_stats_guid":
       return call("stats/guid", { directory: (statsDirectory ??= mkdtempSync(join(tmpdir(), "gitcub-stats-"))) })
     case "read_directory": {
-      const result = call("file/read-directory", args)
-      if (result.failure) throw result.failure
+      const result = call<NativeOutcome>("file/read-directory", args)
+      if (result.failure) throw result.failure as unknown
       return result.value
     }
     case "working_directory":
       return process.cwd()
     case "execute_process": {
-      const result = call("process/execute", args)
-      if (result.failure) throw result.failure
+      const result = call<NativeOutcome>("process/execute", args)
+      if (result.failure) throw result.failure as unknown
       return result.value
     }
 
@@ -157,8 +158,8 @@ export async function invoke(command: string, args: Record<string, unknown>) {
     case "file_metadata":
       return call("file/metadata", args)
     case "unlink_file": {
-      const result = call("file/unlink", args)
-      if (result.failure) throw result.failure
+      const result = call<NativeOutcome>("file/unlink", args)
+      if (result.failure) throw result.failure as unknown
       return result.value
     }
     case "remove_file":
@@ -171,7 +172,7 @@ export async function invoke(command: string, args: Record<string, unknown>) {
     case "ahead_behind_range":
       return call("revision/ahead-behind", args)
     case "get_boolean_config_value": {
-      const value = call("config/get", { ...args, boolean: true })
+      const value = call<string | null>("config/get", { ...args, boolean: true })
       return value === null ? undefined : value === "true"
     }
     case "commit_details":

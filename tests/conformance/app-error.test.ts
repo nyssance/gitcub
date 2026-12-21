@@ -29,8 +29,8 @@ test("英文说明与 Desktop core.ts getDescriptionForError 逐字一致", () =
   const pattern = /((?:\s*case DugiteError\.\w+:)+)\s*return (['`"])(.*?)\2\n/g
   let checked = 0
   for (const [, cases, , text] of body.matchAll(pattern)) {
-    for (const [, kind] of cases!.matchAll(/case DugiteError\.(\w+):/g)) {
-      const expected = text!.replaceAll(String.raw`\'`, "'").replace("GitHub Desktop", "GitCub")
+    for (const [, kind] of cases.matchAll(/case DugiteError\.(\w+):/g)) {
+      const expected = text.replaceAll(String.raw`\'`, "'").replace("GitHub Desktop", "GitCub")
       expect(getDescriptionForError(kind as DugiteError, "")).toBe(expected)
       checked++
     }

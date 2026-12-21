@@ -518,14 +518,15 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
     this.closePopover()
   }
 
-  private onUpdateEmailClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault()
-    this.closePopover()
+  private onUpdateEmailClick = (event: React.MouseEvent<HTMLButtonElement>) =>
+    Promise.try(() => {
+      event.preventDefault()
+      this.closePopover()
 
-    if (this.props.email !== this.state.accountEmail) {
-      this.props.onUpdateEmail(this.state.accountEmail)
-    }
-  }
+      if (this.props.email !== this.state.accountEmail) {
+        this.props.onUpdateEmail(this.state.accountEmail)
+      }
+    })
 
   private onSelectedGitHubEmailChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const email = event.currentTarget.value

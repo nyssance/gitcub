@@ -13,6 +13,7 @@ import { getDiffRows } from "../../src/ui/diff/desktop-diff-rows"
 import { DiffParser } from "../../src/upstream/lib/diff-parser"
 import { DiffType } from "../../src/upstream/models/diff"
 import { DiffSelection, DiffSelectionType } from "../../src/upstream/models/diff/diff-selection"
+import { DiffRowType } from "../../src/upstream/ui/diff/diff-helpers"
 
 const context: PullRequestTargets = {
   kind: "github",
@@ -70,7 +71,7 @@ void it("Desktop split rows pair added/deleted lines without losing original pat
   )
   const modified = rows[1]
   assert.equal(modified.type, "Modified")
-  if (modified.type === "Modified") {
+  if (modified.type === DiffRowType.Modified) {
     assert.equal(modified.beforeData.diffLineNumber, 1)
     assert.equal(modified.afterData.diffLineNumber, 2)
   }
@@ -137,7 +138,7 @@ for (const kind of ["github", "gitlab"] as const) {
     git(repo, "commit", "-m", "drag second")
     const second = git(repo, "rev-parse", "HEAD")
     writeFileSync(join(repo, "local.txt"), "uncommitted work\n")
-    await cherryPickToPullRequest(repo, source, [first, second], adapter, async () => false, prefix)
+    await cherryPickToPullRequest(repo, source, [first, second], adapter, () => Promise.resolve(false), prefix)
     assert.equal(git(repo, "branch", "--show-current"), "main", "cancel never switches branches")
     assert.equal(git(repo, "rev-parse", name), git(fork, "rev-parse", "HEAD"), "cancel never applies commits")
     await assert.rejects(
@@ -147,23 +148,21 @@ for (const kind of ["github", "gitlab"] as const) {
         [first, second],
         {
           ...adapter,
-          checkout: async () => {
-            throw new Error("checkout blocked")
-          }
+          checkout: () => Promise.reject(new Error("checkout blocked"))
         },
-        async () => true,
+        () => Promise.resolve(true),
         prefix
       ),
       /checkout blocked/
     )
     assert.equal(git(repo, "rev-parse", "HEAD"), second, "checkout failure never cherry-picks on source")
-    await cherryPickToPullRequest(repo, source, [first, second], adapter, async () => true, prefix)
+    await cherryPickToPullRequest(repo, source, [first, second], adapter, () => Promise.resolve(true), prefix)
     assert.equal(git(repo, "branch", "--show-current"), name)
     assert.equal(git(repo, "show", "HEAD:drag.txt"), "first\nsecond")
     assert.equal(git(repo, "log", "-2", "--format=%s"), "drag second\ndrag first")
     assert.equal(git(repo, "rev-parse", "main"), second, "source history is unchanged")
     const applied = git(repo, "rev-parse", "HEAD")
-    await cherryPickToPullRequest(repo, source, [first, second], adapter, async () => true, prefix)
+    await cherryPickToPullRequest(repo, source, [first, second], adapter, () => Promise.resolve(true), prefix)
     assert.equal(git(repo, "rev-parse", "HEAD"), applied, "drop onto current request is a no-op")
   })
 }

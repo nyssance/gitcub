@@ -41,33 +41,42 @@ function fixture() {
   let status = { ...clean }
   const stashes: Record<string, string> = {}
   const git = {
-    repoStatus: async () => status,
-    lastBranchStash: async (_repo: string, branch: string) =>
-      stashes[branch] ? { name: "stash@{0}", sha: stashes[branch], message: "", ours: true } : null,
-    dropStashSha: async (_repo: string, sha: string) => {
-      calls.push(`drop ${sha}`)
-    },
-    popStashSha: async (_repo: string, sha: string) => {
-      calls.push(`pop ${sha}`)
-    },
-    branchDetails: async () => [],
-    checkout: async (_repo: string, branch: string) => {
-      calls.push(`checkout ${branch}`)
-    },
-    stashPush: async (_repo: string, branch: string) => {
-      calls.push("stash")
-      stashes[branch] = `new-${branch}`
-    },
-    cherryPick: async () => {
-      calls.push("cherry-pick")
-    },
-    pull: async () => {
-      calls.push("pull")
-    },
-    push: async () => {
-      calls.push("push")
-      throw new Error("[rejected] (fetch first)")
-    }
+    repoStatus: () => Promise.resolve(status),
+    lastBranchStash: (_repo: string, branch: string) =>
+      Promise.try(() =>
+        stashes[branch] ? { name: "stash@{0}", sha: stashes[branch], message: "", ours: true } : null
+      ),
+    dropStashSha: (_repo: string, sha: string) =>
+      Promise.try(() => {
+        calls.push(`drop ${sha}`)
+      }),
+    popStashSha: (_repo: string, sha: string) =>
+      Promise.try(() => {
+        calls.push(`pop ${sha}`)
+      }),
+    branchDetails: () => Promise.resolve([]),
+    checkout: (_repo: string, branch: string) =>
+      Promise.try(() => {
+        calls.push(`checkout ${branch}`)
+      }),
+    stashPush: (_repo: string, branch: string) =>
+      Promise.try(() => {
+        calls.push("stash")
+        stashes[branch] = `new-${branch}`
+      }),
+    cherryPick: () =>
+      Promise.try(() => {
+        calls.push("cherry-pick")
+      }),
+    pull: () =>
+      Promise.try(() => {
+        calls.push("pull")
+      }),
+    push: () =>
+      Promise.try(() => {
+        calls.push("push")
+        throw new Error("[rejected] (fetch first)")
+      })
   }
   return {
     calls,
@@ -82,7 +91,7 @@ function fixture() {
 void it("push recovery is cancelled without pulling or escalating to force", async () => {
   const { calls, git } = fixture()
   await assert.rejects(
-    pushWithRecovery("repo", false, git, async () => false),
+    pushWithRecovery("repo", false, git, () => Promise.resolve(false)),
     /fetch first/
   )
   assert.deepEqual(calls, ["push"])
@@ -96,13 +105,15 @@ for (const error of ["remote rejected: protected branch", "pre-receive hook decl
         false,
         {
           ...git,
-          push: async () => {
-            throw new Error(error)
-          }
+          push: () =>
+            Promise.try(() => {
+              throw new Error(error)
+            })
         },
-        async () => {
-          assert.fail("unexpected recovery confirmation")
-        }
+        () =>
+          Promise.try(() => {
+            assert.fail("unexpected recovery confirmation")
+          })
       ),
       new RegExp(error)
     )
@@ -116,12 +127,13 @@ void it("a pull conflict stops recovery before another push", async () => {
       false,
       {
         ...git,
-        pull: async () => {
-          calls.push("pull")
-          throw new Error("conflict")
-        }
+        pull: () =>
+          Promise.try(() => {
+            calls.push("pull")
+            throw new Error("conflict")
+          })
       },
-      async () => true
+      () => Promise.resolve(true)
     ),
     /conflict/
   )
@@ -130,10 +142,12 @@ void it("a pull conflict stops recovery before another push", async () => {
 void it("changing branches during push confirmation prevents pulling into the wrong branch", async () => {
   const { calls, git, setStatus } = fixture()
   await assert.rejects(
-    pushWithRecovery("repo", false, git, async () => {
-      setStatus({ ...clean, branch: "other" })
-      return true
-    }),
+    pushWithRecovery("repo", false, git, () =>
+      Promise.try(() => {
+        setStatus({ ...clean, branch: "other" })
+        return true
+      })
+    ),
     /changed/
   )
   assert.deepEqual(calls, ["push"])
@@ -141,7 +155,7 @@ void it("changing branches during push confirmation prevents pulling into the wr
 void it("explicit force failure is not retried or converted into pull", async () => {
   const { calls, git } = fixture()
   await assert.rejects(
-    pushWithRecovery("repo", true, git, async () => assert.fail("unexpected confirmation")),
+    pushWithRecovery("repo", true, git, () => Promise.try(() => assert.fail("unexpected confirmation"))),
     /fetch first/
   )
   assert.deepEqual(calls, ["push"])
@@ -153,11 +167,12 @@ void it("force confirmation cannot authorize a different branch after an externa
       "repo",
       true,
       git,
-      async () => false,
-      async () => {
-        setStatus({ ...clean, branch: "other" })
-        return true
-      }
+      () => Promise.resolve(false),
+      () =>
+        Promise.try(() => {
+          setStatus({ ...clean, branch: "other" })
+          return true
+        })
     ),
     (error) => error instanceof BranchWorkflowError && error.code === "branchChanged"
   )
@@ -169,8 +184,8 @@ void it("cancelled force confirmation performs no transport", async () => {
     "repo",
     true,
     git,
-    async () => false,
-    async () => false
+    () => Promise.resolve(false),
+    () => Promise.resolve(false)
   )
   assert.deepEqual(calls, [])
 })
@@ -179,14 +194,16 @@ const prompts = (choice: boolean | "carry", overwrite = true) => {
   return {
     asked,
     prompts: {
-      stashAndSwitch: async (target: string, current: string, hasStash: boolean) => {
-        asked.push(`switch ${current}->${target}${hasStash ? " (has stash)" : ""}`)
-        return choice
-      },
-      overwriteStash: async () => {
-        asked.push("overwrite")
-        return overwrite
-      }
+      stashAndSwitch: (target: string, current: string, hasStash: boolean) =>
+        Promise.try(() => {
+          asked.push(`switch ${current}->${target}${hasStash ? " (has stash)" : ""}`)
+          return choice
+        }),
+      overwriteStash: () =>
+        Promise.try(() => {
+          asked.push("overwrite")
+          return overwrite
+        })
     }
   }
 }
@@ -195,11 +212,12 @@ void it("checkout recovery preserves local changes if the branch changes during 
   setStatus(dirty)
   await assert.rejects(
     checkoutWithStash("repo", "target", git, {
-      stashAndSwitch: async () => {
-        setStatus({ ...dirty, branch: "other" })
-        return true
-      },
-      overwriteStash: async () => true
+      stashAndSwitch: () =>
+        Promise.try(() => {
+          setStatus({ ...dirty, branch: "other" })
+          return true
+        }),
+      overwriteStash: () => Promise.resolve(true)
     }),
     /changed/
   )
@@ -282,7 +300,7 @@ void it("history cherry-pick cancellation does not move local modifications to a
     ...clean,
     changes: [{ path: "local.txt", kind: "untracked", change: "added", oldPath: null, conflict: null, submodule: null }]
   })
-  await cherryPickToBranch("repo", "target", ["a"], git, async () => false)
+  await cherryPickToBranch("repo", "target", ["a"], git, () => Promise.resolve(false))
   assert.deepEqual(calls, [])
 })
 for (const status of [
@@ -293,7 +311,7 @@ for (const status of [
     const { calls, git, setStatus } = fixture()
     setStatus(status)
     await assert.rejects(
-      cherryPickToBranch("repo", "target", ["a"], git, async () => true),
+      cherryPickToBranch("repo", "target", ["a"], git, () => Promise.resolve(true)),
       (error) =>
         error instanceof BranchWorkflowError &&
         error.code === (status.branch === null ? "detached" : "operationInProgress")
@@ -336,10 +354,11 @@ void it("rejected push pulls the actual tracking remote and pushes both historie
       push: (path, remote, branch, target, forceWithLease) =>
         push({ path }, { name: remote }, branch, target, null, { forceWithLease })
     },
-    async () => {
-      confirmations++
-      return true
-    }
+    () =>
+      Promise.try(() => {
+        confirmations++
+        return true
+      })
   )
   assert.equal(confirmations, 1)
   assert.equal(git(remote, "rev-parse", "main"), git(repo, "rev-parse", "HEAD"))
@@ -384,7 +403,7 @@ void it("a push with no remote to push to is refused before any transport", asyn
   }
   const refused = (error: unknown) => error instanceof BranchWorkflowError && error.code === "noUpstream"
   await assert.rejects(
-    pushWithRecovery(repo, true, transport, async () => false),
+    pushWithRecovery(repo, true, transport, () => Promise.resolve(false)),
     refused
   )
   assert.equal(git(repo, "rev-parse", "main"), main, "the local upstream must not move")
@@ -393,7 +412,7 @@ void it("a push with no remote to push to is refused before any transport", asyn
   git(repo, "config", "--unset", "branch.feature.merge")
   execFileSync("git", ["init", "-q", "--bare", join(repo, "origin")])
   await assert.rejects(
-    pushWithRecovery(repo, false, transport, async () => false),
+    pushWithRecovery(repo, false, transport, () => Promise.resolve(false)),
     refused
   )
   assert.equal(git(join(repo, "origin"), "for-each-ref"), "", "nothing lands in a directory named origin")
@@ -438,7 +457,7 @@ void it("a branch tracking a local branch pushes to the current remote as Deskto
       return push({ path }, { name: remote }, branch, target, null, { forceWithLease })
     }
   }
-  await pushWithRecovery(repo, false, transport, async () => false)
+  await pushWithRecovery(repo, false, transport, () => Promise.resolve(false))
   assert.deepEqual(pushed, [["origin", null]])
   assert.equal(git(origin, "rev-parse", "refs/heads/feature"), git(repo, "rev-parse", "feature"))
   assert.equal(git(repo, "rev-parse", "main"), main, "the local upstream must not move")

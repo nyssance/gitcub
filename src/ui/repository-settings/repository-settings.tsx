@@ -206,7 +206,7 @@ export function RepositorySettings({
             !!assigned &&
             !!hostname &&
             accountHostFor(hostname, knownHosts).toLowerCase() !== assigned.host.toLowerCase() &&
-            hostname.toLowerCase() !== assigned.host.split(/[:/]/)[0]!.toLowerCase()
+            hostname.toLowerCase() !== assigned.host.split(/[:/]/)[0].toLowerCase()
         } catch (e) {
           failures.push(t("repositorySettings.failedSettingTheRemoteUrl", { error: String(e) }))
         }
@@ -272,7 +272,7 @@ export function RepositorySettings({
         <Tabs
           orientation="vertical"
           value={tab}
-          onValueChange={(value) => TABS.includes(value) && setTab(value)}
+          onValueChange={(value: Tab) => TABS.includes(value) && setTab(value)}
           className="h-full min-h-0 gap-0"
         >
           <TabsList

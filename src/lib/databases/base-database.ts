@@ -385,8 +385,8 @@ export class Table<T, Key = unknown> {
   public async get(keyOrCriteria: Key | Partial<T>): Promise<T | undefined> {
     await this.database.open()
     if (typeof keyOrCriteria === "object" && keyOrCriteria !== null && !Array.isArray(keyOrCriteria)) {
-      const criteria = Object.entries(keyOrCriteria)
-      const [name, value] = criteria[0]!
+      const criteria: [string, unknown][] = Object.entries(keyOrCriteria)
+      const [name, value] = criteria[0]
       const index = criteria.length === 1 ? this.indexes.find((index) => index.name === name) : undefined
       const candidates = index ? this.rowsByIndex(index, value) : this.rows.values()
       for (const row of candidates) {
@@ -457,7 +457,7 @@ export class Table<T, Key = unknown> {
   }
 
   public toCollection() {
-    return new Collection<T>(this as Table<T, unknown>, () => this.orderedByPrimary(this.rows.values()))
+    return new Collection<T>(this, () => this.orderedByPrimary(this.rows.values()))
   }
 
   public toArray() {
@@ -477,7 +477,7 @@ export class Table<T, Key = unknown> {
   }
 
   public where(indexName: string) {
-    return new WhereClause<T>(this as Table<T, unknown>, this.indexNamed(indexName))
+    return new WhereClause<T>(this, this.indexNamed(indexName))
   }
 }
 

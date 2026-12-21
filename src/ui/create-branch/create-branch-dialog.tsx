@@ -272,29 +272,31 @@ export class CreateBranch extends React.Component<ICreateBranchProps, ICreateBra
     void this.updateBranchName(name)
   }
 
-  private async updateBranchName(branchName: string) {
-    this.setState({ branchName })
+  private updateBranchName(branchName: string) {
+    return Promise.try(() => {
+      this.setState({ branchName })
 
-    const alreadyExists = this.props.allBranches.some((b) => b.name === branchName)
+      const alreadyExists = this.props.allBranches.some((b) => b.name === branchName)
 
-    const currentError = alreadyExists
-      ? {
-          error: new Error(`A branch named ${branchName} already exists.`),
-          isWarning: false
+      const currentError = alreadyExists
+        ? {
+            error: new Error(`A branch named ${branchName} already exists.`),
+            isWarning: false
+          }
+        : null
+
+      if (!currentError) {
+        if (this.branchRulesDebounceId !== null) {
+          window.clearTimeout(this.branchRulesDebounceId)
         }
-      : null
 
-    if (!currentError) {
-      if (this.branchRulesDebounceId !== null) {
-        window.clearTimeout(this.branchRulesDebounceId)
+        this.branchRulesDebounceId = window.setTimeout(() => void this.checkBranchRules(branchName), 500)
       }
 
-      this.branchRulesDebounceId = window.setTimeout(() => void this.checkBranchRules(branchName), 500)
-    }
-
-    this.setState({
-      branchName,
-      currentError
+      this.setState({
+        branchName,
+        currentError
+      })
     })
   }
 

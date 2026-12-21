@@ -258,27 +258,29 @@ export class CommitStatusStore {
     }
   }
 
-  public async manualRefreshSubscription(
+  public manualRefreshSubscription(
     repository: GitHubRepository,
     localRepository: Repository,
     ref: string,
     pendingChecks: ReadonlyArray<IRefCheck>
   ) {
-    const key = getCacheKeyForRepository(repository, localRepository, ref)
-    const subscription = this.subscriptions.get(key)
+    return Promise.try(() => {
+      const key = getCacheKeyForRepository(repository, localRepository, ref)
+      const subscription = this.subscriptions.get(key)
 
-    if (subscription === undefined) {
-      return
-    }
+      if (subscription === undefined) {
+        return
+      }
 
-    const cache = this.cache.get(key)?.check
-    if (cache === undefined || cache === null) {
-      return
-    }
+      const cache = this.cache.get(key)?.check
+      if (cache === undefined || cache === null) {
+        return
+      }
 
-    const check = manuallySetChecksToPending(cache.checks, pendingChecks)
-    this.cache.set(key, { check, fetchedAt: new Date() })
-    subscription.callbacks.forEach((cb) => cb(check))
+      const check = manuallySetChecksToPending(cache.checks, pendingChecks)
+      this.cache.set(key, { check, fetchedAt: new Date() })
+      subscription.callbacks.forEach((cb) => cb(check))
+    })
   }
 
   private async refreshSubscription(key: string) {

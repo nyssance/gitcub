@@ -54,7 +54,7 @@ export class Octicon extends React.Component<IOcticonProps, Record<string, never
     } else {
       const height = this.props.height ?? 16
       const naturalHeight = this.closestNaturalHeight(
-        Object.keys(symbol).map((h) => Number.parseInt(h, 10)) as Array<number>,
+        Object.keys(symbol).map((h) => Number.parseInt(h, 10)),
         height
       )
 

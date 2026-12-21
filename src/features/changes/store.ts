@@ -165,7 +165,10 @@ export const useChangesStore = create<ChangesStore>()((set, get) => ({
                     })
                   }
                 }),
-              onFailure: (error) => set({ diffError: String(error.cause ?? error) })
+              onFailure: (error) => {
+                const reason: unknown = error.cause ?? error
+                set({ diffError: String(reason) })
+              }
             })
           )
         ],

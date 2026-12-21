@@ -24,7 +24,7 @@ export function getAccountForRepository(accounts: ReadonlyArray<Account>, reposi
   const login = assigned?.login ?? repository.login
   const candidates = accounts.filter((account) => account.endpoint === endpoint)
   if (login) return candidates.find((account) => account.login.toLowerCase() === login.toLowerCase()) ?? null
-  return candidates.length === 1 ? candidates[0]! : null
+  return candidates.length === 1 ? candidates[0] : null
 }
 
 /**

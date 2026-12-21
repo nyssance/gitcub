@@ -41,10 +41,10 @@ void test("repository account assignments persist independently through native I
       await invoke("assign_repository_account", { path: paths[0], account: null })
       const after = (await invoke<AppState>("load_state")).repositoryAccounts
       return [
-        before?.[paths[0]!]?.login,
-        before?.[paths[1]!]?.login,
-        after?.[paths[0]!]?.login ?? null,
-        after?.[paths[1]!]?.login
+        before?.[paths[0]]?.login,
+        before?.[paths[1]]?.login,
+        after?.[paths[0]]?.login ?? null,
+        after?.[paths[1]]?.login
       ]
     } finally {
       for (const path of paths) await invoke("assign_repository_account", { path, account: null })
@@ -304,7 +304,9 @@ void test("rotating native credentials preserve the Desktop secure-store contrac
     try {
       await invoke("set_token", { host, token })
       const value = await invoke<string>("token_store_get", { service, login: "test-user" })
-      const credential = JSON.parse(value.slice("github-desktop-oauth:".length)).credential
+      const { credential } = JSON.parse(value.slice("github-desktop-oauth:".length)) as {
+        credential: { refreshToken: unknown; accessToken: unknown; expiresAt: unknown }
+      }
       // Different JSON property order is semantically the same credential.
       await invoke("token_store_set", {
         service,
@@ -484,24 +486,25 @@ void test("split diff highlights both revisions and drag-selects a patch range w
 const desktopStyles = join(import.meta.dirname, "../../tests/conformance/fixtures/desktop-ui-styles")
 const readDesktopStyle = (path: string) => readFileSync(join(desktopStyles, path), "utf8")
 
-void test("Desktop stylesheet snapshots retain upstream hashes", async () => {
-  const source: { files: Record<string, string> } = JSON.parse(readDesktopStyle("source.json"))
-  for (const [path, hash] of Object.entries(source.files))
-    assert.equal(
-      createHash("sha256")
-        .update(readDesktopStyle(basename(path)))
-        .digest("hex"),
-      hash,
-      path
-    )
-})
+void test("Desktop stylesheet snapshots retain upstream hashes", () =>
+  Promise.try(() => {
+    const source = JSON.parse(readDesktopStyle("source.json")) as { files: Record<string, string> }
+    for (const [path, hash] of Object.entries(source.files))
+      assert.equal(
+        createHash("sha256")
+          .update(readDesktopStyle(basename(path)))
+          .digest("hex"),
+        hash,
+        path
+      )
+  }))
 
 void test("diff geometry and colors match the Desktop stylesheet in both themes and layouts", async ({
   mainWindow: page
 }) => {
   const variables = readDesktopStyle("_variables.scss")
   const emojiFonts = variables.match(/\$emoji_fallback_fonts:\s*([^;]+);/)![1]
-  const themes: Record<string, string> = JSON.parse(readDesktopStyle("compiled-themes.json"))
+  const themes = JSON.parse(readDesktopStyle("compiled-themes.json")) as Record<string, string>
   const referenceCss = `
     html { box-sizing: border-box; }
     *, *::before, *::after { box-sizing: inherit; }
@@ -740,7 +743,7 @@ void test("push confirmation pulls then retries without reentering the operation
       const isIPC = url.protocol === "ipc:" || url.hostname === "ipc.localhost"
       const command = isIPC ? decodeURIComponent(url.pathname.slice(1)) : ""
       if (!["push_with_tags", "pull_output"].includes(command)) return original(input, options)
-      const args = JSON.parse(String(options?.body ?? "{}"))
+      const args = JSON.parse(String((options?.body as string | null | undefined) ?? "{}")) as { repo: string }
       window.__workflowCalls.push({ command, repo: args.repo })
       const rejected = window.__workflowCalls.length === 1
       return Promise.resolve(
@@ -881,7 +884,7 @@ void test("finishing an old repository operation cannot replace the newly select
       const isIPC = url.protocol === "ipc:" || url.hostname === "ipc.localhost"
       const command = isIPC ? decodeURIComponent(url.pathname.slice(1)) : ""
       if (!["push_with_tags", "repo_status"].includes(command)) return original(input, options)
-      const args = JSON.parse(String(options?.body ?? "{}"))
+      const args = JSON.parse(String((options?.body as string | null | undefined) ?? "{}")) as { repo: string }
       window.__workflowCalls.push({ command, repo: args.repo })
       if (command === "repo_status") return original(input, options)
       return new Promise((resolve) => {
@@ -943,7 +946,7 @@ void test("failed amendment keeps the draft and excludes concurrent push", async
       const isIPC = url.protocol === "ipc:" || url.hostname === "ipc.localhost"
       const command = isIPC ? decodeURIComponent(url.pathname.slice(1)) : ""
       if (!["amend_commit", "push_with_tags"].includes(command)) return original(input, options)
-      const args = JSON.parse(String(options?.body ?? "{}"))
+      const args = JSON.parse(String((options?.body as string | null | undefined) ?? "{}")) as { repo: string }
       window.__workflowCalls.push({ command, repo: args.repo })
       if (command === "push_with_tags") throw new Error("Push overlapped amendment")
       return new Promise((resolve) => {
@@ -1018,7 +1021,10 @@ void test("fork pull requests list the parent and check out the source through t
       const command = isIPC ? decodeURIComponent(url.pathname.slice(1)) : ""
       if (!["pull_request_repository", "pull_requests", "pull_request_source"].includes(command))
         return original(input, options)
-      const args = command ? JSON.parse(String(options?.body ?? "{}")) : {}
+      const args = (command ? JSON.parse(String((options?.body as string | null | undefined) ?? "{}")) : {}) as {
+        owner: string
+        name: string
+      }
       if (command === "pull_request_repository") return reply({ host: "fork.example", owner: "org", name: "upstream" })
       if (command === "pull_requests") {
         window.__requestTargets.push(args)

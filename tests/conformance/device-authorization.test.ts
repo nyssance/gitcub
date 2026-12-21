@@ -10,15 +10,16 @@ void it("honors slow_down and the expiry deadline", async () => {
   let calls = 0
   const outcome = await pollDeviceAuthorization(
     { interval: 2, expiresIn: 10 },
-    async () => {
+    () => {
       calls++
-      return "slowDown"
+      return Promise.resolve("slowDown")
     },
     new AbortController().signal,
     () => time,
-    async (delay) => {
+    (delay) => {
       waits.push(delay)
       time += delay
+      return Promise.resolve()
     }
   )
   assert.equal(outcome, "expired")
@@ -31,14 +32,15 @@ void it("closing sign-in prevents another poll", async () => {
   await assert.rejects(
     pollDeviceAuthorization(
       { interval: 1, expiresIn: 60 },
-      async () => {
+      () => {
         calls++
-        return "done"
+        return Promise.resolve("done")
       },
       attempt.signal,
       () => 0,
-      async () => {
+      () => {
         attempt.abort()
+        return Promise.resolve()
       }
     ),
     { name: "AbortError" }
@@ -50,9 +52,9 @@ void it("a cancelled in-flight response cannot report successful sign-in", async
   await assert.rejects(
     pollDeviceAuthorization(
       { interval: 1, expiresIn: 60 },
-      async () => {
+      () => {
         attempt.abort()
-        return "done"
+        return Promise.resolve("done")
       },
       attempt.signal,
       () => 0,
@@ -89,9 +91,7 @@ void it("already cancelled sign-in performs no work", async () => {
   await assert.rejects(
     pollDeviceAuthorization(
       { interval: 1, expiresIn: 60 },
-      async () => {
-        assert.fail("must not poll")
-      },
+      () => Promise.try(() => assert.fail("must not poll")),
       attempt.signal
     ),
     { name: "AbortError" }

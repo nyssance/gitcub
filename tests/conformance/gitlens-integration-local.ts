@@ -28,33 +28,39 @@ export class CliGitProvider {
 
   // history::search；原版测试配置没有 search.maxItems，limit 为 0 即不限条数。
   readonly commits = {
-    searchCommits: async (repoPath: string, search: object) => {
-      const commits: NativeCommit[] = call("search", { repo: repoPath, search, limit: 0, skip: 0 })
-      return { log: { commits: new Map(commits.map((commit) => [commit.sha, commit])) } }
+    searchCommits: (repoPath: string, search: object) => {
+      return Promise.try(() => {
+        const commits = call<NativeCommit[]>("search", { repo: repoPath, search, limit: 0, skip: 0 })
+        return { log: { commits: new Map(commits.map((commit) => [commit.sha, commit])) } }
+      })
     }
   }
 
   // ops::stashes
   readonly stash = {
-    getStash: async (repoPath: string, _options?: { includeFiles?: boolean }) => {
-      const stashes: NativeStash[] = call("stash/list", { repo: repoPath })
-      return { stashes: new Map(stashes.map((stash) => [stash.sha, stash])) }
+    getStash: (repoPath: string, _options?: { includeFiles?: boolean }) => {
+      return Promise.try(() => {
+        const stashes = call<NativeStash[]>("stash/list", { repo: repoPath })
+        return { stashes: new Map(stashes.map((stash) => [stash.sha, stash])) }
+      })
     }
   }
 
   // history::resolve_shas
   readonly revision = {
-    resolveShas: async (repoPath: string, shas: Set<string>) =>
-      new Set<string>(call("gitlens/resolve-shas", { repo: repoPath, shas: [...shas] }))
+    resolveShas: (repoPath: string, shas: Set<string>) =>
+      Promise.try(() => new Set(call<string[]>("gitlens/resolve-shas", { repo: repoPath, shas: [...shas] })))
   }
 
   // branch::tip：当前分支名；分离 HEAD 的 GitBranch 形状没有移植。
   readonly branches = {
-    getBranch: async (repoPath: string) => {
-      const tip: NativeTip = call("branch/tip", { repo: repoPath })
-      if (tip.kind === "Valid") return { name: tip.branch.name }
-      if (tip.kind === "Unborn") return { name: tip.ref }
-      throw new Error("getBranch: detached HEAD is not ported")
+    getBranch: (repoPath: string) => {
+      return Promise.try(() => {
+        const tip = call<NativeTip>("branch/tip", { repo: repoPath })
+        if (tip.kind === "Valid") return { name: tip.branch.name }
+        if (tip.kind === "Unborn") return { name: tip.ref }
+        throw new Error("getBranch: detached HEAD is not ported")
+      })
     }
   }
 
@@ -62,7 +68,7 @@ export class CliGitProvider {
   getIgnoreFilter(repoPath: string) {
     return {
       ready: async () => {},
-      isIgnored: (path: string): boolean => call("gitlens/ignored", { repo: repoPath, path })
+      isIgnored: (path: string) => call<boolean>("gitlens/ignored", { repo: repoPath, path })
     }
   }
 
@@ -75,30 +81,33 @@ export class GitError extends Error {}
 // 所有权异常与桥报错 → GitError。
 export class Git {
   constructor(_locator: unknown) {}
-  async rev_parse__git_dir(cwd: string): Promise<{ path: string; commonPath?: string } | undefined> {
-    let type: NativeRepositoryType
-    try {
-      type = call("repository/type", { repo: cwd })
-    } catch (error) {
-      throw new GitError(String(error))
-    }
-    switch (type.kind) {
-      case "missing":
-        return undefined
-      case "regular":
-        // GitLens path contracts are URI-like and always use `/`, including on Windows.
-        return { path: normalizeGitLensPath(type.gitDir) }
-      case "unsafe":
-        throw new GitError(`detected dubious ownership in repository at '${type.path}'`)
-      default:
-        throw new Error("rev_parse__git_dir: bare repositories are not ported")
-    }
+  rev_parse__git_dir(cwd: string): Promise<{ path: string; commonPath?: string } | undefined> {
+    return Promise.try(() => {
+      let type: NativeRepositoryType
+      try {
+        type = call<NativeRepositoryType>("repository/type", { repo: cwd })
+      } catch (error) {
+        throw new GitError(String(error))
+      }
+      switch (type.kind) {
+        case "missing":
+          return undefined
+        case "regular":
+          // GitLens path contracts are URI-like and always use `/`, including on Windows.
+          // The snapshot module is untyped (gitlens-snapshots.d.ts); this is the one signature used here.
+          return { path: (normalizeGitLensPath as (path: string) => string)(type.gitDir) }
+        case "unsafe":
+          throw new GitError(`detected dubious ownership in repository at '${type.path}'`)
+        default:
+          throw new Error("rev_parse__git_dir: bare repositories are not ported")
+      }
+    })
   }
 }
 
 // 套件与 helpers.ts 只把定位结果交给上面的构造函数；Rust 侧自己找 git。
-export async function findGitPath(_paths: unknown) {
-  return { path: "git", version: "" }
+export function findGitPath(_paths: unknown) {
+  return Promise.resolve({ path: "git", version: "" })
 }
 
 export const Logger = { configure(_options: unknown) {} }

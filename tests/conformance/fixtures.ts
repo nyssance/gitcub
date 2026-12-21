@@ -40,10 +40,12 @@ export async function setupEmptyRepository(t: TestContext, branch = "master") {
   return new Repository(path)
 }
 
-export async function exec(args: string[], cwd: string, options?: { stdin?: string }) {
-  const result = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 30000, input: options?.stdin })
-  if (result.error) throw result.error
-  return { stdout: result.stdout, stderr: result.stderr, exitCode: result.status }
+export function exec(args: string[], cwd: string, options?: { stdin?: string }) {
+  return Promise.try(() => {
+    const result = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 30000, input: options?.stdin })
+    if (result.error) throw result.error
+    return { stdout: result.stdout, stderr: result.stderr, exitCode: result.status }
+  })
 }
 // Desktop helpers/assisted-commit.ts 里与 Copilot 无关的通用夹具：rawGit、tip、seed。
 export async function rawGit(repository: Repository, args: string[]) {
@@ -129,8 +131,8 @@ export async function setupFixtureRepository(t: TestContext, name: string) {
   await restore(path)
   return path
 }
-export async function getDefaultBranch() {
-  return "main"
+export function getDefaultBranch() {
+  return Promise.resolve("main")
 }
 
 export async function setupOwnershipCheck(t: TestContext) {

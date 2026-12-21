@@ -36,9 +36,9 @@ export const Progress: Story = {
     return (
       <CommitProgress
         subscribeToCommitOutput={(callback) => {
-          listeners.add(callback as (chunk: string) => void)
+          listeners.add(callback)
           callback("Running pre-commit hook...\r\n")
-          return { unsubscribe: () => listeners.delete(callback as (chunk: string) => void) }
+          return { unsubscribe: () => listeners.delete(callback) }
         }}
         onDismissed={fn()}
       />

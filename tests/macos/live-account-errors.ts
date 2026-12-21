@@ -120,16 +120,16 @@ const repository = join(directory, "repository")
 const config = join(directory, "gitconfig")
 let app: ChildProcess | undefined
 let requestId = 0
-async function evaluate(expression: string) {
+async function evaluate(expression: string): Promise<unknown> {
   const { stdout } = await exec("tauri-hasgard", ["--socket", socket, "--json", "eval", expression], {
     timeout: 20_000,
     maxBuffer: 4 * 1024 * 1024
   })
-  const result = JSON.parse(stdout)
+  const result = JSON.parse(stdout) as { error?: unknown } | null
   if (result?.error) throw new Error(redact(JSON.stringify(result.error)))
   return result
 }
-async function invoke(command: string, args: unknown = {}) {
+async function invoke(command: string, args: unknown = {}): Promise<unknown> {
   const id = String(++requestId)
   await evaluate(`(() => {
     const calls = window.__gitcubAcceptanceCalls ??= {};
@@ -142,12 +142,12 @@ async function invoke(command: string, args: unknown = {}) {
   })()`)
   const deadline = Date.now() + 180_000
   while (Date.now() < deadline) {
-    const result = await evaluate(`(() => {
+    const result = (await evaluate(`(() => {
       const calls = window.__gitcubAcceptanceCalls;
       const result = calls[${JSON.stringify(id)}];
       if (!result.pending) delete calls[${JSON.stringify(id)}];
       return result;
-    })()`)
+    })()`)) as { failure?: string; pending?: boolean; value?: unknown }
     if (result.failure) throw new Error(`${command}: ${redact(result.failure)}`)
     if (!result.pending) return result.value
     await new Promise((resolve) => setTimeout(resolve, 200))
@@ -520,7 +520,10 @@ try {
 } catch (error) {
   report.error = redact(String(error))
   report.failureScreenshot = await capture("failure").catch(() => null)
-  report.failureHtml = await evaluate("document.body.innerText.slice(0, 2000)").then(redact, () => null)
+  report.failureHtml = await (evaluate("document.body.innerText.slice(0, 2000)") as Promise<string>).then(
+    redact,
+    () => null
+  )
   process.exitCode = 1
 } finally {
   const cleanup = report.cleanup as Record<string, unknown>

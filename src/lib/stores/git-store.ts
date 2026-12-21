@@ -1415,7 +1415,7 @@ export class GitStore extends BaseStore {
                     aborted = result === "abort"
                     return result
                   })
-        }).catch((e) => (aborted ? MergeResult.Failed : Promise.reject(e))),
+        }).catch((e: Error) => (aborted ? MergeResult.Failed : Promise.reject(e))),
       {
         gitContext: {
           kind: "merge",

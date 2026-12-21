@@ -352,7 +352,7 @@ export function BranchDropdown({
         >
           <div className="branches-container">
             {renderPullRequests && (
-              <Tabs value={selectedTab} onValueChange={(value) => setTab(value)}>
+              <Tabs value={selectedTab} onValueChange={(value: "branches" | "pullRequests") => setTab(value)}>
                 <TabsList variant="line" className="w-full shrink-0">
                   <TabsTrigger value="branches" id="branches-tab">
                     {t("desktopUI.branches")}

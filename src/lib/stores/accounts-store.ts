@@ -126,7 +126,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
 
   /** Handle a rejected API token without leaving unhandled callback errors. */
   public handleTokenInvalidated = (endpoint: string, token: string): void => {
-    void this.invalidateToken(endpoint, token).catch((error) => {
+    void this.invalidateToken(endpoint, token).catch((error: Error) => {
       log.error("Unable to invalidate rejected GitHub credentials", error)
       this.emitError(error)
     })
@@ -378,7 +378,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
       return
     }
 
-    const parsedAccounts: ReadonlyArray<IAccount> = JSON.parse(raw)
+    const parsedAccounts = JSON.parse(raw) as ReadonlyArray<IAccount>
     const migratedAccounts = this.getMigratedGHEAccounts(parsedAccounts)
     const rawAccounts = migratedAccounts ?? parsedAccounts
 
@@ -444,7 +444,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
     await this.loadingPromise
     const raw = this.dataStore.getItem("users")
     if (!raw?.length) return []
-    const accounts: ReadonlyArray<IAccount> = JSON.parse(raw)
+    const accounts = JSON.parse(raw) as ReadonlyArray<IAccount>
     const migrated = this.getMigratedGHEAccounts(accounts) ?? accounts
     return migrated.map(({ login, endpoint }) => ({ login, endpoint }))
   }

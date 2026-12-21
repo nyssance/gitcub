@@ -17,7 +17,7 @@ function MentionInput({ host, gitlab }: { host: string; gitlab: boolean }) {
   const [value, setValue] = useState("")
   const repository = completionRepository({ host, owner: "gitcub", name: "gitcub" }, gitlab)
   const provider = new UserAutocompletionProvider(
-    mentionableUsersSource(users, { getByLogin: async () => null }),
+    mentionableUsersSource(users, { getByLogin: () => Promise.resolve(null) }),
     repository
   )
   return (

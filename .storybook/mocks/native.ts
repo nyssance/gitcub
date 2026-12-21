@@ -5,23 +5,25 @@ type Handler = (args: unknown) => unknown
 let handlers: Record<string, Handler> = {}
 
 // Presentation fixtures only. Unknown calls reject instead of pretending native work succeeded.
-export const nativeCall = fn(async (command: string, _args: unknown) => {
-  if (Object.hasOwn(handlers, command)) return handlers[command](_args)
-  switch (command) {
-    case "has_trackpad":
-      return false
-    case "global_config_value":
-      return null
-    case "oauth_default_clients":
-      return { "github.com": "storybook-client" }
-    case "git_identity":
-      return { name: "GitCub Preview", email: "preview@example.test" }
-    case "available_integrations":
-      return []
-    default:
-      throw new Error(`No Storybook fixture for native command: ${command}`)
-  }
-})
+export const nativeCall = fn((command: string, _args: unknown) =>
+  Promise.try(() => {
+    if (Object.hasOwn(handlers, command)) return handlers[command](_args)
+    switch (command) {
+      case "has_trackpad":
+        return false
+      case "global_config_value":
+        return null
+      case "oauth_default_clients":
+        return { "github.com": "storybook-client" }
+      case "git_identity":
+        return { name: "GitCub Preview", email: "preview@example.test" }
+      case "available_integrations":
+        return []
+      default:
+        throw new Error(`No Storybook fixture for native command: ${command}`)
+    }
+  })
+)
 export function withNativeFixtures(overrides: Record<string, Handler>) {
   return () => {
     const cleanup = installNativeFixtures()

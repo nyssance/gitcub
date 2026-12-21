@@ -122,8 +122,8 @@ void test("Git settings switch to per-account identities, validate edits and sav
     .locator("li")
     .evaluate((element) => [...element.parentElement!.querySelectorAll("li")].map((row) => row.textContent ?? ""))
   assert.equal(rows.length, 2)
-  assert.ok(!rows[0]!.includes("Signed out"), rows[0])
-  assert.ok(rows[1]!.includes("Signed out"), rows[1])
+  assert.ok(!rows[0].includes("Signed out"), rows[0])
+  assert.ok(rows[1].includes("Signed out"), rows[1])
 
   await git.locator('button[aria-label="Edit @mona on github.com"]').click()
   const name = git.locator("li input").first()
@@ -335,7 +335,10 @@ void test("a repository without a hosted remote picks any account, and publishin
   // 发布从仓库已经指派的账号开始
   await openPublish()
   await expect
-    .poll(async () => JSON.parse((await page.locator("#publish-host").inputValue()) || "{}").login ?? null)
+    .poll(
+      async () =>
+        (JSON.parse((await page.locator("#publish-host").inputValue()) || "{}") as { login?: string }).login ?? null
+    )
     .toBe("mona")
   await dialog(page).first().locator('button:has-text("Cancel")').click()
   await dialog(page).first().waitFor({ state: "hidden" })

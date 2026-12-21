@@ -223,7 +223,7 @@ export function Preferences({
         <Tabs
           orientation="vertical"
           value={tab}
-          onValueChange={(value) => {
+          onValueChange={(value: PreferencesTab) => {
             if (PreferencesTabs.includes(value)) setTab(value)
           }}
           className="h-full min-h-0 gap-0"
@@ -639,7 +639,7 @@ export function AccountsTab({
                   try {
                     const login = await ipc.addAccountToken(
                       host,
-                      draft[`profile:${host}`]!,
+                      draft[`profile:${host}`],
                       a.kind ?? providers[host] ?? (host === "gitlab.com" ? "gitlab" : "github")
                     )
                     offerRepositories(host, login)

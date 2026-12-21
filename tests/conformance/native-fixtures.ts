@@ -11,42 +11,44 @@ let handlers: Record<string, Handler> = {}
 const stores = new Map<string, Record<string, unknown>>()
 const storeId = (args: Record<string, unknown>) => `${String(args.scope)}/${String(args.store)}`
 
-export const nativeCall = mock(async (command: string, args: unknown) => {
-  if (Object.hasOwn(handlers, command)) return handlers[command](args as Record<string, unknown>)
-  switch (command) {
-    case "has_trackpad":
-      return false
-    case "global_config_value":
-      return null
-    case "oauth_default_clients":
-      return { "github.com": "test-client" }
-    case "git_identity":
-      return { name: "GitCub Test", email: "test@example.test" }
-    case "available_integrations":
-      return []
-    case "store_entries":
-      return { ...stores.get(storeId(args as Record<string, unknown>)) }
-    case "store_set": {
-      const { key, value } = args as { key: string; value: unknown }
-      const id = storeId(args as Record<string, unknown>)
-      stores.set(id, { ...stores.get(id), [key]: value })
-      return
+export const nativeCall = mock((command: string, args: unknown) =>
+  Promise.try(() => {
+    if (Object.hasOwn(handlers, command)) return handlers[command](args as Record<string, unknown>)
+    switch (command) {
+      case "has_trackpad":
+        return false
+      case "global_config_value":
+        return null
+      case "oauth_default_clients":
+        return { "github.com": "test-client" }
+      case "git_identity":
+        return { name: "GitCub Test", email: "test@example.test" }
+      case "available_integrations":
+        return []
+      case "store_entries":
+        return { ...stores.get(storeId(args as Record<string, unknown>)) }
+      case "store_set": {
+        const { key, value } = args as { key: string; value: unknown }
+        const id = storeId(args as Record<string, unknown>)
+        stores.set(id, { ...stores.get(id), [key]: value })
+        return
+      }
+      case "store_delete": {
+        const id = storeId(args as Record<string, unknown>)
+        const { [(args as { key: string }).key]: _, ...rest } = stores.get(id) ?? {}
+        stores.set(id, rest)
+        return
+      }
+      case "store_clear":
+        stores.delete(storeId(args as Record<string, unknown>))
+        return
+      case "store_reload":
+        return
+      default:
+        throw new Error(`No test fixture for native command: ${command}`)
     }
-    case "store_delete": {
-      const id = storeId(args as Record<string, unknown>)
-      const { [(args as { key: string }).key]: _, ...rest } = stores.get(id) ?? {}
-      stores.set(id, rest)
-      return
-    }
-    case "store_clear":
-      stores.delete(storeId(args as Record<string, unknown>))
-      return
-    case "store_reload":
-      return
-    default:
-      throw new Error(`No test fixture for native command: ${command}`)
-  }
-})
+  })
+)
 
 /** 装上命令替身，返回卸载函数（afterEach 里调） */
 export function installNativeFixtures(overrides: Record<string, Handler> = {}) {

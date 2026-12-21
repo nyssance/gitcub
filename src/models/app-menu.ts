@@ -125,7 +125,7 @@ export interface IMenu {
  */
 function getAccelerator(menuItem: NativeMenuItemSnapshot): string | null {
   if (menuItem.accelerator) {
-    return menuItem.accelerator as string
+    return menuItem.accelerator
   }
 
   if (menuItem.role) {

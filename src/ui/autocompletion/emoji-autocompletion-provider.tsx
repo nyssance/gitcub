@@ -48,53 +48,55 @@ export class EmojiAutocompletionProvider implements IAutocompletionProvider<IEmo
     return /(?:^|\n| )(?::)([a-z\d\\+-][a-z\d_]*)?/g
   }
 
-  public async getAutocompletionItems(text: string, maxHits = DefaultMaxHits): Promise<ReadonlyArray<IEmojiHit>> {
-    // This is the happy path to avoid sorting and matching
-    // when the user types a ':'. We want to open the popup
-    // with suggestions as fast as possible.
-    if (text.length === 0) {
-      return [...this.allEmoji.entries()]
-        .map(([title, { emoji }]) => ({
-          title,
-          emoji,
-          matchStart: 0,
-          matchLength: 0
-        }))
-        .slice(0, maxHits)
-    }
-
-    const results: IEmojiHit[] = []
-    const needle = text.toLowerCase()
-
-    for (const [key, emoji] of this.allEmoji.entries()) {
-      const index = key.indexOf(needle)
-      if (index !== -1) {
-        results.push({
-          title: key,
-          emoji: emoji.emoji,
-          matchStart: index,
-          matchLength: needle.length
-        })
+  public getAutocompletionItems(text: string, maxHits = DefaultMaxHits): Promise<ReadonlyArray<IEmojiHit>> {
+    return Promise.try(() => {
+      // This is the happy path to avoid sorting and matching
+      // when the user types a ':'. We want to open the popup
+      // with suggestions as fast as possible.
+      if (text.length === 0) {
+        return [...this.allEmoji.entries()]
+          .map(([title, { emoji }]) => ({
+            title,
+            emoji,
+            matchStart: 0,
+            matchLength: 0
+          }))
+          .slice(0, maxHits)
       }
-    }
 
-    // Naive emoji result sorting
-    //
-    // Matches closer to the start of the string are sorted
-    // before matches further into the string
-    //
-    // Longer matches relative to the emoji length is sorted
-    // before the same match in a longer emoji
-    // (:heart over :heart_eyes)
-    //
-    // If both those start and length are equal we sort
-    // alphabetically
-    return results
-      .toSorted(
-        (x, y) =>
-          compare(x.matchStart, y.matchStart) || compare(x.title.length, y.title.length) || compare(x.title, y.title)
-      )
-      .slice(0, maxHits)
+      const results: IEmojiHit[] = []
+      const needle = text.toLowerCase()
+
+      for (const [key, emoji] of this.allEmoji.entries()) {
+        const index = key.indexOf(needle)
+        if (index !== -1) {
+          results.push({
+            title: key,
+            emoji: emoji.emoji,
+            matchStart: index,
+            matchLength: needle.length
+          })
+        }
+      }
+
+      // Naive emoji result sorting
+      //
+      // Matches closer to the start of the string are sorted
+      // before matches further into the string
+      //
+      // Longer matches relative to the emoji length is sorted
+      // before the same match in a longer emoji
+      // (:heart over :heart_eyes)
+      //
+      // If both those start and length are equal we sort
+      // alphabetically
+      return results
+        .toSorted(
+          (x, y) =>
+            compare(x.matchStart, y.matchStart) || compare(x.title.length, y.title.length) || compare(x.title, y.title)
+        )
+        .slice(0, maxHits)
+    })
   }
 
   public getItemAriaLabel(hit: IEmojiHit): string {

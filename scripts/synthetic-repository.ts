@@ -27,7 +27,7 @@ export function createSyntheticRepository(directory: string, files: number, comm
   }
   let seed = 42
   const next = () => (seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648)
-  const pick = () => paths[next() % paths.length]!
+  const pick = () => paths[next() % paths.length]
   // One fast-import stream builds the whole history without touching the index.
   const stream: string[] = []
   const blob = (path: string) => {

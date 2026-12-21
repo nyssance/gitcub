@@ -390,22 +390,24 @@ export class AppStore extends BaseStore {
   /**
    * Update the repository sidebar indicator for the repository
    */
-  private async updateSidebarIndicator(repository: Repository, status: IStatusResult | null): Promise<void> {
-    const lookup = this.localRepositoryStateLookup
+  private updateSidebarIndicator(repository: Repository, status: IStatusResult | null): Promise<void> {
+    return Promise.try(() => {
+      const lookup = this.localRepositoryStateLookup
 
-    if (repository.missing) {
-      lookup.delete(repository.id)
-      return
-    }
+      if (repository.missing) {
+        lookup.delete(repository.id)
+        return
+      }
 
-    if (status === null) {
-      lookup.delete(repository.id)
-      return
-    }
+      if (status === null) {
+        lookup.delete(repository.id)
+        return
+      }
 
-    lookup.set(repository.id, {
-      aheadBehind: status.branchAheadBehind ?? null,
-      changedFilesCount: status.workingDirectory.files.length
+      lookup.set(repository.id, {
+        aheadBehind: status.branchAheadBehind ?? null,
+        changedFilesCount: status.workingDirectory.files.length
+      })
     })
   }
 

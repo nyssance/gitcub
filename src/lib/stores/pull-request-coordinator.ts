@@ -119,10 +119,13 @@ export class PullRequestCoordinator {
   public onIsLoadingPullRequests(
     fn: (repository: RepositoryWithGitHubRepository, isLoadingPullRequests: boolean) => void
   ): Disposable {
-    return this.emitter.on("onIsLoadingPullRequest", (value) => {
-      const { repository, isLoadingPullRequests } = value
-      fn(repository, isLoadingPullRequests)
-    })
+    return this.emitter.on(
+      "onIsLoadingPullRequest",
+      (value: { repository: RepositoryWithGitHubRepository; isLoadingPullRequests: boolean }) => {
+        const { repository, isLoadingPullRequests } = value
+        fn(repository, isLoadingPullRequests)
+      }
+    )
   }
 
   /**

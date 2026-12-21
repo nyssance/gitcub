@@ -33,10 +33,12 @@ export function useAutocompletionProviders(
     const issueProvider: IAutocompletionProvider<Issue> = {
       kind: "issue",
       getRegExp: () => /(?:^|\n| )(?:#)([a-z\d\\+-][a-z\d_]*)?/g,
-      getAutocompletionItems: async (text) =>
-        issues
-          .filter((issue) => `${issue.number} ${issue.title}`.toLowerCase().includes(text.toLowerCase()))
-          .slice(0, 20),
+      getAutocompletionItems: (text) =>
+        Promise.try(() =>
+          issues
+            .filter((issue) => `${issue.number} ${issue.title}`.toLowerCase().includes(text.toLowerCase()))
+            .slice(0, 20)
+        ),
       getCompletionText: (issue) => `#${issue.number}`,
       getItemAriaLabel: (issue) => `#${issue.number} ${issue.title}`,
       renderItem: (issue) => (

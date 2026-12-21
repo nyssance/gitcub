@@ -41,8 +41,9 @@ test("操作锁被占时第二个操作直接放弃，结束后复位忙状态",
   expect(useRepositoryStore.getState().busy).toBe(true)
   let ran = false
   expect(
-    await store.run(async () => {
+    await store.run(() => {
       ran = true
+      return Promise.resolve()
     })
   ).toBeUndefined()
   expect(ran).toBe(false)
@@ -64,7 +65,7 @@ test("操作失败进错误对话框队列（Desktop performFailableOperation �
   expect(git).toBeInstanceOf(GitError)
   expect(git?.message).toBe("fatal: boom")
   expect(useRepositoryStore.getState().error).toBeNull()
-  useDialogsStore.getState().clearError(workflow!)
+  useDialogsStore.getState().clearError(workflow)
   expect(useDialogsStore.getState().errors).toEqual([git])
 })
 

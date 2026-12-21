@@ -6,6 +6,7 @@ import { describe, it } from "node:test"
 
 import { getDiff } from "../../src/lib/diff"
 import { applySelection, discardLines } from "../../src/lib/stage"
+import type { FileChange } from "../../src/models/repo-status"
 import { DiffSelection, DiffSelectionType } from "../../src/upstream/models/diff"
 import { call } from "./bridge.ts"
 import { git, setupEmptyRepository } from "./fixtures.ts"
@@ -15,7 +16,7 @@ void describe("GitCub selection integration regressions", () => {
     const repo = await setupEmptyRepository(t)
     await writeFile(join(repo.path, "new"), "line1\nline2\nline3\n")
     await git(["add", "new"], repo.path)
-    const file = call("status", { repo: repo.path }).changes[0]
+    const file = call<{ changes: FileChange[] }>("status", { repo: repo.path }).changes[0]
     assert.equal(file.change, "added")
     const selection = DiffSelection.fromInitialSelection(DiffSelectionType.None).withLineSelection(1, true)
     await applySelection(repo.path, [{ file, include: DiffSelectionType.Partial, selection }])
@@ -27,7 +28,7 @@ void describe("GitCub selection integration regressions", () => {
     await git(["add", "."], repo.path)
     await git(["commit", "-m", "initial"], repo.path)
     await unlink(join(repo.path, "file"))
-    const file = call("status", { repo: repo.path }).changes[0]
+    const file = call<{ changes: FileChange[] }>("status", { repo: repo.path }).changes[0]
     const selection = DiffSelection.fromInitialSelection(DiffSelectionType.None).withLineSelection(1, true)
     await applySelection(repo.path, [{ file, include: DiffSelectionType.Partial, selection }])
     assert.equal((await git(["show", ":file"], repo.path)).stdout, "line2\nline3\n")
@@ -39,7 +40,7 @@ void describe("GitCub selection integration regressions", () => {
     await git(["commit", "-m", "initial"], repo.path)
     await git(["mv", "foo", "bar"], repo.path)
     await writeFile(join(repo.path, "bar"), "line1\nline2\nline3\n")
-    const file = call("status", { repo: repo.path }).changes[0]
+    const file = call<{ changes: FileChange[] }>("status", { repo: repo.path }).changes[0]
     assert.equal(file.change, "renamed")
     const selection = DiffSelection.fromInitialSelection(DiffSelectionType.None).withLineSelection(2, true)
     await applySelection(repo.path, [{ file, include: DiffSelectionType.Partial, selection }])
@@ -53,7 +54,7 @@ void describe("GitCub selection integration regressions", () => {
     await git(["commit", "-m", "base"], repo.path)
     await writeFile(join(repo.path, "file"), "one\nselected\n")
     const expectedDiff = (await getDiff(repo.path, "file", "normal")).diff
-    const file = call("status", { repo: repo.path }).changes[0]
+    const file = call<{ changes: FileChange[] }>("status", { repo: repo.path }).changes[0]
     const selection = DiffSelection.fromInitialSelection(DiffSelectionType.None).withLineSelection(3, true)
     await writeFile(join(repo.path, "file"), "one\ndifferent\n")
     const before = (await git(["write-tree"], repo.path)).stdout

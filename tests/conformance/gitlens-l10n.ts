@@ -4,7 +4,7 @@
 // the ported suites only compare error classes and reasons, never message text.
 export function t(message: string | { message: string; args?: unknown }, ...args: unknown[]): string {
   if (typeof message === "object")
-    return t(message.message, ...(Array.isArray(message.args) ? message.args : [message.args]))
+    return t(message.message, ...(Array.isArray(message.args) ? (message.args as unknown[]) : [message.args]))
   const values: Record<string, unknown> =
     args.length === 1 && typeof args[0] === "object" && args[0] != null
       ? (args[0] as Record<string, unknown>)

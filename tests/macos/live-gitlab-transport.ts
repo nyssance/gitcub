@@ -32,7 +32,7 @@ const call = (operation: string, args: Record<string, unknown>) => {
   })
   if (result.error) throw result.error
   if (result.status !== 0) throw new Error(result.stderr || `Rust bridge exited ${result.status}`)
-  const output = JSON.parse(result.stdout)
+  const output = JSON.parse(result.stdout) as { error?: string } | null
   if (output?.error) throw new Error(output.error)
   return output
 }

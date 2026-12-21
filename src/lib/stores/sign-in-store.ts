@@ -334,7 +334,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
         }
         resultCallback({ kind: "success", account })
       })
-      .catch((e) => {
+      .catch((e: Error) => {
         // Make sure we're still in the same sign in session
         if (this.state?.kind === SignInStep.Authentication && this.state.oauthState?.state === csrfToken) {
           log.info("[SignInStore] error with OAuth flow", e)
@@ -442,55 +442,57 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
    * is true, the authentication state records unfamiliar Enterprise Server
    * endpoints so the UI can explain how to verify them.
    */
-  public async setEndpoint(url: string, isEndpointFromGit = false): Promise<void> {
-    const currentState = this.state
+  public setEndpoint(url: string, isEndpointFromGit = false): Promise<void> {
+    return Promise.try(() => {
+      const currentState = this.state
 
-    if (currentState?.kind !== SignInStep.EndpointEntry && currentState?.kind !== SignInStep.ExistingAccountWarning) {
-      const stepText = currentState ? currentState.kind : "null"
-      return fatalError(`Sign in step '${stepText}' not compatible with endpoint entry`)
-    }
-
-    /**
-     * If the user enters a github.com url in the GitHub Enterprise sign-in
-     * flow we'll redirect them to the GitHub.com sign-in flow.
-     */
-    if (/^(?:https:\/\/)?(?:api\.)?github\.com($|\/)/.test(url)) {
-      this.beginDotComSignIn(currentState.resultCallback)
-      return
-    }
-
-    this.setState({ ...currentState, loading: true })
-
-    let validUrl: string
-    try {
-      validUrl = validateURL(url)
-    } catch (caught) {
-      const e = caught as Error
-      let error = e
-      if (e.name === InvalidURLErrorName) {
-        error = new Error(
-          `The GitHub Enterprise instance address doesn't appear to be a valid URL. We're expecting something like https://example.ghe.com.`
-        )
-      } else if (e.name === InvalidProtocolErrorName) {
-        error = new Error(
-          "Unsupported protocol. Only https is supported when authenticating with GitHub Enterprise instances."
-        )
+      if (currentState?.kind !== SignInStep.EndpointEntry && currentState?.kind !== SignInStep.ExistingAccountWarning) {
+        const stepText = currentState ? currentState.kind : "null"
+        return fatalError(`Sign in step '${stepText}' not compatible with endpoint entry`)
       }
 
-      this.setState({ ...currentState, loading: false, error })
-      return
-    }
+      /**
+       * If the user enters a github.com url in the GitHub Enterprise sign-in
+       * flow we'll redirect them to the GitHub.com sign-in flow.
+       */
+      if (/^(?:https:\/\/)?(?:api\.)?github\.com($|\/)/.test(url)) {
+        this.beginDotComSignIn(currentState.resultCallback)
+        return
+      }
 
-    const endpoint = getEnterpriseAPIURL(validUrl)
-    const existingAccount = this.accounts.find((x) => x.endpoint.toLowerCase() === endpoint.toLowerCase())
+      this.setState({ ...currentState, loading: true })
 
-    this.setState({
-      kind: SignInStep.Authentication,
-      endpoint,
-      isUnrecognizedEnterpriseServer: isEndpointFromGit && !existingAccount && isGHES(endpoint),
-      error: null,
-      loading: false,
-      resultCallback: currentState.resultCallback
+      let validUrl: string
+      try {
+        validUrl = validateURL(url)
+      } catch (caught) {
+        const e = caught as Error
+        let error = e
+        if (e.name === InvalidURLErrorName) {
+          error = new Error(
+            `The GitHub Enterprise instance address doesn't appear to be a valid URL. We're expecting something like https://example.ghe.com.`
+          )
+        } else if (e.name === InvalidProtocolErrorName) {
+          error = new Error(
+            "Unsupported protocol. Only https is supported when authenticating with GitHub Enterprise instances."
+          )
+        }
+
+        this.setState({ ...currentState, loading: false, error })
+        return
+      }
+
+      const endpoint = getEnterpriseAPIURL(validUrl)
+      const existingAccount = this.accounts.find((x) => x.endpoint.toLowerCase() === endpoint.toLowerCase())
+
+      this.setState({
+        kind: SignInStep.Authentication,
+        endpoint,
+        isUnrecognizedEnterpriseServer: isEndpointFromGit && !existingAccount && isGHES(endpoint),
+        error: null,
+        loading: false,
+        resultCallback: currentState.resultCallback
+      })
     })
   }
 }

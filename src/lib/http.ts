@@ -69,7 +69,7 @@ export class APIError extends Error {
  */
 async function deserialize<T>(response: Response): Promise<T> {
   try {
-    const json = await response.json()
+    const json: unknown = await response.json()
     return json as T
   } catch (e) {
     const contentLength = response.headers.get("Content-Length") || "(missing)"
@@ -156,7 +156,7 @@ export function request(
   }
 
   if (reloadCache) {
-    options.cache = "reload" as RequestCache
+    options.cache = "reload"
   }
 
   return fetch(url, options)

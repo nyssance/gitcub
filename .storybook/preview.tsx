@@ -19,10 +19,11 @@ const preview: Preview = {
   parameters: { layout: "padded" },
   loaders: [
     async ({ globals }) => {
-      document.documentElement.classList.toggle("dark", globals.theme === "dark")
-      document.documentElement.lang = globals.locale
+      const { theme, locale } = globals as { theme: string; locale: string }
+      document.documentElement.classList.toggle("dark", theme === "dark")
+      document.documentElement.lang = locale
       document.body.classList.add("platform-darwin")
-      await i18n.changeLanguage(globals.locale)
+      await i18n.changeLanguage(locale)
       return {}
     }
   ],

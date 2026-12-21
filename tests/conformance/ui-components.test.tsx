@@ -125,7 +125,7 @@ function layout(width = 365, height = 384) {
       configurable: true,
       get: () => value
     })
-  Element.prototype.getBoundingClientRect = rect as never
+  Element.prototype.getBoundingClientRect = rect
   for (const key of ["offsetWidth", "clientWidth"]) sized(key, width)
   for (const key of ["offsetHeight", "clientHeight"]) sized(key, height)
   const Observer = class {
@@ -193,7 +193,7 @@ function conflicts(props: Partial<Parameters<typeof Conflicts>[0]> = {}) {
     onContinue: mock(),
     ...props
   }
-  render(<Conflicts {...(args as Parameters<typeof Conflicts>[0])} />)
+  render(<Conflicts {...args} />)
   return args
 }
 test("conflicts: Continue stays disabled while unresolved; keeping a side resolves ours/theirs (UnresolvedMerge, KeepIncoming)", async () => {
@@ -397,7 +397,7 @@ test("tags: search filters, and push sends the tag refspec (SearchAndPush)", asy
   expect(dialog.queryByText("v1.0")).not.toBeInTheDocument()
   await user.click(dialog.getByRole("button", { name: t("tags.push") }))
   await waitFor(() =>
-    expect(callsOf("push")).toContainEqual(
+    expect(callsOf("push")).toContainEqual<unknown>(
       expect.objectContaining({
         repo,
         remote: "origin",
@@ -433,7 +433,7 @@ test("tags: remote deletion pushes an empty source refspec and keeps the local t
   const { user, dialog } = await openTags({ "plugin:dialog|message": () => "Ok" })
   await user.click(dialog.getAllByRole("button", { name: t("tags.deleteRemote") })[0])
   await waitFor(() =>
-    expect(callsOf("push")).toContainEqual(
+    expect(callsOf("push")).toContainEqual<unknown>(
       expect.objectContaining({ repo, remote: "origin", refspec: ":refs/tags/v1.0", setUpstream: false })
     )
   )
@@ -515,7 +515,7 @@ test("create PR: pushes the branch with upstream, then opens the compare page on
   await user.selectOptions(screen.getByLabelText(t("pr.basePlaceholder")), "release")
   await user.click(submit())
   await waitFor(() => expect(args.onPushed).toHaveBeenCalledTimes(1))
-  expect(callsOf("push")).toEqual([
+  expect(callsOf("push")).toEqual<unknown>([
     expect.objectContaining({
       repo,
       remote: "origin",
@@ -939,7 +939,7 @@ test("PR list: a repository lookup that finishes after switching is ignored (Ign
   view.rerender(
     <div className="branches-container h-96" style={{ width: 365 }}>
       <div className="branches-container-panel">
-        <PullRequests {...(args as ComponentProps<typeof PullRequests>)} remote={nextRemote} />
+        <PullRequests {...args} remote={nextRemote} />
       </div>
     </div>
   )
@@ -963,7 +963,7 @@ test("CI rerun: nothing is rerun until confirmed, then failed checks rerun on th
   expect(callsOf("rerun_check")).toEqual([])
   await user.click(dialog.getByRole("button", { name: t("ci.rerunChecks") }))
   await waitFor(() =>
-    expect(callsOf("rerun_check")).toEqual([
+    expect(callsOf("rerun_check")).toEqual<unknown>([
       expect.objectContaining({
         host: prRemote.host,
         owner: prRemote.owner,
@@ -1034,7 +1034,7 @@ test("CI: a failed GitHub job expands to its steps, a step opens its log anchor,
   const dialog = within(await screen.findByRole("dialog", { name: t("ci.rerunSingle") }))
   await user.click(await dialog.findByRole("button", { name: t("ci.rerunChecks") }))
   await waitFor(() =>
-    expect(callsOf("rerun_check")).toEqual([
+    expect(callsOf("rerun_check")).toEqual<unknown>([
       expect.objectContaining({ target: githubRun.retry, mode: "job", jobId: 12 })
     ])
   )
@@ -1127,7 +1127,7 @@ test("image pane: a late image or error for the previous file is ignored (Ignore
     layout(600, 400)
     const view = render(<ImagePane repo={repo} file="old.svg" sha={null} />)
     await waitFor(() =>
-      expect(callsOf("image_diff")).toContainEqual(expect.objectContaining({ repo, file: "old.svg" }))
+      expect(callsOf("image_diff")).toContainEqual<unknown>(expect.objectContaining({ repo, file: "old.svg" }))
     )
     view.rerender(<ImagePane repo={repo} file="new.svg" sha={null} />)
     expect(await screen.findByRole("img")).toHaveAttribute("src", src)
@@ -1340,19 +1340,21 @@ test("trending: the webview is created visible, Refresh reloads it, and Open in 
   expect(screen.getByRole("button", { name: t("trending.back") })).toBeDisabled()
   expect(screen.getByRole("button", { name: t("trending.forward") })).toBeDisabled()
   await waitFor(() =>
-    expect(callsOf("sync_trending_webview")).toContainEqual(
-      expect.objectContaining({ frame: expect.objectContaining({ visible: true }) })
+    expect(callsOf("sync_trending_webview")).toContainEqual<unknown>(
+      expect.objectContaining({ frame: expect.objectContaining({ visible: true }) as unknown })
     )
   )
   await user.click(await screen.findByRole("button", { name: t("discover.refresh") }))
   await waitFor(() =>
-    expect(callsOf("sync_trending_webview")).toContainEqual(
+    expect(callsOf("sync_trending_webview")).toContainEqual<unknown>(
       expect.objectContaining({ reload: true, onLoad: undefined })
     )
   )
   await waitFor(() => expect(screen.queryByLabelText(t("trending.stop"))).not.toBeInTheDocument())
   await user.click(screen.getByRole("button", { name: t("rail.openInBrowser") }))
-  expect(callsOf("control_trending_webview")).toContainEqual(expect.objectContaining({ action: "openExternal" }))
+  expect(callsOf("control_trending_webview")).toContainEqual<unknown>(
+    expect.objectContaining({ action: "openExternal" })
+  )
 })
 test("trending: Stop shows while loading; a failed webview shows an alert (Connecting, FailedLoad)", async () => {
   trending({ sync_trending_webview: () => undefined })
@@ -1587,7 +1589,7 @@ test("history: shift selects a consecutive range, cmd skips rows, and both are r
   await user.keyboard("{Meta>}")
   await user.click(screen.getByText("Third commit"))
   await user.keyboard("{/Meta}")
-  expect(last()).toEqual([[three[0]!.sha, three[2]!.sha], false])
+  expect(last()).toEqual([[three[0].sha, three[2].sha], false])
 })
 test("history: several consecutive commits show a combined summary, non-consecutive ones show the blank slate (MultipleCommitsSummary)", async () => {
   const user = userEvent.setup()
@@ -1842,7 +1844,7 @@ const graphRows = [
 ]
 test("history: stash rows only copy their SHA; commits off HEAD cannot be reordered or reset to (StashAndOtherBranchRows)", async () => {
   const user = userEvent.setup()
-  historySidebar({}, { commits: allRefs, rows: graphRows as never })
+  historySidebar({}, { commits: allRefs, rows: graphRows })
   const badge = await screen.findByText(t("history.stashBadge", { index: 0 }))
   expect(badge).toHaveAttribute("title", t("history.stashRow", { ref: "stash@{0}", base: graphBase.slice(0, 7) }))
   expect(screen.getByText("On main: wip").closest("[draggable]")).toHaveAttribute("draggable", "false")
@@ -1859,7 +1861,7 @@ test("history: stash rows only copy their SHA; commits off HEAD cannot be reorde
 })
 test("history: Escape cancels keyboard reorder; arrows and Enter reorder by HEAD-history position (StashAndOtherBranchRows)", async () => {
   const user = userEvent.setup()
-  const args = historySidebar({}, { commits: allRefs, rows: graphRows as never })
+  const args = historySidebar({}, { commits: allRefs, rows: graphRows })
   fireEvent.contextMenu(await screen.findByText(commit.summary))
   await user.click(await screen.findByRole("menuitem", { name: t("history.reorderCommit") }))
   expect(await screen.findByText(t("history.reorderCommits"))).toBeVisible()
@@ -1882,7 +1884,7 @@ const mentionable: IMentionableUser[] = [
 ]
 const mentionProvider = (host: string, gitlab: boolean) =>
   new UserAutocompletionProvider(
-    mentionableUsersSource(mentionable, { getByLogin: async () => null }),
+    mentionableUsersSource(mentionable, { getByLogin: () => Promise.resolve(null) }),
     completionRepository({ host, owner: "gitcub", name: "gitcub" }, gitlab)
   )
 const logins = async (provider: UserAutocompletionProvider, text: string) =>
@@ -1895,8 +1897,8 @@ test("emoji: the gemoji table keys every alias as :alias: and highlights the typ
   const provider = new EmojiAutocompletionProvider(emoji)
   const [hit] = await provider.getAutocompletionItems("smil")
   expect(hit).toMatchObject({ title: ":smile:", emoji: "😄" })
-  expect(provider.getCompletionText(hit!)).toBe("😄")
-  render(provider.renderItem(hit!))
+  expect(provider.getCompletionText(hit)).toBe("😄")
+  render(provider.renderItem(hit))
   expect(document.querySelector(".title mark")?.textContent).toBe("smil")
   expect(document.querySelector(".title")?.textContent).toBe("smile")
 })
@@ -1912,7 +1914,7 @@ test("mentions: typing @ opens the list without stealing focus and ↓ Enter ins
       <AutocompletingTextArea
         value={value}
         onValueChanged={setValue}
-        autocompletionProviders={[provider as never]}
+        autocompletionProviders={[provider]}
         screenReaderLabel="Commit description"
       />
     )
@@ -1938,8 +1940,8 @@ test("co-authors: a typed GitLab username resolves through the platform with its
   const repository = completionRepository({ host: "gitlab.example", owner: "gitcub", name: "gitcub" }, true)
   const dev = { login: "dev", name: "Dev", email: "42-dev@users.noreply.gitlab.example", avatarURL: "" }
   const resolving = new CoAuthorAutocompletionProvider(
-    mentionableUsersSource(mentionable, { getByLogin: async () => null }, async (login) =>
-      login === "dev" ? dev : null
+    mentionableUsersSource(mentionable, { getByLogin: () => Promise.resolve(null) }, (login) =>
+      Promise.resolve(login === "dev" ? dev : null)
     ),
     repository
   )
@@ -1952,7 +1954,7 @@ test("co-authors: a typed GitLab username resolves through the platform with its
   })
   expect(await resolving.exactMatch("nobody")).toBeNull()
   const original = new CoAuthorAutocompletionProvider(
-    mentionableUsersSource(mentionable, { getByLogin: async () => null }),
+    mentionableUsersSource(mentionable, { getByLogin: () => Promise.resolve(null) }),
     repository
   )
   expect(await original.exactMatch("dev")).toBeNull()
@@ -2108,7 +2110,7 @@ function preferences(overrides: Parameters<typeof installNativeFixtures>[0], sta
       onAccountsChanged={onAccountsChanged}
       hosts={["github.com", "gitlab.com"]}
       accounts={{}}
-      state={{ ...preferencesState, ...state } as never}
+      state={{ ...preferencesState, ...state }}
     />
   )
   return onPatch
@@ -2399,7 +2401,7 @@ test("working diff: after expanding, Space and Discard hunk use canonical line i
   const user = userEvent.setup()
   workingFile()
   const onDiscardLines = mock()
-  const onSelectionChange = mock()
+  const onSelectionChange = mock<(next: DiffSelection) => void>()
   const view = render(<WorkingDiff onDiscardLines={onDiscardLines} onSelectionChange={onSelectionChange} />)
   await rightClick(user, await screen.findByRole("button", { name: "Expand Up" }))
   await user.click(await screen.findByRole("menuitem", { name: t("diff.expandAll") }))
@@ -2639,7 +2641,7 @@ test("rich text: a custom autolink opens in the browser (CustomRuleAndGitLab)", 
 })
 
 // ---- Settings/Accounts ----
-test("preferences: accounts follow Desktop's sections, signed-in rows and sign-in calls to action (Accounts)", async () => {
+test("preferences: accounts follow Desktop's sections, signed-in rows and sign-in calls to action (Accounts)", () => {
   fixtures({ oauth_default_clients: () => ({ "github.com": "builtin-client" }) })
   render(
     <Preferences
@@ -2716,7 +2718,7 @@ function trackpadPreferences(available: boolean, enabled: boolean) {
       onAccountsChanged={() => {}}
       hosts={["github.com"]}
       accounts={{}}
-      state={{ ...preferencesState, canvasTrackpadGestures: enabled } as never}
+      state={{ ...preferencesState, canvasTrackpadGestures: enabled }}
     />
   )
   return { onPatch, toggle: () => screen.getByRole("switch", { name: t("prefs.canvasTrackpad") }) }
@@ -2761,7 +2763,7 @@ test("preferences: a trackpad connected or disconnected while Settings is open u
       onAccountsChanged={() => {}}
       hosts={["github.com"]}
       accounts={{}}
-      state={{ ...preferencesState, canvasTrackpadGestures: true } as never}
+      state={{ ...preferencesState, canvasTrackpadGestures: true }}
     />
   )
   const toggle = () => screen.getByRole("switch", { name: t("prefs.canvasTrackpad") })

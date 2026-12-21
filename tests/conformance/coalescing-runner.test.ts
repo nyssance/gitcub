@@ -74,8 +74,9 @@ void it("an unrelated repository can refresh while another repository is scannin
   const release = Promise.withResolvers<void>()
   const oldRepository = createCoalescingRunner(() => release.promise)
   let read = false
-  const newRepository = createCoalescingRunner(async () => {
+  const newRepository = createCoalescingRunner(() => {
     read = true
+    return Promise.resolve()
   })
   const old = oldRepository()
   await newRepository()

@@ -806,11 +806,12 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
     }
   }
 
-  private onCoAuthorToggleButtonClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault()
+  private onCoAuthorToggleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) =>
+    Promise.try(() => {
+      e.preventDefault()
 
-    this.onToggleCoAuthors()
-  }
+      this.onToggleCoAuthors()
+    })
 
   private renderCommitOptionsButton() {
     const ariaLabel = "Configure commit options"

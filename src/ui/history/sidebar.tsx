@@ -316,7 +316,7 @@ export function HistorySidebar({
   const selectedRows = list.filter((commit) => selection.has(commit.sha)).map((commit) => commit.sha)
   // Desktop commit-list isContiguous：选中的行下标逐个相邻
   const selectedIndexes = list.flatMap((commit, index) => (selection.has(commit.sha) ? [index] : []))
-  const isContiguous = selectedIndexes.every((index, at) => at === 0 || index === selectedIndexes[at - 1]! + 1)
+  const isContiguous = selectedIndexes.every((index, at) => at === 0 || index === selectedIndexes[at - 1] + 1)
   const selectionKey = selectedRows.join(",")
   const reportSelection = useEffectEvent(() => onSelectionChange?.(selectedRows, isContiguous))
   useEffect(() => {
@@ -547,7 +547,10 @@ export function HistorySidebar({
             <DropdownMenuContent align="end" className="max-h-80 min-w-52">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>{t("history.compareWith")}</DropdownMenuLabel>
-                <DropdownMenuRadioGroup value={against ?? ""} onValueChange={(value) => setAgainst(value || null)}>
+                <DropdownMenuRadioGroup
+                  value={against ?? ""}
+                  onValueChange={(value: string) => setAgainst(value || null)}
+                >
                   <DropdownMenuRadioItem value="">{t("history.noCompare")}</DropdownMenuRadioItem>
                   {branches
                     .filter((b) => b !== currentBranch)

@@ -39,7 +39,7 @@ export function UnreachableCommitsDialog({
         </DialogHeader>
         <Tabs
           value={selectedTab}
-          onValueChange={(value) => (value === "reachable" || value === "unreachable") && onTabChange(value)}
+          onValueChange={(value: string) => (value === "reachable" || value === "unreachable") && onTabChange(value)}
         >
           <TabsList>
             <TabsTrigger value="unreachable">{t("history.unreachable")}</TabsTrigger>

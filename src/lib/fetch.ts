@@ -25,7 +25,7 @@ function remoteProgressChannel<K extends RemoteProgress["kind"]>(
   channel.onmessage = (progress) => {
     if (progress.kind === "context" && !progress.text.startsWith("remote: Counting objects")) return
     const description = progress.kind === "progress" ? progress.details.text : progress.text
-    progressCallback?.({ kind, title, description, value: progress.percent, remote } as RemoteProgress & { kind: K })
+    progressCallback?.({ kind, title, description, value: progress.percent, remote })
   }
   return channel
 }

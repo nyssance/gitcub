@@ -7,6 +7,15 @@ import type { FileChange } from "../../src/models/repo-status"
 type NativeBranch = { reference: string; sha: string; remote: boolean; name: string }
 type NativeStash = StashEntry & { branchName: string | null; tree: string; parents: string[] }
 type NativeBlameCommit = { author: { date: number }; committer: { date: number } }
+type NativeBlame = { authors: [string, unknown][]; commits: Record<string, NativeBlameCommit> }
+type NativeStatus = { branch: string | null; changes: FileChange[] }
+type NativeTip =
+  { kind: "Valid"; branch: { sha: string } } | { kind: "Detached"; currentSha: string } | { kind: "Unknown" | "Unborn" }
+type NativeRemote = { host: string; owner: string; name: string }
+type NativeOutcome = { progress: unknown[]; result: unknown }
+type NativeProgress = { parser: unknown; result: unknown }
+// The GitLens snapshots are untyped here (gitlens-snapshots.d.ts); only their call shapes are declared.
+type GitLensModel = new (...args: unknown[]) => object
 
 import { spawn, spawnSync } from "node:child_process"
 import { normalize, resolve } from "node:path"
@@ -41,7 +50,11 @@ export const executable =
     import.meta.dirname,
     `../../src-tauri/target/debug/examples/conformance${process.platform === "win32" ? ".exe" : ""}`
   )
-export function call(operation: string, args: Record<string, unknown>, env?: Record<string, string>) {
+export function call<Result = unknown>(
+  operation: string,
+  args: Record<string, unknown>,
+  env?: Record<string, string>
+): Result {
   const result = spawnSync(executable, {
     env: { ...process.env, ...env },
     input: JSON.stringify({ operation, ...args }),
@@ -51,94 +64,101 @@ export function call(operation: string, args: Record<string, unknown>, env?: Rec
   })
   if (result.error) throw result.error
   if (result.status !== 0) throw new Error(result.stderr || `Rust bridge exited ${result.status}`)
-  const output = JSON.parse(result.stdout)
-  if (output?.error) throw new Error(output.error)
-  return output
+  const output: unknown = JSON.parse(result.stdout)
+  if (typeof output === "object" && output !== null && "error" in output && output.error)
+    throw new Error(output.error as string)
+  return output as Result
 }
 
 // 只恢复跨 JSON 边界丢失的 Map/Date/undefined，不在适配层实现 blame 算法。
 export function parseGitBlame(repo: string, data?: string, user?: object, modifiedTime?: number) {
-  const result = call("blame", { repo, data, user, modifiedTime })
+  const result = call<NativeBlame | null>("blame", { repo, data, user, modifiedTime })
   if (result === null) return undefined
-  result.authors = new Map(result.authors)
-  const commits: Record<string, NativeBlameCommit> = result.commits
-  result.commits = new Map(
-    Object.entries(commits).map(([key, value]) => [
-      key,
-      {
-        ...value,
-        author: { ...value.author, date: new Date(value.author.date) },
-        committer: { ...value.committer, date: new Date(value.committer.date) }
-      }
-    ])
-  )
-  return result
+  return Object.assign(result, {
+    authors: new Map(result.authors),
+    commits: new Map(
+      Object.entries(result.commits).map(([key, value]) => [
+        key,
+        {
+          ...value,
+          author: { ...value.author, date: new Date(value.author.date) },
+          committer: { ...value.committer, date: new Date(value.committer.date) }
+        }
+      ])
+    )
+  })
 }
 
 // Desktop API 的参数形状适配；所有 Git/.gitignore 被测行为都在 Rust。
-export async function readGitIgnoreAtRoot(repo: { path: string }) {
-  return call("gitignore/read", { repo: repo.path })
+export function readGitIgnoreAtRoot(repo: { path: string }) {
+  return Promise.try(() => call("gitignore/read", { repo: repo.path }))
 }
-export async function saveGitIgnore(repo: { path: string }, text: string) {
-  return call("gitignore/save", { repo: repo.path, text })
+export function saveGitIgnore(repo: { path: string }, text: string) {
+  return Promise.try(() => call("gitignore/save", { repo: repo.path, text }))
 }
 export function escapeGitSpecialCharacters(text: string) {
   return call("gitignore/escape", { text })
 }
-export async function appendIgnoreRule(repo: { path: string }, patterns: string | string[]) {
-  return call("gitignore/append-rules", { repo: repo.path, patterns: Array.isArray(patterns) ? patterns : [patterns] })
+export function appendIgnoreRule(repo: { path: string }, patterns: string | string[]) {
+  return Promise.try(() =>
+    call("gitignore/append-rules", { repo: repo.path, patterns: Array.isArray(patterns) ? patterns : [patterns] })
+  )
 }
-export async function appendIgnoreFile(repo: { path: string }, paths: string | string[]) {
-  return call("gitignore/append-files", { repo: repo.path, paths: Array.isArray(paths) ? paths : [paths] })
+export function appendIgnoreFile(repo: { path: string }, paths: string | string[]) {
+  return Promise.try(() =>
+    call("gitignore/append-files", { repo: repo.path, paths: Array.isArray(paths) ? paths : [paths] })
+  )
 }
-export async function getStatusOrThrow(repo: { path: string }) {
-  const result = call("status", { repo: repo.path })
-  const tip = call("branch/tip", { repo: repo.path })
-  return {
-    ...result,
-    currentBranch: result.branch ?? undefined,
-    rebaseInternalState: call("rebase/state", { repo: repo.path }),
-    currentTip: tip.kind === "Valid" ? tip.branch.sha : tip.kind === "Detached" ? tip.currentSha : undefined,
-    workingDirectory: WorkingDirectoryStatus.fromFiles(
-      result.changes.map(
-        (file: FileChange) =>
-          new WorkingDirectoryFileChange(
-            file.path,
-            appStatus(file),
-            DiffSelection.fromInitialSelection(DiffSelectionType.All)
-          )
+export function getStatusOrThrow(repo: { path: string }) {
+  return Promise.try(() => {
+    const result = call<NativeStatus>("status", { repo: repo.path })
+    const tip = call<NativeTip>("branch/tip", { repo: repo.path })
+    return {
+      ...result,
+      currentBranch: result.branch ?? undefined,
+      rebaseInternalState: call("rebase/state", { repo: repo.path }),
+      currentTip: tip.kind === "Valid" ? tip.branch.sha : tip.kind === "Detached" ? tip.currentSha : undefined,
+      workingDirectory: WorkingDirectoryStatus.fromFiles(
+        result.changes.map(
+          (file: FileChange) =>
+            new WorkingDirectoryFileChange(
+              file.path,
+              appStatus(file),
+              DiffSelection.fromInitialSelection(DiffSelectionType.All)
+            )
+        )
       )
-    )
-  }
+    }
+  })
 }
 
-export async function getRemotes(repo: { path: string }) {
-  return call("remote/list", { repo: repo.path }).map(([name, url]: string[]) => ({ name, url }))
+export function getRemotes(repo: { path: string }) {
+  return Promise.try(() => call<string[][]>("remote/list", { repo: repo.path }).map(([name, url]) => ({ name, url })))
 }
-export async function getRemoteURL(repo: { path: string }, name: string) {
-  return call("remote/get-url", { repo: repo.path, name })
+export function getRemoteURL(repo: { path: string }, name: string) {
+  return Promise.try(() => call("remote/get-url", { repo: repo.path, name }))
 }
-export async function updateRemoteHEAD(repo: { path: string }, remote: { name: string }, _background: boolean) {
-  return call("remote/update-head", { repo: repo.path, name: remote.name })
+export function updateRemoteHEAD(repo: { path: string }, remote: { name: string }, _background: boolean) {
+  return Promise.try(() => call("remote/update-head", { repo: repo.path, name: remote.name }))
 }
-export async function addRemote(repo: { path: string }, name: string, url: string) {
-  return call("remote/add", { repo: repo.path, name, url })
+export function addRemote(repo: { path: string }, name: string, url: string) {
+  return Promise.try(() => call("remote/add", { repo: repo.path, name, url }))
 }
-export async function setRemoteURL(repo: { path: string }, name: string, url: string) {
-  return call("remote/set-url", { repo: repo.path, name, url })
+export function setRemoteURL(repo: { path: string }, name: string, url: string) {
+  return Promise.try(() => call("remote/set-url", { repo: repo.path, name, url }))
 }
-export async function removeRemote(repo: { path: string }, name: string) {
-  return call("remote/remove", { repo: repo.path, name })
+export function removeRemote(repo: { path: string }, name: string) {
+  return Promise.try(() => call("remote/remove", { repo: repo.path, name }))
 }
 
-export async function initGitRepository(path: string) {
-  return call("init", { repo: path })
+export function initGitRepository(path: string) {
+  return Promise.try(() => call("init", { repo: path }))
 }
 
 export function parseGitWorktrees(data: string | undefined, _repoPath: string, branches: { name: string }[]) {
   // GitLens c1f6e5f3c GitWorktree: `type`, the porcelain `branchName`, and `branch` only when a known
   // GitBranch matches; Rust keeps its `kind`/`branch` field names for the app.
-  return call("worktree/parse", { data }).map((wt: Worktree) => ({
+  return call<Worktree[]>("worktree/parse", { data }).map((wt) => ({
     ...wt,
     type: wt.kind,
     branchName: wt.branch ?? undefined,
@@ -159,9 +179,23 @@ export function parseGitStatus(
   if (status === null) return undefined
   const files = status.files.map(
     (file) =>
-      new GitStatusFile(repoPath, file.x, file.y, file.path, getUri?.(file.path), file.originalPath, file.submodule)
+      new (GitStatusFile as GitLensModel)(
+        repoPath,
+        file.x,
+        file.y,
+        file.path,
+        getUri?.(file.path),
+        file.originalPath,
+        file.submodule
+      )
   )
-  return new GitStatus(normalizeGitLensPath(repoPath), status.branch, status.sha, files, status.upstream)
+  return new (GitStatus as GitLensModel)(
+    (normalizeGitLensPath as (path: string) => string)(repoPath),
+    status.branch,
+    status.sha,
+    files,
+    status.upstream
+  )
 }
 
 export function foldMatchingIgnored(records: Iterable<string>): string[] {
@@ -176,7 +210,10 @@ type GitLensParsedSearchQuery = { operations: Map<string, Set<string>>; errors?:
 const toOperations = (entries: NativeOperations) =>
   new Map(entries.map(([operator, values]) => [operator, new Set(values)]))
 export function parseSearchQuery(search: GitLensSearchQuery, validate = false): GitLensParsedSearchQuery {
-  const result = call("search/parse", { search, validate })
+  const result = call<{ operations: NativeOperations; errors?: string[]; operatorRanges?: unknown[] }>("search/parse", {
+    search,
+    validate
+  })
   return { ...result, operations: toOperations(result.operations) }
 }
 export function parseSearchQueryGitCommand(
@@ -184,7 +221,7 @@ export function parseSearchQueryGitCommand(
   currentUser?: { name?: string },
   options?: { hiddenRefExcludes?: readonly string[] }
 ) {
-  const result = call("search/git-command", {
+  const result = call<{ shas?: string[] | null; operations: NativeOperations }>("search/git-command", {
     search,
     currentUser: currentUser ?? null,
     hiddenRefExcludes: options?.hiddenRefExcludes ?? []
@@ -207,34 +244,38 @@ export function areSearchQueriesEqual(a?: GitLensSearchQuery, b?: GitLensSearchQ
   return call("search/equal", { a: a ?? null, b: b ?? null })
 }
 export async function getStatus(repo: { path: string }) {
-  if (call("repository/type", { repo: repo.path }).kind === "missing") return null
+  if (call<{ kind: string }>("repository/type", { repo: repo.path }).kind === "missing") return null
   return { ...(await getStatusOrThrow(repo)), exists: true }
 }
 
-export async function getRepositoryType(repo: string) {
-  return call("repository/type", { repo })
+export function getRepositoryType(repo: string) {
+  return Promise.try(() => call("repository/type", { repo }))
 }
-export async function addSafeDirectory(repo: string) {
-  return call("config/safe", { repo })
+export function addSafeDirectory(repo: string) {
+  return Promise.try(() => call("config/safe", { repo }))
 }
-export async function getConfigValue(repo: { path: string }, key: string, local = false) {
-  return call("config/get", { repo: repo.path, key, local })
+export function getConfigValue(repo: { path: string }, key: string, local = false) {
+  return Promise.try(() => call("config/get", { repo: repo.path, key, local }))
 }
 const configEnvironment = (env?: { HOME: string }) =>
   env ? { GIT_CONFIG_GLOBAL: resolve(env.HOME, ".gitconfig") } : undefined
-export async function getGlobalConfigValue(key: string, env?: { HOME: string }) {
-  return call("config/get", { key }, configEnvironment(env))
+export function getGlobalConfigValue(key: string, env?: { HOME: string }) {
+  return Promise.try(() => call("config/get", { key }, configEnvironment(env)))
 }
-export async function getGlobalBooleanConfigValue(key: string, env?: { HOME: string }) {
-  const value = call("config/get", { key, boolean: true }, configEnvironment(env))
-  return value === null ? null : value !== "false"
+export function getGlobalBooleanConfigValue(key: string, env?: { HOME: string }) {
+  return Promise.try(() => {
+    const value = call("config/get", { key, boolean: true }, configEnvironment(env))
+    return value === null ? null : value !== "false"
+  })
 }
-export async function setGlobalConfigValue(key: string, value: string, env?: { HOME: string }) {
-  return call("config/set", { key, value }, configEnvironment(env))
+export function setGlobalConfigValue(key: string, value: string, env?: { HOME: string }) {
+  return Promise.try(() => call("config/set", { key, value }, configEnvironment(env)))
 }
-export async function getGlobalConfigPath(env?: { HOME: string }) {
-  const path = call("config/path", {}, configEnvironment(env)) as string
-  return process.platform === "win32" ? normalize(path) : path
+export function getGlobalConfigPath(env?: { HOME: string }) {
+  return Promise.try(() => {
+    const path = call<string>("config/path", {}, configEnvironment(env))
+    return process.platform === "win32" ? normalize(path) : path
+  })
 }
 export { executeGit as git } from "../../src/lib/git-execution"
 export function parseConfigLockFilePathFromError(result: { path: string; stderr: string }) {
@@ -257,12 +298,8 @@ export async function getTipOrError(repo: { path: string }) {
   if (!commits[0]) throw new Error("Missing HEAD")
   return commits[0]
 }
-export async function revertCommit(
-  repo: { path: string },
-  commit: { sha: string; parentCount: number },
-  _account: unknown
-) {
-  return call("revert", { repo: repo.path, sha: commit.sha, merge: commit.parentCount > 1 })
+export function revertCommit(repo: { path: string }, commit: { sha: string; parentCount: number }, _account: unknown) {
+  return Promise.try(() => call("revert", { repo: repo.path, sha: commit.sha, merge: commit.parentCount > 1 }))
 }
 
 export const RebaseResult = {
@@ -276,9 +313,9 @@ export const RebaseResult = {
 export async function getCommit(repo: { path: string }, revision: string) {
   return (await getCommits(repo, revision, 1))[0] ?? null
 }
-export async function getChangedFiles(repo: { path: string }, sha: string) {
-  return {
-    files: call("history/files", { repo: repo.path, sha }).map((file: CommitFile) => ({
+export function getChangedFiles(repo: { path: string }, sha: string) {
+  return Promise.try(() => ({
+    files: call<CommitFile[]>("history/files", { repo: repo.path, sha }).map((file) => ({
       ...file,
       status: {
         kind: { added: "New", modified: "Modified", deleted: "Deleted", renamed: "Renamed", copied: "Copied" }[
@@ -292,42 +329,48 @@ export async function getChangedFiles(repo: { path: string }, sha: string) {
           : {})
       }
     }))
-  }
+  }))
 }
-export async function getRebaseInternalState(repo: { path: string }) {
-  return call("rebase/state", { repo: repo.path })
+export function getRebaseInternalState(repo: { path: string }) {
+  return Promise.try(() => call("rebase/state", { repo: repo.path }))
 }
-export async function squash(
+export function squash(
   repo: { path: string },
   commits: { sha: string }[],
   onto: { sha: string },
   base: string | null,
   message: string
 ) {
-  return call("squash", { repo: repo.path, shas: commits.map((c) => c.sha), onto: onto.sha, base, message })
+  return Promise.try(() =>
+    call("squash", { repo: repo.path, shas: commits.map((c) => c.sha), onto: onto.sha, base, message })
+  )
 }
-export async function reorder(
+export function reorder(
   repo: { path: string },
   commits: { sha: string }[],
   before: { sha: string } | null,
   base: string | null
 ) {
-  return call("reorder", { repo: repo.path, shas: commits.map((c) => c.sha), before: before?.sha, base })
+  return Promise.try(() =>
+    call("reorder", { repo: repo.path, shas: commits.map((c) => c.sha), before: before?.sha, base })
+  )
 }
-export async function continueRebase(
+export function continueRebase(
   repo: { path: string },
   files: { path: string }[],
   resolutions = new Map<string, string>(),
   options?: { gitEditor?: string; progressCallback?: (progress: unknown) => void }
 ) {
-  const outcome = call("rebase/continue-detailed", {
-    repo: repo.path,
-    paths: files.map((file) => file.path),
-    resolutions: [...resolutions],
-    editor: options?.gitEditor
+  return Promise.try(() => {
+    const outcome = call<NativeOutcome>("rebase/continue-detailed", {
+      repo: repo.path,
+      paths: files.map((file) => file.path),
+      resolutions: [...resolutions],
+      editor: options?.gitEditor
+    })
+    outcome.progress.forEach((progress) => options?.progressCallback?.(progress))
+    return outcome.result
   })
-  outcome.progress.forEach((progress: unknown) => options?.progressCallback?.(progress))
-  return outcome.result
 }
 
 export function parseGitLsFilesStaged(data: string | undefined, _singleEntry: boolean) {
@@ -354,61 +397,59 @@ export { GitStore } from "../../src/lib/stores/git-store"
 export function assertNonNullable(value: unknown, message: string) {
   if (value === null || value === undefined) throw new Error(message)
 }
-export async function getBranches(repo: { path: string }, pattern?: string) {
-  return call("branch/list", { repo: repo.path, pattern }).map(branchShape)
+export function getBranches(repo: { path: string }, pattern?: string) {
+  return Promise.try(() => call<NativeBranch[]>("branch/list", { repo: repo.path, pattern }).map(branchShape))
 }
-export async function createBranch(repo: { path: string }, name: string, start: string | null, noTrack = false) {
-  return call("branch/create", { repo: repo.path, name, start, noTrack })
+export function createBranch(repo: { path: string }, name: string, start: string | null, noTrack = false) {
+  return Promise.try(() => call("branch/create", { repo: repo.path, name, start, noTrack }))
 }
-export async function deleteLocalBranch(repo: { path: string }, name: string) {
-  return call("branch/delete", { repo: repo.path, name })
+export function deleteLocalBranch(repo: { path: string }, name: string) {
+  return Promise.try(() => call("branch/delete", { repo: repo.path, name }))
 }
-export async function deleteRemoteBranch(repo: { path: string }, remote: { name: string }, name: string) {
-  return call("branch/delete-remote", { repo: repo.path, remote: remote.name, name })
+export function deleteRemoteBranch(repo: { path: string }, remote: { name: string }, name: string) {
+  return Promise.try(() => call("branch/delete-remote", { repo: repo.path, remote: remote.name, name }))
 }
-export async function getBranchesPointedAt(repo: { path: string }, revision: string) {
-  return call("branch/pointed", { repo: repo.path, revision })
+export function getBranchesPointedAt(repo: { path: string }, revision: string) {
+  return Promise.try(() => call("branch/pointed", { repo: repo.path, revision }))
 }
-export async function checkoutBranch(
+export function checkoutBranch(
   repo: { path: string },
   branch: Branch,
   _remote: unknown,
   _progress?: unknown,
   allowFileProtocol = false
 ) {
-  return call("branch/checkout", {
-    repo: repo.path,
-    name: branch.type === BranchType.Remote ? branch.nameWithoutRemote : branch.name,
-    remoteRef: branch.type === BranchType.Remote ? branch.ref : null,
-    allowFileProtocol
-  })
+  return Promise.try(() =>
+    call("branch/checkout", {
+      repo: repo.path,
+      name: branch.type === BranchType.Remote ? branch.nameWithoutRemote : branch.name,
+      remoteRef: branch.type === BranchType.Remote ? branch.ref : null,
+      allowFileProtocol
+    })
+  )
 }
 export function formatAsLocalRef(name: string) {
   return call("branch/local-ref", { name })
 }
-export async function getSymbolicRef(repo: { path: string }, name: string) {
-  return call("branch/symbolic", { repo: repo.path, name })
+export function getSymbolicRef(repo: { path: string }, name: string) {
+  return Promise.try(() => call("branch/symbolic", { repo: repo.path, name }))
 }
 export const MergeResult = { Success: "Success", AlreadyUpToDate: "AlreadyUpToDate", Failed: "Failed" }
-export async function merge(
-  repo: { path: string },
-  branch: string,
-  options?: { squash?: boolean; noVerify?: boolean }
-) {
-  return call("merge", { repo: repo.path, branch, ...options })
+export function merge(repo: { path: string }, branch: string, options?: { squash?: boolean; noVerify?: boolean }) {
+  return Promise.try(() => call("merge", { repo: repo.path, branch, ...options }))
 }
-export async function getMergeBase(repo: { path: string }, first: string, second: string) {
-  return call("merge/base", { repo: repo.path, first, second })
+export function getMergeBase(repo: { path: string }, first: string, second: string) {
+  return Promise.try(() => call("merge/base", { repo: repo.path, first, second }))
 }
-export async function abortMerge(repo: { path: string }) {
-  return call("merge/abort", { repo: repo.path })
+export function abortMerge(repo: { path: string }) {
+  return Promise.try(() => call("merge/abort", { repo: repo.path }))
 }
-export async function getFilesWithConflictMarkers(repo: string) {
-  return new Map(Object.entries(call("conflict/markers", { repo })))
+export function getFilesWithConflictMarkers(repo: string) {
+  return Promise.try(() => new Map(Object.entries(call<Record<string, unknown>>("conflict/markers", { repo }))))
 }
 
-export async function getBranchesDifferingFromUpstream(repo: { path: string }) {
-  return call("branch/differing", { repo: repo.path })
+export function getBranchesDifferingFromUpstream(repo: { path: string }) {
+  return Promise.try(() => call("branch/differing", { repo: repo.path }))
 }
 
 export { getWorkingDirectoryDiff } from "./diff.ts"
@@ -425,47 +466,49 @@ export async function createCommit(
   options: { allowEmpty?: boolean; noVerify?: boolean; signOff?: boolean } = {}
 ) {
   const { applySelection } = await import("../../src/lib/stage")
-  const status = call("status", { repo: repo.path })
+  const status = call<NativeStatus>("status", { repo: repo.path })
   await applySelection(
     repo.path,
     files.map((file) => {
-      const raw = status.changes.find((raw: { path: string }) => raw.path === file.path)
+      const raw = status.changes.find((raw) => raw.path === file.path)
       if (!raw) throw new Error(`Missing production status for ${file.path}`)
       return { file: raw, include: file.selection.getSelectionType(), selection: file.selection }
     })
   )
   return parseCommitSHA(
-    call("commit", {
+    call<string>("commit", {
       repo: repo.path,
       message,
       options: { allowEmpty: options.allowEmpty, skipHooks: options.noVerify, signOff: options.signOff }
     })
   )
 }
-export async function createMergeCommit(
+export function createMergeCommit(
   repo: { path: string },
   files: WorkingDirectoryFileChange[],
   resolutions = new Map<string, string>()
 ) {
-  return parseCommitSHA(
-    call("commit/merge", { repo: repo.path, paths: files.map((f) => f.path), resolutions: [...resolutions] })
+  return Promise.try(() =>
+    parseCommitSHA(
+      call<string>("commit/merge", { repo: repo.path, paths: files.map((f) => f.path), resolutions: [...resolutions] })
+    )
   )
 }
 
 export function parseRemote(url: string) {
-  const remote = call("remote/parse", { url })
+  const remote = call<NativeRemote | null>("remote/parse", { url })
   return remote === null ? null : { ...remote, hostname: remote.host }
 }
 
 export const GitResetMode = { Hard: "hard", Mixed: "mixed", Soft: "soft" }
-export async function reset(repo: { path: string }, mode: string, target: string) {
-  return call("reset", { repo: repo.path, mode, target })
+export function reset(repo: { path: string }, mode: string, target: string) {
+  return Promise.try(() => call("reset", { repo: repo.path, mode, target }))
 }
-export async function resetPaths(repo: { path: string }, mode: string, target: string, paths: string[]) {
-  return call("reset/paths", { repo: repo.path, mode, target, paths })
+export function resetPaths(repo: { path: string }, mode: string, target: string, paths: string[]) {
+  return Promise.try(() => call("reset/paths", { repo: repo.path, mode, target, paths }))
 }
-export async function addConflictedFile(repo: { path: string }, file: { path: string }) {
-  return call("conflict/add", { repo: repo.path, file: file.path })
+export function addConflictedFile(repo: { path: string }, file: { path: string }) {
+  return Promise.try(() => call("conflict/add", { repo: repo.path, file: file.path }))
 }
 export async function getResolutionDiff(
   repo: { path: string },
@@ -486,17 +529,17 @@ export async function discardChangesFromSelection(
   return discardSelection(repo.path, file, diff, selection)
 }
 
-export async function createTag(repo: { path: string }, name: string, sha: string) {
-  return call("tags/create", { repo: repo.path, name, sha })
+export function createTag(repo: { path: string }, name: string, sha: string) {
+  return Promise.try(() => call("tags/create", { repo: repo.path, name, sha }))
 }
-export async function deleteTag(repo: { path: string }, name: string) {
-  return call("tags/delete", { repo: repo.path, name })
+export function deleteTag(repo: { path: string }, name: string) {
+  return Promise.try(() => call("tags/delete", { repo: repo.path, name }))
 }
-export async function getAllTags(repo: { path: string }) {
-  return new Map(Object.entries(call("tags/list", { repo: repo.path })))
+export function getAllTags(repo: { path: string }) {
+  return Promise.try(() => new Map(Object.entries(call<Record<string, unknown>>("tags/list", { repo: repo.path }))))
 }
-export async function fetchTagsToPush(repo: { path: string }, remote: { name: string }, branch: string) {
-  return call("tags/unpushed", { repo: repo.path, remote: remote.name, branch })
+export function fetchTagsToPush(repo: { path: string }, remote: { name: string }, branch: string) {
+  return Promise.try(() => call("tags/unpushed", { repo: repo.path, remote: remote.name, branch }))
 }
 export { push } from "../../src/lib/push"
 
@@ -512,68 +555,78 @@ function desktopWorktree(wt: Worktree) {
   }
 }
 export function parseWorktreePorcelainOutput(data: string) {
-  return call("worktree/parse", { data }).map(desktopWorktree)
+  return call<Worktree[]>("worktree/parse", { data }).map(desktopWorktree)
 }
-export async function listWorktrees(repo: { path: string } | string) {
-  return call("worktree/list", { repo: typeof repo === "string" ? repo : repo.path }).map(desktopWorktree)
+export function listWorktrees(repo: { path: string } | string) {
+  return Promise.try(() =>
+    call<Worktree[]>("worktree/list", { repo: typeof repo === "string" ? repo : repo.path }).map(desktopWorktree)
+  )
 }
-export async function listWorktreesFromGitDir(gitDir: string) {
-  return call("worktree/git-dir", { gitDir }).map(desktopWorktree)
+export function listWorktreesFromGitDir(gitDir: string) {
+  return Promise.try(() => call<Worktree[]>("worktree/git-dir", { gitDir }).map(desktopWorktree))
 }
-export async function resolveMainWorktreePath(repo: { path: string; gitDir?: string; mainWorktreePath?: string }) {
-  const path = call("worktree/main-path", {
-    repo: repo.path,
-    gitDir: repo.gitDir,
-    mainPath: repo.mainWorktreePath
-  }) as string | null
-  return path !== null && process.platform === "win32" ? normalize(path) : path
+export function resolveMainWorktreePath(repo: { path: string; gitDir?: string; mainWorktreePath?: string }) {
+  return Promise.try(() => {
+    const path = call<string | null>("worktree/main-path", {
+      repo: repo.path,
+      gitDir: repo.gitDir,
+      mainPath: repo.mainWorktreePath
+    })
+    return path !== null && process.platform === "win32" ? normalize(path) : path
+  })
 }
 // Production Rust resolves the main worktree and builds the command; the suite's
 // recorded dugite exec then runs it so the original cwd assertion observes it.
 export async function moveWorktree(repo: { path: string }, oldPath: string, newPath: string) {
-  const { cwd, args } = call("worktree/move-command", { repo: repo.path, oldPath, newPath })
+  const { cwd, args } = call<{ cwd: string; args: string[] }>("worktree/move-command", {
+    repo: repo.path,
+    oldPath,
+    newPath
+  })
   const result = await exec(args, cwd)
   if (result.exitCode !== 0) throw new Error(result.stderr)
 }
 
-export async function getGitDescription(repo: string) {
-  return call("repository/description", { repo })
+export function getGitDescription(repo: string) {
+  return Promise.try(() => call("repository/description", { repo }))
 }
-export async function getRecentBranches(repo: { path: string }, limit: number) {
-  return call("reflog/recent", { repo: repo.path, limit })
+export function getRecentBranches(repo: { path: string }, limit: number) {
+  return Promise.try(() => call("reflog/recent", { repo: repo.path, limit }))
 }
-export async function getBranchCheckouts(repo: { path: string }, after: Date) {
-  return new Map(
-    Object.entries(call("reflog/checkouts", { repo: repo.path, after: after.toISOString() })).map(([name, date]) => [
-      name,
-      new Date(date as string)
-    ])
+export function getBranchCheckouts(repo: { path: string }, after: Date) {
+  return Promise.try(
+    () =>
+      new Map(
+        Object.entries(
+          call<Record<string, string>>("reflog/checkouts", { repo: repo.path, after: after.toISOString() })
+        ).map(([name, date]) => [name, new Date(date)])
+      )
   )
 }
-export async function renameBranch(repo: { path: string }, branch: { name: string }, name: string) {
-  return call("branch/rename", { repo: repo.path, from: branch.name, to: name })
+export function renameBranch(repo: { path: string }, branch: { name: string }, name: string) {
+  return Promise.try(() => call("branch/rename", { repo: repo.path, from: branch.name, to: name }))
 }
-export async function listSubmodules(repo: { path: string }) {
-  return call("submodules/list", { repo: repo.path })
+export function listSubmodules(repo: { path: string }) {
+  return Promise.try(() => call("submodules/list", { repo: repo.path }))
 }
-export async function resetSubmodulePaths(repo: { path: string }, paths: string[]) {
-  return call("submodules/reset", { repo: repo.path, paths })
+export function resetSubmodulePaths(repo: { path: string }, paths: string[]) {
+  return Promise.try(() => call("submodules/reset", { repo: repo.path, paths }))
 }
-export async function formatPatch(repo: { path: string }, base: string, head: string) {
-  return call("format/patch", { repo: repo.path, base, head })
+export function formatPatch(repo: { path: string }, base: string, head: string) {
+  return Promise.try(() => call("format/patch", { repo: repo.path, base, head }))
 }
 
-export async function fastForwardBranches(repo: { path: string }, branches: unknown[]) {
-  return call("branch/fast-forward", { repo: repo.path, branches })
+export function fastForwardBranches(repo: { path: string }, branches: unknown[]) {
+  return Promise.try(() => call("branch/fast-forward", { repo: repo.path, branches }))
 }
-export async function isUsingLFS(repo: { path: string }) {
-  return call("lfs/using", { repo: repo.path })
+export function isUsingLFS(repo: { path: string }) {
+  return Promise.try(() => call("lfs/using", { repo: repo.path }))
 }
-export async function isTrackedByLFS(repo: { path: string }, file: string) {
-  return call("lfs/tracked", { repo: repo.path, file })
+export function isTrackedByLFS(repo: { path: string }, file: string) {
+  return Promise.try(() => call("lfs/tracked", { repo: repo.path, file }))
 }
-export async function filesNotTrackedByLFS(repo: { path: string }, paths: string[]) {
-  return call("lfs/untracked", { repo: repo.path, paths })
+export function filesNotTrackedByLFS(repo: { path: string }, paths: string[]) {
+  return Promise.try(() => call("lfs/untracked", { repo: repo.path, paths }))
 }
 
 export const StashedChangesLoadStates = { NotLoaded: "NotLoaded", Loading: "Loading", Loaded: "Loaded" }
@@ -587,41 +640,45 @@ function desktopStash(entry: NativeStash) {
     files: { kind: "NotLoaded" }
   }
 }
-export async function getStashes(repo: { path: string }) {
-  const entries = call("stash/list", { repo: repo.path })
-  return {
-    desktopEntries: entries.filter((entry: NativeStash) => entry.ours).map(desktopStash),
-    stashEntryCount: entries.length
-  }
+export function getStashes(repo: { path: string }) {
+  return Promise.try(() => {
+    const entries = call<NativeStash[]>("stash/list", { repo: repo.path })
+    return {
+      desktopEntries: entries.filter((entry) => entry.ours).map(desktopStash),
+      stashEntryCount: entries.length
+    }
+  })
 }
 export function createDesktopStashMessage(branch: string) {
   return call("stash/message", { branch })
 }
-export async function createDesktopStashEntry(repo: { path: string }, branch: string, files: { path: string }[]) {
-  return call("stash/create", { repo: repo.path, branch, paths: files.map((file) => file.path) })
+export function createDesktopStashEntry(repo: { path: string }, branch: string, files: { path: string }[]) {
+  return Promise.try(() => call("stash/create", { repo: repo.path, branch, paths: files.map((file) => file.path) }))
 }
-export async function getLastDesktopStashEntryForBranch(repo: { path: string }, branch: string) {
-  const entry = call("stash/last", { repo: repo.path, branch })
-  return entry === null ? null : desktopStash(entry)
+export function getLastDesktopStashEntryForBranch(repo: { path: string }, branch: string) {
+  return Promise.try(() => {
+    const entry = call<NativeStash | null>("stash/last", { repo: repo.path, branch })
+    return entry === null ? null : desktopStash(entry)
+  })
 }
-export async function dropDesktopStashEntry(repo: { path: string }, sha: string) {
-  return call("stash/drop", { repo: repo.path, sha })
+export function dropDesktopStashEntry(repo: { path: string }, sha: string) {
+  return Promise.try(() => call("stash/drop", { repo: repo.path, sha }))
 }
-export async function popStashEntry(repo: { path: string }, sha: string) {
-  return call("stash/pop", { repo: repo.path, sha })
+export function popStashEntry(repo: { path: string }, sha: string) {
+  return Promise.try(() => call("stash/pop", { repo: repo.path, sha }))
 }
 
 export { fetch, pull } from "../../src/lib/fetch"
 export { GitCommandError as GitError } from "../../src/lib/clone"
-export async function fetchRefspec(repo: { path: string }, remote: { name: string }, refspec: string) {
-  return call("remote/fetch-refspec", { repo: repo.path, remote: remote.name, refspec })
+export function fetchRefspec(repo: { path: string }, remote: { name: string }, refspec: string) {
+  return Promise.try(() => call("remote/fetch-refspec", { repo: repo.path, remote: remote.name, refspec }))
 }
-export async function addWorktree(
+export function addWorktree(
   repo: { path: string },
   path: string,
   options: { createBranch?: string; commitish?: string } = {}
 ) {
-  return call("worktree/add", { repo: repo.path, path, ...options })
+  return Promise.try(() => call("worktree/add", { repo: repo.path, path, ...options }))
 }
 export async function getRefOrError(repo: { path: string }, revision: string) {
   const commit = await getCommit(repo, revision)
@@ -631,33 +688,40 @@ export async function getRefOrError(repo: { path: string }, revision: string) {
 export function revSymmetricDifference(ours: string, theirs: string) {
   return call("revision/symmetric", { ours, theirs })
 }
-export async function getAheadBehind(repo: { path: string }, range: string) {
-  const counts = call("revision/ahead-behind", { repo: repo.path, range })
-  return counts === null ? null : { ahead: counts[0], behind: counts[1] }
+export function getAheadBehind(repo: { path: string }, range: string) {
+  return Promise.try(() => {
+    const counts = call<[number, number] | null>("revision/ahead-behind", { repo: repo.path, range })
+    return counts === null ? null : { ahead: counts[0], behind: counts[1] }
+  })
 }
 
-export async function getBranchMergeBaseChangedFiles(repo: { path: string }, from: string, to: string, latest: string) {
-  const result = call("history/merge-base-files", { repo: repo.path, from, to, latest })
-  if (result === null) return null
-  return {
-    ...result,
-    files: result.files.map((file: CommitFile) => ({
-      ...file,
-      commitish: result.commitish,
-      parentCommitish: result.parentCommitish,
-      status: {
-        kind: { added: "New", modified: "Modified", deleted: "Deleted", renamed: "Renamed", copied: "Copied" }[
-          file.kind as string
-        ],
-        submoduleStatus: file.submodule
-          ? { commitChanged: true, modifiedChanges: false, untrackedChanges: false }
-          : undefined,
-        ...(file.oldPath !== null
-          ? { oldPath: file.oldPath, renameIncludesModifications: file.renameIncludesModifications }
-          : {})
-      }
-    }))
-  }
+export function getBranchMergeBaseChangedFiles(repo: { path: string }, from: string, to: string, latest: string) {
+  return Promise.try(() => {
+    const result = call<{ commitish: string; parentCommitish: string; files: CommitFile[] } | null>(
+      "history/merge-base-files",
+      { repo: repo.path, from, to, latest }
+    )
+    if (result === null) return null
+    return {
+      ...result,
+      files: result.files.map((file) => ({
+        ...file,
+        commitish: result.commitish,
+        parentCommitish: result.parentCommitish,
+        status: {
+          kind: { added: "New", modified: "Modified", deleted: "Deleted", renamed: "Renamed", copied: "Copied" }[
+            file.kind as string
+          ],
+          submoduleStatus: file.submodule
+            ? { commitChanged: true, modifiedChanges: false, untrackedChanges: false }
+            : undefined,
+          ...(file.oldPath !== null
+            ? { oldPath: file.oldPath, renameIncludesModifications: file.renameIncludesModifications }
+            : {})
+        }
+      }))
+    }
+  })
 }
 export async function getBranchMergeBaseDiff(
   repo: { path: string },
@@ -698,7 +762,7 @@ export async function getCommitRangeDiff(
   ])
   const raw = await ipc.commitRangeFileDiff(
     repo.path,
-    commits[0]!,
+    commits[0],
     commits.at(-1)!,
     file.path,
     file.status.oldPath ?? null,
@@ -719,29 +783,33 @@ export async function checkoutConflictedFile(repo: { path: string }, file: { pat
   const { ipc } = await import("../../src/lib/ipc")
   return ipc.resolveConflict(repo.path, file.path, resolution as never)
 }
-export async function getBlobContents(repo: { path: string }, revision: string, file: string) {
-  try {
-    return Buffer.from(call("blob", { repo: repo.path, revision, file }))
-  } catch (error) {
-    ;(error as Error).name = "GitError"
-    throw error
-  }
+export function getBlobContents(repo: { path: string }, revision: string, file: string) {
+  return Promise.try(() => {
+    try {
+      return Buffer.from(call<number[]>("blob", { repo: repo.path, revision, file }))
+    } catch (error) {
+      ;(error as Error).name = "GitError"
+      throw error
+    }
+  })
 }
-export async function getPartialBlobContents(repo: { path: string }, revision: string, file: string, length: number) {
-  try {
-    const data = call("blob/partial", { repo: repo.path, revision, file, length })
-    return data === null ? null : Buffer.from(data)
-  } catch (error) {
-    ;(error as Error).name = "GitError"
-    throw error
-  }
+export function getPartialBlobContents(repo: { path: string }, revision: string, file: string, length: number) {
+  return Promise.try(() => {
+    try {
+      const data = call<number[] | null>("blob/partial", { repo: repo.path, revision, file, length })
+      return data === null ? null : Buffer.from(data)
+    } catch (error) {
+      ;(error as Error).name = "GitError"
+      throw error
+    }
+  })
 }
 export const getPartialBlobContentsCatchPathNotInRef = getPartialBlobContents
-export async function getCommitsInRange(repo: { path: string }, range: string) {
-  return call("history/range", { repo: repo.path, range })
+export function getCommitsInRange(repo: { path: string }, range: string) {
+  return Promise.try(() => call("history/range", { repo: repo.path, range }))
 }
-export async function doMergeCommitsExistAfterCommit(repo: { path: string }, revision: string | null) {
-  return call("history/merges", { repo: repo.path, revision })
+export function doMergeCommitsExistAfterCommit(repo: { path: string }, revision: string | null) {
+  return Promise.try(() => call("history/merges", { repo: repo.path, revision }))
 }
 
 export async function getWorkingDirectoryImage(repo: { path: string }, file: { path: string }) {
@@ -752,8 +820,10 @@ export async function getBlobImage(repo: { path: string }, file: string, revisio
   const { getBlobImage } = await import("../../src/lib/diff")
   return getBlobImage(repo.path, file, revision)
 }
-export async function getBinaryPaths(repo: { path: string }, revision: string, files: { path: string }[]) {
-  return call("diff/binary-paths", { repo: repo.path, revision, paths: files.map((file) => file.path) })
+export function getBinaryPaths(repo: { path: string }, revision: string, files: { path: string }[]) {
+  return Promise.try(() =>
+    call("diff/binary-paths", { repo: repo.path, revision, paths: files.map((file) => file.path) })
+  )
 }
 
 export async function getBranchOrError(repo: { path: string }, name: string) {
@@ -761,21 +831,23 @@ export async function getBranchOrError(repo: { path: string }, name: string) {
   if (!branch) throw new Error(`Missing branch ${name}`)
   return branch
 }
-export async function rebase(
+export function rebase(
   repo: { path: string },
   base: { name: string },
   target: { name: string },
   progressCallback?: (progress: unknown) => void
 ) {
-  const outcome = call("rebase/start", { repo: repo.path, base: base.name, target: target.name })
-  outcome.progress.forEach((progress: unknown) => progressCallback?.(progress))
-  return outcome.result
+  return Promise.try(() => {
+    const outcome = call<NativeOutcome>("rebase/start", { repo: repo.path, base: base.name, target: target.name })
+    outcome.progress.forEach((progress) => progressCallback?.(progress))
+    return outcome.result
+  })
 }
-export async function abortRebase(repo: { path: string }) {
-  return call("rebase/abort", { repo: repo.path })
+export function abortRebase(repo: { path: string }) {
+  return Promise.try(() => call("rebase/abort", { repo: repo.path }))
 }
-export async function getRebaseSnapshot(repo: { path: string }) {
-  return call("rebase/snapshot", { repo: repo.path })
+export function getRebaseSnapshot(repo: { path: string }) {
+  return Promise.try(() => call("rebase/snapshot", { repo: repo.path }))
 }
 
 export const CherryPickResult = {
@@ -785,44 +857,48 @@ export const CherryPickResult = {
   UnableToStart: "UnableToStart",
   Error: "Error"
 }
-export async function cherryPick(
+export function cherryPick(
   repo: { path: string },
   commits: { sha: string; summary: string }[],
   progressCallback?: (progress: unknown) => void
 ) {
-  const outcome = call("cherry-pick/start", { repo: repo.path, commits })
-  outcome.progress.forEach((progress: unknown) => progressCallback?.(progress))
-  return outcome.result
+  return Promise.try(() => {
+    const outcome = call<NativeOutcome>("cherry-pick/start", { repo: repo.path, commits })
+    outcome.progress.forEach((progress) => progressCallback?.(progress))
+    return outcome.result
+  })
 }
-export async function continueCherryPick(
+export function continueCherryPick(
   repo: { path: string },
   files: { path: string }[],
   resolutions = new Map<string, string>(),
   progressCallback?: (progress: unknown) => void
 ) {
-  const outcome = call("cherry-pick/continue", {
-    repo: repo.path,
-    paths: files.map((file) => file.path),
-    resolutions: [...resolutions]
+  return Promise.try(() => {
+    const outcome = call<NativeOutcome>("cherry-pick/continue", {
+      repo: repo.path,
+      paths: files.map((file) => file.path),
+      resolutions: [...resolutions]
+    })
+    outcome.progress.forEach((progress) => progressCallback?.(progress))
+    return outcome.result
   })
-  outcome.progress.forEach((progress: unknown) => progressCallback?.(progress))
-  return outcome.result
 }
-export async function getCherryPickSnapshot(repo: { path: string }) {
-  return call("cherry-pick/snapshot", { repo: repo.path })
+export function getCherryPickSnapshot(repo: { path: string }) {
+  return Promise.try(() => call("cherry-pick/snapshot", { repo: repo.path }))
 }
-export async function abortCherryPick(repo: { path: string }) {
-  return call("cherry-pick/abort", { repo: repo.path })
+export function abortCherryPick(repo: { path: string }) {
+  return Promise.try(() => call("cherry-pick/abort", { repo: repo.path }))
 }
 export { revRangeInclusive } from "../../src/lib/revision-range"
 
 export { clone, isGitError } from "../../src/lib/clone"
-export async function writeGitAttributes(path: string) {
-  return call("git-attributes/write", { repo: path })
+export function writeGitAttributes(path: string) {
+  return Promise.try(() => call("git-attributes/write", { repo: path }))
 }
 
-export async function setConfigValue(repo: { path: string }, key: string, value: string) {
-  return call("config/set", { repo: repo.path, key, value })
+export function setConfigValue(repo: { path: string }, key: string, value: string) {
+  return Promise.try(() => call("config/set", { repo: repo.path, key, value }))
 }
 
 export class GitProgressParser {
@@ -831,7 +907,7 @@ export class GitProgressParser {
     this.parser = call("progress/new", { steps })
   }
   parse(line: string) {
-    const response = call("progress/next", { line, parser: this.parser })
+    const response = call<NativeProgress>("progress/next", { line, parser: this.parser })
     this.parser = response.parser
     return response.result
   }
@@ -845,33 +921,38 @@ export class CloneProgressParser extends GitProgressParser {
 export class GitLFSProgressParser {
   private parser: unknown = null
   parse(line: string) {
-    const response = call("progress/lfs", { line, parser: this.parser })
+    const response = call<NativeProgress>("progress/lfs", { line, parser: this.parser })
     this.parser = response.parser
     return response.result
   }
 }
 export function parse(line: string) {
-  const result = call("progress/parse", { line })
+  const result = call<{ total?: unknown; percent?: unknown } | null>("progress/parse", { line })
   return result === null ? null : { ...result, total: result.total ?? undefined, percent: result.percent ?? undefined }
 }
 
-export async function formatCommitMessage(
+export function formatCommitMessage(
   repo: { path: string },
   context: { summary: string; description: string | null; trailers?: { token: string; value: string }[] }
 ) {
-  return call("commit/format", { repo: repo.path, ...context, trailers: context.trailers ?? [] })
+  return Promise.try(() => call("commit/format", { repo: repo.path, ...context, trailers: context.trailers ?? [] }))
 }
-export async function writeDefaultReadme(path: string, name: string, description?: string) {
-  return call("readme/write", { repo: path, name, description })
+export function writeDefaultReadme(path: string, name: string, description?: string) {
+  return Promise.try(() => call("readme/write", { repo: path, name, description }))
 }
 
-export async function getFileHash(path: string, algorithm: string) {
-  const result = call("file/hash", { repo: path, algorithm })
-  if (result.failure) throw Object.assign(new Error(result.failure.message), { code: result.failure.code })
-  return result.value
+export function getFileHash(path: string, algorithm: string) {
+  return Promise.try(() => {
+    const result = call<{ failure?: { message: string; code: unknown }; value: unknown }>("file/hash", {
+      repo: path,
+      algorithm
+    })
+    if (result.failure) throw Object.assign(new Error(result.failure.message), { code: result.failure.code })
+    return result.value
+  })
 }
-export async function resolveWithin(root: string, ...segments: string[]) {
-  return call("file/resolve", { repo: root, segments })
+export function resolveWithin(root: string, ...segments: string[]) {
+  return Promise.try(() => call("file/resolve", { repo: root, segments }))
 }
 export function encodePathAsUrl(...segments: string[]) {
   return call("file/url", { segments })
@@ -889,8 +970,8 @@ export function formatCredential(credential: Map<string, string>): string {
 export function getTempFilePath(name: string): string {
   return call("file/temp", { name })
 }
-export async function readPartialFile(path: string, start: number, end: number): Promise<Buffer> {
-  return Buffer.from(call("file/partial", { repo: path, start, end }))
+export function readPartialFile(path: string, start: number, end: number): Promise<Buffer> {
+  return Promise.try(() => Buffer.from(call<number[]>("file/partial", { repo: path, start, end })))
 }
 
 export function formatRebaseValue(value: number): number {
@@ -923,12 +1004,15 @@ export function streamCall(
         const line = pending.slice(0, newline)
         pending = pending.slice(newline + 1)
         try {
-          const value = JSON.parse(line)
+          const value = JSON.parse(line) as {
+            terminal?: import("../../src/lib/terminal-output-decoder").TerminalChunk
+          }
           if (value.terminal) output.onmessage(value.terminal)
           else response = value
         } catch (error) {
+          const failure = error as Error
           child.kill()
-          reject(error)
+          reject(failure)
         }
       }
     })
@@ -984,7 +1068,7 @@ export function getFileDiffPathspecs(file: { path: string; originalPath?: string
 // src/upstream/lib/remote-parsing.ts，克隆对话框据此请求克隆地址），只把 'https' / 'ssh' 写成 'https://' / 'ssh://'。
 // Desktop 把 `git@host:` 与 `git:` 简写记为 ssh、`http://` 记为 https，GitLens 对前者给 undefined、后者给 'http://'。
 export function parseGitRemoteUrl(url: string): [string | undefined, string | undefined, string | undefined] {
-  const remote = call("remote/parse", { url })
+  const remote = call<NativeRemote | null>("remote/parse", { url })
   const protocol = desktopParseRemote(url)?.protocol
   const scheme = protocol === undefined ? undefined : `${protocol}://`
   // 认不出远端（如本地路径）时按 GitLens 的未匹配形状返回 ['', '', url]。

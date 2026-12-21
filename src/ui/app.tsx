@@ -499,7 +499,7 @@ export function App() {
 
   // Desktop commitSelection：多选且连续时看从最老那个的父到最新那个的合并改动；多选不连续时不显示 diff
   const multipleCommits = commitSelection.shas.length > 1
-  const rangeLatest = multipleCommits && commitSelection.isContiguous ? commitSelection.shas[0]! : null
+  const rangeLatest = multipleCommits && commitSelection.isContiguous ? commitSelection.shas[0] : null
   const rangeOldest = multipleCommits && commitSelection.isContiguous ? commitSelection.shas.at(-1)! : null
   const detailSha = multipleCommits ? rangeLatest : commitSha
   // 选中提交 → 拉它改了哪些文件；选中文件 → 拉它在那次提交里的 diff
@@ -847,10 +847,11 @@ export function App() {
    *  原版会弹 ConfirmOverwriteStash —— checkoutWithStash 里接着问，这里只回答选择。 */
   const stashAndSwitchDispatcher = {
     showPopup: () => answerStashPrompt(true),
-    checkoutBranch: async (repository: Repository, _branch: Branch, strategy?: UncommittedChangesStrategy) => {
-      answerStashPrompt(strategy === UncommittedChangesStrategy.MoveToNewBranch ? "carry" : true)
-      return repository
-    }
+    checkoutBranch: (repository: Repository, _branch: Branch, strategy?: UncommittedChangesStrategy) =>
+      Promise.try(() => {
+        answerStashPrompt(strategy === UncommittedChangesStrategy.MoveToNewBranch ? "carry" : true)
+        return repository
+      })
   }
   // Desktop OverwriteStashedChanges
   const confirmOverwriteStash = () => ask(t("desktopUI.areYouSureYouWantToProceedThisWillOverwriteYourExistingStash"))
@@ -1791,7 +1792,7 @@ export function App() {
             <AppError
               key="app-error"
               error={errors[0]}
-              onDismissed={() => clearError(errors[0]!)}
+              onDismissed={() => clearError(errors[0])}
               onShowPreferences={() => openPreferences()}
               onRetryAction={performRetry}
             />
@@ -1885,7 +1886,7 @@ export function App() {
         <AppError
           key="app-error"
           error={errors[0]}
-          onDismissed={() => clearError(errors[0]!)}
+          onDismissed={() => clearError(errors[0])}
           onShowPreferences={() => openPreferences()}
           onRetryAction={performRetry}
         />
@@ -2175,7 +2176,7 @@ export function App() {
                       <Tabs
                         // 旧版本存下的 "pr" 页签已不存在
                         value={state.selectedTab === "pr" ? "changes" : state.selectedTab}
-                        onValueChange={(v) => patch({ selectedTab: v })}
+                        onValueChange={(v: string) => patch({ selectedTab: v })}
                         className="flex min-h-0 flex-1 flex-col gap-0"
                       >
                         <TabsList variant="line" className="w-full shrink-0">
