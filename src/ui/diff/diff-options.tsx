@@ -32,7 +32,8 @@ export function DiffOptions(props: {
             aria-label={t("diff.settings")}
             title={t("diff.settings")}
           />
-        }>
+        }
+      >
         <GearIcon size={16} />
         <TriangleDownIcon size={16} />
       </PopoverTrigger>
@@ -46,7 +47,7 @@ export function DiffOptions(props: {
             <Label className="text-xs font-normal">
               <Checkbox
                 checked={props.hideWhitespaceChanges}
-                onCheckedChange={value => props.onHideWhitespaceChangesChanged(value)}
+                onCheckedChange={(value) => props.onHideWhitespaceChangesChanged(value)}
               />
               {t("diff.hideWhitespace")}
             </Label>
@@ -56,8 +57,9 @@ export function DiffOptions(props: {
             <legend className="mb-2 font-semibold">{t("diff.display")}</legend>
             <RadioGroup
               value={props.showSideBySideDiff ? "split" : "unified"}
-              onValueChange={value => props.onShowSideBySideDiffChanged(value === "split")}
-              className="gap-2">
+              onValueChange={(value) => props.onShowSideBySideDiffChanged(value === "split")}
+              className="gap-2"
+            >
               <Label className="text-xs font-normal">
                 <RadioGroupItem value="unified" />
                 {t("diff.unified")}
@@ -71,7 +73,7 @@ export function DiffOptions(props: {
           <fieldset>
             <legend className="mb-2 font-semibold">{t("diff.lines")}</legend>
             <Label className="text-xs font-normal">
-              <Checkbox checked={props.wrap} onCheckedChange={value => props.onWrapChanged(value)} />
+              <Checkbox checked={props.wrap} onCheckedChange={(value) => props.onWrapChanged(value)} />
               {t("diff.wrap")}
             </Label>
           </fieldset>

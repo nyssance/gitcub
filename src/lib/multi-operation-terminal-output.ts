@@ -35,10 +35,10 @@ export const createMultiOperationTerminalOutputCallback = (
   const push = (chunk: string | Buffer) => {
     if (!outputStarted) {
       // Preserve the upstream implementation.
-      onTerminalOutputAvailable(cb => {
+      onTerminalOutputAvailable((cb) => {
         upstreamSubscribers.add(cb)
         // Preserve the upstream implementation.
-        chunks.forEach(c => cb(c))
+        chunks.forEach((c) => cb(c))
         return { unsubscribe: () => upstreamSubscribers.delete(cb) }
       })
       outputStarted = true
@@ -46,7 +46,7 @@ export const createMultiOperationTerminalOutputCallback = (
 
     pushTerminalChunk(chunks, capacity, chunk)
     // Preserve the upstream implementation.
-    upstreamSubscribers.forEach(cb => cb(chunk))
+    upstreamSubscribers.forEach((cb) => cb(chunk))
   }
 
   // Called by each Git operation when terminal output is available. We'll
@@ -54,7 +54,7 @@ export const createMultiOperationTerminalOutputCallback = (
   // forward it to upstream callbacks if/when requested.
   // Preserve the upstream implementation.
   const cb = function (subscribe: TerminalOutputListener) {
-    subscribe(c => {
+    subscribe((c) => {
       if (Array.isArray(c)) {
         chunks.forEach(push)
       } else {

@@ -59,13 +59,13 @@ export function executeMenuItemById(id: string) {
     log.error(`Could not find matching menu item for ${id}`)
     return
   }
-  void Promise.resolve(action()).catch(error => log.error(`Menu action ${id} failed`, error))
+  void Promise.resolve(action()).catch((error) => log.error(`Menu action ${id} failed`, error))
 }
 
 /** Update existing native handles; keep accelerators and subscriptions alive. */
 export function updateNativeMenu(templates: readonly MenuTemplate[]) {
   updateQueue = updateQueue
-    .catch(error => log.error("Native menu update failed", error))
+    .catch((error) => log.error("Native menu update failed", error))
     .then(() => updateChildren(templates))
   return updateQueue
 }
@@ -87,7 +87,7 @@ async function updateChildren(templates: readonly MenuTemplate[]) {
 const invokeAction = (action: () => unknown) => () => {
   Promise.resolve()
     .then(action)
-    .catch(error => log.error("Native menu action failed", error))
+    .catch((error) => log.error("Native menu action failed", error))
 }
 export async function buildItems(
   templates: readonly MenuTemplate[]

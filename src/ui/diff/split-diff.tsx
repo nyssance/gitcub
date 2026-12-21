@@ -91,8 +91,8 @@ export function SplitDiff({
     const refs = expansionRefs.current
     const keys = [...refs.keys()].toSorted()
     const same = refs.get(`${last.index}-${last.direction}`)
-    const next = keys.find(key => Number.parseInt(key.split("-")[0], 10) >= last.index)
-    const previous = keys.toReversed().find(key => Number.parseInt(key.split("-")[0], 10) <= last.index)
+    const next = keys.find((key) => Number.parseInt(key.split("-")[0], 10) >= last.index)
+    const previous = keys.toReversed().find((key) => Number.parseInt(key.split("-")[0], 10) <= last.index)
     const target = same ?? refs.get(next ?? previous ?? "") ?? parent.current
     target?.focus()
   }, [diff, canExpand])
@@ -113,7 +113,7 @@ export function SplitDiff({
     // Desktop onCutOrCopy: select-all includes virtual rows that are not mounted.
     const exclude = split ? (selectingColumn === "before" ? DiffLineType.Add : DiffLineType.Delete) : false
     return diff.hunks
-      .flatMap(hunk => hunk.lines.filter(line => line.type !== exclude).map(line => line.content))
+      .flatMap((hunk) => hunk.lines.filter((line) => line.type !== exclude).map((line) => line.content))
       .join("\n")
   }
   const selectAllText = () => {
@@ -246,20 +246,20 @@ export function SplitDiff({
   // 不换行时整张 diff 一起横向滚动：行组撑到已渲染行里最宽的那行，短行的底色才能跟着铺满。
   // 虚拟列表只渲染可见行，往下滚出现更长的行时再变宽；换文件或切回换行时重来。
   // 测量结果跟着这份布局走：换文件、切换行或并排时旧宽度作废，按新内容重新量
-  const showDiffCheckMarks = usePreferencesStore(s => s.showDiffCheckMarks)
+  const showDiffCheckMarks = usePreferencesStore((s) => s.showDiffCheckMarks)
   const layoutKey = useMemo(() => ({ diff, wrap, split }), [diff, wrap, split])
   const [measured, setMeasured] = useState<{ key: object; width: number } | null>(null)
   const contentWidth = measured?.key === layoutKey ? measured.width : 0
   const visibleRange = virtual
     .getVirtualItems()
-    .map(item => item.index)
+    .map((item) => item.index)
     .join(",")
   useLayoutEffect(() => {
     if (layoutKey.wrap || !parent.current) return
     let widest = 0
     for (const row of parent.current.querySelectorAll<HTMLElement>(".side-by-side-diff > [role=row] > .row"))
       widest = Math.max(widest, row.scrollWidth)
-    setMeasured(previous => {
+    setMeasured((previous) => {
       const width = Math.max(previous?.key === layoutKey ? previous.width : 0, widest)
       return previous?.key === layoutKey && previous.width === width ? previous : { key: layoutKey, width }
     })
@@ -362,7 +362,7 @@ export function SplitDiff({
       isHovered: hoveredHunk === row.hunkStartLine,
       selectionState: selection?.isRangeSelected(group.from, group.to - group.from + 1) ?? DiffSelectionType.None,
       height: visible
-        .filter(item => item.index >= first && item.index <= group.staticData.diffRowStopIndex)
+        .filter((item) => item.index >= first && item.index <= group.staticData.diffRowStopIndex)
         .reduce((sum, item) => sum + item.size, 0)
     }
   }
@@ -452,7 +452,7 @@ export function SplitDiff({
     latestRowHandlers.current = {
       onStartSelection: startSelection,
       onLineNumberCheckedChanged: select,
-      onMouseEnterHunk: hunk => {
+      onMouseEnterHunk: (hunk) => {
         if (!drag.current) setHoveredHunk(hunk)
       },
       onMouseLeaveHunk: () => setHoveredHunk(null),
@@ -474,7 +474,7 @@ export function SplitDiff({
       onContextMenuLine: context,
       onContextMenuHunk: contextHunk,
       onContextMenuExpandHunk: () => onContextLine?.(null),
-      onHideWhitespaceInDiffChanged: hide => onHideWhitespaceChange?.(hide),
+      onHideWhitespaceInDiffChanged: (hide) => onHideWhitespaceChange?.(hide),
       onHunkExpansionRef: (index, direction, button) => {
         const key = `${index}-${direction}`
         if (button) expansionRefs.current.set(key, button)
@@ -514,7 +514,7 @@ export function SplitDiff({
     return next
   }
   const context = (originalLine: number) => {
-    const displayLine = diff.hunks.flatMap(h => h.lines).findIndex(line => line.originalLineNumber === originalLine)
+    const displayLine = diff.hunks.flatMap((h) => h.lines).findIndex((line) => line.originalLineNumber === originalLine)
     const range = findInteractiveOriginalDiffRange(diff.hunks, displayLine)
     onContextLine?.(
       range?.type != null
@@ -540,7 +540,7 @@ export function SplitDiff({
       style={{ overflow: "auto", "--split-white-space": wrap ? "pre-wrap" : "pre" } as React.CSSProperties}
       // keyboard focus enables selecting text in the diff viewport.
       tabIndex={0}
-      onCopy={event => {
+      onCopy={(event) => {
         const text = selectedText()
         if (text) {
           event.preventDefault()
@@ -551,7 +551,7 @@ export function SplitDiff({
         onContextLine?.(null)
         onTextContext?.({ text: selectedText(), selectAll: selectAllText })
       }}
-      onKeyDown={event => {
+      onKeyDown={(event) => {
         if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key === "a") {
           event.preventDefault()
           selectAllText()
@@ -562,12 +562,13 @@ export function SplitDiff({
           setTemporarySelection(null)
         }
       }}
-      onMouseDown={event => {
+      onMouseDown={(event) => {
         if (!split) return
         if (!(event.target instanceof HTMLElement)) return
         if (event.target.closest(".before")) setSelectingColumn("before")
         else if (event.target.closest(".after")) setSelectingColumn("after")
-      }}>
+      }}
+    >
       <div
         className="side-by-side-diff"
         role="rowgroup"
@@ -576,8 +577,9 @@ export function SplitDiff({
           flexShrink: 0,
           position: "relative",
           width: wrap || !contentWidth ? "100%" : `max(100%, ${contentWidth}px)`
-        }}>
-        {virtual.getVirtualItems().map(item => {
+        }}
+      >
+        {virtual.getVirtualItems().map((item) => {
           const decorated = decoratedRow(item.index)
           return (
             <div
@@ -586,7 +588,8 @@ export function SplitDiff({
               aria-rowindex={item.index + 1}
               data-index={item.index}
               ref={virtual.measureElement}
-              style={{ position: "absolute", top: 0, width: "100%", transform: `translateY(${item.start}px)` }}>
+              style={{ position: "absolute", top: 0, width: "100%", transform: `translateY(${item.start}px)` }}
+            >
               <SideBySideDiffRow
                 row={decorated}
                 isDiffSelectable={!!onChange}

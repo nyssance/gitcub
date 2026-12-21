@@ -7,7 +7,9 @@ import { DugiteError, parseBadConfigValueErrorInfo } from "./dugite-errors"
 export function isAuthFailureError(
   error: DugiteError
 ): error is
-  typeof DugiteError.SSHAuthenticationFailed | typeof DugiteError.SSHPermissionDenied | typeof DugiteError.HTTPSAuthenticationFailed {
+  | typeof DugiteError.SSHAuthenticationFailed
+  | typeof DugiteError.SSHPermissionDenied
+  | typeof DugiteError.HTTPSAuthenticationFailed {
   switch (error) {
     case DugiteError.SSHAuthenticationFailed:
     case DugiteError.SSHPermissionDenied:

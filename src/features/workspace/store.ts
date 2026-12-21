@@ -20,15 +20,15 @@ interface WorkspaceStore {
   setBanner: (banner: string | null) => void
 }
 
-export const useWorkspaceStore = create<WorkspaceStore>()(set => ({
+export const useWorkspaceStore = create<WorkspaceStore>()((set) => ({
   canvasPage: 1,
   route: { kind: "repo" },
   stashesVisible: true,
   filterVisible: true,
   banner: null,
-  setCanvasPage: canvasPage => set({ canvasPage }),
-  setRoute: route => set({ route }),
-  setStashesVisible: stashesVisible => set({ stashesVisible }),
-  setFilterVisible: next => set(store => ({ filterVisible: resolve(next, store.filterVisible) })),
-  setBanner: banner => set({ banner })
+  setCanvasPage: (canvasPage) => set({ canvasPage }),
+  setRoute: (route) => set({ route }),
+  setStashesVisible: (stashesVisible) => set({ stashesVisible }),
+  setFilterVisible: (next) => set((store) => ({ filterVisible: resolve(next, store.filterVisible) })),
+  setBanner: (banner) => set({ banner })
 }))

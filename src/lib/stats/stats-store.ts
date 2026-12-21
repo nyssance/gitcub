@@ -664,14 +664,14 @@ export class StatsStore implements IStatsStore {
     // If the user has set an opt out value but we haven't sent the ping yet,
     // give it a shot now.
     if (!getBoolean(HasSentOptInPingKey, false)) {
-      this.sendOptInStatusPing(this.optOut, storedValue)
+      void this.sendOptInStatusPing(this.optOut, storedValue)
     }
 
     this.enableUiActivityMonitoring()
 
     window.addEventListener("unhandledrejection", async () => {
       try {
-        this.increment("unhandledRejectionCount")
+        void this.increment("unhandledRejectionCount")
       } catch (err) {
         log.error(`Failed recording unhandled rejection`, err)
       }
@@ -704,7 +704,7 @@ export class StatsStore implements IStatsStore {
       }
       const subtype = measures[event.failureKind]
       return this.updateDailyMeasures(
-        current =>
+        (current) =>
           ({
             tokenRefreshTransientFailureCount: current.tokenRefreshTransientFailureCount + 1,
             [subtype]: current[subtype] + 1
@@ -909,7 +909,7 @@ export class StatsStore implements IStatsStore {
   private categorizedRepositoryCounts(repositories: ReadonlyArray<Repository>) {
     return {
       repositoryCount: repositories.length,
-      gitHubRepositoryCount: repositories.filter(r => r.gitHubRepository).length
+      gitHubRepositoryCount: repositories.filter((r) => r.gitHubRepository).length
     }
   }
 
@@ -1187,7 +1187,7 @@ export class StatsStore implements IStatsStore {
   }
 
   public recordHighestTutorialStepCompleted(step: number) {
-    return this.updateDailyMeasures(m => ({
+    return this.updateDailyMeasures((m) => ({
       highestTutorialStepCompleted: Math.max(step, m.highestTutorialStepCompleted)
     }))
   }
@@ -1327,13 +1327,13 @@ export class StatsStore implements IStatsStore {
 
   /** Mark the maximum number of worktrees observed in a repository */
   public recordWorktreeCount(count: number): Promise<void> {
-    return this.updateDailyMeasures(m => ({
+    return this.updateDailyMeasures((m) => ({
       worktreeMaxCount: Math.max(m.worktreeMaxCount, count)
     }))
   }
 
   public increment = (k: keyof NumericMeasures, n = 1) =>
-    this.updateDailyMeasures(m => ({ [k]: m[k] + n }) as Pick<IDailyMeasures, keyof NumericMeasures>)
+    this.updateDailyMeasures((m) => ({ [k]: m[k] + n }) as Pick<IDailyMeasures, keyof NumericMeasures>)
 
   /**
    * Send opt-in ping with details of previous stored value (if known)

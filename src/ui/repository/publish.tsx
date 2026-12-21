@@ -34,24 +34,24 @@ export function PublishRepository({
 }) {
   const { t } = useTranslation()
   const [name, setName] = useState(repo.split("/").findLast(Boolean) ?? "")
-  const accounts = useAccountsStore(s => s.accounts)
-  const extra = useAppStateStore(s => s.state?.additionalAccounts)
-  const choices = [...new Set([...hosts, ...Object.keys(extra ?? {})])].flatMap(host => {
+  const accounts = useAccountsStore((s) => s.accounts)
+  const extra = useAppStateStore((s) => s.state?.additionalAccounts)
+  const choices = [...new Set([...hosts, ...Object.keys(extra ?? {})])].flatMap((host) => {
     const primary = accounts[host]
     const logins = extra?.[host] ?? []
     return [
       ...(primary?.login && !primary.ignored && !primary.unauthorized && !logins.includes(primary.login)
         ? [{ host, login: primary.login, primary: true }]
         : []),
-      ...logins.map(login => ({ host, login, primary: false }))
+      ...logins.map((login) => ({ host, login, primary: false }))
     ]
   })
   const [choice, setChoice] = useState<string | null>(null)
   // Desktop 4.0.0 publish.tsx：只有一个账号就用它；仓库已经指派过账号（新建时或仓库设置里）就预选它；
   // 有多个账号又没有指派时必须由用户选，不替他挑第一个。
-  const assigned = useAppStateStore(s => s.state?.repositoryAccounts?.[repo])
+  const assigned = useAppStateStore((s) => s.state?.repositoryAccounts?.[repo])
   const preselected = getPreselectedPublishAccount(choices, assigned)
-  const selected = choice === null ? preselected : choices.find(account => JSON.stringify(account) === choice)
+  const selected = choice === null ? preselected : choices.find((account) => JSON.stringify(account) === choice)
   const [isPrivate, setPrivate] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -65,7 +65,7 @@ export function PublishRepository({
       await ipc.assignRepositoryAccount(repo, selected)
       useAppStateStore
         .getState()
-        .update(state => ({ ...state, repositoryAccounts: { ...state.repositoryAccounts, [repo]: selected } }))
+        .update((state) => ({ ...state, repositoryAccounts: { ...state.repositoryAccounts, [repo]: selected } }))
       await ipc.addRemote(repo, "origin", url)
       // Desktop _publishRepository 走 _push：pre-push 失败时问，中止就不报错（仓库已经建好）
       const { onHookFailure, ignoreAborted } = hookFailureHandling()
@@ -92,7 +92,7 @@ export function PublishRepository({
         <div className="flex flex-col gap-3">
           <Field>
             <FieldLabel htmlFor="publish-name">{t("publish.name")}</FieldLabel>
-            <Input id="publish-name" value={name} onChange={e => setName(e.currentTarget.value)} className="h-8" />
+            <Input id="publish-name" value={name} onChange={(e) => setName(e.currentTarget.value)} className="h-8" />
           </Field>
 
           <Field>
@@ -101,14 +101,15 @@ export function PublishRepository({
               id="publish-host"
               value={selected ? JSON.stringify(selected) : ""}
               disabled={busy}
-              onChange={e => setChoice(e.currentTarget.value)}
-              className="border-input h-8 rounded-md border bg-transparent px-2 text-xs">
+              onChange={(e) => setChoice(e.currentTarget.value)}
+              className="border-input h-8 rounded-md border bg-transparent px-2 text-xs"
+            >
               {!selected && (
                 <option value="" disabled>
                   {t("publish.chooseAnAccount")}
                 </option>
               )}
-              {choices.map(account => (
+              {choices.map((account) => (
                 <option key={JSON.stringify(account)} value={JSON.stringify(account)}>
                   {account.login} · {account.host}
                 </option>
@@ -117,7 +118,7 @@ export function PublishRepository({
           </Field>
 
           <label className="flex items-center gap-2 text-xs">
-            <Checkbox checked={isPrivate} onCheckedChange={v => setPrivate(v)} />
+            <Checkbox checked={isPrivate} onCheckedChange={(v) => setPrivate(v)} />
             {t("publish.private")}
           </label>
 

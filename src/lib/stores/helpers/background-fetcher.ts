@@ -61,7 +61,7 @@ export class BackgroundFetcher {
     if (withInitialSkew) {
       this.timeoutHandle = window.setTimeout(() => this.performAndScheduleFetch(gitHubRepository), skewInterval())
     } else {
-      this.performAndScheduleFetch(gitHubRepository)
+      void this.performAndScheduleFetch(gitHubRepository)
     }
   }
 

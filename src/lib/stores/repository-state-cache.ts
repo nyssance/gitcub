@@ -77,7 +77,7 @@ export class RepositoryStateCache {
     repository: Repository,
     fn: (state: ICompareState) => Pick<ICompareState, K>
   ) {
-    this.update(repository, state => {
+    this.update(repository, (state) => {
       const compareState = state.compareState
       const newValues = fn(compareState)
 
@@ -89,7 +89,7 @@ export class RepositoryStateCache {
     repository: Repository,
     fn: (changesState: IChangesState) => Pick<IChangesState, K>
   ) {
-    this.update(repository, state => {
+    this.update(repository, (state) => {
       const changesState = state.changesState
       const newState = merge(changesState, fn(changesState))
       this.recordSubmoduleDiffViewedFromChangesListIfNeeded(changesState, newState)
@@ -122,14 +122,14 @@ export class RepositoryStateCache {
       return
     }
 
-    this.statsStore.increment("submoduleDiffViewedFromChangesListCount")
+    void this.statsStore.increment("submoduleDiffViewedFromChangesListCount")
   }
 
   public updateCommitSelection<K extends keyof ICommitSelection>(
     repository: Repository,
     fn: (state: ICommitSelection) => Pick<ICommitSelection, K>
   ) {
-    this.update(repository, state => {
+    this.update(repository, (state) => {
       const { commitSelection } = state
       const newState = merge(commitSelection, fn(commitSelection))
       this.recordSubmoduleDiffViewedFromHistoryIfNeeded(commitSelection, newState)
@@ -141,7 +141,7 @@ export class RepositoryStateCache {
     // Just detect when the app is gonna show the diff of a different submodule
     // and record that in the stats.
     if (oldState.file?.id !== newState.file?.id && newState.file?.status.submoduleStatus !== undefined) {
-      this.statsStore.increment("submoduleDiffViewedFromHistoryCount")
+      void this.statsStore.increment("submoduleDiffViewedFromHistoryCount")
     }
   }
 
@@ -149,7 +149,7 @@ export class RepositoryStateCache {
     repository: Repository,
     fn: (branchesState: IBranchesState) => Pick<IBranchesState, K>
   ) {
-    this.update(repository, state => {
+    this.update(repository, (state) => {
       const changesState = state.branchesState
       const newState = merge(changesState, fn(changesState))
       return { branchesState: newState }
@@ -160,7 +160,7 @@ export class RepositoryStateCache {
     repository: Repository,
     fn: (state: IMultiCommitOperationUndoState | null) => Pick<IMultiCommitOperationUndoState, K> | null
   ) {
-    this.update(repository, state => {
+    this.update(repository, (state) => {
       const { multiCommitOperationUndoState } = state
       const computedState = fn(multiCommitOperationUndoState)
       const newState = computedState === null ? null : merge(multiCommitOperationUndoState, computedState)
@@ -172,7 +172,7 @@ export class RepositoryStateCache {
     repository: Repository,
     fn: (state: IMultiCommitOperationState | null) => Pick<IMultiCommitOperationState, K>
   ) {
-    this.update(repository, state => {
+    this.update(repository, (state) => {
       const { multiCommitOperationState } = state
       const toUpdate = fn(multiCommitOperationState)
 
@@ -287,7 +287,7 @@ export class RepositoryStateCache {
       return
     }
 
-    this.update(repository, state => {
+    this.update(repository, (state) => {
       const oldState = state.pullRequestState
       const pullRequestState = oldState === null ? null : merge(oldState, fn(oldState))
       return { pullRequestState }
@@ -407,7 +407,7 @@ function getInitialRepositoryState(): IRepositoryState {
 function tipFromWorkTreeEntry(worktree: WorktreeEntry, branchesState: IBranchesState): Tip {
   if (worktree.branch && worktree.head) {
     const branch =
-      branchesState.allBranches.find(b => b.ref === worktree.branch) ??
+      branchesState.allBranches.find((b) => b.ref === worktree.branch) ??
       new Branch(
         worktree.branch.replace(/^refs\/heads\//, ""),
         null,

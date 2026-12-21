@@ -319,7 +319,8 @@ export function Dialog(props: React.PropsWithChildren<DialogProps> & { ref?: Rea
           return
         }
         dismiss()
-      }}>
+      }}
+    >
       <StandardDialogContent
         hidden={!isTopMost}
         inert={!isTopMost}
@@ -332,17 +333,18 @@ export function Dialog(props: React.PropsWithChildren<DialogProps> & { ref?: Rea
         showCloseButton={false}
         className={cn("max-h-[calc(100vh-3rem)] overflow-y-auto", props.className)}
         initialFocus={false}
-        onFocusCapture={event => {
+        onFocusCapture={(event) => {
           if (isTopMost && event.target instanceof HTMLElement && event.target !== dialogRef.current)
             lastFocused.current = event.target
         }}
-        onKeyDown={event => {
+        onKeyDown={(event) => {
           const shortcut = platform() === "macos" ? event.metaKey : event.ctrlKey
           if (shortcut && event.key === "w") {
             event.preventDefault()
             dismiss()
           }
-        }}>
+        }}
+      >
         {props.title ? (
           <DialogHeader
             inDialog
@@ -359,17 +361,18 @@ export function Dialog(props: React.PropsWithChildren<DialogProps> & { ref?: Rea
           </DialogTitle>
         ) : null}
         <form
-          onSubmit={event => {
+          onSubmit={(event) => {
             event.preventDefault()
             if (!props.disabled) {
               if (props.onSubmit) props.onSubmit()
               else dismiss()
             }
           }}
-          onReset={event => {
+          onReset={(event) => {
             event.preventDefault()
             dismiss()
-          }}>
+          }}
+        >
           <fieldset disabled={props.disabled} className="flex min-w-0 flex-col gap-4">
             {props.children}
           </fieldset>

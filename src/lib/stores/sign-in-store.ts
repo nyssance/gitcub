@@ -163,10 +163,10 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
     super()
     this.accountStore = accountStore
 
-    this.accountStore.getAll().then(accounts => {
+    void this.accountStore.getAll().then((accounts) => {
       this.accounts = accounts
     })
-    this.accountStore.onDidUpdate(accounts => {
+    this.accountStore.onDidUpdate((accounts) => {
       this.accounts = accounts
     })
   }
@@ -274,7 +274,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
       const { existingAccount } = currentState
       // Try to avoid emitting an error out of AccountsStore if the account
       // is already gone.
-      if (this.accounts.some(x => x.endpoint === existingAccount.endpoint)) {
+      if (this.accounts.some((x) => x.endpoint === existingAccount.endpoint)) {
         await this.accountStore.removeAccount(existingAccount)
       }
     }
@@ -305,7 +305,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
           onAuthError: reject
         }
       })
-      shell.openExternal(
+      void shell.openExternal(
         getOAuthAuthorizationURL(
           endpoint,
           csrfToken,
@@ -314,7 +314,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
         )
       )
     })
-      .then(account => {
+      .then((account) => {
         if (this.state?.kind !== SignInStep.Authentication || this.state.oauthState?.state !== csrfToken) {
           // Looks like the sign in flow has been aborted
           log.warn("[SignInStore] account resolved but session has changed")
@@ -334,7 +334,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
         }
         resultCallback({ kind: "success", account })
       })
-      .catch(e => {
+      .catch((e) => {
         // Make sure we're still in the same sign in session
         if (this.state?.kind === SignInStep.Authentication && this.state.oauthState?.state === csrfToken) {
           log.info("[SignInStore] error with OAuth flow", e)
@@ -482,7 +482,7 @@ export class SignInStore extends TypedBaseStore<SignInState | null> {
     }
 
     const endpoint = getEnterpriseAPIURL(validUrl)
-    const existingAccount = this.accounts.find(x => x.endpoint.toLowerCase() === endpoint.toLowerCase())
+    const existingAccount = this.accounts.find((x) => x.endpoint.toLowerCase() === endpoint.toLowerCase())
 
     this.setState({
       kind: SignInStep.Authentication,

@@ -17,11 +17,11 @@ export async function pollDeviceAuthorization(
     while (now() < deadline) {
       const delay = Math.min(interval, deadline - now())
       yield* wait
-        ? Effect.tryPromise({ try: innerSignal => wait(delay, innerSignal), catch: error => error })
+        ? Effect.tryPromise({ try: (innerSignal) => wait(delay, innerSignal), catch: (error) => error })
         : Effect.sleep(delay)
       signal.throwIfAborted()
       if (now() >= deadline) break
-      const result = yield* Effect.tryPromise({ try: poll, catch: error => error })
+      const result = yield* Effect.tryPromise({ try: poll, catch: (error) => error })
       signal.throwIfAborted()
       if (result === "slowDown") interval += 5000
       else if (result !== "pending") return result

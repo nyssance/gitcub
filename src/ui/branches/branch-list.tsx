@@ -78,7 +78,7 @@ export function BranchList(props: IBranchListProps) {
     [defaultBranch, currentBranch, allBranches, recentBranches]
   )
   const selectedItem = useMemo(
-    () => groups.flatMap(g => g.items).find(i => i.branch.name === selectedBranch?.name) ?? null,
+    () => groups.flatMap((g) => g.items).find((i) => i.branch.name === selectedBranch?.name) ?? null,
     [groups, selectedBranch]
   )
   // Desktop getInvalidationProp：分组或日期变了就换一个新对象，让列表重画
@@ -93,7 +93,7 @@ export function BranchList(props: IBranchListProps) {
     const populate = () => {
       const cached = new Map<string, Date>()
       const missing = new Array<string>()
-      const uniqShas = new Set(allBranches.map(b => b.tip.sha))
+      const uniqShas = new Set(allBranches.map((b) => b.tip.sha))
       for (const sha of uniqShas) {
         const date = commitDateCache.get(sha)
         if (date) cached.set(sha, date)
@@ -108,11 +108,11 @@ export function BranchList(props: IBranchListProps) {
     const missing = populate()
     if (missing.length > 0) {
       getAuthors(repositoryRef.current, missing)
-        .then(authors => {
+        .then((authors) => {
           authors.forEach(({ date }, i) => commitDateCache.set(missing[i], date))
           populate()
         })
-        .catch(e => log.error(`Failed to populate commit dates`, e))
+        .catch((e) => log.error(`Failed to populate commit dates`, e))
     }
     return () => {
       active = false
@@ -161,7 +161,7 @@ export function BranchList(props: IBranchListProps) {
       onFilterKeyDown={props.onFilterKeyDown}
       selectedItem={selectedItem}
       renderItem={(item, matches) => props.renderBranch(item, matches, commitAuthorDates.get(item.branch.tip.sha))}
-      renderRowFocusTooltip={item => {
+      renderRowFocusTooltip={(item) => {
         const authorDate = commitAuthorDates.get(item.branch.tip.sha)
         const absoluteDate = authorDate ? formatDate(authorDate) : null
         return (
@@ -179,7 +179,7 @@ export function BranchList(props: IBranchListProps) {
           </div>
         )
       }}
-      renderGroupHeader={label =>
+      renderGroupHeader={(label) =>
         label === "default" || label === "recent" || label === "other" ? (
           <div className="branches-list-content filter-list-group-header">{getGroupLabel(label)}</div>
         ) : null
@@ -207,8 +207,8 @@ export function BranchList(props: IBranchListProps) {
       onFilterListResultsChanged={props.onFilterListResultsChanged}
       renderPreList={props.renderPreList}
       onItemContextMenu={onBranchContextMenu}
-      getItemAriaLabel={item => props.getBranchAriaLabel(item, commitAuthorDates.get(item.branch.tip.sha))}
-      getGroupAriaLabel={group => getGroupLabel(groups[group].identifier as BranchGroupIdentifier)}
+      getItemAriaLabel={(item) => props.getBranchAriaLabel(item, commitAuthorDates.get(item.branch.tip.sha))}
+      getGroupAriaLabel={(group) => getGroupLabel(groups[group].identifier as BranchGroupIdentifier)}
     />
   )
 }

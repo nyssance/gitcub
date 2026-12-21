@@ -30,7 +30,7 @@ export function getRepositoriesForAccountHost(
   const endpoint = account.endpoint.toLowerCase()
   return repositories
     .filter(isRepositoryWithGitHubRepository)
-    .filter(r => r.gitHubRepository.endpoint.toLowerCase() === endpoint)
+    .filter((r) => r.gitHubRepository.endpoint.toLowerCase() === endpoint)
     .toSorted(
       (x, y) => x.name.localeCompare(y.name, undefined, { sensitivity: "base" }) || x.path.localeCompare(y.path)
     )
@@ -46,11 +46,11 @@ export function getInitialAccountRepositorySelection(
 ): ReadonlySet<number> {
   return new Set(
     repositories
-      .filter(r => {
+      .filter((r) => {
         const identity = getRepositoryAccountIdentity(r)
         return identity === null || isSameAccount(account, identity)
       })
-      .map(r => r.id)
+      .map((r) => r.id)
   )
 }
 
@@ -87,5 +87,5 @@ export function isPreviouslyUnknownAccount(
   previous: ReadonlyArray<IAccountIdentity>,
   account: IAccountIdentity
 ): boolean {
-  return !previous.some(p => isSameAccount(p, account))
+  return !previous.some((p) => isSameAccount(p, account))
 }

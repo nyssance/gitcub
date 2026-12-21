@@ -23,7 +23,7 @@ const meta = {
     query: "",
     searchStep: 0
   },
-  render: args => {
+  render: (args) => {
     const [selection, setSelection] = useState(args.selection)
     return (
       <SplitDiff
@@ -31,7 +31,7 @@ const meta = {
         selection={selection}
         onChange={
           args.onChange
-            ? next => {
+            ? (next) => {
                 setSelection(next)
                 args.onChange?.(next)
               }
@@ -41,7 +41,7 @@ const meta = {
     )
   },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="flex h-96 flex-col">
         <Story />
       </div>

@@ -25,7 +25,7 @@ export async function push(
 ) {
   const title = `Pushing to ${remote.name}`
   const progress = new Channel<GitProgressEvent>()
-  progress.onmessage = event =>
+  progress.onmessage = (event) =>
     progressCallback?.({
       kind: "push",
       title,

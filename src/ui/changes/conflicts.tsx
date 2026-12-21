@@ -58,7 +58,8 @@ export function Conflicts({
         className={cn(
           "flex h-8 items-center gap-1.5 px-3 text-xs font-semibold",
           done ? "text-muted-foreground" : "text-foreground"
-        )}>
+        )}
+      >
         {done ? <CheckIcon size={14} /> : <AlertIcon size={14} className="text-destructive" />}
         {done
           ? t(`conflicts.resolved.${operation}`, { branch: theirs ?? "" })
@@ -73,7 +74,7 @@ export function Conflicts({
         </Button>
       </div>
 
-      {files.map(f => (
+      {files.map((f) => (
         <div key={f.path} className="flex h-8 items-center gap-2 px-3">
           <span className="min-w-0 flex-1 truncate text-xs" title={f.path}>
             {f.path}

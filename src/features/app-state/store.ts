@@ -20,19 +20,19 @@ interface AppStateStore {
   update: (update: (state: AppState) => AppState) => void
 }
 
-export const useAppStateStore = create<AppStateStore>()(set => ({
+export const useAppStateStore = create<AppStateStore>()((set) => ({
   state: null,
   initialWidth: null,
   load: () => {
     runFork(
       // 读不出状态就保持 null：不落盘，也不拿默认值覆盖用户的仓库与账号；错误由主界面显示
-      call("loadState", ipc => ipc.loadState()).pipe(
-        Effect.tap(state => Effect.sync(() => set({ state, initialWidth: state.sidebarWidth })))
+      call("loadState", (ipc) => ipc.loadState()).pipe(
+        Effect.tap((state) => Effect.sync(() => set({ state, initialWidth: state.sidebarWidth })))
       )
     )
   },
-  patch: patch => set(store => (store.state ? { state: { ...store.state, ...patch } } : store)),
-  update: update => set(store => (store.state ? { state: update(store.state) } : store))
+  patch: (patch) => set((store) => (store.state ? { state: { ...store.state, ...patch } } : store)),
+  update: (update) => set((store) => (store.state ? { state: update(store.state) } : store))
 }))
 
 /** 当前仓库；仓库切走后，还在路上的异步结果据此判断要不要丢掉。 */
@@ -47,14 +47,14 @@ useAppStateStore.subscribe((store, previous) => {
     Effect.gen(function* () {
       if (prior) {
         prior.interruptUnsafe()
-        yield* Effect.callback<void>(resume => {
+        yield* Effect.callback<void>((resume) => {
           prior.addObserver(() => resume(Effect.void))
         })
       }
       yield* Effect.sleep(400)
       yield* Effect.uninterruptible(
-        call("saveState", ipc => ipc.saveState(state)).pipe(
-          Effect.catch(error => Effect.sync(() => log.warn("Unable to save application state", error.message)))
+        call("saveState", (ipc) => ipc.saveState(state)).pipe(
+          Effect.catch((error) => Effect.sync(() => log.warn("Unable to save application state", error.message)))
         )
       )
     })

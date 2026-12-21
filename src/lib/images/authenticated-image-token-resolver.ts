@@ -63,7 +63,7 @@ export function createAuthenticatedImageTokenResolver(
     },
     updateAccounts: (accounts: ReadonlyArray<EndpointToken>) => {
       for (const request of pending.values()) {
-        if (!accounts.some(account => account.endpoint === request.endpoint)) {
+        if (!accounts.some((account) => account.endpoint === request.endpoint)) {
           request.finish(null)
         }
       }

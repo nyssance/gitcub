@@ -50,9 +50,9 @@ function RepositoryTags({ repo }: { repo: string }) {
         if (!active) return
         setTags(tags)
         setRemotes(remotes)
-        setRemote(current => (remotes.some(([r]) => r === current) ? current : (remotes[0]?.[0] ?? "")))
+        setRemote((current) => (remotes.some(([r]) => r === current) ? current : (remotes[0]?.[0] ?? "")))
       })
-      .catch(e => active && setError(String(e)))
+      .catch((e) => active && setError(String(e)))
       .finally(() => active && setLoading(false))
     return () => {
       active = false
@@ -87,7 +87,7 @@ function RepositoryTags({ repo }: { repo: string }) {
           undefined
         )
       }
-      if (lifetime.current === generation) setRevision(v => v + 1)
+      if (lifetime.current === generation) setRevision((v) => v + 1)
     } catch (e) {
       if (lifetime.current === generation) setError(String(e))
     } finally {
@@ -103,10 +103,11 @@ function RepositoryTags({ repo }: { repo: string }) {
         className="shrink-0"
         aria-label={t("tags.title")}
         title={t("tags.title")}
-        onClick={() => setOpen(true)}>
+        onClick={() => setOpen(true)}
+      >
         <TagIcon size={16} />
       </Button>
-      <Dialog open={open} onOpenChange={value => !busy && setOpen(value)}>
+      <Dialog open={open} onOpenChange={(value) => !busy && setOpen(value)}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t("tags.title")}</DialogTitle>
@@ -116,13 +117,14 @@ function RepositoryTags({ repo }: { repo: string }) {
               aria-label={t("tags.search")}
               placeholder={t("tags.search")}
               value={query}
-              onChange={e => setQuery(e.currentTarget.value)}
+              onChange={(e) => setQuery(e.currentTarget.value)}
             />
             <Select
               ariaLabel={t("pr.sourceRemote")}
               value={remote}
               disabled={busy || loading}
-              onChange={e => setRemote(e.currentTarget.value)}>
+              onChange={(e) => setRemote(e.currentTarget.value)}
+            >
               {remotes.map(([name]) => (
                 <option key={name} value={name}>
                   {name}
@@ -130,13 +132,14 @@ function RepositoryTags({ repo }: { repo: string }) {
               ))}
             </Select>
             <span className="shrink-0">
-              {tags.filter(tag => tag.includes(query)).length}/{tags.length}
+              {tags.filter((tag) => tag.includes(query)).length}/{tags.length}
             </span>
             <Button
               size="sm"
               variant="outline"
               disabled={busy || loading}
-              onClick={() => setRevision(value => value + 1)}>
+              onClick={() => setRevision((value) => value + 1)}
+            >
               {t("inbox.refresh")}
             </Button>
           </div>
@@ -145,7 +148,7 @@ function RepositoryTags({ repo }: { repo: string }) {
               <Spinner />
             </div>
           )}
-          {!loading && !error && tags.filter(tag => tag.includes(query)).length === 0 && (
+          {!loading && !error && tags.filter((tag) => tag.includes(query)).length === 0 && (
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>{t(query ? "tags.noMatch" : "tags.empty")}</EmptyTitle>
@@ -154,15 +157,16 @@ function RepositoryTags({ repo }: { repo: string }) {
           )}
           <div className="max-h-80 overflow-auto">
             {tags
-              .filter(tag => tag.includes(query))
-              .map(tag => (
+              .filter((tag) => tag.includes(query))
+              .map((tag) => (
                 <div key={tag} className="flex items-center gap-2 py-1">
                   <span className="min-w-0 flex-1 truncate">{tag}</span>
                   <Button
                     size="sm"
                     variant="outline"
                     disabled={busy || loading || !remote}
-                    onClick={() => void act(tag, "push")}>
+                    onClick={() => void act(tag, "push")}
+                  >
                     {t("tags.push")}
                   </Button>
                   <Button size="sm" variant="ghost" disabled={busy || loading} onClick={() => void act(tag, "delete")}>
@@ -172,7 +176,8 @@ function RepositoryTags({ repo }: { repo: string }) {
                     size="sm"
                     variant="ghost"
                     disabled={busy || loading || !remote}
-                    onClick={() => void act(tag, "deleteRemote")}>
+                    onClick={() => void act(tag, "deleteRemote")}
+                  >
                     {t("tags.deleteRemote")}
                   </Button>
                 </div>

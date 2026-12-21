@@ -64,7 +64,8 @@ export function isMultiAccountEndpoint(accounts: ReadonlyArray<Account>, endpoin
  */
 export function countAdditionalAccountSignIns(previous: ReadonlyArray<Account>, next: ReadonlyArray<Account>): number {
   return next.filter(
-    account => !previous.some(p => isSameAccount(p, account)) && previous.some(p => p.endpoint === account.endpoint)
+    (account) =>
+      !previous.some((p) => isSameAccount(p, account)) && previous.some((p) => p.endpoint === account.endpoint)
   ).length
 }
 
@@ -75,7 +76,7 @@ export function getMultiAccountStats(
 ): IMultiAccountStats {
   const accountsByEndpoint = countAccountsByEndpoint(accounts)
   const maxAccountsPerEndpoint = Math.max(0, ...accountsByEndpoint.values())
-  const enterpriseHostCount = new Set(accounts.filter(isEnterpriseAccount).map(a => a.endpoint)).size
+  const enterpriseHostCount = new Set(accounts.filter(isEnterpriseAccount).map((a) => a.endpoint)).size
 
   let assignedRepositoryCount = 0
   let unassignedGitHubRepositoryCount = 0
@@ -99,7 +100,7 @@ export function getMultiAccountStats(
       continue
     }
 
-    const account = accounts.find(a => isSameAccount(a, identity))
+    const account = accounts.find((a) => isSameAccount(a, identity))
     if (account === undefined) {
       signedOutAssignmentRepositoryCount++
     } else {
@@ -109,7 +110,7 @@ export function getMultiAccountStats(
   }
 
   const accountsInUseByEndpoint = countAccountsByEndpoint([...accountsInUse])
-  const multiAccountEndpointsInUseCount = [...accountsInUseByEndpoint.values()].filter(count => count > 1).length
+  const multiAccountEndpointsInUseCount = [...accountsInUseByEndpoint.values()].filter((count) => count > 1).length
 
   return {
     dotComAccountCount: accounts.filter(isDotComAccount).length,

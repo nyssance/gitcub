@@ -102,13 +102,13 @@ export class ConfigureGitUser extends React.Component<
     const { globalUserName, globalUserEmail } = this.props
 
     if (globalUserName && globalUserName !== prevProps.globalUserName) {
-      this.setState(prevState => ({
+      this.setState((prevState) => ({
         manualName: prevState.manualName || globalUserName
       }))
     }
 
     if (globalUserEmail && globalUserEmail !== prevProps.globalUserEmail) {
-      this.setState(prevState => ({
+      this.setState((prevState) => ({
         manualEmail: prevState.manualEmail || globalUserEmail
       }))
     }
@@ -226,8 +226,9 @@ export class ConfigureGitUser extends React.Component<
         <Select
           label={i18n.t("welcome.email")}
           value={this.state.gitHubEmail}
-          onChange={this.onSelectedGitHubEmailChange}>
-          {this.account.emails.map(e => (
+          onChange={this.onSelectedGitHubEmailChange}
+        >
+          {this.account.emails.map((e) => (
             <option key={e.email} value={e.email}>
               {e.email}
             </option>

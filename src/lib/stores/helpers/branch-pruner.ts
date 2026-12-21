@@ -182,15 +182,15 @@ export class BranchPruner {
     const recentlyCheckedOutCanonicalRefs = new Set([...recentlyCheckedOutBranches.keys()].map(formatAsLocalRef))
 
     // get the locally cached branches of remotes (ie `remotes/origin/main`)
-    const remoteBranches = (await getBranches(this.repository, `refs/remotes/`)).map(b => formatAsLocalRef(b.name))
+    const remoteBranches = (await getBranches(this.repository, `refs/remotes/`)).map((b) => formatAsLocalRef(b.name))
 
     // get branches checked out in linked worktrees so we don't delete them
     const worktreeBranches = new Set(
-      (await listWorktrees(this.repository)).map(wt => wt.branch).filter(b => b !== null)
+      (await listWorktrees(this.repository)).map((wt) => wt.branch).filter((b) => b !== null)
     )
 
     // create list of branches to be pruned
-    const branchesReadyForPruning = [...mergedBranches.keys()].filter(ref => {
+    const branchesReadyForPruning = [...mergedBranches.keys()].filter((ref) => {
       if (ReservedRefs.includes(ref)) {
         return false
       }
@@ -231,7 +231,7 @@ export class BranchPruner {
         log.info(`[BranchPruner] Branch '${branchName}' marked for deletion`)
       }
     }
-    this.onPruneCompleted(this.repository).catch(e => {
+    this.onPruneCompleted(this.repository).catch((e) => {
       log.error(`[BranchPruner] Error calling onPruneCompleted`, e)
     })
   }
@@ -243,7 +243,7 @@ export class BranchPruner {
  * @returns the canonical upstream branch ref or undefined if upstream can't be reliably determined
  */
 function getUpstreamRefForLocalBranchRef(ref: string, allBranches: ReadonlyArray<Branch>): string | undefined {
-  const branch = allBranches.find(b => formatAsLocalRef(b.name) === ref)
+  const branch = allBranches.find((b) => formatAsLocalRef(b.name) === ref)
   // if we can't find a branch model, we can't determine the ref's upstream
   if (branch === undefined) {
     return undefined

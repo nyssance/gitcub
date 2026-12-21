@@ -150,7 +150,8 @@ export class OkCancelButtonGroup extends React.Component<
         disabled={this.props.okButtonDisabled}
         tooltip={this.props.okButtonTitle}
         type={this.props.destructive === true ? "button" : "submit"}
-        ariaDescribedBy={this.props.okButtonAriaDescribedBy}>
+        ariaDescribedBy={this.props.okButtonAriaDescribedBy}
+      >
         {this.props.okButtonText || i18n.t("desktopUI.ok")}
       </Button>
     )
@@ -166,7 +167,8 @@ export class OkCancelButtonGroup extends React.Component<
         onClick={this.onCancelButtonClick}
         disabled={this.props.cancelButtonDisabled}
         tooltip={this.props.cancelButtonTitle}
-        type={this.props.destructive === true ? "submit" : "reset"}>
+        type={this.props.destructive === true ? "submit" : "reset"}
+      >
         {this.props.cancelButtonText || i18n.t("common.cancel")}
       </Button>
     )

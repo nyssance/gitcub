@@ -47,7 +47,8 @@ export class AuthenticationForm extends React.Component<IAuthenticationFormProps
           className="button-with-icon"
           onClick={this.signInWithBrowser}
           autoFocus={true}
-          role="link">
+          role="link"
+        >
           Sign in using your browser
           <Octicon symbol={octicons.linkExternal} />
         </Button>

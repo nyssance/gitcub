@@ -231,7 +231,7 @@ export class SectionFilterList<T extends IFilterListItem, GroupIdentifier = stri
     }
 
     if (this.props.onFilterListResultsChanged !== undefined) {
-      const itemCount = this.state.rows.flat().filter(row => row.kind === "item").length
+      const itemCount = this.state.rows.flat().filter((row) => row.kind === "item").length
 
       this.props.onFilterListResultsChanged(itemCount)
     }
@@ -266,7 +266,7 @@ export class SectionFilterList<T extends IFilterListItem, GroupIdentifier = stri
       return null
     }
 
-    const itemRows = this.state.rows.flat().filter(row => row.kind === "item")
+    const itemRows = this.state.rows.flat().filter((row) => row.kind === "item")
     const resultsPluralized = itemRows.length === 1 ? "result" : "results"
     const screenReaderMessage = `${itemRows.length} ${resultsPluralized}`
 
@@ -307,7 +307,7 @@ export class SectionFilterList<T extends IFilterListItem, GroupIdentifier = stri
     }
     let next: RowIndexPath | null
 
-    const rowCount = this.state.rows.map(r => r.length)
+    const rowCount = this.state.rows.map((r) => r.length)
     if (this.state.selectedRow.row === -1 || this.state.selectedRow.row === this.state.rows.length) {
       next = findNextSelectableRow(
         rowCount,
@@ -345,7 +345,7 @@ export class SectionFilterList<T extends IFilterListItem, GroupIdentifier = stri
         <SectionList
           listRole={this.props.listRole}
           ref={this.onListRef}
-          rowCount={this.state.rows.map(r => r.length)}
+          rowCount={this.state.rows.map((r) => r.length)}
           rowRenderer={this.renderRow}
           renderRowFocusTooltip={this.renderRowFocusTooltip}
           sectionHasHeader={this.sectionHasHeader}
@@ -499,7 +499,7 @@ export class SectionFilterList<T extends IFilterListItem, GroupIdentifier = stri
       return
     }
 
-    const rowCount = this.state.rows.map(r => r.length)
+    const rowCount = this.state.rows.map((r) => r.length)
 
     const firstSelectableRow = findNextSelectableRow(
       rowCount,
@@ -552,7 +552,7 @@ export class SectionFilterList<T extends IFilterListItem, GroupIdentifier = stri
       return
     }
 
-    const rowCount = this.state.rows.map(r => r.length)
+    const rowCount = this.state.rows.map((r) => r.length)
 
     if (isDownKeyEvent(event) || isUpKeyEvent(event)) {
       if (rowCount.length > 0) {
@@ -629,7 +629,7 @@ function createStateUpdate<T extends IFilterListItem, GroupIdentifier>(
     const groupRows: IFilterListRow<T, GroupIdentifier>[] = []
     const items: ReadonlyArray<IMatch<T>> = filter
       ? match(filter, group.items, getText)
-      : group.items.map(item => ({
+      : group.items.map((item) => ({
           score: 1,
           matches: { title: [], subtitle: [] },
           item

@@ -47,7 +47,7 @@ export async function findAccountForRemoteURL(
   const parsedURL = parseRemote(urlOrRepositoryAlias)
   if (parsedURL) {
     const account =
-      allAccounts.find(a => {
+      allAccounts.find((a) => {
         const htmlURL = getHTMLURL(a.endpoint)
         const parsedEndpoint = URL.parse(htmlURL)
         return parsedURL.hostname === parsedEndpoint?.hostname

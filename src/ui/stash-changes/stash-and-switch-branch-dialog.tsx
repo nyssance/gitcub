@@ -68,7 +68,8 @@ export class StashAndSwitchBranch extends React.Component<ISwitchBranchProps, IS
         onSubmit={this.onSubmit}
         onDismissed={this.props.onDismissed}
         loading={isStashingChanges}
-        disabled={isStashingChanges}>
+        disabled={isStashingChanges}
+      >
         <DialogContent>
           {this.renderStashActions()}
           {this.renderStashOverwriteWarning()}

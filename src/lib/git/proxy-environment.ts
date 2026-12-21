@@ -39,7 +39,7 @@ export async function envForProxy(
     return
   }
 
-  const proxyUrl = await resolve(remoteUrl).catch(err => {
+  const proxyUrl = await resolve(remoteUrl).catch((err) => {
     log.error("Failed resolving Git proxy", err)
     return undefined
   })

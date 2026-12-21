@@ -86,7 +86,7 @@ export function selectableLines(diff: IRawDiff): Set<number> {
 
 /** 按统一 diff 下标取行，供渲染和点击映射使用。 */
 export function flattenLines(diff: IRawDiff): DiffLine[] {
-  return diff.hunks.flatMap(h => [...h.lines])
+  return diff.hunks.flatMap((h) => [...h.lines])
 }
 
 /** Desktop expansion algorithms; the caller keeps the original patch immutable. */
@@ -183,7 +183,7 @@ type ImageSide = { data: string; mediaType: string; bytes: number }
 function imageFromSide(rawSide: ImageSide | null): Image | undefined {
   const side = prepareImageSide(rawSide)
   if (!side) return undefined
-  const raw = Uint8Array.from(atob(side.data), char => char.charCodeAt(0))
+  const raw = Uint8Array.from(atob(side.data), (char) => char.charCodeAt(0))
   // Desktop's historical alias is image/jpg; the native API uses image/jpeg.
   return new Image(raw.buffer, side.data, side.mediaType === "image/jpeg" ? "image/jpg" : side.mediaType, side.bytes)
 }

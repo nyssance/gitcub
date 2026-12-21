@@ -89,7 +89,8 @@ export function CommitSummary({
           )}
           <span
             className="text-muted-foreground ml-auto shrink-0"
-            title={new Date(commit.time * 1000).toLocaleString()}>
+            title={new Date(commit.time * 1000).toLocaleString()}
+          >
             {new Date(commit.time * 1000).toLocaleString()}
           </span>
         </p>
@@ -137,11 +138,12 @@ function Linkified({
             key={`${token.text}-${i}`}
             href={token.url}
             title={token.kind === "autolink" ? token.title : undefined}
-            onClick={event => {
+            onClick={(event) => {
               event.preventDefault()
               void openUrl(token.url)
             }}
-            className="text-primary underline underline-offset-2">
+            className="text-primary underline underline-offset-2"
+          >
             {token.text}
           </a>
         )

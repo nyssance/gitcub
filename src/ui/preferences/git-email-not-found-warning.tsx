@@ -33,7 +33,8 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
     const learnMore = !isAttributableEmail ? (
       <LinkButton
         ariaLabel="Learn more about commit attribution"
-        uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user">
+        uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user"
+      >
         Learn more.
       </LinkButton>
     ) : null
@@ -60,7 +61,7 @@ export class GitEmailNotFoundWarning extends React.Component<IGitEmailNotFoundWa
       return null
     }
 
-    const isAttributableEmail = accounts.some(account => isAttributableEmailFor(account, email))
+    const isAttributableEmail = accounts.some((account) => isAttributableEmailFor(account, email))
 
     /**
      * Here we put the message in the top div for visual users immediately  and

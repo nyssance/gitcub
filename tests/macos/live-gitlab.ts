@@ -50,14 +50,14 @@ const credentialLines = await new Promise<string>((resolveLines, reject) => {
     output += chunk.toString()
   })
   child.on("error", reject)
-  child.on("close", code =>
+  child.on("close", (code) =>
     code === 0 ? resolveLines(output) : reject(new Error(`git credential fill exited ${code}`))
   )
   child.stdin.end(`protocol=https\nhost=${host}\n\n`)
 })
 const token = credentialLines
   .split("\n")
-  .find(line => line.startsWith("password="))
+  .find((line) => line.startsWith("password="))
   ?.slice("password=".length)
 if (!token) throw new Error("No stored credential for the GitLab host; sign in with git credential first")
 async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
@@ -159,7 +159,7 @@ async function invoke(command: string, args: unknown = {}) {
     })()`)
     if (result.failure) throw new Error(`${command}: ${redact(result.failure)}`)
     if (!result.pending) return result.value
-    await new Promise(resolve => setTimeout(resolve, 200))
+    await new Promise((resolve) => setTimeout(resolve, 200))
   }
   throw new Error(`${command}: native operation timed out after 180s`)
 }
@@ -167,7 +167,7 @@ async function until(check: () => Promise<boolean>, seconds: number, step: strin
   const deadline = Date.now() + seconds * 1000
   while (Date.now() < deadline) {
     if (await check()) return
-    await new Promise(resolve => setTimeout(resolve, 3000))
+    await new Promise((resolve) => setTimeout(resolve, 3000))
   }
   throw new Error(`${step}: deadline exceeded after ${seconds} seconds`)
 }
@@ -217,7 +217,7 @@ try {
     stdio: "ignore"
   })
   let launchError: Error | undefined
-  app.on("error", error => {
+  app.on("error", (error) => {
     launchError = error
   })
   await until(
@@ -240,12 +240,12 @@ try {
   record("native account lookup against GitLab")
   const expected = await paginate<{ path_with_namespace: string }>("projects?membership=true&per_page=20")
   const listed = (await invoke("my_repos", { host, refresh: true })) as { owner: string; name: string }[]
-  const paths = new Set(listed.map(repo => `${repo.owner}/${repo.name}`))
+  const paths = new Set(listed.map((repo) => `${repo.owner}/${repo.name}`))
   assert.equal(paths.size, expected.total)
   for (const item of expected.items)
     assert.ok(paths.has(item.path_with_namespace), `missing ${item.path_with_namespace}`)
   assert.ok(paths.has(project))
-  const subgroupProjects = expected.items.filter(item => item.path_with_namespace.split("/").length > 2)
+  const subgroupProjects = expected.items.filter((item) => item.path_with_namespace.split("/").length > 2)
   assert.ok(subgroupProjects.length > 0, "the account has no subgroup project to verify path handling")
   report.repositories = { total: expected.total, apiPages: expected.pages, subgroup: subgroupProjects.length }
   record("native repository listing with subgroup projects matches paginated API")
@@ -315,16 +315,18 @@ try {
         )
         retry = check?.retry
         if (retry) return true
-        const jobs = await api<Job[]>("GET", `projects/${encoded}/pipelines?sha=${sha}&per_page=10`).then(pipelines =>
-          Promise.all(pipelines.map(pipeline => api<Job[]>("GET", `projects/${encoded}/pipelines/${pipeline.id}/jobs`)))
+        const jobs = await api<Job[]>("GET", `projects/${encoded}/pipelines?sha=${sha}&per_page=10`).then((pipelines) =>
+          Promise.all(
+            pipelines.map((pipeline) => api<Job[]>("GET", `projects/${encoded}/pipelines/${pipeline.id}/jobs`))
+          )
         )
-        const job = jobs.flat().find(job => job.name === jobName)
+        const job = jobs.flat().find((job) => job.name === jobName)
         stuck = job && ["pending", "created"].includes(job.status) ? `job ${job.id} stayed ${job.status}` : undefined
         return false
       },
       300,
       "GitLab initial CI failure"
-    ).catch(error => {
+    ).catch((error) => {
       if (!stuck) throw error
       skip("GitLab CI retry", `${stuck}: no runner picked up the tagged job within 300 seconds`)
     })
@@ -342,7 +344,7 @@ try {
             "GET",
             `projects/${encoded}/pipelines/${original.pipeline.id}/jobs?include_retried=true&per_page=100`
           )
-          retried = jobs.find(job => job.name === jobName && job.id > retry!.id)
+          retried = jobs.find((job) => job.name === jobName && job.id > retry!.id)
           return retried?.status === "success"
         },
         480,

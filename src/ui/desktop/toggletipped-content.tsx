@@ -100,7 +100,8 @@ export class ToggledtippedContent extends React.Component<
         aria-label={ariaLabel}
         aria-haspopup="dialog"
         type="button"
-        onClick={this.onToggle}>
+        onClick={this.onToggle}
+      >
         <>
           {tooltip !== undefined && (
             <Tooltip target={this.buttonRefObservable} className={tooltipClassName} isToggleTip={true} {...rest}>

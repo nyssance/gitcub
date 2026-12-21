@@ -57,7 +57,8 @@ export class CICheckRunStepListHeader extends React.PureComponent<ICICheckRunSte
         className="view-check-externally"
         onClick={this.props.onViewCheckExternally}
         tooltip={label}
-        ariaLabel={label}>
+        ariaLabel={label}
+      >
         <Octicon symbol={octicons.linkExternal} />
       </Button>
     )

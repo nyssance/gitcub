@@ -7,9 +7,9 @@ import { join } from "node:path"
 export function getPrintenvzPath() {
   const builds = join(process.cwd(), "src-tauri/target/debug/build")
   // Cargo lays build script output out as either build/gitcub-<hash>/out or build/gitcub/<hash>/out.
-  const directories = readdirSync(builds).flatMap(name => {
+  const directories = readdirSync(builds).flatMap((name) => {
     if (name.startsWith("gitcub-")) return [join(builds, name)]
-    if (name === "gitcub") return readdirSync(join(builds, name)).map(hash => join(builds, name, hash))
+    if (name === "gitcub") return readdirSync(join(builds, name)).map((hash) => join(builds, name, hash))
     return []
   })
   for (const directory of directories) {

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 
 import { CommitAttribution } from "../src/ui/changes/commit-attribution"
 
-const authors = ["Alex", "小熊", "Sam"].map(name => ({
+const authors = ["Alex", "小熊", "Sam"].map((name) => ({
   name,
   email: `${name}@example.test`,
   avatarURL: undefined,

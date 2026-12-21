@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-test("a blocked status scan leaves native IPC and the WebView responsive", async ({ mainWindow: page }) => {
+void test("a blocked status scan leaves native IPC and the WebView responsive", async ({ mainWindow: page }) => {
   await page.waitForSelector("body", { state: "visible", timeout: 30000 })
   const directory = mkdtempSync(join(tmpdir(), "gitcub-status-responsive-"))
   const repo = join(directory, "repo")
@@ -54,13 +54,13 @@ test("a blocked status scan leaves native IPC and the WebView responsive", async
   const timestamp = new Date(Date.now() - 60_000)
   utimesSync(file, timestamp, timestamp)
   try {
-    await page.evaluate(path => {
+    await page.evaluate((path) => {
       window.__slowStatus = { done: false }
       void window.__TAURI_INTERNALS__.invoke<RepoStatus>("repo_status", { repo: path }).then(
-        result => {
+        (result) => {
           window.__slowStatus = { done: true, result }
         },
-        error => {
+        (error) => {
           window.__slowStatus = { done: true, error: String(error) }
         }
       )
@@ -80,10 +80,10 @@ test("a blocked status scan leaves native IPC and the WebView responsive", async
   await expect.poll(() => page.evaluate(() => window.__slowStatus.done)).toBe(true)
   const result = await page.evaluate(() => window.__slowStatus)
   assert.equal(result.error, undefined)
-  assert.ok(result.result?.changes.some(change => change.path === "tracked.txt"))
+  assert.ok(result.result?.changes.some((change) => change.path === "tracked.txt"))
 })
 
-test("a partial-clone history fetch cannot block navigation or other native commands", async ({ mainWindow: page }) => {
+void test("a partial-clone history fetch cannot block navigation or other native commands", async ({ mainWindow: page }) => {
   await skipWelcome(page, "Responsiveness Test", "test@example.invalid")
   const directory = mkdtempSync(join(tmpdir(), "gitcub-history-responsive-"))
   const source = join(directory, "source")
@@ -133,7 +133,7 @@ test("a partial-clone history fetch cannot block navigation or other native comm
           () => {
             window.__blockedHistory = { done: true }
           },
-          error => {
+          (error) => {
             window.__blockedHistory = { done: true, error: String(error) }
           }
         )
@@ -165,7 +165,7 @@ test("a partial-clone history fetch cannot block navigation or other native comm
   )
 })
 
-test("three-finger canvas swiping is ignored until it is enabled in Trackpad settings", async ({
+void test("three-finger canvas swiping is ignored until it is enabled in Trackpad settings", async ({
   mainWindow: page
 }) => {
   const initial = await page.evaluate(async () => {
@@ -182,7 +182,7 @@ test("three-finger canvas swiping is ignored until it is enabled in Trackpad set
         payload: { fingers: 3, phase, dx, dy: 0, totalDx, totalDy: 0, ts: performance.now() }
       })
     }
-    await new Promise(resolve => setTimeout(resolve, 100))
+    await new Promise((resolve) => setTimeout(resolve, 100))
     return {
       available: await invoke<boolean>("has_trackpad"),
       enabled: state.canvasTrackpadGestures,
@@ -215,8 +215,8 @@ test("three-finger canvas swiping is ignored until it is enabled in Trackpad set
       await page.evaluate(() =>
         [...document.querySelectorAll('[role="dialog"]')]
           .map(
-            dialog =>
-              `tab=${dialog.querySelector('[role="tab"][aria-selected="true"]')?.textContent}|${[...dialog.querySelectorAll("button")].map(button => `${button.textContent}:${button.disabled}`).slice(-3)}|alert=${dialog.querySelector('[role="alert"]')?.textContent}`
+            (dialog) =>
+              `tab=${dialog.querySelector('[role="tab"][aria-selected="true"]')?.textContent}|${[...dialog.querySelectorAll("button")].map((button) => `${button.textContent}:${button.disabled}`).slice(-3)}|alert=${dialog.querySelector('[role="alert"]')?.textContent}`
           )
           .join(" || ")
       )
@@ -237,7 +237,7 @@ test("three-finger canvas swiping is ignored until it is enabled in Trackpad set
 })
 
 /** Trending 是独立的内嵌网页；用默认就开着的中键拖动滑过去，不依赖触控板设置 */
-test("the native Trending board opens lazily and leaves the mounted workspace responsive", async ({
+void test("the native Trending board opens lazily and leaves the mounted workspace responsive", async ({
   mainWindow: page
 }) => {
   // Hasgard targets a WebviewWindow. Run the multi-webview interaction in one
@@ -251,13 +251,13 @@ test("the native Trending board opens lazily and leaves the mounted workspace re
           throw new Error(
             `Native Trending transition timed out: ${JSON.stringify({
               stage,
-              views: (await views()).map(view => view.label),
+              views: (await views()).map((view) => view.label),
               page: document.querySelector("[data-floating-workspace]")?.getAttribute("data-page"),
               workspaceX: document.querySelector('[data-floating-board="workspace"]')?.getBoundingClientRect().x,
               track: document.querySelector("[data-canvas-track]")?.getAttribute("style")
             })}`
           )
-        await new Promise(resolve => setTimeout(resolve, 30))
+        await new Promise((resolve) => setTimeout(resolve, 30))
       }
     }
     const views = () => invoke<{ label: string }[]>("plugin:webview|get_all_webviews")
@@ -283,7 +283,7 @@ test("the native Trending board opens lazily and leaves the mounted workspace re
       await emit("began")
       for (let i = 0; i < 12; i++) {
         await emit("changed", dx / 12)
-        await new Promise(resolve => setTimeout(resolve, 20))
+        await new Promise((resolve) => setTimeout(resolve, 20))
       }
       await emit("ended")
     }
@@ -294,7 +294,7 @@ test("the native Trending board opens lazily and leaves the mounted workspace re
     const navigation = document.querySelector("[data-canvas-navigation]")
     try {
       await swipe(0.8)
-      await wait("open", async () => (await views()).some(view => view.label === "github-trending"))
+      await wait("open", async () => (await views()).some((view) => view.label === "github-trending"))
       await invoke("load_state")
       const position = await invoke<{ x: number; y: number }>("plugin:webview|webview_position", {
         label: "github-trending"
@@ -308,7 +308,7 @@ test("the native Trending board opens lazily and leaves the mounted workspace re
       await wait("return", () => Math.abs(workspace!.getBoundingClientRect().x - home) < 1)
       await invoke("load_state")
       return {
-        lazy: !before.some(view => view.label === "github-trending"),
+        lazy: !before.some((view) => view.label === "github-trending"),
         navigationOnRight,
         sameNavigation: document.querySelector("[data-canvas-navigation]") === navigation,
         sameWorkspace: document.querySelector('[data-floating-board="workspace"]') === workspace,
@@ -326,7 +326,7 @@ test("the native Trending board opens lazily and leaves the mounted workspace re
         reload: false,
         onLoad: "__CHANNEL__:0"
       })
-      await wait("cleanup", async () => !(await views()).some(view => view.label === "github-trending"))
+      await wait("cleanup", async () => !(await views()).some((view) => view.label === "github-trending"))
     }
   })
   assert.equal(result.lazy, true)

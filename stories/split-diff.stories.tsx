@@ -13,7 +13,7 @@ const meta = {
   component: SplitDiff,
   args: { diff, selection: null, wrap: false, query: "", searchStep: 0 },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="flex h-96 flex-col">
         <Story />
       </div>

@@ -15,7 +15,7 @@ function run(args) {
 }
 export default {
   sys: {},
-  flattenDiagnosticMessageText: message => String(message),
+  flattenDiagnosticMessageText: (message) => String(message),
   getParsedCommandLineOfConfigFile(file, _options, host) {
     const result = run(["--project", file, "--showConfig"])
     if (result.status !== 0) {
@@ -24,7 +24,7 @@ export default {
     }
     const parsed = JSON.parse(result.stdout)
     const options = { ...parsed.compilerOptions, [configPath]: file }
-    return { fileNames: parsed.files.map(name => resolve(dirname(file), name)), options, errors: [] }
+    return { fileNames: parsed.files.map((name) => resolve(dirname(file), name)), options, errors: [] }
   },
   createProgram(_files, options) {
     const file = options[configPath]
@@ -37,8 +37,8 @@ export default {
           const result = run(["--project", file, "--outDir", output, "--listEmittedFiles"])
           const diagnostics = (result.stdout + result.stderr)
             .split(/\r?\n/)
-            .filter(line => line.trim() && !line.startsWith("TSFILE: "))
-            .map(messageText => ({ messageText }))
+            .filter((line) => line.trim() && !line.startsWith("TSFILE: "))
+            .map((messageText) => ({ messageText }))
           if (result.status !== 0 && diagnostics.length === 0) {
             diagnostics.push({ messageText: `TypeScript compiler exited ${result.status ?? result.signal}` })
           }
@@ -58,5 +58,5 @@ export default {
       }
     }
   },
-  getPreEmitDiagnostics: program => program.diagnostics
+  getPreEmitDiagnostics: (program) => program.diagnostics
 }

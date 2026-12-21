@@ -36,12 +36,12 @@ export function CommitFileList({ files, selected, onSelect, onShowHistory }: Pro
         rowHeight={29}
         selectionMode="single"
         selectedRows={
-          files.some(file => file.path === selected) ? [files.findIndex(file => file.path === selected)] : []
+          files.some((file) => file.path === selected) ? [files.findIndex((file) => file.path === selected)] : []
         }
-        onSelectedRowChanged={row => {
+        onSelectedRowChanged={(row) => {
           if (files[row]) onSelect(files[row].path)
         }}
-        rowRenderer={row => {
+        rowRenderer={(row) => {
           const f = files[row]
           const on = f.path === selected
           const item = (
@@ -50,7 +50,8 @@ export function CommitFileList({ files, selected, onSelect, onShowHistory }: Pro
               size="sm"
               onClick={() => onSelect(f.path)}
               data-selected={on || undefined}
-              className="desktop-list-row border-b-border h-[29px] min-w-0 cursor-default gap-0 rounded-none border-x-0 border-t-0 px-2.5 py-0">
+              className="desktop-list-row border-b-border h-[29px] min-w-0 cursor-default gap-0 rounded-none border-x-0 border-t-0 px-2.5 py-0"
+            >
               <ItemContent className="min-w-0 gap-0">
                 <ItemTitle className="mr-[5px] flex w-full min-w-0 items-center gap-0 text-xs leading-normal font-normal">
                   <Path path={f.path} />
@@ -67,9 +68,10 @@ export function CommitFileList({ files, selected, onSelect, onShowHistory }: Pro
               <ContextMenuTrigger render={<div />}>{item}</ContextMenuTrigger>
               <ContextMenuContent
                 // Portal mouse events still bubble through the file row; keep menu actions from re-selecting.
-                onMouseDown={event => event.stopPropagation()}
-                onMouseUp={event => event.stopPropagation()}
-                onClick={event => event.stopPropagation()}>
+                onMouseDown={(event) => event.stopPropagation()}
+                onMouseUp={(event) => event.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
+              >
                 <ContextMenuItem onClick={() => onShowHistory(f.path)}>{t("history.showFileHistory")}</ContextMenuItem>
               </ContextMenuContent>
             </ContextMenu>

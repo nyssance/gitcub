@@ -23,13 +23,13 @@ export function getCombinedStatusSummary(
     }
     return Object.values(groupBy(statusHolders, "conclusion"))
       .map(
-        group =>
+        (group) =>
           `${group.length} 项${description === "step" ? "步骤" : "检查"}${labels[group[0].conclusion ?? ""] ?? "进行中"}`
       )
       .join("，")
   }
   const conclusions = Object.values(groupBy(statusHolders, "conclusion")).map(
-    g => `${g.length} ${getCheckRunConclusionAdjective(g[0].conclusion).toLocaleLowerCase()}`
+    (g) => `${g.length} ${getCheckRunConclusionAdjective(g[0].conclusion).toLocaleLowerCase()}`
   )
 
   const pluralize = statusHolders.length > 1 ? `${description}s` : description

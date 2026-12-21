@@ -42,7 +42,8 @@ export class CICheckRunActionsJobStepListItem extends React.PureComponent<ICIChe
         role="listitem"
         className="ci-check-run-job-step flex min-w-0 items-center gap-3 py-1"
         ref={this.onStepHeaderRef(step)}
-        aria-label={`${step.name}, ${getFormattedCheckRunLongDuration(step)}, ${getClassNameForCheck(step)}`}>
+        aria-label={`${step.name}, ${getFormattedCheckRunLongDuration(step)}, ${getClassNameForCheck(step)}`}
+      >
         <StepperIndicator className="job-step-status-symbol shrink-0">
           <Octicon
             className={classNames("ci-status", `ci-status-${getClassNameForCheck(step)}`)}
@@ -55,7 +56,8 @@ export class CICheckRunActionsJobStepListItem extends React.PureComponent<ICIChe
           tooltip={step.name}
           onlyWhenOverflowed={true}
           tagName="span"
-          direction={TooltipDirection.NORTH}>
+          direction={TooltipDirection.NORTH}
+        >
           {step.name}
         </TooltippedContent>
 
@@ -69,7 +71,8 @@ export class CICheckRunActionsJobStepListItem extends React.PureComponent<ICIChe
           className="view-check-externally"
           onClick={this.onViewJobStepExternally}
           tooltip={i18n.t("desktopUI.viewStep", { name: step.name })}
-          ariaLabel={i18n.t("desktopUI.viewStep", { name: step.name })}>
+          ariaLabel={i18n.t("desktopUI.viewStep", { name: step.name })}
+        >
           <Octicon symbol={octicons.linkExternal} />
         </Button>
       </div>

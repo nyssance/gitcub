@@ -73,7 +73,7 @@ export function Trending({ active }: { active: boolean }) {
       }
       control.current("state")
     }
-    control.current = action => {
+    control.current = (action) => {
       if (disposed || !requested) return
       if (action === "back" || action === "forward") {
         failed = false
@@ -85,7 +85,7 @@ export function Trending({ active }: { active: boolean }) {
         setLoading(false)
       }
       void enqueue(() => ipc.controlTrendingWebview(session, action))
-        .then(state => {
+        .then((state) => {
           if (!disposed) {
             setBrowser(state)
             if (action === "stop") {
@@ -94,7 +94,7 @@ export function Trending({ active }: { active: boolean }) {
             }
           }
         })
-        .catch(reason => {
+        .catch((reason) => {
           if (!disposed) {
             clearTimeout(timeout)
             setLoading(false)
@@ -111,7 +111,7 @@ export function Trending({ active }: { active: boolean }) {
       const bounds = element.getBoundingClientRect()
       const zoom = getZoomFactor()
       const overlay = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]')].some(
-        el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden"
+        (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden"
       )
       const frame = {
         x: Math.max(0, bounds.x * zoom),
@@ -132,7 +132,7 @@ export function Trending({ active }: { active: boolean }) {
         requested = true
         beginLoad()
       }
-      void enqueue(() => ipc.syncTrendingWebview(session, frame, reload, channel)).catch(reason => {
+      void enqueue(() => ipc.syncTrendingWebview(session, frame, reload, channel)).catch((reason) => {
         if (!disposed) {
           if (channel) requested = false
           clearTimeout(timeout)
@@ -163,7 +163,7 @@ export function Trending({ active }: { active: boolean }) {
       resize.disconnect()
       overlays.disconnect()
       window.removeEventListener("resize", updateSize)
-      void unlistenZoom.then(unlisten => unlisten())
+      void unlistenZoom.then((unlisten) => unlisten())
       sync.current = () => {}
       control.current = () => {}
       void enqueue(() => ipc.syncTrendingWebview(session, null, false)).catch(console.error)
@@ -181,7 +181,8 @@ export function Trending({ active }: { active: boolean }) {
           aria-label={t("trending.back")}
           title={t("trending.back")}
           disabled={!browser.canGoBack}
-          onClick={() => control.current("back")}>
+          onClick={() => control.current("back")}
+        >
           <ArrowLeftIcon className="rtl:rotate-180" />
         </Button>
         <Button
@@ -190,7 +191,8 @@ export function Trending({ active }: { active: boolean }) {
           aria-label={t("trending.forward")}
           title={t("trending.forward")}
           disabled={!browser.canGoForward}
-          onClick={() => control.current("forward")}>
+          onClick={() => control.current("forward")}
+        >
           <ArrowRightIcon className="rtl:rotate-180" />
         </Button>
         <Button
@@ -198,7 +200,8 @@ export function Trending({ active }: { active: boolean }) {
           size="icon-sm"
           aria-label={loading ? t("trending.stop") : t("discover.refresh")}
           title={loading ? t("trending.stop") : t("discover.refresh")}
-          onClick={() => (loading ? control.current("stop") : sync.current(true))}>
+          onClick={() => (loading ? control.current("stop") : sync.current(true))}
+        >
           {loading ? <XIcon /> : <RefreshCwIcon />}
         </Button>
         <span className="min-w-0 flex-1 truncate px-2 text-sm" title={browser.url}>
@@ -209,7 +212,8 @@ export function Trending({ active }: { active: boolean }) {
           size="icon-sm"
           aria-label={t("rail.openInBrowser")}
           title={t("rail.openInBrowser")}
-          onClick={() => control.current("openExternal")}>
+          onClick={() => control.current("openExternal")}
+        >
           <ExternalLinkIcon />
         </Button>
       </header>

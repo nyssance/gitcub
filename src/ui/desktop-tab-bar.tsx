@@ -45,7 +45,8 @@ export class TabBar extends React.Component<React.PropsWithChildren<ITabBarProps
         <TabsList
           activateOnFocus={false}
           variant={type === TabBarType.Switch ? "default" : "line"}
-          className={`tab-bar ${type === TabBarType.Switch ? "switch" : type === TabBarType.Vertical ? "vertical" : "tabs"}`}>
+          className={`tab-bar ${type === TabBarType.Switch ? "switch" : type === TabBarType.Vertical ? "vertical" : "tabs"}`}
+        >
           {this.renderItems()}
         </TabsList>
       </Tabs>
@@ -128,7 +129,8 @@ export class TabBar extends React.Component<React.PropsWithChildren<ITabBarProps
             onMouseLeave={this.onMouseLeave}
             onSelectAdjacent={this.onSelectAdjacentTab}
             onButtonRef={this.onTabRef}
-            type={type}>
+            type={type}
+          >
             {child}
           </TabBarItem>
           {type === TabBarType.Switch && index < children.length - 1 && (

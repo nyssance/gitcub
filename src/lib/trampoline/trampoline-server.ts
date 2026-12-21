@@ -13,10 +13,10 @@ export class TrampolineServer {
   getPort(): Promise<number> {
     if (this.listeningPromise) return this.listeningPromise
     const requests = new Channel<{ id: number; values: string[] }>()
-    requests.onmessage = request => {
-      void this.processCommand(request).catch(error => log.error("Trampoline transport error", error))
+    requests.onmessage = (request) => {
+      void this.processCommand(request).catch((error) => log.error("Trampoline transport error", error))
     }
-    this.listeningPromise = invoke<number>("start_trampoline", { requests }).catch(error => {
+    this.listeningPromise = invoke<number>("start_trampoline", { requests }).catch((error) => {
       this.listeningPromise = null
       throw error
     })

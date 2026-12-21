@@ -61,15 +61,15 @@ export function RemoteRepoList({ kind, hosts, cloned, onOpen, onCloned, onReload
       const seen = new Map<string, RemoteRepo>()
       const errors: string[] = []
       let successful = 0
-      const pending = hosts.map(host =>
+      const pending = hosts.map((host) =>
         (kind === "mine" ? ipc.myRepos(host, refresh) : ipc.myStars(host, refresh))
-          .then(repos => {
+          .then((repos) => {
             if (id !== request.current) return
             successful++
             for (const r of repos) seen.set(r.url, r)
             setList([...seen.values()])
           })
-          .catch(error => {
+          .catch((error) => {
             if (id !== request.current) return
             const message = String(error)
             if (!message.includes("还没登录") && !message.includes("已登出")) {
@@ -150,7 +150,8 @@ export function RemoteRepoList({ kind, hosts, cloned, onOpen, onCloned, onReload
                         variant="outline"
                         disabled={cloning !== null}
                         onClick={() => void clone(r)}
-                        className="shrink-0">
+                        className="shrink-0"
+                      >
                         {cloning === r.url ? <Spinner /> : <DownloadIcon data-icon="inline-start" />}
                         {t("trending.clone")}
                       </Button>

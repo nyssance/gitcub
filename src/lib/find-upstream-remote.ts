@@ -11,7 +11,7 @@ export const UpstreamRemoteName = "upstream"
  * remotes.
  */
 export function findUpstreamRemote(parent: GitHubRepository, remotes: ReadonlyArray<IRemote>): IRemote | null {
-  const upstream = remotes.find(r => r.name === UpstreamRemoteName)
+  const upstream = remotes.find((r) => r.name === UpstreamRemoteName)
   if (!upstream) {
     return null
   }

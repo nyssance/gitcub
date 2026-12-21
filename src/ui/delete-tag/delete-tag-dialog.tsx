@@ -33,7 +33,8 @@ export function DeleteTag({ tagName, onDeleteTag, onDismissed }: IDeleteTagProps
       disabled={isDeleting}
       loading={isDeleting}
       role="alertdialog"
-      ariaDescribedBy="delete-tag-confirmation">
+      ariaDescribedBy="delete-tag-confirmation"
+    >
       <DialogContent>
         <p id="delete-tag-confirmation">
           {t("deleteTag.areYouSureYouWantToDeleteTheTag")} <Ref>{tagName}</Ref>?

@@ -77,8 +77,8 @@ export function withCommitIdentityEdits(
   identities: ReadonlyArray<IManagedCommitIdentity>,
   edits: ReadonlyArray<ICommitIdentityEdit>
 ): ReadonlyArray<IManagedCommitIdentity> {
-  return identities.map(identity => {
-    const edit = edits.find(e => getCommitIdentityKey(e) === getCommitIdentityKey(identity))
+  return identities.map((identity) => {
+    const edit = edits.find((e) => getCommitIdentityKey(e) === getCommitIdentityKey(identity))
     return {
       ...identity,
       name: edit?.name ?? identity.name,

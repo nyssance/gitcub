@@ -59,8 +59,8 @@ export function CreatePullRequest({
       .then(([values, branches]) => {
         if (!active) return
         setRemotes(values)
-        setDiscoveryVersion(value => value + 1)
-        const tracking = branches.find(b => !b.remote && b.name === branch)?.upstreamRemoteName
+        setDiscoveryVersion((value) => value + 1)
+        const tracking = branches.find((b) => !b.remote && b.name === branch)?.upstreamRemoteName
         setSource(
           values.find(([name]) => name === tracking)?.[0] ??
             values.find(([name]) => name === "origin")?.[0] ??
@@ -68,7 +68,7 @@ export function CreatePullRequest({
             ""
         )
       })
-      .catch(e => active && setError(String(e)))
+      .catch((e) => active && setError(String(e)))
       .finally(() => active && setDiscovering(false))
     return () => {
       active = false
@@ -86,13 +86,13 @@ export function CreatePullRequest({
     setError(null)
     void ipc
       .pullRequestTargets(repo, source)
-      .then(value => {
+      .then((value) => {
         if (!active) return
         setContext(value)
         setTarget(0)
         setBase(value.targets[0]?.defaultBranch ?? "")
       })
-      .catch(e => active && setError(String(e)))
+      .catch((e) => active && setError(String(e)))
       .finally(() => active && setLoading(false))
     return () => {
       active = false
@@ -126,7 +126,7 @@ export function CreatePullRequest({
     }
   }
   return (
-    <Dialog open={open} onOpenChange={value => !busy && onOpenChange(value)}>
+    <Dialog open={open} onOpenChange={(value) => !busy && onOpenChange(value)}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("pr.create")}</DialogTitle>
@@ -135,7 +135,8 @@ export function CreatePullRequest({
           label={t("pr.sourceRemote")}
           value={source}
           disabled={busy}
-          onChange={e => setSource(e.currentTarget.value)}>
+          onChange={(e) => setSource(e.currentTarget.value)}
+        >
           {remotes.map(([name, url]) => (
             <option key={name} value={name}>
               {name} — {url}
@@ -149,11 +150,12 @@ export function CreatePullRequest({
               label={t("pr.targetRepo")}
               value={String(target)}
               disabled={busy}
-              onChange={e => {
+              onChange={(e) => {
                 const index = Number(e.currentTarget.value)
                 setTarget(index)
                 setBase(context.targets[index].defaultBranch)
-              }}>
+              }}
+            >
               {context.targets.map((r, i) => (
                 <option key={r.fullName} value={i}>
                   {r.fullName}
@@ -164,8 +166,9 @@ export function CreatePullRequest({
               label={t("pr.basePlaceholder")}
               value={base}
               disabled={busy}
-              onChange={e => setBase(e.currentTarget.value)}>
-              {context.targets[target]?.branches.map(b => (
+              onChange={(e) => setBase(e.currentTarget.value)}
+            >
+              {context.targets[target]?.branches.map((b) => (
                 <option key={b} value={b}>
                   {b}
                 </option>
@@ -183,13 +186,18 @@ export function CreatePullRequest({
             {t("common.cancel")}
           </Button>
           {error && (
-            <Button variant="outline" disabled={busy || loading || discovering} onClick={() => setRevision(v => v + 1)}>
+            <Button
+              variant="outline"
+              disabled={busy || loading || discovering}
+              onClick={() => setRevision((v) => v + 1)}
+            >
               {t("inbox.refresh")}
             </Button>
           )}
           <Button
             disabled={busy || loading || discovering || !context || !branch || !base || !source}
-            onClick={() => void submit()}>
+            onClick={() => void submit()}
+          >
             {busy && <Spinner />}
             {t("pr.createAndOpen")}
           </Button>

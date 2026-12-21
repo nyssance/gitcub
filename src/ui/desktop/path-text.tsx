@@ -277,11 +277,11 @@ export class PathText extends React.PureComponent<IPathTextProps, IPathTextState
   }
 
   public override render() {
-    const matchesInDirectoryText = this.props.matches?.title.filter(m => m <= this.state.directoryText.length - 1)
+    const matchesInDirectoryText = this.props.matches?.title.filter((m) => m <= this.state.directoryText.length - 1)
 
     const matchesNotInDirectoryText = this.props.matches?.title
-      .map(m => m - (this.state.normalizedPath.length - this.state.fileText.length))
-      .filter(m => m >= 0)
+      .map((m) => m - (this.state.normalizedPath.length - this.state.fileText.length))
+      .filter((m) => m >= 0)
 
     const directoryElementText = matchesInDirectoryText ? (
       <HighlightText text={this.state.directoryText} highlight={matchesInDirectoryText} />

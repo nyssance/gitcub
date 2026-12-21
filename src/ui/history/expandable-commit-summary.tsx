@@ -50,7 +50,7 @@ interface IExpandableCommitSummaryProps {
 
 /** 原版用 Tokenizer 切 issue 与 emoji；本项目的链接与 emoji 在 Linkified 里另做，这里只要按 72 字符折行 */
 const plainTokenizer = { tokenize: (text: string) => [{ kind: TokenType.Text, text }] } as unknown as Tokenizer
-const tokensText = (tokens: ReadonlyArray<TokenResult>) => tokens.map(token => token.text).join("")
+const tokensText = (tokens: ReadonlyArray<TokenResult>) => tokens.map((token) => token.text).join("")
 
 export function ExpandableCommitSummary({
   commit,
@@ -135,7 +135,8 @@ export function ExpandableCommitSummary({
           applyTooltipAriaDescribedBy={false}
           ariaExpanded={isExpanded}
           ariaLabel={isExpanded ? t("history.collapseCommitDetails") : t("history.expandCommitDetails")}
-          ariaControls="expandable-commit-summary">
+          ariaControls="expandable-commit-summary"
+        >
           <Octicon symbol={isExpanded ? octicons.fold : octicons.unfold} />
         </Button>
       </div>
@@ -200,7 +201,7 @@ export function ExpandableCommitSummary({
 /** Desktop createState 的 uniqWith：同名同邮箱只留一个 */
 function uniqueAvatarUsers(users: ReadonlyArray<IAvatarUser>) {
   return users.filter(
-    (user, index) => users.findIndex(other => other.email === user.email && other.name === user.name) === index
+    (user, index) => users.findIndex((other) => other.email === user.email && other.name === user.name) === index
   )
 }
 
@@ -230,7 +231,7 @@ function Linkified({
   platform: HostingPlatform
   refsets: ReadonlyArray<RefSet>
 }) {
-  const emoji = useEmojiStore(s => s.emoji)
+  const emoji = useEmojiStore((s) => s.emoji)
   const tokens = linkifyTokens(issueTokens(text, remote, platform), refsets)
   return (
     <>
@@ -243,11 +244,12 @@ function Linkified({
             key={`${token.text}-${i}`}
             href={token.url}
             title={token.kind === "autolink" ? token.title : undefined}
-            onClick={event => {
+            onClick={(event) => {
               event.preventDefault()
               void openUrl(token.url)
             }}
-            className="link-button-component">
+            className="link-button-component"
+          >
             {token.text}
           </a>
         )

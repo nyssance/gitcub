@@ -80,9 +80,9 @@ export function RepositorySettings({
 }) {
   const { t } = useTranslation()
   const repository = new Repository(repo, -1, null, false)
-  const assigned = useAppStateStore(s => s.state?.repositoryAccounts?.[repo])
-  const profiles = useAppStateStore(s => (hosted ? s.state?.additionalAccounts?.[hosted.host] : undefined))
-  const primaryLogin = useAccountsStore(s => (hosted ? s.accounts[hosted.host]?.login : null))
+  const assigned = useAppStateStore((s) => s.state?.repositoryAccounts?.[repo])
+  const profiles = useAppStateStore((s) => (hosted ? s.state?.additionalAccounts?.[hosted.host] : undefined))
+  const primaryLogin = useAccountsStore((s) => (hosted ? s.accounts[hosted.host]?.login : null))
   const [login, setLogin] = useState(assigned?.login ?? "")
   const choices = [...new Set([...(primaryLogin ? [primaryLogin] : []), ...(profiles ?? [])])]
   // Desktop 4.0.0 repository-settings.tsx：没有托管远端的仓库可以指派任何一台实例上已登录的账号
@@ -96,7 +96,7 @@ export function RepositorySettings({
     let active = true
     void ipc
       .commitIdentitySettings()
-      .then(settings => active && setIdentitySettings(settings))
+      .then((settings) => active && setIdentitySettings(settings))
       .catch(() => {})
     return () => {
       active = false
@@ -104,7 +104,7 @@ export function RepositorySettings({
   }, [])
   const managedIdentityEnabled = identitySettings?.mode === "desktop" && !!assigned
   const managedIdentity =
-    assigned && identitySettings?.identities.find(i => getCommitIdentityKey(i) === getCommitIdentityKey(assigned))
+    assigned && identitySettings?.identities.find((i) => getCommitIdentityKey(i) === getCommitIdentityKey(assigned))
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [remoteUrl, setRemoteUrl] = useState<string | null>(null)
   const [ignoreText, setIgnoreText] = useState<string | null>(null)
@@ -116,7 +116,7 @@ export function RepositorySettings({
   const [newRemote, setNewRemote] = useState({ name: "", url: "" })
   const [parent, setParent] = useState<Remote | null>(null)
   // 和原生菜单一样：GitLab 仓库把 GitHub 换成 GitLab
-  const platform = useAccountsStore(s => (hosted && s.accounts[hosted.host]?.kind === "gitlab" ? "GitLab" : "GitHub"))
+  const platform = useAccountsStore((s) => (hosted && s.accounts[hosted.host]?.kind === "gitlab" ? "GitLab" : "GitHub"))
   const [forkContributionTarget, setForkContributionTarget] = useState(ForkContributionTarget.Parent)
 
   const load = async () => {
@@ -156,7 +156,7 @@ export function RepositorySettings({
     void load()
       .then(({ loaded, failures }) => {
         if (!active) return
-        const primary = loaded.remotes.find(r => r.name === (primaryRemote ?? "origin")) ?? null
+        const primary = loaded.remotes.find((r) => r.name === (primaryRemote ?? "origin")) ?? null
         setLoaded(loaded)
         setRemoteUrl(primary?.url ?? null)
         setIgnoreText(loaded.ignoreText)
@@ -170,7 +170,7 @@ export function RepositorySettings({
     // 查不到上游（离线、没登录）就当不是 fork：Fork Behavior 页签不出现，其余照常
     if (hosted)
       void forkParent(hosted, repo)
-        .then(value => active && setParent(value))
+        .then((value) => active && setParent(value))
         .catch(() => {})
     return () => {
       active = false
@@ -179,13 +179,13 @@ export function RepositorySettings({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [repo])
 
-  const primary = loaded?.remotes.find(r => r.name === (primaryRemote ?? "origin")) ?? null
-  const others = loaded?.remotes.filter(r => r !== primary) ?? []
+  const primary = loaded?.remotes.find((r) => r.name === (primaryRemote ?? "origin")) ?? null
+  const others = loaded?.remotes.filter((r) => r !== primary) ?? []
   const nameInvalid = location === "local" && !gitAuthorNameIsValid(name)
 
   const reloadRemotes = async () => {
     const remotes = await getRemotes(repository)
-    setLoaded(previous => (previous ? { ...previous, remotes } : previous))
+    setLoaded((previous) => (previous ? { ...previous, remotes } : previous))
   }
 
   const save = async () => {
@@ -247,9 +247,9 @@ export function RepositorySettings({
             ? login
               ? { host: hosted.host, login, primary: login === primaryLogin && !profiles?.includes(login) }
               : null
-            : (everyAccount.find(candidate => accountValue(candidate) === unhostedAccount) ?? null)
+            : (everyAccount.find((candidate) => accountValue(candidate) === unhostedAccount) ?? null)
         await ipc.assignRepositoryAccount(repo, account)
-        useAppStateStore.getState().update(state => {
+        useAppStateStore.getState().update((state) => {
           const repositoryAccounts = { ...state.repositoryAccounts }
           if (account) repositoryAccounts[repo] = account
           else delete repositoryAccounts[repo]
@@ -267,17 +267,19 @@ export function RepositorySettings({
   }
 
   return (
-    <Dialog open onOpenChange={open => !open && onDismissed()}>
+    <Dialog open onOpenChange={(open) => !open && onDismissed()}>
       <DialogContent className="h-[520px] gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <Tabs
           orientation="vertical"
           value={tab}
-          onValueChange={value => TABS.includes(value) && setTab(value)}
-          className="h-full min-h-0 gap-0">
+          onValueChange={(value) => TABS.includes(value) && setTab(value)}
+          className="h-full min-h-0 gap-0"
+        >
           <TabsList
             aria-label={t("repositorySettings.title")}
-            className="w-44 shrink-0 items-stretch justify-start gap-0.5 rounded-none border-r bg-transparent px-3 py-4 group-data-vertical/tabs:h-full">
-            {TABS.filter(id => id !== "forkBehavior" || parent).map(id => {
+            className="w-44 shrink-0 items-stretch justify-start gap-0.5 rounded-none border-r bg-transparent px-3 py-4 group-data-vertical/tabs:h-full"
+          >
+            {TABS.filter((id) => id !== "forkBehavior" || parent).map((id) => {
               const Icon = TAB_ICONS[id]
               return (
                 <TabsTrigger key={id} value={id} className="h-9 flex-none justify-start gap-2 px-3">
@@ -289,14 +291,15 @@ export function RepositorySettings({
           </TabsList>
           <form
             className="flex min-w-0 flex-1 flex-col"
-            onSubmit={event => {
+            onSubmit={(event) => {
               event.preventDefault()
               void save()
-            }}>
+            }}
+          >
             <DialogHeader className="py-4 pr-12 pl-4">
               <DialogTitle>{t("repositorySettings.title")}</DialogTitle>
             </DialogHeader>
-            {errors.map(error => (
+            {errors.map((error) => (
               <p key={error} role="alert" className="text-destructive px-4 pb-2 text-xs">
                 {error}
               </p>
@@ -310,14 +313,15 @@ export function RepositorySettings({
                     label={t("prefs.currentRepositoryAccount")}
                     value={unhostedAccount}
                     disabled={disabled}
-                    onChange={event => setUnhostedAccount(event.currentTarget.value)}>
+                    onChange={(event) => setUnhostedAccount(event.currentTarget.value)}
+                  >
                     <option value="">{t("prefs.noAccount")}</option>
-                    {assigned && !everyAccount.some(account => accountValue(account) === accountValue(assigned)) && (
+                    {assigned && !everyAccount.some((account) => accountValue(account) === accountValue(assigned)) && (
                       <option disabled value={accountValue(assigned)}>
                         @{assigned.login} · {assigned.host}
                       </option>
                     )}
-                    {everyAccount.map(account => (
+                    {everyAccount.map((account) => (
                       <option key={accountValue(account)} value={accountValue(account)}>
                         @{account.login} · {account.host}
                       </option>
@@ -333,14 +337,15 @@ export function RepositorySettings({
                         label={t("prefs.currentRepositoryAccount")}
                         value={login}
                         disabled={disabled}
-                        onChange={event => setLogin(event.currentTarget.value)}>
+                        onChange={(event) => setLogin(event.currentTarget.value)}
+                      >
                         <option value="">{t("prefs.defaultAccount")}</option>
                         {assigned && !choices.includes(assigned.login) && (
                           <option disabled value={assigned.login}>
                             {assigned.login}
                           </option>
                         )}
-                        {choices.map(name => (
+                        {choices.map((name) => (
                           <option key={name} value={name}>
                             {name}
                           </option>
@@ -355,14 +360,14 @@ export function RepositorySettings({
                         id="primary-remote-url"
                         placeholder={t("repositorySettings.remoteUrl")}
                         value={remoteUrl ?? ""}
-                        onChange={event => setRemoteUrl(event.currentTarget.value)}
+                        onChange={(event) => setRemoteUrl(event.currentTarget.value)}
                         className="font-mono text-xs"
                       />
                     </Field>
                     {/* 本项目独有：其他远端（PR／MR 检出时也会加），增删立即生效 */}
                     <FieldSet>
                       <FieldLegend variant="label">{t("repositorySettings.otherRemotes")}</FieldLegend>
-                      {others.map(remote => (
+                      {others.map((remote) => (
                         <Field key={remote.name} orientation="horizontal">
                           <span className="w-20 shrink-0 truncate text-sm">{remote.name}</span>
                           <span className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-xs">
@@ -377,8 +382,9 @@ export function RepositorySettings({
                             onClick={() =>
                               void removeRemote(repository, remote.name)
                                 .then(reloadRemotes)
-                                .catch(e => setErrors([String(e)]))
-                            }>
+                                .catch((e) => setErrors([String(e)]))
+                            }
+                          >
                             <TrashIcon size={14} />
                           </Button>
                         </Field>
@@ -389,14 +395,14 @@ export function RepositorySettings({
                           placeholder={t("prefs.remoteName")}
                           className="w-28"
                           value={newRemote.name}
-                          onChange={e => setNewRemote({ ...newRemote, name: e.currentTarget.value })}
+                          onChange={(e) => setNewRemote({ ...newRemote, name: e.currentTarget.value })}
                         />
                         <Input
                           aria-label={t("prefs.remoteUrl")}
                           placeholder="https://…"
                           className="min-w-0 flex-1"
                           value={newRemote.url}
-                          onChange={e => setNewRemote({ ...newRemote, url: e.currentTarget.value })}
+                          onChange={(e) => setNewRemote({ ...newRemote, url: e.currentTarget.value })}
                         />
                         <Button
                           type="button"
@@ -404,7 +410,7 @@ export function RepositorySettings({
                           disabled={
                             !newRemote.name.trim() ||
                             !newRemote.url.trim() ||
-                            loaded.remotes.some(r => r.name === newRemote.name.trim())
+                            loaded.remotes.some((r) => r.name === newRemote.name.trim())
                           }
                           onClick={() =>
                             void addRemote(repository, newRemote.name.trim(), newRemote.url.trim())
@@ -412,8 +418,9 @@ export function RepositorySettings({
                                 setNewRemote({ name: "", url: "" })
                                 return reloadRemotes()
                               })
-                              .catch(e => setErrors([String(e)]))
-                          }>
+                              .catch((e) => setErrors([String(e)]))
+                          }
+                        >
                           {t("prefs.addRemote")}
                         </Button>
                       </Field>
@@ -430,7 +437,8 @@ export function RepositorySettings({
                 <button
                   type="button"
                   className="text-primary underline-offset-4 hover:underline"
-                  onClick={() => void openUrl("https://git-scm.com/docs/gitignore")}>
+                  onClick={() => void openUrl("https://git-scm.com/docs/gitignore")}
+                >
                   {t("repositorySettings.learnMoreAboutGitignoreFiles")}
                 </button>
               </DialogDescription>
@@ -440,7 +448,7 @@ export function RepositorySettings({
                 placeholder={t("repositorySettings.ignoredFiles")}
                 disabled={!loaded || ignoreText === null}
                 value={ignoreText ?? ""}
-                onChange={event => setIgnoreText(event.currentTarget.value)}
+                onChange={(event) => setIgnoreText(event.currentTarget.value)}
                 className="min-h-0 flex-1 resize-none font-mono text-xs"
               />
             </TabsContent>
@@ -471,15 +479,16 @@ export function RepositorySettings({
                       aria-labelledby="git-config-heading"
                       value={location}
                       disabled={!loaded}
-                      onValueChange={value => {
+                      onValueChange={(value) => {
                         if (!loaded) return
                         const next = value as GitConfigLocation
                         setLocation(next)
                         // Desktop GitConfig：全局时显示全局值（只读），本地时编辑本地草稿
                         setName(next === "local" ? (loaded.localName ?? loaded.globalName) : loaded.globalName)
                         setEmail(next === "local" ? (loaded.localEmail ?? loaded.globalEmail) : loaded.globalEmail)
-                      }}>
-                      {(["global", "local"] as const).map(option => (
+                      }}
+                    >
+                      {(["global", "local"] as const).map((option) => (
                         <Field key={option} orientation="horizontal">
                           <RadioGroupItem id={`git-config-${option}`} value={option} />
                           <FieldLabel htmlFor={`git-config-${option}`} className="font-normal">
@@ -499,7 +508,7 @@ export function RepositorySettings({
                       id="git-config-name"
                       disabled={!loaded || location === "global"}
                       value={name}
-                      onChange={event => setName(event.currentTarget.value)}
+                      onChange={(event) => setName(event.currentTarget.value)}
                     />
                   </Field>
                   <Field>
@@ -509,7 +518,7 @@ export function RepositorySettings({
                       type="email"
                       disabled={!loaded || location === "global"}
                       value={email}
-                      onChange={event => setEmail(event.currentTarget.value)}
+                      onChange={(event) => setEmail(event.currentTarget.value)}
                     />
                   </Field>
                 </FieldGroup>
@@ -525,8 +534,9 @@ export function RepositorySettings({
                       aria-labelledby="fork-usage-heading"
                       value={forkContributionTarget}
                       disabled={!loaded}
-                      onValueChange={value => setForkContributionTarget(value as ForkContributionTarget)}>
-                      {[ForkContributionTarget.Parent, ForkContributionTarget.Self].map(option => (
+                      onValueChange={(value) => setForkContributionTarget(value as ForkContributionTarget)}
+                    >
+                      {[ForkContributionTarget.Parent, ForkContributionTarget.Self].map((option) => (
                         <Field key={option} orientation="horizontal">
                           <RadioGroupItem id={`fork-target-${option}`} value={option} />
                           <FieldLabel htmlFor={`fork-target-${option}`} className="font-normal">
@@ -550,7 +560,7 @@ export function RepositorySettings({
                         "newBranchesWillBeBasedOn",
                         "autocompletionOfUserAndIssuesWillBeBasedOn"
                       ] as const
-                    ).map(key => {
+                    ).map((key) => {
                       const target = forkContributionTarget === ForkContributionTarget.Self ? hosted : parent
                       return (
                         <li key={key}>
@@ -584,16 +594,16 @@ export function RepositorySettings({
 
 /** 每台实例上已登录的账号：主账号加设置里登记的附加账号。 */
 function useEveryAccount(): RepositoryAccount[] {
-  const accounts = useAccountsStore(store => store.accounts)
-  const additional = useAppStateStore(store => store.state?.additionalAccounts)
+  const accounts = useAccountsStore((store) => store.accounts)
+  const additional = useAppStateStore((store) => store.state?.additionalAccounts)
   const hosts = [...new Set([...Object.keys(accounts), ...Object.keys(additional ?? {})])].toSorted()
-  return hosts.flatMap(host => {
+  return hosts.flatMap((host) => {
     const account = accounts[host]
     const primary = account?.login && !account.ignored && !account.unauthorized ? account.login : null
-    const profiles = (additional?.[host] ?? []).filter(login => login.toLowerCase() !== primary?.toLowerCase())
+    const profiles = (additional?.[host] ?? []).filter((login) => login.toLowerCase() !== primary?.toLowerCase())
     return [
       ...(primary ? [{ host, login: primary, primary: true }] : []),
-      ...profiles.map(login => ({ host, login, primary: false }))
+      ...profiles.map((login) => ({ host, login, primary: false }))
     ]
   })
 }

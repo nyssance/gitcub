@@ -466,7 +466,7 @@ export class AppMenu {
       throw new Error(`Attempt to open a submenu from an item of wrong type: ${ourMenuItem.type}`)
     }
 
-    const parentMenuIndex = this.openMenus.findIndex(m => m.items.includes(ourMenuItem))
+    const parentMenuIndex = this.openMenus.findIndex((m) => m.items.includes(ourMenuItem))
 
     // The parent menu has apparently been closed in between, we could go and
     // recreate it but it's probably not worth it.
@@ -500,7 +500,7 @@ export class AppMenu {
       return this
     }
 
-    const ourMenuIndex = this.openMenus.findIndex(m => m.id === menu.id)
+    const ourMenuIndex = this.openMenus.findIndex((m) => m.id === menu.id)
 
     if (ourMenuIndex === -1) {
       return this
@@ -520,7 +520,7 @@ export class AppMenu {
    *               the list of open menus.
    */
   public withLastMenu(menu: IMenu) {
-    const ourMenuIndex = this.openMenus.findIndex(m => m.id === menu.id)
+    const ourMenuIndex = this.openMenus.findIndex((m) => m.id === menu.id)
 
     if (ourMenuIndex === -1) {
       return this
@@ -555,7 +555,7 @@ export class AppMenu {
       return this
     }
 
-    const parentMenuIndex = this.openMenus.findIndex(m => m.items.includes(ourMenuItem))
+    const parentMenuIndex = this.openMenus.findIndex((m) => m.items.includes(ourMenuItem))
 
     // The menu which the selected item belongs to is no longer open,
     // not much we can do about that.
@@ -581,7 +581,7 @@ export class AppMenu {
       const menu = newOpenMenus[i]
       const childMenu = newOpenMenus[i + 1]
 
-      const selectedItem = menu.items.find(item => item.type === "submenuItem" && item.id === childMenu.id)
+      const selectedItem = menu.items.find((item) => item.type === "submenuItem" && item.id === childMenu.id)
 
       newOpenMenus[i] = { ...menu, selectedItem }
     }
@@ -603,7 +603,7 @@ export class AppMenu {
    *               cleared.
    */
   public withDeselectedMenu(menu: IMenu) {
-    const ourMenuIndex = this.openMenus.findIndex(m => m.id === menu.id)
+    const ourMenuIndex = this.openMenus.findIndex((m) => m.id === menu.id)
 
     // The menu that someone is trying to deselect is no longer open
     // so no need to worry about selection
@@ -623,7 +623,7 @@ export class AppMenu {
       const menu = newOpenMenus[i]
       const childMenu = newOpenMenus[i + 1]
 
-      const selectedItem = menu.items.find(item => item.type === "submenuItem" && item.id === childMenu.id)
+      const selectedItem = menu.items.find((item) => item.type === "submenuItem" && item.id === childMenu.id)
 
       newOpenMenus[i] = { ...menu, selectedItem }
     }

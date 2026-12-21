@@ -14,13 +14,13 @@ export class FSWatcher extends EventEmitter {
     super()
     const events = new Channel<{ event?: string; error?: string }>()
     if (listener) this.on("change", listener)
-    events.onmessage = event => {
+    events.onmessage = (event) => {
       if (this.closed) return
       if (event.error) this.emit("error", new Error(event.error))
       else this.emit("change", event.event)
     }
     this.ready = invoke<number>("tail_watch", { path, events })
-    void this.ready.catch(error => {
+    void this.ready.catch((error) => {
       if (!this.closed) this.emit("error", asError(error))
     })
   }
@@ -28,8 +28,8 @@ export class FSWatcher extends EventEmitter {
     if (this.closed) return
     this.closed = true
     void this.ready
-      .then(id => invoke("tail_unwatch", { id }))
-      .catch(error => log.warn("Unable to close file watcher", asError(error)))
+      .then((id) => invoke("tail_unwatch", { id }))
+      .catch((error) => log.warn("Unable to close file watcher", asError(error)))
   }
 }
 const asError = (error: unknown) =>
@@ -41,8 +41,8 @@ const asError = (error: unknown) =>
 export const watch = (path: string, listener?: (event: string) => void) => new FSWatcher(path, listener)
 export function stat(path: string, callback: (error: Error | null, stats: { size: number }) => void) {
   void metadata(path).then(
-    value => callback(null, value),
-    error => callback(asError(error), { size: 0 })
+    (value) => callback(null, value),
+    (error) => callback(asError(error), { size: 0 })
   )
 }
 export class ReadStream extends Readable {
@@ -63,12 +63,12 @@ export class ReadStream extends Readable {
       return
     }
     void invoke<number[]>("tail_read", { path: this.path, position: this.position, length }).then(
-      bytes => {
+      (bytes) => {
         if (this.destroyed) return
         this.position += bytes.length
         this.push(bytes.length === 0 ? null : Buffer.from(bytes))
       },
-      error => this.destroy(asError(error))
+      (error) => this.destroy(asError(error))
     )
   }
 }

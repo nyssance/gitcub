@@ -161,7 +161,8 @@ export class ListRow extends React.Component<React.PropsWithChildren<IListRowPro
         openOnFocus={true}
         positionRelativeToTarget={true}
         delay={this.props.hasKeyboardFocus ? 1000 : undefined}
-        tooltipOffset={new DOMRect(this.listItemRef.current ? this.listItemRef.current?.clientWidth / -2 + 20 : 0, 0)}>
+        tooltipOffset={new DOMRect(this.listItemRef.current ? this.listItemRef.current?.clientWidth / -2 + 20 : 0, 0)}
+      >
         {this.props.renderRowFocusTooltip(this.props.rowIndex)}
       </Tooltip>
     )
@@ -289,7 +290,8 @@ export class ListRow extends React.Component<React.PropsWithChildren<IListRowPro
         style={fullWidthStyle}
         onFocus={this.onFocus}
         onBlur={this.onBlur}
-        onContextMenu={this.onContextMenu}>
+        onContextMenu={this.onContextMenu}
+      >
         {this.renderFocusTooltip()}
         {
           // HACK: When we have an ariaLabel we need to make sure that the
@@ -298,7 +300,8 @@ export class ListRow extends React.Component<React.PropsWithChildren<IListRowPro
           // ariaLabel.
           <div
             className="list-item-content-wrapper"
-            aria-hidden={role !== "listitem" && this.props.ariaLabel !== undefined}>
+            aria-hidden={role !== "listitem" && this.props.ariaLabel !== undefined}
+          >
             {children}
           </div>
         }

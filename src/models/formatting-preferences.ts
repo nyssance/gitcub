@@ -215,7 +215,7 @@ export const dateFormats: ReadonlyArray<{
     "yy-MM-dd",
     "yy.MM.dd"
   ] as const
-).map(pattern => ({
+).map((pattern) => ({
   pattern,
   example: format(previewDate, pattern)
 }))
@@ -227,7 +227,7 @@ export const timeFormats: ReadonlyArray<{
   readonly pattern: TimeFormat
   readonly example: string
 }> = (["HH:mm:ss", "HH.mm.ss", "HH:mm", "HH.mm", "h:mm:ss aaa", "h.mm.ss aaa", "h:mm aaa", "h.mm aaa"] as const).map(
-  pattern => ({
+  (pattern) => ({
     pattern,
     example: format(previewDate, pattern)
   })
@@ -263,14 +263,14 @@ const numberFormatKey = "numberFormat"
 /** Get the user's preferred date format from localStorage. */
 export function getDateFormatPreference(): DateFormat {
   const stored = localStorage.getItem(dateFormatKey)
-  const match = dateFormats.find(f => f.pattern === stored)
+  const match = dateFormats.find((f) => f.pattern === stored)
   return match?.pattern ?? defaultDateFormat
 }
 
 /** Get the user's preferred time format from localStorage. */
 export function getTimeFormatPreference(): TimeFormat {
   const stored = localStorage.getItem(timeFormatKey)
-  const match = timeFormats.find(f => f.pattern === stored)
+  const match = timeFormats.find((f) => f.pattern === stored)
   return match?.pattern ?? defaultTimeFormat
 }
 
@@ -308,7 +308,7 @@ export function numberFormatToKey(fmt: INumberFormat): string {
  * default if the key is invalid.
  */
 export function numberFormatFromKey(key: string): INumberFormat {
-  const match = numberFormats.find(n => numberFormatToKey(n) === key)
+  const match = numberFormats.find((n) => numberFormatToKey(n) === key)
   return match ?? defaultNumberFormat
 }
 

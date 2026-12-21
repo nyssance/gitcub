@@ -111,7 +111,7 @@ const autoOwnership = (remote: Remote | null, accounts: Accounts): Ownership => 
   if (!account || account.ignored) return "third"
   const owner = remote.owner.toLowerCase()
   // GitLab 的子组要按前缀算：owner=group/subgroup 属于 group
-  return [account.login, ...account.owners].some(o => {
+  return [account.login, ...account.owners].some((o) => {
     if (!o) return false
     const ns = o.toLowerCase()
     return owner === ns || owner.startsWith(`${ns}/`)
@@ -123,13 +123,14 @@ const autoOwnership = (remote: Remote | null, accounts: Accounts): Ownership => 
 /** 页签里有领先／落后的仓库时，在页签图标旁用同样的箭头提示：Desktop 是一个平铺列表，箭头一眼可见；
  *  按平台分页签后，别的页签里的箭头不切过去就看不到。 */
 function TabAheadBehind({ states }: { states: (ILocalRepositoryState | undefined)[] }) {
-  const ahead = states.some(state => (state?.aheadBehind?.ahead ?? 0) > 0)
-  const behind = states.some(state => (state?.aheadBehind?.behind ?? 0) > 0)
+  const ahead = states.some((state) => (state?.aheadBehind?.ahead ?? 0) > 0)
+  const behind = states.some((state) => (state?.aheadBehind?.behind ?? 0) > 0)
   if (!ahead && !behind) return null
   return (
     <span
       className="bg-sidebar-accent text-sidebar-accent-foreground flex h-3 items-center rounded-full px-0.5"
-      data-testid="tab-ahead-behind">
+      data-testid="tab-ahead-behind"
+    >
       {ahead && <ArrowUpIcon size={12} />}
       {behind && <ArrowDownIcon size={12} />}
     </span>
@@ -153,7 +154,8 @@ function RepoIndicators({ state }: { state: ILocalRepositoryState | undefined })
         <span
           className="bg-sidebar-accent text-sidebar-accent-foreground flex h-3 items-center rounded-full px-0.5"
           title={tooltip}
-          data-testid="repository-ahead-behind">
+          data-testid="repository-ahead-behind"
+        >
           {ahead > 0 && <ArrowUpIcon size={12} />}
           {behind > 0 && <ArrowDownIcon size={12} />}
         </span>
@@ -208,8 +210,8 @@ export function RepositoryRail({
   const { t, i18n } = useTranslation()
   const [tab, setTab] = useState<Tab>("github")
   const [q, setQ] = useState("")
-  const indicators = useRepositoryIndicatorsStore(s => s.byPath)
-  const status = useRepositoryStore(s => s.status)
+  const indicators = useRepositoryIndicatorsStore((s) => s.byPath)
+  const status = useRepositoryStore((s) => s.status)
   // 当前仓库不归后台刷新管（Desktop getRepositoriesForIndicatorRefresh 排除了它），用工作区状态
   const indicatorOf = (r: string): ILocalRepositoryState | undefined =>
     r === current
@@ -241,7 +243,7 @@ export function RepositoryRail({
   }, [repositories, remotes, remoteErrors, accounts, ownership, q])
 
   const accountState = accountEmptyState(accounts)
-  const remoteError = repositories.map(path => remoteErrors?.[path]).find(Boolean)
+  const remoteError = repositories.map((path) => remoteErrors?.[path]).find(Boolean)
 
   /** 一行一个仓库。别人的仓库名字用浅色，后面带 owner 小标签；完整路径 hover 就有。 */
   const row = ({ path: r, mine, owner }: { path: string; mine: boolean; owner: string | null }) => (
@@ -255,7 +257,8 @@ export function RepositoryRail({
               title={r}
               onClick={() => onNavigate(routes.repo(r))}
               aria-current={!trendingActive && route.kind === "repo" && r === current ? "page" : undefined}
-              className="w-full justify-start">
+              className="w-full justify-start"
+            >
               <span className={`min-w-0 flex-1 truncate text-left ${mine ? "" : "text-muted-foreground"}`}>
                 {nameOf(r)}
               </span>
@@ -277,7 +280,8 @@ export function RepositoryRail({
               onClick={() => {
                 const m = remotes[r]
                 if (m) void openUrl(`https://${m.host}/${m.owner}/${m.name}`)
-              }}>
+              }}
+            >
               {t("rail.openInBrowser")}
             </ContextMenuItem>
           )}
@@ -336,7 +340,8 @@ export function RepositoryRail({
               <SidebarMenuButton
                 isActive={!trendingActive && ["mine", "stars"].includes(route.kind)}
                 onClick={() => onNavigate(routes.mine())}
-                aria-current={!trendingActive && ["mine", "stars"].includes(route.kind) ? "page" : undefined}>
+                aria-current={!trendingActive && ["mine", "stars"].includes(route.kind) ? "page" : undefined}
+              >
                 <span>GitCub</span>
               </SidebarMenuButton>
               {/* 「待办」是通知铃铛，和加号并排放在品牌名右侧，不单独占一行 */}
@@ -346,7 +351,8 @@ export function RepositoryRail({
                 title={t("inbox.title")}
                 aria-label={t("inbox.title")}
                 aria-current={!trendingActive && route.kind === "inbox" ? "page" : undefined}
-                onClick={() => onNavigate(routes.inbox())}>
+                onClick={() => onNavigate(routes.inbox())}
+              >
                 <BellIcon size={16} />
               </SidebarMenuAction>
               {/* 加号是个菜单：添加已有的，或者新建一个 */}
@@ -356,7 +362,8 @@ export function RepositoryRail({
                     <SidebarMenuAction
                       type="button"
                       title={t("rail.addRepository")}
-                      aria-label={t("rail.addRepository")}>
+                      aria-label={t("rail.addRepository")}
+                    >
                       <PlusIcon size={16} />
                     </SidebarMenuAction>
                   }
@@ -383,7 +390,8 @@ export function RepositoryRail({
                   type="button"
                   onClick={() => onNavigate(routes.discover())}
                   className="w-full justify-start"
-                  aria-current={trendingActive ? "page" : undefined}>
+                  aria-current={trendingActive ? "page" : undefined}
+                >
                   <FlameIcon size={16} className="shrink-0" />
                   <span className="min-w-0 flex-1 truncate text-left">{t("rail.discover")}</span>
                 </SidebarMenuButton>
@@ -399,9 +407,9 @@ export function RepositoryRail({
             </InputGroupAddon>
             <InputGroupInput
               value={q}
-              onChange={e => setQ(e.currentTarget.value)}
+              onChange={(e) => setQ(e.currentTarget.value)}
               placeholder={t("rail.searchRepositories")}
-              onKeyDown={e => e.key === "Escape" && setQ("")}
+              onKeyDown={(e) => e.key === "Escape" && setQ("")}
             />
           </InputGroup>
         </div>
@@ -409,19 +417,20 @@ export function RepositoryRail({
         <Tabs
           value={tab}
           className="min-h-0 flex-1 gap-0"
-          onValueChange={value => {
+          onValueChange={(value) => {
             setTab(value as Tab)
-          }}>
+          }}
+        >
           <TabsList className="mx-2 mb-2 w-auto shrink-0" aria-label={t("rail.repositories")}>
-            {tabs.map(it => (
+            {tabs.map((it) => (
               <TabsTrigger key={it.key} value={it.key} title={it.label}>
                 {it.icon}
                 <span className="sr-only">{it.label}</span>
-                <TabAheadBehind states={buckets[it.key].map(entry => indicatorOf(entry.path))} />
+                <TabAheadBehind states={buckets[it.key].map((entry) => indicatorOf(entry.path))} />
               </TabsTrigger>
             ))}
           </TabsList>
-          {tabs.map(it => (
+          {tabs.map((it) => (
             <TabsContent key={it.key} value={it.key} className="min-h-0 overflow-hidden">
               {it.key !== "other" && remoteError && <InlineError error={remoteError} />}
               <ScrollArea className="h-full">
@@ -495,11 +504,11 @@ export function RepositoryRail({
  *  没得选时（没有托管远端、实例上只有一个账号）不显示；已登出的指派账号照样列出，勾着但不能点。 */
 function RepositoryAccountMenu({ repo, remote }: { repo: string; remote: Remote | null }) {
   const { t } = useTranslation()
-  const knownHosts = useAppStateStore(store => store.state?.accountHosts)
+  const knownHosts = useAppStateStore((store) => store.state?.accountHosts)
   const host = remote ? accountRemoteFor(remote, knownHosts ?? []).host : null
-  const assigned = useAppStateStore(store => store.state?.repositoryAccounts?.[repo] ?? null)
-  const additional = useAppStateStore(store => (host ? store.state?.additionalAccounts?.[host] : undefined))
-  const primary = useAccountsStore(store => {
+  const assigned = useAppStateStore((store) => store.state?.repositoryAccounts?.[repo] ?? null)
+  const additional = useAppStateStore((store) => (host ? store.state?.additionalAccounts?.[host] : undefined))
+  const primary = useAccountsStore((store) => {
     const account = host ? store.accounts[host] : undefined
     return account?.login && !account.ignored && !account.unauthorized ? account.login : null
   })
@@ -513,7 +522,7 @@ function RepositoryAccountMenu({ repo, remote }: { repo: string; remote: Remote 
       await ipc.assignRepositoryAccount(repo, account)
       useAppStateStore
         .getState()
-        .update(state => ({ ...state, repositoryAccounts: { ...state.repositoryAccounts, [repo]: account } }))
+        .update((state) => ({ ...state, repositoryAccounts: { ...state.repositoryAccounts, [repo]: account } }))
     } catch (error) {
       log.error(`Unable to assign @${login} to ${repo}`, error)
     }
@@ -524,12 +533,13 @@ function RepositoryAccountMenu({ repo, remote }: { repo: string; remote: Remote 
       <ContextMenuSub>
         <ContextMenuSubTrigger>{t("rail.account")}</ContextMenuSubTrigger>
         <ContextMenuSubContent>
-          {items.map(item => (
+          {items.map((item) => (
             <ContextMenuCheckboxItem
               key={item.login}
               checked={item.checked}
               disabled={item.signedOut}
-              onClick={() => !item.checked && void assign(item.login)}>
+              onClick={() => !item.checked && void assign(item.login)}
+            >
               {item.signedOut ? t("rail.loginSignedOut", { login: item.login }) : `@${item.login}`}
             </ContextMenuCheckboxItem>
           ))}

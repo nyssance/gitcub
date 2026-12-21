@@ -8,10 +8,10 @@ test("同时在跑的条目数不超过上限，且每个条目都跑到", async
   let peak = 0
   const done: number[] = []
   const items = Array.from({ length: 23 }, (_, i) => i)
-  await mapLimit(items, 4, async item => {
+  await mapLimit(items, 4, async (item) => {
     running += 1
     peak = Math.max(peak, running)
-    await new Promise(resolve => setTimeout(resolve, item % 3))
+    await new Promise((resolve) => setTimeout(resolve, item % 3))
     running -= 1
     done.push(item)
   })
@@ -39,7 +39,7 @@ test("空列表立即完成，上限大于条目数时不多开", async () => {
 
 test("一个条目出错整体 reject，和 Promise.all 一样", async () => {
   await expect(
-    mapLimit([1, 2, 3], 2, async item => {
+    mapLimit([1, 2, 3], 2, async (item) => {
       if (item === 2) throw new Error("boom")
     })
   ).rejects.toThrow("boom")

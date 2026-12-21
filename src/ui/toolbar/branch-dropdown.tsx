@@ -168,7 +168,7 @@ export function BranchDropdown({
     }
   })
   // 历史右键「Create Branch from Commit」：对话框在这里，提交从 dialogs store 传过来
-  const createBranchFromCommit = useDialogsStore(s => s.createBranchFromCommit)
+  const createBranchFromCommit = useDialogsStore((s) => s.createBranchFromCommit)
   const onCreateBranchFromCommit = useEffectEvent((commit: CommitOneLine) => void showCreateDialog("", commit))
   useEffect(() => {
     if (!createBranchFromCommit) return
@@ -176,9 +176,9 @@ export function BranchDropdown({
     onCreateBranchFromCommit(createBranchFromCommit)
   }, [createBranchFromCommit])
   useEffect(() => {
-    const subscription = listen<string>("menu", event => onMenu(event.payload))
+    const subscription = listen<string>("menu", (event) => onMenu(event.payload))
     return () => {
-      void subscription.then(dispose => dispose())
+      void subscription.then((dispose) => dispose())
     }
   }, [])
 
@@ -192,7 +192,7 @@ export function BranchDropdown({
   const [selectedBranch, setSelectedBranch] = useState<DesktopBranch | null>(null)
   const loadBranches = useEffectEvent(async (isActive: () => boolean) => {
     const gitStore = runtime.appStore.gitStoreFor(repository)
-    const subscription = gitStore.onDidError(e => isActive() && setError(String(e)))
+    const subscription = gitStore.onDidError((e) => isActive() && setError(String(e)))
     try {
       await gitStore.loadRemotes()
       await gitStore.loadBranches()
@@ -203,7 +203,7 @@ export function BranchDropdown({
         defaultBranch: gitStore.defaultBranch
       }
       setBranches(next)
-      setSelectedBranch(next.all.find(b => b.type === BranchType.Local && b.name === branch) ?? null)
+      setSelectedBranch(next.all.find((b) => b.type === BranchType.Local && b.name === branch) ?? null)
     } catch (e) {
       if (isActive()) setError(String(e))
     } finally {
@@ -230,14 +230,14 @@ export function BranchDropdown({
     setTrees([])
     ipc
       .worktrees(repo)
-      .then(value => active && setTrees(value))
+      .then((value) => active && setTrees(value))
       .catch((e: unknown) => active && setError(String(e)))
     return () => {
       active = false
     }
   }, [open, repo])
 
-  const currentBranch = branches?.all.find(b => b.type === BranchType.Local && b.name === branch) ?? null
+  const currentBranch = branches?.all.find((b) => b.type === BranchType.Local && b.name === branch) ?? null
   const close = () => {
     setOpen(false)
     setAction(null)
@@ -291,10 +291,11 @@ export function BranchDropdown({
             onClick={() => {
               close()
               onWorktrees()
-            }}>
+            }}
+          >
             {t("worktree.title")}
           </StandardButton>
-          {trees.map(w => (
+          {trees.map((w) => (
             <StandardButton
               key={w.path}
               variant="ghost"
@@ -305,7 +306,8 @@ export function BranchDropdown({
                 onOpenWorktree(w.path)
               }}
               className="branches-list-item h-[30px] justify-start rounded-none text-xs font-normal"
-              title={w.path}>
+              title={w.path}
+            >
               <FileDirectoryIcon size={16} className="icon" />
               <span className="name">{w.branch ?? basename(w.path)}</span>
               {w.main && <span className="description">{t("worktree.main")}</span>}
@@ -322,11 +324,12 @@ export function BranchDropdown({
         ref={buttonRef}
         className="branch-button relative flex h-full min-w-0"
         // Desktop branch-dropdown onMouseEnter：拖着提交经过分支按钮就展开，好落到分支或 PR 上
-        onDragEnter={event => {
+        onDragEnter={(event) => {
           if (open || !repo || !canDropCommits(event.dataTransfer, repo)) return
           measureFoldout()
           setOpen(true)
-        }}>
+        }}
+      >
         <ToolbarDropdown
           icon={<GitBranchIcon size={16} className="shrink-0" />}
           title={t("toolbar.currentBranch")}
@@ -341,14 +344,15 @@ export function BranchDropdown({
           reserveEnd={badge ? badgeWidth + 10 : 0}
           // 左下角贴着浮板的圆角
           foldoutStyle={{ width: 365, height: foldoutHeight, borderBottomLeftRadius: "var(--radius-xl)" }}
-          onOpenChange={value => {
+          onOpenChange={(value) => {
             if (value) measureFoldout()
             setOpen(value)
             if (!value) setAction(null)
-          }}>
+          }}
+        >
           <div className="branches-container">
             {renderPullRequests && (
-              <Tabs value={selectedTab} onValueChange={value => setTab(value)}>
+              <Tabs value={selectedTab} onValueChange={(value) => setTab(value)}>
                 <TabsList variant="line" className="w-full shrink-0">
                   <TabsTrigger value="branches" id="branches-tab">
                     {t("desktopUI.branches")}
@@ -358,9 +362,10 @@ export function BranchDropdown({
                     id="pull-requests-tab"
                     className="pull-request-tab"
                     // Desktop TabBar allowDragOverSwitching：拖着提交经过页签就切过去
-                    onDragEnter={event => {
+                    onDragEnter={(event) => {
                       if (repo && canDropCommits(event.dataTransfer, repo)) setTab("pullRequests")
-                    }}>
+                    }}
+                  >
                     {t("tabs.pr")}
                     {pullRequestCount > 0 && <span className="count">{pullRequestCount}</span>}
                   </TabsTrigger>
@@ -370,7 +375,8 @@ export function BranchDropdown({
             <div
               className="branches-container-panel"
               role="tabpanel"
-              aria-labelledby={selectedTab === "branches" ? "branches-tab" : "pull-requests-tab"}>
+              aria-labelledby={selectedTab === "branches" ? "branches-tab" : "pull-requests-tab"}
+            >
               {selectedTab === "pullRequests" && renderPullRequests ? (
                 renderPullRequests({
                   close,
@@ -392,17 +398,17 @@ export function BranchDropdown({
                   selectedBranch={selectedBranch}
                   onSelectionChanged={setSelectedBranch}
                   canCreateNewBranch={true}
-                  onCreateNewBranch={name => void showCreateDialog(name)}
+                  onCreateNewBranch={(name) => void showCreateDialog(name)}
                   renderBranch={(item, matches, authorDate) =>
                     renderDefaultBranch(item, matches, currentBranch, authorDate)
                   }
                   getBranchAriaLabel={getDefaultAriaLabelForBranch}
                   renderPreList={renderPreList}
-                  onRenameBranch={name => {
+                  onRenameBranch={(name) => {
                     close()
                     onRename(name)
                   }}
-                  onDeleteBranch={name => {
+                  onDeleteBranch={(name) => {
                     close()
                     void onDelete(name)
                   }}
@@ -446,9 +452,9 @@ export function BranchDropdown({
           dispatcher={{
             createBranch: async (_repository, name, startPoint, noTrack) => {
               await onCreate(name, startPoint ?? undefined, noTrack)
-              return (await getBranches(repository)).find(branch => branch.name === name)
+              return (await getBranches(repository)).find((branch) => branch.name === name)
             },
-            showPopup: popup => {
+            showPopup: (popup) => {
               setError(`Cannot create branch: ${popup.type}`)
             }
           }}

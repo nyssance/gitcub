@@ -36,7 +36,8 @@ export class Start extends React.Component<IStartProps, Record<string, never>> {
         className="flex flex-col gap-6"
         id="start"
         aria-label={i18n.t("welcome.title")}
-        aria-describedby="start-description">
+        aria-describedby="start-description"
+      >
         <div className="start-content flex flex-col gap-6">
           <h1 className="welcome-title text-2xl font-semibold tracking-tight">{i18n.t("welcome.title")}</h1>
           {!this.props.loadingBrowserAuth ? (
@@ -56,7 +57,8 @@ export class Start extends React.Component<IStartProps, Record<string, never>> {
               disabled={this.props.loadingBrowserAuth}
               onClick={this.signInWithBrowser}
               autoFocus={true}
-              role="link">
+              role="link"
+            >
               {this.props.loadingBrowserAuth && <Loading />}
               {i18n.t("welcome.github")}
               <Octicon symbol={octicons.linkExternal} />

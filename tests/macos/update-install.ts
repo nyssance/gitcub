@@ -50,7 +50,7 @@ const server = createServer((req, res) => {
     )
   }
 })
-await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve))
+await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
 const endpoint = `http://127.0.0.1:${(server.address() as { port: number }).port}/update`
 const environment = {
   TAURI_HASGARD_SOCKET: socket,
@@ -102,8 +102,8 @@ const app = spawn(join(bundle, "Contents/MacOS/gitcub"), [], {
   stdio: ["ignore", "pipe", "pipe"]
 })
 const logs: string[] = []
-app.stdout.on("data", data => logs.push(String(data)))
-app.stderr.on("data", data => logs.push(String(data)))
+app.stdout.on("data", (data) => logs.push(String(data)))
+app.stderr.on("data", (data) => logs.push(String(data)))
 async function hasgard(...args: string[]) {
   const { stdout } = await exec("tauri-hasgard", ["--socket", socket, "--json", ...args], {
     timeout: 20_000,
@@ -123,7 +123,7 @@ async function until(check: () => Promise<void>, timeout = 30_000) {
     } catch (e) {
       error = e
     }
-    await new Promise(resolve => setTimeout(resolve, 100))
+    await new Promise((resolve) => setTimeout(resolve, 100))
   } while (Date.now() < deadline)
   throw error
 }
@@ -192,6 +192,6 @@ try {
   // The relaunched copy is not our child process.
   await exec("pkill", ["-f", join(bundle, "Contents/MacOS/gitcub")]).catch(() => {})
   server.closeAllConnections()
-  await new Promise<void>(resolve => server.close(() => resolve()))
+  await new Promise<void>((resolve) => server.close(() => resolve()))
   await writeFile(join(artifactDir, "native.log"), logs.join(""))
 }

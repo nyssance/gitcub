@@ -79,7 +79,7 @@ function fixture() {
   }
 }
 
-it("push recovery is cancelled without pulling or escalating to force", async () => {
+void it("push recovery is cancelled without pulling or escalating to force", async () => {
   const { calls, git } = fixture()
   await assert.rejects(
     pushWithRecovery("repo", false, git, async () => false),
@@ -88,7 +88,7 @@ it("push recovery is cancelled without pulling or escalating to force", async ()
   assert.deepEqual(calls, ["push"])
 })
 for (const error of ["remote rejected: protected branch", "pre-receive hook declined", "permission denied"]) {
-  it(`push does not offer history rewriting for ${error}`, async () => {
+  void it(`push does not offer history rewriting for ${error}`, async () => {
     const { git } = fixture()
     await assert.rejects(
       pushWithRecovery(
@@ -108,7 +108,7 @@ for (const error of ["remote rejected: protected branch", "pre-receive hook decl
     )
   })
 }
-it("a pull conflict stops recovery before another push", async () => {
+void it("a pull conflict stops recovery before another push", async () => {
   const { calls, git } = fixture()
   await assert.rejects(
     pushWithRecovery(
@@ -127,7 +127,7 @@ it("a pull conflict stops recovery before another push", async () => {
   )
   assert.deepEqual(calls, ["push", "pull"])
 })
-it("changing branches during push confirmation prevents pulling into the wrong branch", async () => {
+void it("changing branches during push confirmation prevents pulling into the wrong branch", async () => {
   const { calls, git, setStatus } = fixture()
   await assert.rejects(
     pushWithRecovery("repo", false, git, async () => {
@@ -138,7 +138,7 @@ it("changing branches during push confirmation prevents pulling into the wrong b
   )
   assert.deepEqual(calls, ["push"])
 })
-it("explicit force failure is not retried or converted into pull", async () => {
+void it("explicit force failure is not retried or converted into pull", async () => {
   const { calls, git } = fixture()
   await assert.rejects(
     pushWithRecovery("repo", true, git, async () => assert.fail("unexpected confirmation")),
@@ -146,7 +146,7 @@ it("explicit force failure is not retried or converted into pull", async () => {
   )
   assert.deepEqual(calls, ["push"])
 })
-it("force confirmation cannot authorize a different branch after an external checkout", async () => {
+void it("force confirmation cannot authorize a different branch after an external checkout", async () => {
   const { calls, git, setStatus } = fixture()
   await assert.rejects(
     pushWithRecovery(
@@ -159,11 +159,11 @@ it("force confirmation cannot authorize a different branch after an external che
         return true
       }
     ),
-    error => error instanceof BranchWorkflowError && error.code === "branchChanged"
+    (error) => error instanceof BranchWorkflowError && error.code === "branchChanged"
   )
   assert.deepEqual(calls, [])
 })
-it("cancelled force confirmation performs no transport", async () => {
+void it("cancelled force confirmation performs no transport", async () => {
   const { calls, git } = fixture()
   await pushWithRecovery(
     "repo",
@@ -190,7 +190,7 @@ const prompts = (choice: boolean | "carry", overwrite = true) => {
     }
   }
 }
-it("checkout recovery preserves local changes if the branch changes during confirmation", async () => {
+void it("checkout recovery preserves local changes if the branch changes during confirmation", async () => {
   const { calls, git, setStatus } = fixture()
   setStatus(dirty)
   await assert.rejects(
@@ -206,7 +206,7 @@ it("checkout recovery preserves local changes if the branch changes during confi
   assert.deepEqual(calls, [])
 })
 // Desktop _checkoutBranch：策略是「每次询问」且有更改时，切换前就问，不等 Git 拒绝
-it("checkout asks where local changes go before switching", async () => {
+void it("checkout asks where local changes go before switching", async () => {
   const { calls, git, setStatus } = fixture()
   setStatus(dirty)
   const { asked, prompts: p } = prompts(false)
@@ -214,7 +214,7 @@ it("checkout asks where local changes go before switching", async () => {
   assert.deepEqual(asked, ["switch feature->target"])
   assert.deepEqual(calls, [])
 })
-it("checkout without local changes switches without asking", async () => {
+void it("checkout without local changes switches without asking", async () => {
   const { calls, git } = fixture()
   const { asked, prompts: p } = prompts(true)
   await checkoutWithStash("repo", "target", git, p)
@@ -222,7 +222,7 @@ it("checkout without local changes switches without asking", async () => {
   assert.deepEqual(calls, ["checkout target"])
 })
 // Desktop checkoutAndLeaveChanges → createStashAndDropPreviousEntry；已有贮藏先 ConfirmOverwriteStash
-it("leaving changes on the current branch replaces that branch's previous stash after confirming", async () => {
+void it("leaving changes on the current branch replaces that branch's previous stash after confirming", async () => {
   const { calls, git, setStatus, stashes } = fixture()
   setStatus(dirty)
   stashes.feature = "old"
@@ -231,7 +231,7 @@ it("leaving changes on the current branch replaces that branch's previous stash 
   assert.deepEqual(asked, ["switch feature->target (has stash)", "overwrite"])
   assert.deepEqual(calls, ["stash", "drop old", "checkout target"])
 })
-it("declining to overwrite the existing stash leaves everything in place", async () => {
+void it("declining to overwrite the existing stash leaves everything in place", async () => {
   const { calls, git, setStatus, stashes } = fixture()
   setStatus(dirty)
   stashes.feature = "old"
@@ -239,7 +239,7 @@ it("declining to overwrite the existing stash leaves everything in place", async
   assert.deepEqual(calls, [])
 })
 // Desktop checkoutAndBringChanges：先直接切换，被更改拦下才临时贮藏（记在目标分支名下）、切换、弹出
-it("bringing changes retries through a transient stash only when Git refuses", async () => {
+void it("bringing changes retries through a transient stash only when Git refuses", async () => {
   const { calls, git, setStatus } = fixture()
   setStatus(dirty)
   let refused = false
@@ -260,7 +260,7 @@ it("bringing changes retries through a transient stash only when Git refuses", a
   )
   assert.deepEqual(calls, ["stash", "checkout target", "pop new-target"])
 })
-it("the preference to always stash skips the question", async () => {
+void it("the preference to always stash skips the question", async () => {
   const { calls, git, setStatus } = fixture()
   setStatus(dirty)
   const { asked, prompts: p } = prompts(false)
@@ -268,7 +268,7 @@ it("the preference to always stash skips the question", async () => {
   assert.deepEqual(asked, [])
   assert.deepEqual(calls, ["stash", "checkout target"])
 })
-it("detached HEAD always brings changes along", async () => {
+void it("detached HEAD always brings changes along", async () => {
   const { calls, git, setStatus } = fixture()
   setStatus({ ...dirty, branch: null })
   const { asked, prompts: p } = prompts(false)
@@ -276,7 +276,7 @@ it("detached HEAD always brings changes along", async () => {
   assert.deepEqual(asked, [])
   assert.deepEqual(calls, ["checkout target"])
 })
-it("history cherry-pick cancellation does not move local modifications to another branch", async () => {
+void it("history cherry-pick cancellation does not move local modifications to another branch", async () => {
   const { calls, git, setStatus } = fixture()
   setStatus({
     ...clean,
@@ -289,12 +289,12 @@ for (const status of [
   { ...clean, branch: null },
   { ...clean, operation: "rebase" as const }
 ]) {
-  it(`cherry-pick rejects ${status.branch === null ? "detached HEAD" : "unfinished rebase"} before writing`, async () => {
+  void it(`cherry-pick rejects ${status.branch === null ? "detached HEAD" : "unfinished rebase"} before writing`, async () => {
     const { calls, git, setStatus } = fixture()
     setStatus(status)
     await assert.rejects(
       cherryPickToBranch("repo", "target", ["a"], git, async () => true),
-      error =>
+      (error) =>
         error instanceof BranchWorkflowError &&
         error.code === (status.branch === null ? "detached" : "operationInProgress")
     )
@@ -302,7 +302,7 @@ for (const status of [
   })
 }
 
-it("rejected push pulls the actual tracking remote and pushes both histories through Rust", async t => {
+void it("rejected push pulls the actual tracking remote and pushes both histories through Rust", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "gitcub-push-recovery-"))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const git = (path: string, ...args: string[]) =>
@@ -352,7 +352,7 @@ it("rejected push pulls the actual tracking remote and pushes both histories thr
 // GitLens operations.test.ts / operations.upstreamRemote.test.ts found both: the remote fell back to
 // `branch.<name>.remote = .` (a push into this repository, moving the local upstream) or to a literal "origin"
 // (a relative path Git accepts as a destination) instead of refusing.
-it("a push with no remote to push to is refused before any transport", async t => {
+void it("a push with no remote to push to is refused before any transport", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "gitcub-push-no-remote-"))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const git = (path: string, ...args: string[]) =>
@@ -402,7 +402,7 @@ it("a push with no remote to push to is refused before any transport", async t =
 // Own regression, Desktop `performPush` (app-store.ts): `branch.upstreamRemoteName || remote.name`, with the remote
 // name taken from `%(upstream:short)`. A local upstream has no remote prefix, so the branch goes to the current remote
 // without a remote branch, which `git/push.ts` publishes with `--set-upstream`; the local upstream does not move.
-it("a branch tracking a local branch pushes to the current remote as Desktop does", async t => {
+void it("a branch tracking a local branch pushes to the current remote as Desktop does", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "gitcub-push-local-upstream-"))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const git = (path: string, ...args: string[]) =>

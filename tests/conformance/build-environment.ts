@@ -10,10 +10,10 @@ export let releaseChannel: string = globalThis.__RELEASE_CHANNEL__ ?? "productio
 export const previewFeatures = () => process.env.GITHUB_DESKTOP_PREVIEW_FEATURES
 
 const mirrors: Record<string, (value: unknown) => void> = {
-  __DEV__: value => {
+  __DEV__: (value) => {
     development = Boolean(value)
   },
-  __RELEASE_CHANNEL__: value => {
+  __RELEASE_CHANNEL__: (value) => {
     releaseChannel = String(value)
   }
 }
@@ -23,7 +23,7 @@ for (const [name, mirror] of Object.entries(mirrors)) {
     configurable: true,
     enumerable: true,
     get: () => value,
-    set: next => {
+    set: (next) => {
       value = next
       mirror(next)
     }

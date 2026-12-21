@@ -35,13 +35,14 @@ export function useNativeMenu(context: NativeMenuContext & { hasBranchStash: boo
       void ipc
         .availableIntegrations()
         .then(setIntegrations)
-        .catch(error => log.warn("Unable to load menu integrations", String(error)))
+        .catch((error) => log.warn("Unable to load menu integrations", String(error)))
   }, [state?.externalEditor, state?.externalTerminal])
-  const editorName = integrations.find(app => app.bundleId === state?.externalEditor)?.name ?? state?.externalEditor
-  const shellName = integrations.find(app => app.bundleId === state?.externalTerminal)?.name ?? state?.externalTerminal
+  const editorName = integrations.find((app) => app.bundleId === state?.externalEditor)?.name ?? state?.externalEditor
+  const shellName =
+    integrations.find((app) => app.bundleId === state?.externalTerminal)?.name ?? state?.externalTerminal
   const repo = state?.selectedRepository
-  const forcePushBranches = useRepositoryStore(s => (repo ? s.forcePushBranches[repo] : undefined))
-  const askForConfirmationOnForcePush = usePreferencesStore(s => s.confirmForcePush)
+  const forcePushBranches = useRepositoryStore((s) => (repo ? s.forcePushBranches[repo] : undefined))
+  const askForConfirmationOnForcePush = usePreferencesStore((s) => s.confirmForcePush)
   // Desktop updateMenuItemLabels：From the menu, we'll offer to force-push whenever it's possible, regardless
   // of whether or not the user performed any action we know would be followed by a force-push.
   const isForcePushForCurrentRepository =
@@ -79,7 +80,7 @@ export function useNativeMenu(context: NativeMenuContext & { hasBranchStash: boo
           ? await ipc.parseRemote(await ipc.remotePushUrl(repo, sourceRemote[0]))
           : null
         let found = false
-        for (const pr of prs.filter(pr => pr.head === head)) {
+        for (const pr of prs.filter((pr) => pr.head === head)) {
           const source = await ipc.pullRequestSource(target.host, target.owner, target.name, pr.number, repo)
           if (sameHostedRepository(sourceRepository, await ipc.parseRemote(source.cloneUrl))) {
             found = true
@@ -88,7 +89,7 @@ export function useNativeMenu(context: NativeMenuContext & { hasBranchStash: boo
         }
         if (active) setHasCurrentPullRequest(found)
       }
-    })().catch(error => log.warn("Unable to refresh native menu metadata", String(error)))
+    })().catch((error) => log.warn("Unable to refresh native menu metadata", String(error)))
     return () => {
       active = false
     }
@@ -147,11 +148,11 @@ export function useNativeMenu(context: NativeMenuContext & { hasBranchStash: boo
     try {
       const next = menuFromElectronMenu(snapshotMenu(templates))
       // 内容没变就不换对象：换了会让 App 重渲染，空白页建议动作也跟着重算
-      setAppMenu(previous => (equal(previous, next) ? previous : next))
+      setAppMenu((previous) => (equal(previous, next) ? previous : next))
     } catch (error) {
       log.error("Unable to build the app menu model", error)
     }
-    void updateNativeMenu(templates).catch(error => log.error("Unable to update native menu", error))
+    void updateNativeMenu(templates).catch((error) => log.error("Unable to update native menu", error))
   }, [
     menuContext,
     status,

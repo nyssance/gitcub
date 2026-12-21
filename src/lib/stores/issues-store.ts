@@ -82,14 +82,14 @@ export class IssuesStore {
 
     const issues = await api.fetchIssues(repository.owner.login, repository.name, state, lastUpdatedAt)
 
-    this.storeIssues(issues, repository)
+    void this.storeIssues(issues, repository)
   }
 
   private async storeIssues(issues: ReadonlyArray<IAPIIssue>, repository: GitHubRepository): Promise<void> {
-    const issuesToDelete = issues.filter(i => i.state === "closed")
+    const issuesToDelete = issues.filter((i) => i.state === "closed")
     const issuesToUpsert = issues
-      .filter(i => i.state === "open")
-      .map<IIssue>(i => {
+      .filter((i) => i.state === "open")
+      .map<IIssue>((i) => {
         return {
           gitHubRepositoryID: repository.dbID,
           number: i.number,
@@ -132,7 +132,7 @@ export class IssuesStore {
 
   private async getAllIssueHitsFor(repository: GitHubRepository) {
     const hits = await this.db.getIssuesForRepository(repository.dbID)
-    return hits.map(i => ({ number: i.number, title: i.title }))
+    return hits.map((i) => ({ number: i.number, title: i.title }))
   }
 
   /** Get issues whose title or number matches the text. */
@@ -169,7 +169,7 @@ export class IssuesStore {
     return hits
       .toSorted((x, y) => compare(x.ix, y.ix) || compare(x.hit.title, y.hit.title))
       .slice(0, maxHits)
-      .map(h => h.hit)
+      .map((h) => h.hit)
   }
 
   private setQueryCache(repository: GitHubRepository, issues: ReadonlyArray<IIssueHit>) {

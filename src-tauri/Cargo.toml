@@ -30,13 +30,13 @@ chrono = "0.4"
 notify = "9"
 # 账号信息与 OAuth 需要 HTTPS；用 rustls 避免依赖系统 OpenSSL
 reqwest = { version = "0.13", default-features = false, features = [
-  "json",
-  "form",
-  "rustls",
-  "charset",
-  "http2",
-  "gzip",
-  "brotli"
+    "json",
+    "form",
+    "rustls",
+    "charset",
+    "http2",
+    "gzip",
+    "brotli"
 ] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -64,13 +64,13 @@ blob-decoder = { version = "0.2", default-features = false }
 tauri-plugin-window-decorations = "0.1"
 winreg = "0.56"
 windows = { version = "0.62", features = [
-  "Foundation",
-  "Data_Xml_Dom",
-  "UI_Notifications",
-  "Win32_Security_Credentials",
-  "Win32_Foundation",
-  "Win32_System_Threading",
-  "Win32_UI_WindowsAndMessaging"
+    "Foundation",
+    "Data_Xml_Dom",
+    "UI_Notifications",
+    "Win32_Security_Credentials",
+    "Win32_Foundation",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging"
 ] }
 
 [target.'cfg(unix)'.dependencies]

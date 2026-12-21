@@ -69,7 +69,7 @@ export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
           globalUserEmail: globalUserEmail ?? undefined
         })
       })
-      .catch(e => {
+      .catch((e) => {
         log.error(`[Welcome] error while fetching global user config`, e)
       })
   }

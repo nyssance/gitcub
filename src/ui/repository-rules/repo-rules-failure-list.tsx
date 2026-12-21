@@ -62,7 +62,7 @@ export class RepoRulesMetadataFailureList extends React.Component<IRepoRulesMeta
           {label} {rulesText}:
         </span>
         <ul aria-labelledby={labelId}>
-          {failures.map(f => (
+          {failures.map((f) => (
             <li key={`${f.description}-${f.rulesetId}`}>
               <RepoRulesetLink repository={this.props.repository} rulesetId={f.rulesetId}>
                 {f.description}

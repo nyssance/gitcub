@@ -22,12 +22,7 @@ export function TitleBar({ children }: { children?: React.ReactNode }) {
   }, [])
 
   return (
-    <DesktopWindowsShell
-      icon={appIcon}
-      title="GitCub"
-      zoom={zoom}
-      enabled={isTauri() && os === "windows"}
-    >
+    <DesktopWindowsShell icon={appIcon} title="GitCub" zoom={zoom} enabled={isTauri() && os === "windows"}>
       {children}
     </DesktopWindowsShell>
   )

@@ -37,8 +37,8 @@ class SyncListenerSet<TDetails> {
     this.listeners.add(listener)
 
     if (firstListener) {
-      this.subscribe(details =>
-        this.listeners.forEach(l => {
+      this.subscribe((details) =>
+        this.listeners.forEach((l) => {
           l(details)
         })
       )

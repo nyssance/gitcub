@@ -6,11 +6,11 @@ export function createTerminalStream() {
   const child = spawn(executable, ["--terminal-stream"], { stdio: ["pipe", "pipe", "pipe"] })
   const stream = Duplex.fromWeb({ writable: Writable.toWeb(child.stdin), readable: Readable.toWeb(child.stdout) })
   let stderr = ""
-  child.stderr.setEncoding("utf8").on("data", value => {
+  child.stderr.setEncoding("utf8").on("data", (value) => {
     stderr += value
   })
-  child.on("error", error => stream.destroy(error))
-  child.on("exit", code => {
+  child.on("error", (error) => stream.destroy(error))
+  child.on("exit", (code) => {
     if (code !== 0) stream.destroy(new Error(stderr || `Terminal bridge exited ${code}`))
   })
   stream.on("close", () => {

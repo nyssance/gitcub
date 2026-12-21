@@ -51,12 +51,12 @@ export class MissingRepository extends React.Component<IMissingRepositoryProps, 
   }
 
   public override async componentDidMount() {
-    this.updateUnsafePathState()
+    void this.updateUnsafePathState()
   }
 
   public override async componentDidUpdate(prevProps: IMissingRepositoryProps) {
     if (prevProps.repository.path !== this.props.repository.path) {
-      this.updateUnsafePathState()
+      void this.updateUnsafePathState()
     }
   }
 
@@ -148,7 +148,7 @@ export class MissingRepository extends React.Component<IMissingRepositoryProps, 
   }
 
   private checkAgain = () => {
-    this.props.dispatcher.refreshRepository(this.props.repository)
+    void this.props.dispatcher.refreshRepository(this.props.repository)
   }
 
   private remove = () => {

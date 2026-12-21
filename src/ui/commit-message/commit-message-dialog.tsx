@@ -73,18 +73,18 @@ export function CommitMessageDialog(props: ICommitMessageDialogProps) {
     return () => subscription.dispose()
   }, [runtime])
   const policy = useRepositoryPolicy(props.repo, props.branch, accounts)
-  const hasUpstream = useRepositoryStore(s => s.status.hasUpstream)
-  const ahead = useRepositoryStore(s => s.status.ahead)
-  const behind = useRepositoryStore(s => s.status.behind)
+  const hasUpstream = useRepositoryStore((s) => s.status.hasUpstream)
+  const ahead = useRepositoryStore((s) => s.status.ahead)
+  const behind = useRepositoryStore((s) => s.status.behind)
   const aheadBehind = useMemo(() => (hasUpstream ? { ahead, behind } : null), [hasUpstream, ahead, behind])
-  const issues = useRepositoryStore(s => s.issues)
-  const mentionables = useRepositoryStore(s => s.mentionables)
-  const storedAuthor = useRepositoryStore(s => s.author)
+  const issues = useRepositoryStore((s) => s.issues)
+  const mentionables = useRepositoryStore((s) => s.mentionables)
+  const storedAuthor = useRepositoryStore((s) => s.author)
   const [author, setAuthor] = useState(storedAuthor)
   useEffect(() => setAuthor(storedAuthor), [storedAuthor])
   const managedAccount = useMemo(() => getManagedAccountIdentity(author), [author])
   const providers = useAutocompletionProviders(issues, mentionables, props.remote, accounts, props.repo)
-  const showCommitLengthWarning = usePreferencesStore(s => s.showCommitLengthWarning)
+  const showCommitLengthWarning = usePreferencesStore((s) => s.showCommitLengthWarning)
   const [spellcheck, setSpellcheck] = useState(true)
   const [options, setOptions] = useState({ skipCommitHooks: false, signOffCommits: false, allowEmptyCommit: false })
   const [showCoAuthoredBy, setShowCoAuthoredBy] = useState(props.showCoAuthoredBy)
@@ -152,7 +152,7 @@ export function CommitMessageDialog(props: ICommitMessageDialogProps) {
             onShowCommitProgress={undefined}
             {...options}
             showAllowEmptyCommitOption={false}
-            onUpdateCommitOptions={(_repo, next) => setOptions(previous => ({ ...previous, ...next }))}
+            onUpdateCommitOptions={(_repo, next) => setOptions((previous) => ({ ...previous, ...next }))}
           />
         </DialogContent>
       </Dialog>

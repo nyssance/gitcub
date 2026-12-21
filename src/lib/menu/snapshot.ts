@@ -17,7 +17,7 @@ export interface NativeMenuItemSnapshot {
 }
 export function snapshotMenu(items: readonly MenuTemplate[]): NativeMenuSnapshot {
   return {
-    items: items.map(item => ({
+    items: items.map((item) => ({
       id: item.id ?? "",
       label: item.label ?? item.role ?? "",
       type: item.submenu ? "submenu" : (item.type ?? "normal"),

@@ -61,7 +61,8 @@ export class CopyButton extends React.Component<ICopyButtonProps, ICopyButtonSta
         ariaLabel={ariaLabel}
         onClick={this.onCopy}
         openTooltipOnClick={true}
-        applyTooltipAriaDescribedBy={false}>
+        applyTooltipAriaDescribedBy={false}
+      >
         {this.renderSymbol()}
         <AriaLiveContainer message={ariaMessage} trackedUserInput={showCopied} />
       </Button>

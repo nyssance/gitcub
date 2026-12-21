@@ -151,7 +151,7 @@ export class CreateBranch extends React.Component<ICreateBranchProps, ICreateBra
     }
 
     if (nextProps.initialName.length > 0) {
-      this.checkBranchRules(nextProps.initialName)
+      void this.checkBranchRules(nextProps.initialName)
     }
   }
 
@@ -228,7 +228,8 @@ export class CreateBranch extends React.Component<ICreateBranchProps, ICreateBra
         onSubmit={this.createBranch}
         onDismissed={this.props.onDismissed}
         loading={this.state.isCreatingBranch}
-        disabled={this.state.isCreatingBranch}>
+        disabled={this.state.isCreatingBranch}
+      >
         <DialogContent>
           <RefNameTextBox
             label={i18n.t("desktopUI.name")}
@@ -268,13 +269,13 @@ export class CreateBranch extends React.Component<ICreateBranchProps, ICreateBra
   }
 
   private onBranchNameChange = (name: string) => {
-    this.updateBranchName(name)
+    void this.updateBranchName(name)
   }
 
   private async updateBranchName(branchName: string) {
     this.setState({ branchName })
 
-    const alreadyExists = this.props.allBranches.some(b => b.name === branchName)
+    const alreadyExists = this.props.allBranches.some((b) => b.name === branchName)
 
     const currentError = alreadyExists
       ? {

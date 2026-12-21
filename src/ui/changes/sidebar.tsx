@@ -119,11 +119,11 @@ export function ChangesSidebar({
   remote = null
 }: Props) {
   const { t } = useTranslation()
-  const emoji = useEmojiStore(s => s.emoji)
-  const amendRequested = useChangesStore(s => s.amendRequest === repo)
-  const undoRequested = useChangesStore(s => s.undoRequest === repo)
-  const consumeAmendRequest = useChangesStore(s => s.consumeAmendRequest)
-  const consumeUndoRequest = useChangesStore(s => s.consumeUndoRequest)
+  const emoji = useEmojiStore((s) => s.emoji)
+  const amendRequested = useChangesStore((s) => s.amendRequest === repo)
+  const undoRequested = useChangesStore((s) => s.undoRequest === repo)
+  const consumeAmendRequest = useChangesStore((s) => s.consumeAmendRequest)
+  const consumeUndoRequest = useChangesStore((s) => s.consumeUndoRequest)
   const [amending, setAmending] = useState(false)
   const [isCommitting, setIsCommitting] = useState(false)
   const [filters, setFilters] = useState(emptyChangesFilter)
@@ -133,7 +133,7 @@ export function ChangesSidebar({
   const items = useMemo(
     () =>
       new Map<string, IChangesListItem>(
-        changes.map(file => [
+        changes.map((file) => [
           file.path,
           {
             id: file.path,
@@ -159,36 +159,36 @@ export function ChangesSidebar({
       ),
     [items, query, filters]
   )
-  const shown = changes.filter(file => shownItems.has(file.path))
+  const shown = changes.filter((file) => shownItems.has(file.path))
   useEffect(() => {
     if (!selectedPaths || !onSelectionChange) return
-    const visible = selectedPaths.filter(path => shownItems.has(path))
+    const visible = selectedPaths.filter((path) => shownItems.has(path))
     if (visible.length !== selectedPaths.length) onSelectionChange(visible)
   }, [selectedPaths, onSelectionChange, shownItems])
-  const committing = changes.filter(file => includeOf(file.path) !== DiffSelectionType.None)
+  const committing = changes.filter((file) => includeOf(file.path) !== DiffSelectionType.None)
   const hiddenSelected = isCommittingFileHiddenByFilter(
-    committing.map(file => file.path),
+    committing.map((file) => file.path),
     shownItems,
     changes.length,
     filters
   )
   // Desktop changes-list-filter-options getFilterCounts：数的是当前筛选后列表里的文件
-  const shownChanges = [...shownItems.values()].map(item => item.change)
+  const shownChanges = [...shownItems.values()].map((item) => item.change)
   const filterOptions = [
-    ["isIncludedInCommit", "changes.includedInCommit", shownChanges.filter(c => c.isIncludedInCommit()).length],
-    ["isExcludedFromCommit", "changes.excludedFromCommit", shownChanges.filter(c => c.isExcludedFromCommit()).length],
-    ["isNewFile", "changes.newFiles", shownChanges.filter(c => c.isNew() || c.isUntracked()).length],
-    ["isModifiedFile", "changes.modifiedFiles", shownChanges.filter(c => c.isModified()).length],
-    ["isDeletedFile", "changes.deletedFiles", shownChanges.filter(c => c.isDeleted()).length]
+    ["isIncludedInCommit", "changes.includedInCommit", shownChanges.filter((c) => c.isIncludedInCommit()).length],
+    ["isExcludedFromCommit", "changes.excludedFromCommit", shownChanges.filter((c) => c.isExcludedFromCommit()).length],
+    ["isNewFile", "changes.newFiles", shownChanges.filter((c) => c.isNew() || c.isUntracked()).length],
+    ["isModifiedFile", "changes.modifiedFiles", shownChanges.filter((c) => c.isModified()).length],
+    ["isDeletedFile", "changes.deletedFiles", shownChanges.filter((c) => c.isDeleted()).length]
   ] as const
   const activeFiltersCount = filterOptions.filter(([key]) => filters[key]).length
-  const states = changes.map(c => includeOf(c.path))
-  const on = states.filter(s => s !== DiffSelectionType.None).length
+  const states = changes.map((c) => includeOf(c.path))
+  const on = states.filter((s) => s !== DiffSelectionType.None).length
   // Desktop getIncludeAllState：没有文件时算全选（勾上、但禁用）
-  const allChecked = states.every(s => s === DiffSelectionType.All)
+  const allChecked = states.every((s) => s === DiffSelectionType.All)
   const partial = on > 0 && !allChecked
   // 还带着冲突标记的文件不能提交——否则 `<<<<<<<` 就进历史了。原版同理。
-  const unresolved = changes.filter(file => {
+  const unresolved = changes.filter((file) => {
     const status = appStatus(file)
     return isConflictedFile(status) && hasUnresolvedConflicts(status)
   })
@@ -211,7 +211,8 @@ export function ChangesSidebar({
                 : t("changes.filterOptions")
             }
           />
-        }>
+        }
+      >
         <FilterIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52">
@@ -221,7 +222,8 @@ export function ChangesSidebar({
             <DropdownMenuCheckboxItem
               key={key}
               checked={filters[key]}
-              onCheckedChange={checked => setFilters({ ...filters, [key]: checked })}>
+              onCheckedChange={(checked) => setFilters({ ...filters, [key]: checked })}
+            >
               {t(label, { count })}
             </DropdownMenuCheckboxItem>
           ))}
@@ -250,7 +252,7 @@ export function ChangesSidebar({
             {filterMenu}
             <Input
               value={filters.filterText}
-              onChange={event => setFilters({ ...filters, filterText: event.currentTarget.value })}
+              onChange={(event) => setFilters({ ...filters, filterText: event.currentTarget.value })}
               placeholder={t("changes.filter")}
               aria-label={t("changes.filter")}
               className="h-7 min-w-16 flex-1"
@@ -314,7 +316,8 @@ export function ChangesSidebar({
       {hiddenSelected && (
         <div
           id="hidden-changes-warning"
-          className="hidden-changes-warning relative z-10 -mb-px shrink-0 border-y px-2.5 py-[5px] leading-normal">
+          className="hidden-changes-warning relative z-10 -mb-px shrink-0 border-y px-2.5 py-[5px] leading-normal"
+        >
           <AlertIcon size={16} className="mr-[5px] inline-block align-text-bottom" />
           <span className="sr-only">{t("changes.warningPrefix")}</span>
           <span>{t("changes.hiddenChangesWarning")} </span>
@@ -353,7 +356,8 @@ export function ChangesSidebar({
             className="overflow-hidden"
             initial={{ maxHeight: 0 }}
             animate={{ maxHeight: 200, transition: { duration: 0.5, ease: "easeIn" } }}
-            exit={{ maxHeight: 0, transition: { duration: 0.5, ease: "easeOut" } }}>
+            exit={{ maxHeight: 0, transition: { duration: 0.5, ease: "easeOut" } }}
+          >
             <UndoCommit
               isPushPullFetchInProgress={isPushPullFetchInProgress}
               commit={mostRecentLocalCommit}

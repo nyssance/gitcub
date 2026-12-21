@@ -23,7 +23,7 @@ const jira: AutolinkRule = {
 const github: Remote = { host: "github.com", owner: "gitcub", name: "gitcub" }
 const gitlab: Remote = { host: "gitlab.example", owner: "group/subgroup", name: "project" }
 
-it("linkifies a custom rule inside a commit message and keeps the rest as text", () => {
+void it("linkifies a custom rule inside a commit message and keeps the rest as text", () => {
   const refsets = autolinkRefSets([jira], github, "github", t)
   const tokens = linkifyTokens(new Tokenizer(new Map()).tokenize("Fixes JIRA-123 (JIRA-7) and jira-9"), refsets)
   assert.deepEqual(tokens, [
@@ -35,11 +35,11 @@ it("linkifies a custom rule inside a commit message and keeps the rest as text",
   ])
 })
 
-it("links !12 to the merge request only on a GitLab remote", () => {
+void it("links !12 to the merge request only on a GitLab remote", () => {
   const message = "Merge !12 fixes #5"
   const onGitLab = findAutolinkSpans(message, autolinkRefSets([], gitlab, "gitlab", t))
   assert.deepEqual(
-    onGitLab.map(span => [span.text, span.url, span.title]),
+    onGitLab.map((span) => [span.text, span.url, span.title]),
     [
       ["!12", "https://gitlab.example/group/subgroup/project/-/merge_requests/12", "autolinks.gitlabMergeRequest:12"],
       ["#5", "https://gitlab.example/group/subgroup/project/-/issues/5", "autolinks.gitlabIssue:5"]
@@ -48,7 +48,7 @@ it("links !12 to the merge request only on a GitLab remote", () => {
   assert.deepEqual(findAutolinkSpans(message, autolinkRefSets([], github, "github", t)), [])
   assert.deepEqual(findAutolinkSpans(message, autolinkRefSets([], null, "gitlab", t)), [])
   assert.deepEqual(
-    gitlabAutolinks(gitlab, t).flatMap(ref => ("prefix" in ref ? [[ref.prefix, ref.type]] : [])),
+    gitlabAutolinks(gitlab, t).flatMap((ref) => ("prefix" in ref ? [[ref.prefix, ref.type]] : [])),
     [
       ["#", "issue"],
       ["!", "pullrequest"]
@@ -56,7 +56,7 @@ it("links !12 to the merge request only on a GitLab remote", () => {
   )
 })
 
-it("leaves Desktop's GitHub issue, mention, emoji and URL tokens untouched", () => {
+void it("leaves Desktop's GitHub issue, mention, emoji and URL tokens untouched", () => {
   const emoji = new Map([[":tada:", { url: "tada.png", emoji: "🎉", aliases: ["tada"], description: "tada" }]])
   const tokenizer = new Tokenizer(emoji)
   const before = tokenizer.tokenize(":tada: see https://github.com/gitcub/gitcub/issues/1 JIRA-1")
@@ -71,7 +71,7 @@ it("leaves Desktop's GitHub issue, mention, emoji and URL tokens untouched", () 
   assert.deepEqual(linkifyTokens(before, []), before)
 })
 
-it("validates prefix, URL and the <num> placeholder", () => {
+void it("validates prefix, URL and the <num> placeholder", () => {
   assert.equal(validateAutolinkRule(jira), null)
   assert.deepEqual(validateAutolinkRule({ ...jira, prefix: "" }), { prefix: "required" })
   assert.deepEqual(validateAutolinkRule({ ...jira, url: "" }), { url: "required" })
@@ -80,11 +80,11 @@ it("validates prefix, URL and the <num> placeholder", () => {
   assert.deepEqual(autolinkRefSets([{ ...jira, url: "" }], null, "github", t), [])
 })
 
-it("matches alphanumeric ids and ignores case when the rule says so", () => {
+void it("matches alphanumeric ids and ignores case when the rule says so", () => {
   const rule: AutolinkRule = { ...jira, alphanumeric: true, ignoreCase: true, title: "" }
   const spans = findAutolinkSpans("jira-ab12 then JIRA-xyz", autolinkRefSets([rule], null, "github", t))
   assert.deepEqual(
-    spans.map(span => [span.text, span.url, span.title]),
+    spans.map((span) => [span.text, span.url, span.title]),
     [
       ["jira-ab12", "https://jira.example.com/browse/JIRA-ab12", undefined],
       ["JIRA-xyz", "https://jira.example.com/browse/JIRA-xyz", undefined]
@@ -92,11 +92,11 @@ it("matches alphanumeric ids and ignores case when the rule says so", () => {
   )
 })
 
-it("links GitHub GH-<num> and owner/repo#<num> as GitLens github.ts does, leaving #<num> to Desktop", () => {
+void it("links GitHub GH-<num> and owner/repo#<num> as GitLens github.ts does, leaving #<num> to Desktop", () => {
   const message = "Fixes GH-7, gh-8 and octo/hello-world#42 but not #5 or a/b/c#1"
   const spans = findAutolinkSpans(message, autolinkRefSets([], github, "github", t))
   assert.deepEqual(
-    spans.map(span => [span.text, span.url, span.title]),
+    spans.map((span) => [span.text, span.url, span.title]),
     [
       ["GH-7", "https://github.com/gitcub/gitcub/issues/7", "autolinks.openIssueOrPullRequestOnGitHub:7"],
       ["gh-8", "https://github.com/gitcub/gitcub/issues/8", "autolinks.openIssueOrPullRequestOnGitHub:8"],
@@ -121,11 +121,11 @@ it("links GitHub GH-<num> and owner/repo#<num> as GitLens github.ts does, leavin
   })
 })
 
-it("links GitLab owner/repo#<num> and owner/repo!<num> to that project's issue and merge request", () => {
+void it("links GitLab owner/repo#<num> and owner/repo!<num> to that project's issue and merge request", () => {
   const message = "Ports group/other#3 and group/other!9 after !12"
   const spans = findAutolinkSpans(message, autolinkRefSets([], gitlab, "gitlab", t))
   assert.deepEqual(
-    spans.map(span => [span.text, span.url]),
+    spans.map((span) => [span.text, span.url]),
     [
       ["group/other#3", "https://gitlab.example/group/other/-/issues/3"],
       ["group/other!9", "https://gitlab.example/group/other/-/merge_requests/9"],
@@ -135,11 +135,11 @@ it("links GitLab owner/repo#<num> and owner/repo!<num> to that project's issue a
 })
 
 // GitLens packages/git/src/remotes/__tests__/gitlab.test.ts（f168f8dd1）'GitLabRemoteProvider nested groups' › autolinks
-it("links GitLab references to projects in nested groups by their whole namespace", () => {
+void it("links GitLab references to projects in nested groups by their whole namespace", () => {
   const message = "see acme/platform/kepler#12, acme/platform/tools/kepler!7 and acme/kepler#3"
   const spans = findAutolinkSpans(message, autolinkRefSets([], gitlab, "gitlab", t))
   assert.deepEqual(
-    spans.map(span => [span.text, span.url]),
+    spans.map((span) => [span.text, span.url]),
     [
       ["acme/platform/kepler#12", "https://gitlab.example/acme/platform/kepler/-/issues/12"],
       ["acme/platform/tools/kepler!7", "https://gitlab.example/acme/platform/tools/kepler/-/merge_requests/7"],

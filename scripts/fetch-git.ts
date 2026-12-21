@@ -62,7 +62,7 @@ function slim(target: string) {
   let freed = 0
   if (existsSync(core)) {
     for (const name of readdirSync(core)) {
-      if (!gcmPatterns.some(pattern => pattern.test(name))) continue
+      if (!gcmPatterns.some((pattern) => pattern.test(name))) continue
       const path = join(core, name)
       const info = lstatSync(path)
       freed += info.isFile() ? info.size : 0

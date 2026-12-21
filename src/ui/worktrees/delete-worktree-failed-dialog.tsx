@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogFooter } from "../desktop/dialog"
 import { OkCancelButtonGroup } from "../desktop/dialog/ok-cancel-button-group"
 import { Ref } from "../desktop/ref"
 
-const Terminal = React.lazy(() => import("../terminal").then(module => ({ default: module.Terminal })))
+const Terminal = React.lazy(() => import("../terminal").then((module) => ({ default: module.Terminal })))
 
 interface IDeleteWorktreeFailedDialogProps {
   readonly repository: Repository
@@ -59,7 +59,8 @@ export class DeleteWorktreeFailedDialog extends React.Component<
         disabled={this.state.isDeleting}
         loading={this.state.isDeleting}
         role="alertdialog"
-        ariaDescribedBy="delete-worktree-failed-message">
+        ariaDescribedBy="delete-worktree-failed-message"
+      >
         <DialogContent>
           <div id="delete-worktree-failed-message">
             <p>
@@ -96,7 +97,7 @@ export class DeleteWorktreeFailedDialog extends React.Component<
     const { originalWorktree, repository } = this.props
 
     if (originalWorktree !== null) {
-      this.props.onSwitchToWorktree(repository, originalWorktree)
+      void this.props.onSwitchToWorktree(repository, originalWorktree)
     }
 
     this.props.onDismissed()

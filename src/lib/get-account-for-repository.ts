@@ -10,7 +10,7 @@ export function getAccountForRepository(accounts: ReadonlyArray<Account>, reposi
   if (!gitHubRepository) {
     // A repository without a GitHub remote keeps its account as an explicit endpoint and login.
     const identity = getRepositoryAccountIdentity(repository)
-    return accounts.find(account => isSameAccount(account, identity)) ?? null
+    return accounts.find((account) => isSameAccount(account, identity)) ?? null
   }
 
   const assigned = useAppStateStore.getState().state?.repositoryAccounts?.[repository.path]
@@ -22,8 +22,8 @@ export function getAccountForRepository(accounts: ReadonlyArray<Account>, reposi
     if (assigned.host !== host) return null
   }
   const login = assigned?.login ?? repository.login
-  const candidates = accounts.filter(account => account.endpoint === endpoint)
-  if (login) return candidates.find(account => account.login.toLowerCase() === login.toLowerCase()) ?? null
+  const candidates = accounts.filter((account) => account.endpoint === endpoint)
+  if (login) return candidates.find((account) => account.login.toLowerCase() === login.toLowerCase()) ?? null
   return candidates.length === 1 ? candidates[0]! : null
 }
 
@@ -45,5 +45,5 @@ export function getAccountForStatsAttribution(
     // activity, even when the repository has an assigned account.
     return null
   }
-  return getAccountForRepository(accounts, repository) ?? accounts.find(a => a.endpoint === endpoint) ?? null
+  return getAccountForRepository(accounts, repository) ?? accounts.find((a) => a.endpoint === endpoint) ?? null
 }

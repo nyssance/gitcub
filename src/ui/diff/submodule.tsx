@@ -36,7 +36,7 @@ export function SubmoduleView({
     setError(null)
     ipc
       .submoduleInfo(repo, file.path)
-      .then(value => active && setInfo(value))
+      .then((value) => active && setInfo(value))
       .catch((e: unknown) => active && setError(String(e)))
     return () => {
       active = false

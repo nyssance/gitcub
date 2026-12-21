@@ -51,7 +51,7 @@ export function FloatingWorkspace({
   }, [state.activeRegion])
   useEffect(() => {
     if (!atlas) return
-    return connectTrackpad(atlas, tauriTrackpad(), error => console.error("Trackpad unavailable", error))
+    return connectTrackpad(atlas, tauriTrackpad(), (error) => console.error("Trackpad unavailable", error))
   }, [atlas])
 
   return (
@@ -65,7 +65,8 @@ export function FloatingWorkspace({
         data-atlas-layout="navigation"
         role="group"
         aria-label={t("canvas.label")}
-        tabIndex={0}>
+        tabIndex={0}
+      >
         <div className="flex h-full touch-pan-y will-change-transform" data-canvas-track data-atlas-track>
           {/* ALwith's 244px peek keeps all 240px of navigation visible on the
               right of screen -1. The extra 4px prevents Embla grouping it into
@@ -76,10 +77,12 @@ export function FloatingWorkspace({
             data-atlas-leading
             aria-label={t("discover.discover")}
             aria-hidden={page !== 0}
-            inert={page !== 0}>
+            inert={page !== 0}
+          >
             <div
               className="bg-background flex h-full min-h-0 flex-col overflow-clip rounded-xl border"
-              data-floating-board="trending">
+              data-floating-board="trending"
+            >
               <Trending active={page === 0 && settled} />
             </div>
           </section>
@@ -87,7 +90,8 @@ export function FloatingWorkspace({
             className="h-full min-h-0 overflow-hidden"
             aria-label={t("rail.repositories")}
             data-canvas-navigation
-            data-atlas-navigation>
+            data-atlas-navigation
+          >
             <div data-atlas-navigation-surface>{navigation}</div>
           </nav>
           <section
@@ -96,10 +100,12 @@ export function FloatingWorkspace({
             data-atlas-region="workspace"
             aria-label={t("canvas.workspace")}
             aria-hidden={page !== 1}
-            inert={page !== 1}>
+            inert={page !== 1}
+          >
             <div
               className="bg-background flex h-full min-h-0 overflow-clip rounded-xl border"
-              data-floating-board="workspace">
+              data-floating-board="workspace"
+            >
               {children}
             </div>
           </section>

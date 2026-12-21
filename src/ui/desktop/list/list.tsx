@@ -409,7 +409,7 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
     const ResizeObserverClass: typeof ResizeObserver = window.ResizeObserver
 
     if (ResizeObserver || false) {
-      this.resizeObserver = new ResizeObserverClass(entries => {
+      this.resizeObserver = new ResizeObserverClass((entries) => {
         for (const { target, contentRect } of entries) {
           if (target === this.list && this.list !== null) {
             // We might end up causing a recursive update by updating the state
@@ -731,7 +731,7 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
   }
 
   private toggleSelection = (event: React.KeyboardEvent<HTMLElement>) => {
-    this.props.selectedRows.forEach(row => {
+    this.props.selectedRows.forEach((row) => {
       if (!this.props.onRowClick) {
         return
       }
@@ -1047,7 +1047,8 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
             onDropDataInsertion={this.onDropDataInsertion}
             itemIndex={{ section: 0, row: rowIndex }}
             dragType={this.props.insertionDragType}
-            forcedFeedbackType={forcedFeedbackType}>
+            forcedFeedbackType={forcedFeedbackType}
+          >
             {row}
           </ListItemInsertionOverlay>
         ) : (
@@ -1085,7 +1086,8 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
           selectable={selectable}
           className={customClasses}
           hasKeyboardFocus={this.focusRow === rowIndex}
-          renderRowFocusTooltip={this.props.renderRowFocusTooltip}>
+          renderRowFocusTooltip={this.props.renderRowFocusTooltip}
+        >
           {element}
         </ListRow>
       )
@@ -1232,7 +1234,8 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
       <FocusContainer
         className={className}
         onKeyDown={this.onFocusContainerKeyDown}
-        onFocusWithinChanged={this.onFocusWithinChanged}>
+        onFocusWithinChanged={this.onFocusWithinChanged}
+      >
         <Grid
           id={this.props.accessibleListId}
           aria-labelledby={this.props.ariaLabelledBy}
@@ -1377,7 +1380,7 @@ export class List extends React.Component<React.PropsWithChildren<IListProps>, I
             if (this.props.selectedRows.length === 1) {
               return
             }
-            newSelection = this.props.selectedRows.filter(ix => ix !== row)
+            newSelection = this.props.selectedRows.filter((ix) => ix !== row)
           } else {
             newSelection = [...this.props.selectedRows, row]
           }

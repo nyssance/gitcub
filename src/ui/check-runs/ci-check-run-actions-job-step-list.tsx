@@ -47,8 +47,9 @@ export class CICheckRunActionsJobStepList extends React.PureComponent<
         orientation="vertical"
         role="list"
         aria-orientation={undefined}
-        className="ci-check-run-job-steps-list">
-        {steps.map(step => (
+        className="ci-check-run-job-steps-list"
+      >
+        {steps.map((step) => (
           <StepperItem key={step.number} step={step.number} completed={step.conclusion === "success"}>
             <CICheckRunActionsJobStepListItem
               step={step}

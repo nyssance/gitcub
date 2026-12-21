@@ -5,7 +5,7 @@ import { fn } from "storybook/test"
 import { ChangesFileList } from "../src/ui/changes/file-list"
 import { DiffSelectionType } from "../src/upstream/models/diff"
 import { file } from "./fixtures"
-const files = ["first.ts", "second.ts", "third.ts"].map(path => ({ ...file, path }))
+const files = ["first.ts", "second.ts", "third.ts"].map((path) => ({ ...file, path }))
 const meta = {
   title: "Changes/File list",
   component: ChangesFileList,
@@ -19,7 +19,7 @@ const meta = {
     onDiscard: fn(),
     onBlame: fn()
   },
-  render: args => {
+  render: (args) => {
     const [selected, select] = useState(args.selected)
     const [selectedPaths, selectPaths] = useState(args.selected ? [args.selected] : [])
     return (
@@ -27,13 +27,13 @@ const meta = {
         {...args}
         selected={selected}
         selectedPaths={selectedPaths}
-        onSelectionChange={paths => {
+        onSelectionChange={(paths) => {
           selectPaths(paths)
           const path = paths.at(-1) ?? null
           select(path)
           if (path) args.onSelect(path)
         }}
-        onSelect={path => {
+        onSelect={(path) => {
           select(path)
           args.onSelect(path)
         }}
@@ -41,7 +41,7 @@ const meta = {
     )
   },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="h-72">
         <Story />
       </div>

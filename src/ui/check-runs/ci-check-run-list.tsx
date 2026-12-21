@@ -72,7 +72,7 @@ export class CICheckRunList extends React.PureComponent<ICICheckRunListProps, IC
         ...currentState,
         checkRunGroups: getCheckRunsGroupedByActionWorkflowNameAndEvent(props.checkRuns),
         checkRunExpanded:
-          props.notExpandable || !props.checkRuns.some(cr => cr.id.toString() === currentState.checkRunExpanded)
+          props.notExpandable || !props.checkRuns.some((cr) => cr.id.toString() === currentState.checkRunExpanded)
             ? null
             : currentState.checkRunExpanded
       }
@@ -85,7 +85,7 @@ export class CICheckRunList extends React.PureComponent<ICICheckRunListProps, IC
       // If there is a failure, we want the first check run with a failure, to
       // be opened so the user doesn't have to click through to find it.
       for (const group of checkRunGroups.values()) {
-        const firstFailure = group.find(cr => isFailure(cr) && cr.actionJobSteps !== undefined)
+        const firstFailure = group.find((cr) => isFailure(cr) && cr.actionJobSteps !== undefined)
         if (firstFailure !== undefined) {
           checkRunExpanded = firstFailure.id.toString()
           break
@@ -124,7 +124,7 @@ export class CICheckRunList extends React.PureComponent<ICICheckRunListProps, IC
       return null
     }
 
-    const list = checkRuns.map(c => {
+    const list = checkRuns.map((c) => {
       const checkRunExpanded = this.state.checkRunExpanded === c.id.toString()
       const selectable = this.props.selectable === true
 

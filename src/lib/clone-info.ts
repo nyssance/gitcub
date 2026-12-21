@@ -47,14 +47,14 @@ export async function resolveURLCloneInfo(
       return fallback
     }
     const { owner, name } = identifier
-    return lookup(account, owner, name, undefined).catch(err => {
+    return lookup(account, owner, name, undefined).catch((err) => {
       log.error(`Failed to look up repository clone info for '${url}'`, err)
       return fallback
     })
   }
 
   const { owner, name, protocol } = remote
-  const candidates = [...accounts, Account.anonymous()].filter(a => remoteMatchesEndpoint(remote, a.endpoint))
+  const candidates = [...accounts, Account.anonymous()].filter((a) => remoteMatchesEndpoint(remote, a.endpoint))
 
   if (candidates.length === 0) {
     return fallback

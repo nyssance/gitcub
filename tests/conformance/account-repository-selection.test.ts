@@ -31,10 +31,14 @@ const assignments = { "/work/zeta": mona, "/work/beta": hubot }
 const hostRepositories = () =>
   getRepositoriesForAccountHost(repositories, remotes, ["github.com", "gitlab.com"], assignments, mona)
 
-describe("account repository selection", () => {
-  it("lists the repositories on the account's host sorted by name", () => {
+void describe("account repository selection", () => {
+  void it("lists the repositories on the account's host sorted by name", () => {
     assert.deepEqual(
-      hostRepositories().map(repository => [repository.name, repository.fullName, repository.assigned?.login ?? null]),
+      hostRepositories().map((repository) => [
+        repository.name,
+        repository.fullName,
+        repository.assigned?.login ?? null
+      ]),
       [
         ["Alpha", "desktop/alpha", null],
         ["beta", "desktop/beta", "hubot"],
@@ -43,14 +47,14 @@ describe("account repository selection", () => {
     )
   })
 
-  it("initially selects unassigned repositories and those assigned to the account", () => {
+  void it("initially selects unassigned repositories and those assigned to the account", () => {
     assert.deepEqual(
       [...getInitialAccountRepositorySelection(hostRepositories(), { host: "GitHub.com", login: "MONA" })].toSorted(),
       ["/work/Alpha", "/work/zeta"]
     )
   })
 
-  it("assigns selected repositories, clears deselected ones of the account, and keeps the rest", () => {
+  void it("assigns selected repositories, clears deselected ones of the account, and keeps the rest", () => {
     assert.deepEqual(getAccountRepositoryChanges(hostRepositories(), mona, new Set(["/work/Alpha", "/work/beta"])), [
       { path: "/work/Alpha", account: mona },
       { path: "/work/beta", account: mona },
@@ -60,7 +64,7 @@ describe("account repository selection", () => {
     assert.deepEqual(getAccountRepositoryChanges(hostRepositories(), mona, new Set(["/work/zeta"])), [])
   })
 
-  it("describes each repository relative to the managed account", () => {
+  void it("describes each repository relative to the managed account", () => {
     const [alpha, beta, zeta] = hostRepositories()
     assert.equal(getRepositoryAssignment(alpha!, mona), "unassigned")
     assert.equal(getRepositoryAssignment(beta!, mona), "other-account")
@@ -69,7 +73,7 @@ describe("account repository selection", () => {
     assert.equal(isAssignedAccountSignedIn(beta!, [mona, hubot]), true)
   })
 
-  it("filters by folder name, full name, or path", () => {
+  void it("filters by folder name, full name, or path", () => {
     const [alpha] = hostRepositories()
     assert.equal(matchesAccountRepositoryFilter(alpha!, "alp"), true)
     assert.equal(matchesAccountRepositoryFilter(alpha!, "desktop/"), true)
@@ -79,27 +83,27 @@ describe("account repository selection", () => {
 })
 
 // Desktop repository-list-item-context-menu-test.ts, Account submenu cases.
-describe("repository account menu", () => {
-  it("is omitted when there is nothing to choose between", () => {
+void describe("repository account menu", () => {
+  void it("is omitted when there is nothing to choose between", () => {
     assert.equal(buildRepositoryAccountMenu(null, null, ["mona"]), null)
     assert.equal(buildRepositoryAccountMenu("github.com", null, []), null)
     assert.equal(buildRepositoryAccountMenu("github.com", mona, ["mona"]), null)
   })
 
-  it("offers the signed-in accounts for an unassigned repository", () => {
+  void it("offers the signed-in accounts for an unassigned repository", () => {
     assert.deepEqual(buildRepositoryAccountMenu("github.com", null, ["mona"]), [
       { login: "mona", checked: false, signedOut: false }
     ])
   })
 
-  it("checks the assigned account among the accounts on its host", () => {
+  void it("checks the assigned account among the accounts on its host", () => {
     assert.deepEqual(buildRepositoryAccountMenu("github.com", hubot, ["mona", "Hubot"]), [
       { login: "mona", checked: false, signedOut: false },
       { login: "Hubot", checked: true, signedOut: false }
     ])
   })
 
-  it("keeps a signed-out assigned account listed, checked and disabled", () => {
+  void it("keeps a signed-out assigned account listed, checked and disabled", () => {
     assert.deepEqual(buildRepositoryAccountMenu("github.com", hubot, ["mona"]), [
       { login: "hubot", checked: true, signedOut: true },
       { login: "mona", checked: false, signedOut: false }
@@ -108,37 +112,37 @@ describe("repository account menu", () => {
 })
 
 // Desktop publish-repository-test.tsx, account selection cases.
-describe("publish account preselection", () => {
-  it("selects the only signed-in account", () => {
+void describe("publish account preselection", () => {
+  void it("selects the only signed-in account", () => {
     assert.equal(getPreselectedPublishAccount([mona], null), mona)
   })
 
-  it("preselects the account assigned when the repository was created", () => {
+  void it("preselects the account assigned when the repository was created", () => {
     assert.equal(getPreselectedPublishAccount([mona, hubot], { host: "GitHub.com", login: "HUBOT" }), hubot)
   })
 
-  it("requires a choice when several accounts are signed in", () => {
+  void it("requires a choice when several accounts are signed in", () => {
     assert.equal(getPreselectedPublishAccount([mona, hubot], null), undefined)
     // 指派的账号已经登出、或在另一台实例上：同样要重新选
     assert.equal(getPreselectedPublishAccount([mona, hubot], { host: "github.com", login: "ghost" }), undefined)
     assert.equal(getPreselectedPublishAccount([mona, hubot], { host: "gitlab.com", login: "mona" }), undefined)
   })
 
-  it("has nothing to select when no account is signed in", () => {
+  void it("has nothing to select when no account is signed in", () => {
     assert.equal(getPreselectedPublishAccount([], mona), undefined)
   })
 })
 
 // Desktop repository-account-test.tsx / app-store-accounts-test.ts, the choice before Git authenticates.
-describe("repository account choice", () => {
-  it("asks only for an unassigned hosted repository with several accounts, preselecting none", () => {
+void describe("repository account choice", () => {
+  void it("asks only for an unassigned hosted repository with several accounts, preselecting none", () => {
     assert.deepEqual(getRepositoryAccountChoices("github.com", null, ["mona", "hubot"]), ["mona", "hubot"])
     assert.equal(getRepositoryAccountChoices("github.com", null, ["mona"]), null)
     assert.equal(getRepositoryAccountChoices("github.com", null, []), null)
     assert.equal(getRepositoryAccountChoices(null, null, ["mona", "hubot"]), null)
   })
 
-  it("does not ask again once an account is assigned, even a signed-out one", () => {
+  void it("does not ask again once an account is assigned, even a signed-out one", () => {
     assert.equal(getRepositoryAccountChoices("github.com", hubot, ["mona", "hubot"]), null)
     assert.equal(
       getRepositoryAccountChoices("github.com", { host: "github.com", login: "ghost" }, ["mona", "hubot"]),
@@ -146,11 +150,11 @@ describe("repository account choice", () => {
     )
   })
 
-  it("counts the same login once whatever its casing", () => {
+  void it("counts the same login once whatever its casing", () => {
     assert.equal(getRepositoryAccountChoices("github.com", null, ["mona", "Mona"]), null)
   })
 
-  it("lists the repositories assigned to an account for the sign-out question", () => {
+  void it("lists the repositories assigned to an account for the sign-out question", () => {
     const all = { "/work/zeta": mona, "/work/beta": hubot, "/work/alpha": { host: "GitHub.com", login: "MONA" } }
     assert.deepEqual(getRepositoriesAssignedTo(all, mona), ["/work/alpha", "/work/zeta"])
     assert.deepEqual(getRepositoriesAssignedTo(all, { host: "gitlab.com", login: "mona" }), [])
@@ -158,21 +162,21 @@ describe("repository account choice", () => {
 })
 
 // Desktop repository-account-test.tsx, targeted sign-in cases.
-describe("signed-out assigned account", () => {
-  it("targets the assigned signed-out identity", () => {
+void describe("signed-out assigned account", () => {
+  void it("targets the assigned signed-out identity", () => {
     assert.deepEqual(getSignedOutAssignment("github.com", hubot, []), { login: "hubot", others: [] })
   })
 
-  it("accepts the assigned identity with different login casing", () => {
+  void it("accepts the assigned identity with different login casing", () => {
     assert.equal(getSignedOutAssignment("github.com", hubot, ["HUBOT"]), null)
   })
 
-  it("offers another account only when one is signed in on the endpoint", () => {
+  void it("offers another account only when one is signed in on the endpoint", () => {
     assert.deepEqual(getSignedOutAssignment("github.com", hubot, ["mona", "Mona"])?.others, ["mona"])
     assert.deepEqual(getSignedOutAssignment("github.com", hubot, [])?.others, [])
   })
 
-  it("has nothing to ask for an unassigned repository or one assigned on another instance", () => {
+  void it("has nothing to ask for an unassigned repository or one assigned on another instance", () => {
     assert.equal(getSignedOutAssignment("github.com", null, ["mona"]), null)
     assert.equal(getSignedOutAssignment("github.com", { host: "gitlab.com", login: "hubot" }, []), null)
     assert.equal(getSignedOutAssignment(null, hubot, []), null)

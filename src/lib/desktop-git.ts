@@ -49,7 +49,7 @@ interface BranchInfo {
 export async function getBranches(repo: Repository, pattern?: string) {
   const branches = await invoke<BranchInfo[]>("branch_details", { repo: repo.path, pattern: pattern ?? null })
   return branches.map(
-    b => new Branch(b.name, b.upstream, { sha: b.sha }, b.remote ? BranchType.Remote : BranchType.Local, b.reference)
+    (b) => new Branch(b.name, b.upstream, { sha: b.sha }, b.remote ? BranchType.Remote : BranchType.Local, b.reference)
   )
 }
 export const createBranch = (repo: Repository, name: string, startPoint: string | null, noTrack = false) =>
@@ -114,10 +114,10 @@ export async function getStatus(repo: Repository): Promise<IStatusResult | null>
     squashMsgFound: await invoke<boolean>("git_metadata_exists", { repo: repo.path, name: "SQUASH_MSG" }),
     isCherryPickingHeadFound: status.operation === "cherry-pick",
     rebaseInternalState,
-    doConflictedFilesExist: status.changes.some(f => f.change === "conflicted"),
+    doConflictedFilesExist: status.changes.some((f) => f.change === "conflicted"),
     workingDirectory: WorkingDirectoryStatus.fromFiles(
       status.changes.map(
-        f =>
+        (f) =>
           new WorkingDirectoryFileChange(
             f.path,
             appStatus(f),
@@ -152,7 +152,7 @@ export async function getStashes(repo: Repository) {
   return {
     stashEntryCount: entries.length,
     desktopEntries: entries
-      .filter(e => e.ours && e.branchName !== null)
+      .filter((e) => e.ours && e.branchName !== null)
       .map((e): IStashEntry => ({
         name: `refs/${e.name}`,
         stashSha: e.sha,

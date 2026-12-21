@@ -10,7 +10,7 @@ import { stat } from "./native-files"
 const confirmRevealDirectory = () =>
   confirm("This folder is an application. Reveal it in Finder?", { title: "Reveal application", kind: "warning" })
 const UNSAFE_openDirectory = (path: string) => {
-  void openPath(path).catch(error => log.error("Unable to open directory", error))
+  void openPath(path).catch((error) => log.error("Unable to open directory", error))
 }
 const _showItemInFolder = (path: string) => revealItemsInDir(path)
 interface IFileInformation {
@@ -43,14 +43,14 @@ const defaultShowFolderContentsDependencies: IShowFolderContentsDependencies = {
 }
 
 async function revealAfterConfirmation(path: string, dependencies: IShowFolderContentsDependencies) {
-  const confirmed = await dependencies.confirmReveal().catch(err => {
+  const confirmed = await dependencies.confirmReveal().catch((err) => {
     // If the warning cannot be shown, leave the path untouched.
     log.error(`Unable to confirm revealing folder '${path}'`, err)
     return false
   })
 
   if (confirmed) {
-    await dependencies.revealItem(path).catch(err => log.error(`Unable to reveal folder '${path}'`, err))
+    await dependencies.revealItem(path).catch((err) => log.error(`Unable to reveal folder '${path}'`, err))
   }
 }
 
@@ -61,21 +61,21 @@ async function revealAfterConfirmation(path: string, dependencies: IShowFolderCo
  * for isolated testing of the classification and confirmation flow.
  */
 export async function showFolderContents(path: string, dependencies = defaultShowFolderContentsDependencies) {
-  const stats = await dependencies.stat(path).catch(err => {
+  const stats = await dependencies.stat(path).catch((err) => {
     log.error(`Unable to retrieve file information for ${path}`, err)
     return null
   })
 
   if (!stats) {
     if (dependencies.isDarwin) {
-      await dependencies.revealItem(path).catch(err => log.error(`Unable to reveal folder '${path}'`, err))
+      await dependencies.revealItem(path).catch((err) => log.error(`Unable to reveal folder '${path}'`, err))
     }
     return
   }
 
   if (!stats.isDirectory()) {
     log.error(`Trying to get the folder contents of a non-folder at '${path}'`)
-    await dependencies.revealItem(path).catch(err => log.error(`Unable to reveal folder '${path}'`, err))
+    await dependencies.revealItem(path).catch((err) => log.error(`Unable to reveal folder '${path}'`, err))
     return
   }
 
@@ -88,7 +88,7 @@ export async function showFolderContents(path: string, dependencies = defaultSho
 
   // Warn only when metadata identifies an application bundle. Spotlight may
   // have no metadata for ordinary folders while indexing or on excluded volumes.
-  const isBundle = await dependencies.isApplicationBundle(path).catch(err => {
+  const isBundle = await dependencies.isApplicationBundle(path).catch((err) => {
     log.error(`Failed to load metadata for path '${path}'`, err)
     return false
   })

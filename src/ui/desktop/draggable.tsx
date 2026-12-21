@@ -181,7 +181,7 @@ export class Draggable extends React.Component<React.PropsWithChildren<IDraggabl
       return
     }
 
-    return this.props.dropTargetSelectors.find(dts => {
+    return this.props.dropTargetSelectors.find((dts) => {
       return this.elemBelow !== null && this.elemBelow.closest(dts) !== null
     })
   }

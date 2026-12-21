@@ -158,13 +158,13 @@ const refreshRepository = (repo: string | null) =>
   Effect.gen(function* () {
     if (repo !== activeRepository()) return
     const { getState, setState } = useRepositoryStore
-    setState(store => ({ reloadKey: store.reloadKey + 1 }))
+    setState((store) => ({ reloadKey: store.reloadKey + 1 }))
     if (!repo) {
       setState({ status: EMPTY_STATUS, lfs: null })
       return
     }
     const [next, remote] = yield* Effect.all(
-      [call("repoStatus", ipc => ipc.repoStatus(repo)), call("repoRemote", ipc => ipc.repoRemote(repo))],
+      [call("repoStatus", (ipc) => ipc.repoStatus(repo)), call("repoRemote", (ipc) => ipc.repoRemote(repo))],
       { concurrency: 2 }
     )
     if (repo !== activeRepository()) return
@@ -178,25 +178,25 @@ const refreshRepository = (repo: string | null) =>
     })
     const lastFetched = nextLastFetched(next.fetchHead, getState().lastFetched)
     if (lastFetched?.getTime() !== getState().lastFetched?.getTime()) setState({ lastFetched })
-    setState(store => ({ diffKey: store.diffKey + 1 }))
+    setState((store) => ({ diffKey: store.diffKey + 1 }))
     // LFS 规则只可能来自 .gitattributes 等文件：同一次刷新里接着查，未跟踪的那些直接用这份 status，
     // 后端不必再遍历工作区；与 status 串行，不和它抢磁盘。查不到只当没用 LFS，不报错
-    const untracked = next.changes.filter(change => change.kind === "untracked").map(change => change.path)
-    const lfs = yield* call("lfsState", ipc => ipc.lfsState(repo, untracked)).pipe(
+    const untracked = next.changes.filter((change) => change.kind === "untracked").map((change) => change.path)
+    const lfs = yield* call("lfsState", (ipc) => ipc.lfsState(repo, untracked)).pipe(
       Effect.catch(() => Effect.succeed(null))
     )
     if (repo !== activeRepository()) return
     if (!equal(getState().lfs, lfs)) setState({ lfs })
-    const stashes = yield* call("stashes", ipc => ipc.stashes(repo))
+    const stashes = yield* call("stashes", (ipc) => ipc.stashes(repo))
     if (repo !== activeRepository()) return
     if (!equal(getState().stashList, stashes)) setState({ stashList: stashes })
     // Desktop refreshTags：在应用外删掉的未推送标签从待推送里去掉；没有待推送的标签就不必列标签
     if (getState().tagsToPush.length === 0) return
-    const localTags = new Set(yield* call("tags", ipc => ipc.tags(repo)))
+    const localTags = new Set(yield* call("tags", (ipc) => ipc.tags(repo)))
     if (repo !== activeRepository()) return
     for (const tag of getState().tagsToPush) if (!localTags.has(tag)) getState().removeTagToPush(repo, tag)
   }).pipe(
-    Effect.catch(error =>
+    Effect.catch((error) =>
       Effect.gen(function* () {
         // Desktop _refreshRepository：路径不存在或 status 读不出来时标记 missing，而不是报 git 原文
         const type = repo ? yield* Effect.promise(() => getRepositoryType(repo).catch(() => null)) : null
@@ -219,7 +219,7 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
   error: null,
   missing: false,
   branchProtectionKey: 0,
-  refreshBranchProtection: () => set(store => ({ branchProtectionKey: store.branchProtectionKey + 1 })),
+  refreshBranchProtection: () => set((store) => ({ branchProtectionKey: store.branchProtectionKey + 1 })),
   busy: false,
   progress: "",
   networkProgress: null,
@@ -244,11 +244,11 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
     if (repo === activeRepository()) set({ tagsToPush })
   },
   removeTagToPush: (repo, tagName) => {
-    const tagsToPush = getStringArray(tagsToPushKey(repo)).filter(name => name !== tagName)
+    const tagsToPush = getStringArray(tagsToPushKey(repo)).filter((name) => name !== tagName)
     storeTagsToPush(repo, tagsToPush)
     if (repo === activeRepository()) set({ tagsToPush })
   },
-  clearTagsToPush: repo => {
+  clearTagsToPush: (repo) => {
     storeTagsToPush(repo, [])
     if (repo === activeRepository()) set({ tagsToPush: [] })
   },
@@ -263,7 +263,7 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
     get().dropRewrite(repo)
     get().addBranchToForcePushList(repo, pending)
   },
-  dropRewrite: repo => {
+  dropRewrite: (repo) => {
     const { [repo]: _, ...rest } = get().pendingRewrites
     const { [repo]: __, ...kinds } = get().rebaseKinds
     set({ pendingRewrites: rest, rebaseKinds: kinds })
@@ -279,8 +279,8 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
     })
   },
   refresh: () => Promise.resolve(),
-  bind: repo => {
-    const runner = createCoalescingRunner(signal => runPromise(refreshRepository(repo), { signal }))
+  bind: (repo) => {
+    const runner = createCoalescingRunner((signal) => runPromise(refreshRepository(repo), { signal }))
     // Desktop GitStore 构造时 getTagsToPush
     set({ refresh: runner, tagsToPush: repo ? getStringArray(tagsToPushKey(repo)) : [] })
     void runner()
@@ -297,7 +297,7 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
       multiCommitOperation: null,
       error: null
     }),
-  run: operation => {
+  run: (operation) => {
     if (locked || get().busy) return Promise.resolve(undefined)
     locked = true
     set({ busy: true, error: null })
@@ -315,7 +315,7 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
     return runPromise(
       attempt(withAccountChoice).pipe(
         // Desktop performFailableOperation → emitError：操作失败一律进错误对话框（不论是不是当前仓库）
-        Effect.catch(error =>
+        Effect.catch((error) =>
           Effect.sync(() => {
             useDialogsStore
               .getState()
@@ -329,7 +329,7 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
           Effect.promise(() =>
             get()
               .refresh()
-              .catch(error => set({ error: String(error) }))
+              .catch((error) => set({ error: String(error) }))
           ).pipe(
             Effect.andThen(
               Effect.sync(() => {
@@ -342,18 +342,18 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
       )
     )
   },
-  runBackground: operation => {
+  runBackground: (operation) => {
     if (locked || get().busy) return Promise.resolve()
     locked = true
     set({ busy: true })
     return runPromise(
       attempt(operation).pipe(
-        Effect.catch(error => Effect.sync(() => log.warn("Background fetch failed", describeError(error)))),
+        Effect.catch((error) => Effect.sync(() => log.warn("Background fetch failed", describeError(error)))),
         Effect.ensuring(
           Effect.promise(() =>
             get()
               .refresh()
-              .catch(error => log.warn("Refresh after background fetch failed", String(error)))
+              .catch((error) => log.warn("Refresh after background fetch failed", String(error)))
           ).pipe(
             Effect.andThen(
               Effect.sync(() => {
@@ -366,11 +366,11 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
       )
     ).then(() => undefined)
   },
-  setError: error => set({ error }),
-  showProgress: text => set({ progress: text.split(/[\r\n]/).findLast(Boolean) ?? "" }),
-  setLfs: lfs => set({ lfs }),
-  setAuthor: author => set({ author }),
-  setStatus: next => set(store => ({ status: resolve(next, store.status) })),
+  setError: (error) => set({ error }),
+  showProgress: (text) => set({ progress: text.split(/[\r\n]/).findLast(Boolean) ?? "" }),
+  setLfs: (lfs) => set({ lfs }),
+  setAuthor: (author) => set({ author }),
+  setStatus: (next) => set((store) => ({ status: resolve(next, store.status) })),
 
   // 取不到（没远端/没登录）就是空的，补全什么都不弹，不该因为这个跳错误
   loadCompletions: (repo, remote) => {
@@ -382,13 +382,13 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
         // 两样各自失败各自空：Issue 取不到不该连带 @ 补全也没有
         yield* Effect.all(
           [
-            call("issuesForCompletion", ipc =>
+            call("issuesForCompletion", (ipc) =>
               ipc.issuesForCompletion(target.host, target.owner, target.name, repo)
-            ).pipe(Effect.match({ onFailure: () => set({ issues: [] }), onSuccess: issues => set({ issues }) })),
-            call("mentionables", ipc => ipc.mentionables(target.host, target.owner, target.name, repo)).pipe(
+            ).pipe(Effect.match({ onFailure: () => set({ issues: [] }), onSuccess: (issues) => set({ issues }) })),
+            call("mentionables", (ipc) => ipc.mentionables(target.host, target.owner, target.name, repo)).pipe(
               Effect.match({
                 onFailure: () => set({ mentionables: [] }),
-                onSuccess: mentionables => set({ mentionables })
+                onSuccess: (mentionables) => set({ mentionables })
               })
             )
           ],
@@ -397,12 +397,12 @@ export const useRepositoryStore = create<RepositoryStore>()((set, get) => ({
       }).pipe(Effect.catch(() => Effect.void))
     )
   },
-  loadAuthor: repo =>
+  loadAuthor: (repo) =>
     forkCancelable(
-      call("gitIdentity", ipc => ipc.gitIdentity(repo ?? undefined)).pipe(
+      call("gitIdentity", (ipc) => ipc.gitIdentity(repo ?? undefined)).pipe(
         Effect.match({
           onFailure: () => set({ author: { name: "", email: "" } }),
-          onSuccess: author => set({ author })
+          onSuccess: (author) => set({ author })
         })
       )
     )

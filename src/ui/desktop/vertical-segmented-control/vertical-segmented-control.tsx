@@ -74,7 +74,7 @@ export class VerticalSegmentedControl<T extends string | number> extends React.C
   }
 
   private renderItem = (key: T) => {
-    const item = this.props.items.find(item => item.key === key)
+    const item = this.props.items.find((item) => item.key === key)
     if (!item) {
       return <span>{key}</span>
     }
@@ -99,7 +99,7 @@ export class VerticalSegmentedControl<T extends string | number> extends React.C
           ariaLabelledBy="vertical-segment-control-label"
           className="vertical-segmented-control"
           selectedKey={this.props.selectedKey}
-          radioButtonKeys={this.props.items.map(item => item.key)}
+          radioButtonKeys={this.props.items.map((item) => item.key)}
           onSelectionChanged={this.onSelectionChanged}
           renderRadioButtonLabelContents={this.renderItem}
           onRadioButtonDoubleClick={this.onRadioButtonDoubleClick}

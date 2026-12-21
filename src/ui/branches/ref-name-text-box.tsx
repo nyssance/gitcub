@@ -201,7 +201,8 @@ export class RefNameTextBox extends React.Component<IRefNameProps, IRefNameState
           id="branch-name-error"
           className="warning-helper-text"
           trackedUserInput={proposedValue}
-          ariaLiveMessage={`Error: ${proposedValue} is not a valid name.`}>
+          ariaLiveMessage={`Error: ${proposedValue} is not a valid name.`}
+        >
           <Ref>{proposedValue}</Ref> is not a valid name.
         </InputError>
       )
@@ -212,7 +213,8 @@ export class RefNameTextBox extends React.Component<IRefNameProps, IRefNameState
         id="branch-name-warning"
         className="warning-helper-text"
         trackedUserInput={proposedValue}
-        ariaLiveMessage={this.getWarningMessageAsString(sanitizedValue)}>
+        ariaLiveMessage={this.getWarningMessageAsString(sanitizedValue)}
+      >
         <p>{this.renderWarningMessage(sanitizedValue)}</p>
       </InputWarning>
     )

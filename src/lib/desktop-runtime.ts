@@ -49,7 +49,7 @@ function createRuntime() {
     new StatsDatabase("gitcub-stats"),
     new UiActivityMonitor(),
     metricsEndpoint
-      ? body =>
+      ? (body) =>
           fetch(metricsEndpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -80,13 +80,15 @@ function createRuntime() {
     new ApiRepositoriesStore(accountsStore),
     notificationsStore
   )
-  appStore.onDidError(error => log.error("Application store error", error))
-  void accountsStore.getAll().catch(error => log.error("Unable to load accounts", error))
-  void repositoriesStore.getAll().catch(error => log.error("Unable to load repositories", error))
+  appStore.onDidError((error) => log.error("Application store error", error))
+  void accountsStore.getAll().catch((error) => log.error("Unable to load accounts", error))
+  void repositoriesStore.getAll().catch((error) => log.error("Unable to load repositories", error))
   const synchronizations = new Map<string, Promise<void>>()
   async function synchronizeHost(host: string) {
     const session = await invoke<[string, string] | null>("desktop_account_session", { host })
-    const current = (await accountsStore.getAll()).find(account => new URL(getHTMLURL(account.endpoint)).host === host)
+    const current = (await accountsStore.getAll()).find(
+      (account) => new URL(getHTMLURL(account.endpoint)).host === host
+    )
     if (session === null) {
       if (current) await accountsStore.removeAccount(current)
     } else {
@@ -102,7 +104,7 @@ function createRuntime() {
   return {
     async synchronizeAccounts(hosts: readonly string[]) {
       await Promise.all(
-        hosts.map(host => {
+        hosts.map((host) => {
           const previous = synchronizations.get(host) ?? Promise.resolve()
           const next = previous.catch(() => {}).then(() => synchronizeHost(host))
           synchronizations.set(host, next)

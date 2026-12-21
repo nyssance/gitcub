@@ -100,7 +100,7 @@ export class AppStore extends BaseStore {
       shell,
       this.statsStore,
       () => this.emitUpdate(),
-      error => this.emitError(error)
+      (error) => this.emitError(error)
     )
     this.wireupStoreEventHandlers()
     getAppMenu()
@@ -121,7 +121,7 @@ export class AppStore extends BaseStore {
     window.clearTimeout(this.indicatorStartupTimer)
     this.repositoryIndicatorUpdater.stop()
     this.repositoryIndicatorUpdater.resume()
-    this.subscriptions.forEach(subscription => {
+    this.subscriptions.forEach((subscription) => {
       subscription.dispose()
     })
   }
@@ -164,8 +164,8 @@ export class AppStore extends BaseStore {
     const fetcher = new BackgroundFetcher(
       repository,
       this.accountsStore,
-      r => this.backgroundFetch?.(r) ?? Promise.resolve(),
-      r => this.shouldBackgroundFetch(r, null)
+      (r) => this.backgroundFetch?.(r) ?? Promise.resolve(),
+      (r) => this.shouldBackgroundFetch(r, null)
     )
     fetcher.start(withInitialSkew)
     this.currentBackgroundFetcher = fetcher
@@ -191,41 +191,41 @@ export class AppStore extends BaseStore {
   }
   private wireupStoreEventHandlers() {
     this.subscriptions.push(
-      this.accountsStore.onDidUpdate(accounts => {
+      this.accountsStore.onDidUpdate((accounts) => {
         this.accounts = accounts
-        this.statsStore.setUsesShortLivedToken(accounts.some(account => this.accountsStore.isRefreshable(account)))
+        this.statsStore.setUsesShortLivedToken(accounts.some((account) => this.accountsStore.isRefreshable(account)))
 
         const endpointTokens = accounts.map<EndpointToken>(({ endpoint, token }) => ({ endpoint, token }))
 
         updateAccounts(endpointTokens)
 
-        this.refreshSelectedRepositoryAfterAccountChange()
+        void this.refreshSelectedRepositoryAfterAccountChange()
 
         this.emitUpdate()
       })
     )
-    this.subscriptions.push(this.accountsStore.onDidError(error => this.emitError(error)))
+    this.subscriptions.push(this.accountsStore.onDidError((error) => this.emitError(error)))
     this.subscriptions.push(
-      this.accountsStore.onTokenRefreshEvent(event => {
-        void this.statsStore.recordTokenRefreshEvent(event).catch(error => {
+      this.accountsStore.onTokenRefreshEvent((event) => {
+        void this.statsStore.recordTokenRefreshEvent(event).catch((error) => {
           log.error("Failed recording token refresh stats", error)
         })
       })
     )
     this.subscriptions.push(
-      this.accountsStore.onTokenInvalidated(account => {
+      this.accountsStore.onTokenInvalidated((account) => {
         this._showPopup({ type: PopupType.InvalidatedToken, account })
       })
     )
 
     this.subscriptions.push(
-      this.repositoriesStore.onDidUpdate(repositories => {
+      this.repositoriesStore.onDidUpdate((repositories) => {
         this.repositories = repositories
         void this.refreshMissingLocalIndicators()
         if (this.selectedRepository instanceof Repository) {
           // Desktop updateRepositorySelectionAfterRepositoriesChanged: a changed hash (e.g. the
           // GitHub association just matched) re-selects, which restarts the background fetcher.
-          this.selectRepository(repositories.find(repo => repo.id === this.selectedRepository?.id) ?? null)
+          this.selectRepository(repositories.find((repo) => repo.id === this.selectedRepository?.id) ?? null)
         } else {
           this.emitUpdate()
         }
@@ -238,7 +238,7 @@ export class AppStore extends BaseStore {
       this.apiRepositoriesStore
     ]) {
       this.subscriptions.push(store.onDidUpdate(() => this.emitUpdate()))
-      this.subscriptions.push(store.onDidError(error => this.emitError(error)))
+      this.subscriptions.push(store.onDidError((error) => this.emitError(error)))
     }
 
     this.subscriptions.push(
@@ -263,7 +263,7 @@ export class AppStore extends BaseStore {
     // instance since that's a mutable array. We should always return
     // a copy.
     const selectedRepositoryID = this.selectedRepository instanceof Repository ? this.selectedRepository.id : null
-    return this.repositories.filter(x => x.id !== selectedRepositoryID)
+    return this.repositories.filter((x) => x.id !== selectedRepositoryID)
   }
 
   /**
@@ -301,7 +301,7 @@ export class AppStore extends BaseStore {
       return
     }
 
-    this.updateSidebarIndicator(repository, status)
+    void this.updateSidebarIndicator(repository, status)
     this.emitUpdate()
 
     const lastPush = await inferLastPushForRepository(this.accounts, gitStore, repository)
@@ -332,7 +332,7 @@ export class AppStore extends BaseStore {
       const next = () =>
         this.repositoryIndicatorsEnabled
           ? this.getRepositoriesForIndicatorRefresh().find(
-              r => !done.has(r.id) && !r.missing && !this.localRepositoryStateLookup.has(r.id)
+              (r) => !done.has(r.id) && !r.missing && !this.localRepositoryStateLookup.has(r.id)
             )
           : undefined
       for (let repository = next(); repository; repository = next()) {
@@ -340,7 +340,7 @@ export class AppStore extends BaseStore {
         if (!(await pathExists(repository.path))) continue
         const status = await this.gitStoreCache.get(repository).loadStatus()
         if (status === null || this.localRepositoryStateLookup.has(repository.id)) continue
-        this.updateSidebarIndicator(repository, status)
+        void this.updateSidebarIndicator(repository, status)
         this.emitUpdate()
       }
     }
@@ -381,7 +381,7 @@ export class AppStore extends BaseStore {
    *  so it reports here what Desktop's _loadStatus records with updateSidebarIndicator. The entry
    *  stays after switching away, until the RepositoryIndicatorUpdater refreshes it. */
   public updateSelectedRepositoryIndicator(path: string, state: ILocalRepositoryState) {
-    const repository = this.repositories.find(x => x.path === path)
+    const repository = this.repositories.find((x) => x.path === path)
     if (!repository || equal(this.localRepositoryStateLookup.get(repository.id), state)) return
     this.localRepositoryStateLookup.set(repository.id, state)
     this.emitUpdate()
@@ -456,12 +456,12 @@ export class AppStore extends BaseStore {
    * of the current branch to its upstream tracking branch.
    */
   private fetchForRepositoryIndicator(repo: Repository) {
-    return this.withRefreshedGitHubRepository(repo, async repo => {
+    return this.withRefreshedGitHubRepository(repo, async (repo) => {
       const isBackgroundTask = true
       const gitStore = this.gitStoreCache.get(repo)
 
       await this.withPushPullFetch(repo, () =>
-        gitStore.fetch(isBackgroundTask, progress => this.updatePushPullFetchProgress(repo, progress))
+        gitStore.fetch(isBackgroundTask, (progress) => this.updatePushPullFetchProgress(repo, progress))
       )
       this.updatePushPullFetchProgress(repo, null)
 
@@ -625,7 +625,7 @@ export class AppStore extends BaseStore {
         // ultimate goal here is to fetch all rulesets that apply to the repo
         // so they're already cached when needed later on
         if (slimRulesets?.length) {
-          const rulesetIds = slimRulesets.map(r => r.id)
+          const rulesetIds = slimRulesets.map((r) => r.id)
 
           const calls: Promise<IAPIRepoRuleset | null>[] = []
           for (const id of rulesetIds) {

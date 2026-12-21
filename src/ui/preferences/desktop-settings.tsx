@@ -45,7 +45,7 @@ function CheckboxField({
 }) {
   return (
     <Field orientation="horizontal">
-      <Checkbox id={id} checked={checked} onCheckedChange={value => onChange(value)} />
+      <Checkbox id={id} checked={checked} onCheckedChange={(value) => onChange(value)} />
       <FieldContent>
         <FieldLabel htmlFor={id} className="font-normal">
           {label}
@@ -91,7 +91,7 @@ export function GitHooksSettings() {
           label={t("prefs.loadGitHookEnvironmentVariablesFromShell")}
           description={t("prefs.whenEnabledGitCubWillAttemptToLoadEnvironmentVariablesFromYourShell")}
           checked={enableGitHookEnv}
-          onChange={value => {
+          onChange={(value) => {
             stage("hooksEnvEnabled", () => setHooksEnvEnabled(value))
             setEnableGitHookEnv(value)
           }}
@@ -102,7 +102,7 @@ export function GitHooksSettings() {
             label={t("prefs.cacheGitHookEnvironmentVariables")}
             description={t("prefs.cacheHookEnvironmentVariablesToImprovePerformance")}
             checked={cacheGitHookEnv}
-            onChange={value => {
+            onChange={(value) => {
               stage("cacheHooksEnv", () => setCacheHooksEnv(value))
               setCacheGitHookEnv(value)
             }}
@@ -128,7 +128,7 @@ export function PromptsTab() {
               id={`prompt-${prompt}`}
               label={t(label)}
               checked={preferences[prompt]}
-              onChange={value => set(prompt, value)}
+              onChange={(value) => set(prompt, value)}
             />
           ))}
         </FieldGroup>
@@ -138,7 +138,8 @@ export function PromptsTab() {
         <RadioGroup
           aria-labelledby="switch-branch-heading"
           value={preferences.uncommittedChangesStrategy}
-          onValueChange={value => set("uncommittedChangesStrategy", value as UncommittedChangesStrategy)}>
+          onValueChange={(value) => set("uncommittedChangesStrategy", value as UncommittedChangesStrategy)}
+        >
           {STRATEGIES.map(([strategy, label]) => (
             <Field key={strategy} orientation="horizontal">
               <RadioGroupItem id={`strategy-${strategy}`} value={strategy} />
@@ -155,7 +156,7 @@ export function PromptsTab() {
           id="show-commit-length-warning"
           label={t("prefs.showCommitLengthWarning")}
           checked={preferences.showCommitLengthWarning}
-          onChange={value => set("showCommitLengthWarning", value)}
+          onChange={(value) => set("showCommitLengthWarning", value)}
         />
       </FieldSet>
     </FieldGroup>
@@ -175,7 +176,7 @@ export function NotificationsTab() {
           label={t("prefs.enableNotifications")}
           description={t("prefs.allowsTheDisplayOfNotifications")}
           checked={values.notificationsEnabled}
-          onChange={value => set("notificationsEnabled", value)}
+          onChange={(value) => set("notificationsEnabled", value)}
         />
       </FieldSet>
     </FieldGroup>
@@ -202,7 +203,7 @@ export function BackgroundUpdatesSettings() {
             </>
           }
           checked={values.repositoryIndicatorsEnabled}
-          onChange={value => set("repositoryIndicatorsEnabled", value)}
+          onChange={(value) => set("repositoryIndicatorsEnabled", value)}
         />
       </FieldSet>
     </FieldGroup>
@@ -222,14 +223,14 @@ export function AccessibilityTab() {
           label={t("prefs.underlineLinks")}
           description={t("prefs.whenEnabledGitCubWillUnderlineLinks")}
           checked={values.underlineLinks}
-          onChange={value => set("underlineLinks", value)}
+          onChange={(value) => set("underlineLinks", value)}
         />
         <CheckboxField
           id="diff-check-marks"
           label={t("prefs.showCheckMarksInTheDiff")}
           description={t("prefs.whenEnabledCheckMarksWillBeDisplayed")}
           checked={values.showDiffCheckMarks}
-          onChange={value => set("showDiffCheckMarks", value)}
+          onChange={(value) => set("showDiffCheckMarks", value)}
         />
       </FieldSet>
     </FieldGroup>
@@ -244,7 +245,7 @@ export function AppearanceFormatting() {
   const { t } = useTranslation()
   const { values: preferences, set } = usePreferencesDraft()
   // 制表符宽度照原版 onSelectedTabSizeChanged 即时生效，取消时由 Preferences 还原
-  const tabSize = usePreferencesStore(s => s.tabSize)
+  const tabSize = usePreferencesStore((s) => s.tabSize)
   const select = (id: string, label: string, control: React.ReactNode) => (
     <Field orientation="horizontal" className="justify-between">
       <FieldLabel htmlFor={id} className="font-normal">
@@ -265,7 +266,8 @@ export function AppearanceFormatting() {
               id="date-format"
               size="sm"
               value={preferences.dateFormat}
-              onChange={event => set("dateFormat", event.currentTarget.value as DateFormat)}>
+              onChange={(event) => set("dateFormat", event.currentTarget.value as DateFormat)}
+            >
               {dateFormats.map(({ pattern, example }) => (
                 <NativeSelectOption key={pattern} value={pattern}>
                   {example} ({pattern})
@@ -280,7 +282,8 @@ export function AppearanceFormatting() {
               id="time-format"
               size="sm"
               value={preferences.timeFormat}
-              onChange={event => set("timeFormat", event.currentTarget.value as TimeFormat)}>
+              onChange={(event) => set("timeFormat", event.currentTarget.value as TimeFormat)}
+            >
               {timeFormats.map(({ pattern, example }) => (
                 <NativeSelectOption key={pattern} value={pattern}>
                   {example} ({pattern})
@@ -295,8 +298,9 @@ export function AppearanceFormatting() {
               id="number-format"
               size="sm"
               value={numberFormatToKey(preferences.numberFormat)}
-              onChange={event => set("numberFormat", numberFormatFromKey(event.currentTarget.value))}>
-              {numberFormats.map(format => (
+              onChange={(event) => set("numberFormat", numberFormatFromKey(event.currentTarget.value))}
+            >
+              {numberFormats.map((format) => (
                 <NativeSelectOption key={numberFormatToKey(format)} value={numberFormatToKey(format)}>
                   {formatNumber(1234567.89, format)}
                 </NativeSelectOption>
@@ -307,7 +311,7 @@ export function AppearanceFormatting() {
             id="prefer-absolute-dates"
             label={t("prefs.preferAbsoluteDatesOverRelative")}
             checked={preferences.preferAbsoluteDates}
-            onChange={value => set("preferAbsoluteDates", value)}
+            onChange={(value) => set("preferAbsoluteDates", value)}
           />
         </FieldGroup>
       </FieldSet>
@@ -320,8 +324,9 @@ export function AppearanceFormatting() {
             id="diff-tab-size"
             size="sm"
             value={String(tabSize)}
-            onChange={event => usePreferencesStore.getState().setTabSize(Number(event.currentTarget.value))}>
-            {availableTabSizes.map(n => (
+            onChange={(event) => usePreferencesStore.getState().setTabSize(Number(event.currentTarget.value))}
+          >
+            {availableTabSizes.map((n) => (
               <NativeSelectOption key={n} value={n}>
                 {n === tabSizeDefault ? t("prefs.tabSizeDefault", { size: n }) : n}
               </NativeSelectOption>

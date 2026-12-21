@@ -55,12 +55,13 @@ export function NoRepositoriesView({ repositories, onSelect, onAdd, onClone }: P
             {repositories.length === 0 ? (
               <p className="text-muted-foreground px-1 py-6 text-xs">{t("noRepos.none")}</p>
             ) : (
-              repositories.map(r => (
+              repositories.map((r) => (
                 <Item
                   key={r}
                   size="sm"
                   onClick={() => onSelect(r)}
-                  className={cn("hover:bg-accent cursor-default rounded-md px-2 py-1.5")}>
+                  className={cn("hover:bg-accent cursor-default rounded-md px-2 py-1.5")}
+                >
                   <ItemMedia variant="icon">
                     <RepoIcon size={16} className="text-muted-foreground" />
                   </ItemMedia>
@@ -83,8 +84,8 @@ export function NoRepositoriesView({ repositories, onSelect, onAdd, onClone }: P
             <p className="text-xs font-medium">{t("noRepos.clone")}</p>
             <Input
               value={url}
-              onChange={e => setUrl(e.currentTarget.value)}
-              onKeyDown={e => e.key === "Enter" && void clone()}
+              onChange={(e) => setUrl(e.currentTarget.value)}
+              onKeyDown={(e) => e.key === "Enter" && void clone()}
               placeholder="https://github.com/owner/repo.git"
               className="h-8 font-mono text-xs"
             />

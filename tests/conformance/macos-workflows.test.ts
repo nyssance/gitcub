@@ -28,7 +28,7 @@ const modifier = process.platform === "darwin" ? "Meta" : "Control"
 // Desktop list.tsx: multi-select is Command-click on macOS and Control-click elsewhere.
 const multiSelectKey = process.platform === "darwin" ? "metaKey" : "ctrlKey"
 
-test("repository account assignments persist independently through native IPC", async ({ mainWindow: page }) => {
+void test("repository account assignments persist independently through native IPC", async ({ mainWindow: page }) => {
   await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
   const actual = await page.evaluate(async () => {
     const invoke = window.__TAURI_INTERNALS__.invoke
@@ -53,11 +53,11 @@ test("repository account assignments persist independently through native IPC", 
   assert.deepEqual(actual, ["personal", "work", null, "work"])
 })
 
-test("first-run Desktop import can be declined and stays declined after reload", async ({ mainWindow: page }) => {
+void test("first-run Desktop import can be declined and stays declined after reload", async ({ mainWindow: page }) => {
   await page.locator('button:has-text("Not now")').waitFor({ state: "visible", timeout: 30000 })
   const disabled = await page.evaluate(
     () =>
-      [...document.querySelectorAll("button")].find(button =>
+      [...document.querySelectorAll("button")].find((button) =>
         button.textContent?.includes("Import from GitHub Desktop")
       )?.disabled
   )
@@ -72,7 +72,7 @@ test("first-run Desktop import can be declined and stays declined after reload",
   assert.equal(await page.locator('button:has-text("Not now")').isVisible(), false)
 })
 
-test("welcome opens the same GitHub/GitLab account settings and cancels cleanly", async ({ mainWindow: page }) => {
+void test("welcome opens the same GitHub/GitLab account settings and cancels cleanly", async ({ mainWindow: page }) => {
   await page.locator('button:has-text("Sign in to GitHub.com")').waitFor({ state: "visible", timeout: 30000 })
   await page.locator('button:has-text("Sign in to GitHub.com")').click()
   await page.locator('[role="dialog"]').waitFor({ state: "visible" })
@@ -85,7 +85,7 @@ test("welcome opens the same GitHub/GitLab account settings and cancels cleanly"
   await skipWelcome(page, "GitCub macOS E2E", "macos@example.invalid")
 })
 
-test("remote branch selection creates a local tracking branch through the real UI", async ({ mainWindow: page }) => {
+void test("remote branch selection creates a local tracking branch through the real UI", async ({ mainWindow: page }) => {
   git("add", ".")
   git("-c", "commit.gpgsign=false", "commit", "-m", "seed macOS workflows")
   git("remote", "add", "origin", smokeRepoPath)
@@ -99,7 +99,7 @@ test("remote branch selection creates a local tracking branch through the real U
   assert.equal(git("status", "--porcelain"), "")
 })
 
-test("a rebase conflict remains actionable after reloading the WebView", async ({ mainWindow: page }) => {
+void test("a rebase conflict remains actionable after reloading the WebView", async ({ mainWindow: page }) => {
   const file = "recovery.txt"
   writeFileSync(join(smokeRepoPath, file), "base\n")
   git("add", file)
@@ -136,7 +136,7 @@ test("a rebase conflict remains actionable after reloading the WebView", async (
   assert.equal(git("branch", "--show-current"), "remote-feature")
 })
 
-test("100000-line diff stays virtualized and the WebView remains responsive", async ({ mainWindow: page }) => {
+void test("100000-line diff stays virtualized and the WebView remains responsive", async ({ mainWindow: page }) => {
   await recordNativeMemory("before-100000-line-diff")
   const file = "large-diff.txt"
   writeFileSync(join(smokeRepoPath, file), Array.from({ length: 100000 }, (_, n) => `large line ${n}\n`).join(""))
@@ -154,7 +154,7 @@ test("100000-line diff stays virtualized and the WebView remains responsive", as
   await recordNativeMemory("after-100000-line-diff-scroll")
 })
 
-test("different-sized image revisions fit and switch modes in native WebKit", async ({ mainWindow: page }) => {
+void test("different-sized image revisions fit and switch modes in native WebKit", async ({ mainWindow: page }) => {
   const file = "image-sizes.png"
   const png = (width: number, height: number) => {
     const chunk = (type: string, data: Buffer) => {
@@ -193,7 +193,7 @@ test("different-sized image revisions fit and switch modes in native WebKit", as
           const images = [...document.querySelectorAll<HTMLImageElement>("[data-image-revision] img")]
           return (
             images.length === 2 &&
-            images.every(image => {
+            images.every((image) => {
               const bounds = image.getBoundingClientRect()
               const frame = image.parentElement!.getBoundingClientRect()
               return (
@@ -212,7 +212,7 @@ test("different-sized image revisions fit and switch modes in native WebKit", as
   }
 })
 
-test("native and Desktop credentials share logout and reject stale writes", async ({ mainWindow: page }) => {
+void test("native and Desktop credentials share logout and reject stale writes", async ({ mainWindow: page }) => {
   const result = await page.evaluate(async () => {
     const invoke = window.__TAURI_INTERNALS__.invoke
     const host = "credentials.example.invalid:8443"
@@ -273,7 +273,7 @@ test("native and Desktop credentials share logout and reject stale writes", asyn
   })
 })
 
-test("file change bursts converge to the final diff without reloading", async ({ mainWindow: page }) => {
+void test("file change bursts converge to the final diff without reloading", async ({ mainWindow: page }) => {
   const file = "burst.txt"
   for (let n = 0; n < 100; n++) writeFileSync(join(smokeRepoPath, file), `burst revision ${n}\n`)
   const entry = page.locator('.list-scroller [title="burst.txt"]')
@@ -284,7 +284,7 @@ test("file change bursts converge to the final diff without reloading", async ({
   await expect(page.locator(".diff-container")).toContainText("burst revision 199", { timeout: 15000 })
 })
 
-test("rotating native credentials preserve the Desktop secure-store contract", async ({ mainWindow: page }) => {
+void test("rotating native credentials preserve the Desktop secure-store contract", async ({ mainWindow: page }) => {
   const result = await page.evaluate(async () => {
     const invoke = window.__TAURI_INTERNALS__.invoke
     const host = "rotating.example.invalid"
@@ -337,7 +337,7 @@ test("rotating native credentials preserve the Desktop secure-store contract", a
   assert.equal(result.replacedRejected, true)
 })
 
-test("diff layout, whitespace projection and search work through the native renderer", async ({ mainWindow: page }) => {
+void test("diff layout, whitespace projection and search work through the native renderer", async ({ mainWindow: page }) => {
   const file = "diff-controls.txt"
   writeFileSync(join(smokeRepoPath, file), "white space\nsame\nold\n")
   git("add", file)
@@ -367,7 +367,7 @@ test("diff layout, whitespace projection and search work through the native rend
   await expect(page.locator(".diff-container")).toContainText("white  space")
 })
 
-test("expanded diff discards only the targeted block through the native menu", async ({ mainWindow: page }) => {
+void test("expanded diff discards only the targeted block through the native menu", async ({ mainWindow: page }) => {
   const file = "discard-blocks.txt"
   writeFileSync(join(smokeRepoPath, file), "a\nb\nc\nd\nold1\nmiddle\nold2\nz\n")
   git("add", file)
@@ -398,7 +398,7 @@ test("expanded diff discards only the targeted block through the native menu", a
   assert.equal(git("write-tree"), indexBefore)
 })
 
-test("split diff highlights both revisions and drag-selects a patch range without changing Git's index", async ({
+void test("split diff highlights both revisions and drag-selects a patch range without changing Git's index", async ({
   mainWindow: page
 }) => {
   const file = "split-selection.ts"
@@ -456,7 +456,7 @@ test("split diff highlights both revisions and drag-selects a patch range withou
     .poll(() =>
       page.evaluate(() =>
         [...document.querySelectorAll<HTMLInputElement>(".side-by-side-diff-container .modified .line-number input")]
-          .map(input => input.checked)
+          .map((input) => input.checked)
           .join(",")
       )
     )
@@ -480,7 +480,7 @@ test("split diff highlights both revisions and drag-selects a patch range withou
 const desktopStyles = join(import.meta.dirname, "../../tests/conformance/fixtures/desktop-ui-styles")
 const readDesktopStyle = (path: string) => readFileSync(join(desktopStyles, path), "utf8")
 
-test("Desktop stylesheet snapshots retain upstream hashes", async () => {
+void test("Desktop stylesheet snapshots retain upstream hashes", async () => {
   const source: { files: Record<string, string> } = JSON.parse(readDesktopStyle("source.json"))
   for (const [path, hash] of Object.entries(source.files))
     assert.equal(
@@ -492,7 +492,7 @@ test("Desktop stylesheet snapshots retain upstream hashes", async () => {
     )
 })
 
-test("diff geometry and colors match the Desktop stylesheet in both themes and layouts", async ({
+void test("diff geometry and colors match the Desktop stylesheet in both themes and layouts", async ({
   mainWindow: page
 }) => {
   const variables = readDesktopStyle("_variables.scss")
@@ -535,11 +535,11 @@ test("diff geometry and colors match the Desktop stylesheet in both themes and l
         const { actual, expected } = await page.evaluate(
           async ({ css, dark }) => {
             document.documentElement.classList.toggle("dark", dark)
-            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
             const selector =
               ".line-number, .line-number > label, .line-number > label > span, .line-number-check, .hunk-handle, .focus-handle, .hunk-expansion-handle, .octicon, .cm-diff-add-inner, .cm-diff-delete-inner"
             const measure = (root: Element) =>
-              [...root.querySelectorAll(selector)].map(element => {
+              [...root.querySelectorAll(selector)].map((element) => {
                 const style = getComputedStyle(element)
                 const rect = element.getBoundingClientRect()
                 return {
@@ -564,7 +564,7 @@ test("diff geometry and colors match the Desktop stylesheet in both themes and l
             const frame = document.createElement("iframe")
             frame.style.cssText = `position:fixed;left:-10000px;top:0;border:0;width:${size.width}px;height:${size.height}px`
             frame.srcdoc = `<style>${css}</style><main style="display:flex;flex-direction:column;width:${size.width}px;height:${size.height}px">${root.outerHTML}</main>`
-            await new Promise(resolve => {
+            await new Promise((resolve) => {
               frame.onload = resolve
               document.body.append(frame)
             })
@@ -596,7 +596,7 @@ test("diff geometry and colors match the Desktop stylesheet in both themes and l
   }
 })
 
-test("native menu toggles filters, resizes the focused sidebar and confirms force push", async ({
+void test("native menu toggles filters, resizes the focused sidebar and confirms force push", async ({
   mainWindow: page
 }) => {
   const menu = (payload: string) =>
@@ -638,7 +638,7 @@ test("native menu toggles filters, resizes the focused sidebar and confirms forc
 
 // Desktop preferences.tsx：页签里的改动只在「保存」时写回（onSave），「取消」丢弃；
 // 主题选了立即预览，取消时还原（onCancel → onSelectedThemeChanged(initiallySelectedTheme)）
-test("settings apply only on Save, Cancel discards them and reverts the theme preview", async ({
+void test("settings apply only on Save, Cancel discards them and reverts the theme preview", async ({
   mainWindow: page
 }) => {
   const dialog = page.locator('[role="dialog"]')
@@ -678,7 +678,7 @@ test("settings apply only on Save, Cancel discards them and reverts the theme pr
   assert.equal(await forcePushPrompt(), promptBefore)
 })
 
-test("worktree menu creates and switches real worktrees", async ({ mainWindow: page }) => {
+void test("worktree menu creates and switches real worktrees", async ({ mainWindow: page }) => {
   const path = `${smokeRepoPath}-ui-worktree`
   // The smoke repository is recreated per run; a sibling left by an earlier run would block `worktree add`.
   rmSync(path, { recursive: true, force: true })
@@ -721,7 +721,7 @@ test("worktree menu creates and switches real worktrees", async ({ mainWindow: p
     .toBe(resolvedMainPath)
 })
 
-test("push confirmation pulls then retries without reentering the operation lock", async ({ mainWindow: page }) => {
+void test("push confirmation pulls then retries without reentering the operation lock", async ({ mainWindow: page }) => {
   await page.evaluate(() => {
     const original = window.fetch.bind(window)
     window.__restoreRequestIPC = () => {
@@ -760,7 +760,7 @@ test("push confirmation pulls then retries without reentering the operation lock
     await page.locator('[role="alertdialog"] button:has-text("OK")').click()
     await expect.poll(() => page.evaluate(() => window.__workflowCalls.length)).toBe(3)
     assert.deepEqual(
-      (await page.evaluate(() => window.__workflowCalls)).map(call => call.command),
+      (await page.evaluate(() => window.__workflowCalls)).map((call) => call.command),
       ["push_with_tags", "pull_output", "push_with_tags"]
     )
     await expect.poll(() => page.locator(".branch-button button").isEnabled()).toBe(true)
@@ -770,7 +770,7 @@ test("push confirmation pulls then retries without reentering the operation lock
 })
 
 /** 仓库导航按归属分「我的 / 第三方」页签；冒烟仓库的 origin 是本地路径，自动判定落在第三方。 */
-test("repository rail marks uncommitted changes in the selected repository", async ({ mainWindow: page }) => {
+void test("repository rail marks uncommitted changes in the selected repository", async ({ mainWindow: page }) => {
   const main = realpathSync(smokeRepoPath)
   const file = join(smokeRepoPath, "rail-indicator.txt")
   await clickRailRepository(page, main)
@@ -791,12 +791,12 @@ test("repository rail marks uncommitted changes in the selected repository", asy
 })
 
 /** 页签按平台：GitHub、GitLab 与「其他」。冒烟仓库的 origin 是本地路径，没有托管远端，列在「其他」。 */
-test("repository rail lists a repository without a hosted origin under the Other tab", async ({ mainWindow: page }) => {
+void test("repository rail lists a repository without a hosted origin under the Other tab", async ({ mainWindow: page }) => {
   const main = realpathSync(smokeRepoPath)
   await clickRailRepository(page, main)
   const tabOf = (path: string) =>
     page.evaluate(
-      path =>
+      (path) =>
         document
           .querySelector(`button[title="${CSS.escape(path)}"]`)
           ?.closest("nav")
@@ -826,10 +826,10 @@ async function startAmendingFromHistory(page: Page) {
     ([summary, branch]: [string, string]) => {
       const rows = [...document.querySelectorAll(".desktop-list .desktop-list-row")]
       const row = rows.find(
-        row =>
+        (row) =>
           row.querySelector(`[title="${CSS.escape(summary)}"]`) &&
           [...row.querySelectorAll("*")].some(
-            element => element.children.length === 0 && element.textContent === branch
+            (element) => element.children.length === 0 && element.textContent === branch
           )
       )!
       const rect = row.getBoundingClientRect()
@@ -856,7 +856,7 @@ async function clickRailRepository(page: Page, path: string) {
   await button.click()
 }
 
-test("finishing an old repository operation cannot replace the newly selected repository status", async ({
+void test("finishing an old repository operation cannot replace the newly selected repository status", async ({
   mainWindow: page
 }) => {
   const main = realpathSync(smokeRepoPath)
@@ -876,7 +876,7 @@ test("finishing an old repository operation cannot replace the newly selected re
       const args = JSON.parse(String(options?.body ?? "{}"))
       window.__workflowCalls.push({ command, repo: args.repo })
       if (command === "repo_status") return original(input, options)
-      return new Promise(resolve => {
+      return new Promise((resolve) => {
         window.__releasePush = () =>
           resolve(
             new Response("null", {
@@ -891,12 +891,12 @@ test("finishing an old repository operation cannot replace the newly selected re
       window.__TAURI_INTERNALS__.invoke("plugin:event|emit", { event: "menu", payload: "push" })
     )
     await expect
-      .poll(() => page.evaluate(() => window.__workflowCalls.some(call => call.command === "push_with_tags")))
+      .poll(() => page.evaluate(() => window.__workflowCalls.some((call) => call.command === "push_with_tags")))
       .toBe(true)
     await clickRailRepository(page, other)
     await expect(page.locator(".branch-button")).toContainText("ui-worktree")
     const oldRequests = await page.evaluate(
-      path => window.__workflowCalls.filter(call => call.command === "repo_status" && call.repo === path).length,
+      (path) => window.__workflowCalls.filter((call) => call.command === "repo_status" && call.repo === path).length,
       main
     )
     await page.evaluate(() => window.__releasePush())
@@ -904,7 +904,7 @@ test("finishing an old repository operation cannot replace the newly selected re
     await expect(page.locator(".branch-button")).toContainText("ui-worktree")
     assert.equal(
       await page.evaluate(
-        path => window.__workflowCalls.filter(call => call.command === "repo_status" && call.repo === path).length,
+        (path) => window.__workflowCalls.filter((call) => call.command === "repo_status" && call.repo === path).length,
         main
       ),
       oldRequests
@@ -919,7 +919,7 @@ test("finishing an old repository operation cannot replace the newly selected re
   }
 })
 
-test("failed amendment keeps the draft and excludes concurrent push", async ({ mainWindow: page }) => {
+void test("failed amendment keeps the draft and excludes concurrent push", async ({ mainWindow: page }) => {
   const head = git("rev-parse", "HEAD")
   await startAmendingFromHistory(page)
   await page.locator(".summary-field input").fill("Preserve rejected amendment")
@@ -938,7 +938,7 @@ test("failed amendment keeps the draft and excludes concurrent push", async ({ m
       const args = JSON.parse(String(options?.body ?? "{}"))
       window.__workflowCalls.push({ command, repo: args.repo })
       if (command === "push_with_tags") throw new Error("Push overlapped amendment")
-      return new Promise(resolve => {
+      return new Promise((resolve) => {
         window.__releasePush = () =>
           resolve(
             Response.json("pre-commit hook rejected amendment", {
@@ -964,7 +964,7 @@ test("failed amendment keeps the draft and excludes concurrent push", async ({ m
     assert.equal(await page.locator(".summary-field input").inputValue(), "Preserve rejected amendment")
     assert.equal(git("rev-parse", "HEAD"), head)
     assert.deepEqual(
-      (await page.evaluate(() => window.__workflowCalls)).map(call => call.command),
+      (await page.evaluate(() => window.__workflowCalls)).map((call) => call.command),
       ["amend_commit"]
     )
   } catch (error) {
@@ -979,7 +979,7 @@ test("failed amendment keeps the draft and excludes concurrent push", async ({ m
   }
 })
 
-test("fork pull requests list the parent and check out the source through the native UI", async ({
+void test("fork pull requests list the parent and check out the source through the native UI", async ({
   mainWindow: page
 }) => {
   const previousBranch = git("branch", "--show-current")
@@ -1062,7 +1062,7 @@ test("fork pull requests list the parent and check out the source through the na
     await page.locator('.pull-request-item:has-text("Fork PR fixture")').waitFor({ state: "visible" })
     const targets = await page.evaluate(() => window.__requestTargets)
     assert.ok(targets.length > 0)
-    assert.ok(targets.every(r => r.owner === "org" && r.name === "upstream"))
+    assert.ok(targets.every((r) => r.owner === "org" && r.name === "upstream"))
     // Desktop _checkoutBranch：有本地改动时先问去向（StashAndSwitchBranch）；带着改动过去
     writeFileSync(join(smokeRepoPath, "pr-switch-local.txt"), "carried to the PR branch\n")
     await page.locator('.pull-request-item:has-text("Fork PR fixture")').click()
@@ -1085,7 +1085,7 @@ test("fork pull requests list the parent and check out the source through the na
     })
     await page.locator('[draggable="true"]:has-text("Native drag to request")').waitFor({ state: "visible" })
     await page.evaluate(() => {
-      const row = [...document.querySelectorAll('[draggable="true"]')].find(row =>
+      const row = [...document.querySelectorAll('[draggable="true"]')].find((row) =>
         row.textContent?.includes("Native drag to request")
       )
       if (!row) throw new Error("Missing draggable history row")
@@ -1104,7 +1104,7 @@ test("fork pull requests list the parent and check out the source through the na
     })
     await page.locator('.pull-request-item:has-text("Fork PR fixture")').waitFor({ state: "visible" })
     await page.evaluate(() => {
-      const row = [...document.querySelectorAll(".pull-request-item")].find(row =>
+      const row = [...document.querySelectorAll(".pull-request-item")].find((row) =>
         row.textContent?.includes("Fork PR fixture")
       )
       if (!row) throw new Error("Missing request drop target")
@@ -1141,7 +1141,7 @@ test("fork pull requests list the parent and check out the source through the na
   }
 })
 
-test("multi-file discard uses one confirmation and preserves unselected files", async ({ mainWindow: page }) => {
+void test("multi-file discard uses one confirmation and preserves unselected files", async ({ mainWindow: page }) => {
   const names = ["batch-a.txt", "batch-b.txt", "batch-c.txt"]
   for (const name of names) writeFileSync(join(smokeRepoPath, name), `keep ${name}\n`)
   await page.locator('.list-scroller [title="batch-a.txt"]').waitFor({ state: "visible", timeout: 15000 })
@@ -1162,7 +1162,7 @@ test("multi-file discard uses one confirmation and preserves unselected files", 
     .toBe(visibleRows)
   await page.locator('.list-scroller [title="batch-a.txt"]').click()
   // Hasgard's click API has no modifiers; dispatch the native DOM mouse sequence.
-  await page.evaluate(key => {
+  await page.evaluate((key) => {
     const row = document.querySelector('.list-scroller [title="batch-c.txt"]')!
     for (const type of ["mousedown", "mouseup", "click"])
       row.dispatchEvent(new MouseEvent(type, { bubbles: true, [key]: true, button: 0 }))
@@ -1197,7 +1197,7 @@ test("multi-file discard uses one confirmation and preserves unselected files", 
     .toBe(indexBefore)
 })
 
-test("hooks environment proxies a failing pre-commit hook and continues after ignoring it", async ({
+void test("hooks environment proxies a failing pre-commit hook and continues after ignoring it", async ({
   mainWindow: page
 }) => {
   const head = git("rev-parse", "HEAD")
@@ -1245,7 +1245,7 @@ test("hooks environment proxies a failing pre-commit hook and continues after ig
   }
 })
 
-test("aborting a failing commit-msg hook while amending keeps the commit and reports no error", async ({
+void test("aborting a failing commit-msg hook while amending keeps the commit and reports no error", async ({
   mainWindow: page
 }) => {
   const head = git("rev-parse", "HEAD")
@@ -1260,7 +1260,7 @@ test("aborting a failing commit-msg hook while amending keeps the commit and rep
     await expect(dialog).toContainText("The commit-msg hook failed. What would you like to do?", { timeout: 30000 })
     await expect(dialog).toContainText("amend rejected by hook")
     // Desktop Dialog ignores dismissal during its first 250ms; Abort is a dismissal
-    await new Promise(resolve => setTimeout(resolve, 300))
+    await new Promise((resolve) => setTimeout(resolve, 300))
     await dialog.locator('button:has-text("Abort")').click()
     await expect.poll(() => page.locator("button.commit-button").isEnabled()).toBe(true)
     assert.equal(git("rev-parse", "HEAD"), head)
@@ -1276,7 +1276,7 @@ test("aborting a failing commit-msg hook while amending keeps the commit and rep
   }
 })
 
-test("a failing pre-push hook goes through the proxy and aborting stops the push quietly", async ({
+void test("a failing pre-push hook goes through the proxy and aborting stops the push quietly", async ({
   mainWindow: page
 }) => {
   const tracking = git("rev-parse", "refs/remotes/origin/remote-feature")
@@ -1301,7 +1301,7 @@ test("a failing pre-push hook goes through the proxy and aborting stops the push
     // stdin forwarding is covered end to end by hooks::proxy::tests::pre_push_through_git_gets_refs_on_stdin
     assert.match(readFileSync(marker, "utf8"), /^remote=origin\n/)
     // Desktop Dialog ignores dismissal during its first 250ms; Abort is a dismissal
-    await new Promise(resolve => setTimeout(resolve, 300))
+    await new Promise((resolve) => setTimeout(resolve, 300))
     await dialog.locator('button:has-text("Abort")').click()
     await expect.poll(() => page.locator(".branch-button button").isEnabled()).toBe(true)
     assert.equal(git("rev-parse", "refs/remotes/origin/remote-feature"), tracking)
@@ -1351,7 +1351,7 @@ async function ignoreFailingPreMergeCommit(page: Page, run: () => Promise<void>)
   }
 }
 
-test("merging a branch asks about a failing pre-merge-commit hook and ignoring it completes the merge", async ({
+void test("merging a branch asks about a failing pre-merge-commit hook and ignoring it completes the merge", async ({
   mainWindow: page
 }) => {
   const { head, side } = divergedBranch("hooks-merge-source")
@@ -1371,7 +1371,7 @@ test("merging a branch asks about a failing pre-merge-commit hook and ignoring i
   }
 })
 
-test("pulling asks about a failing pre-merge-commit hook and ignoring it completes the merge", async ({
+void test("pulling asks about a failing pre-merge-commit hook and ignoring it completes the merge", async ({
   mainWindow: page
 }) => {
   // The smoke origin is the repository itself; pointing the upstream at a diverged branch makes the pull merge
@@ -1392,7 +1392,7 @@ test("pulling asks about a failing pre-merge-commit hook and ignoring it complet
   }
 })
 
-test("About exposes the author's GitHub profile", async ({ mainWindow: page }) => {
+void test("About exposes the author's GitHub profile", async ({ mainWindow: page }) => {
   await page.evaluate(async () => {
     await window.__TAURI_INTERNALS__.invoke("plugin:event|emit", { event: "menu-event", payload: ["show-about"] })
   })
@@ -1408,7 +1408,7 @@ test("About exposes the author's GitHub profile", async ({ mainWindow: page }) =
     .toBe(false)
 })
 
-test("history context menu checks out a commit and creates a branch from it", async ({ mainWindow: page }) => {
+void test("history context menu checks out a commit and creates a branch from it", async ({ mainWindow: page }) => {
   const branch = git("branch", "--show-current")
   const head = git("rev-parse", "HEAD")
   const stashed = git("status", "--porcelain") !== ""
@@ -1421,7 +1421,7 @@ test("history context menu checks out a commit and creates a branch from it", as
     await page.locator('[role="tab"]:has-text("History")').click()
     const row = page.locator(`.desktop-list .desktop-list-row:has([title="${summary}"])`).first()
     await row.waitFor({ state: "visible", timeout: 15000 })
-    await row.evaluate(element => {
+    await row.evaluate((element) => {
       const rect = element.getBoundingClientRect()
       element.dispatchEvent(
         new MouseEvent("contextmenu", { bubbles: true, button: 2, clientX: rect.x + 4, clientY: rect.y + 4 })
@@ -1433,7 +1433,7 @@ test("history context menu checks out a commit and creates a branch from it", as
     await openMenu("checkout probe tip")
     const checkoutItem = page.locator('[role="menuitem"]:has-text("Checkout Commit")')
     await checkoutItem.waitFor({ state: "visible" })
-    assert.equal(await checkoutItem.evaluate(element => element.hasAttribute("data-disabled")), true)
+    assert.equal(await checkoutItem.evaluate((element) => element.hasAttribute("data-disabled")), true)
     await page.keyboard.press("Escape")
     await openMenu("checkout probe base")
     await page.locator('[role="menuitem"]:has-text("Checkout Commit")').click()
@@ -1462,7 +1462,7 @@ test("history context menu checks out a commit and creates a branch from it", as
   }
 })
 
-test("rebasing a branch whose upstream would be rewritten warns about force push first", async ({
+void test("rebasing a branch whose upstream would be rewritten warns about force push first", async ({
   mainWindow: page
 }) => {
   // Desktop startRebase → warnAboutRemoteCommits：上游有目标分支里没有的提交，变基后必须强推
@@ -1492,7 +1492,7 @@ test("rebasing a branch whose upstream would be rewritten warns about force push
   }
 })
 
-test("changes filter options count the files currently listed", async ({ mainWindow: page }) => {
+void test("changes filter options count the files currently listed", async ({ mainWindow: page }) => {
   // Desktop changes-list-filter-options：每项后面是当前列表里符合的文件数，筛选生效后才有「Clear filters」
   const probe = join(smokeRepoPath, "filter-count-probe.txt")
   writeFileSync(probe, "count me\n")
@@ -1517,7 +1517,7 @@ test("changes filter options count the files currently listed", async ({ mainWin
   }
 })
 
-test("squashing selected commits asks for the squashed commit message first", async ({ mainWindow: page }) => {
+void test("squashing selected commits asks for the squashed commit message first", async ({ mainWindow: page }) => {
   // Desktop getContextMenuMultipleCommits → compare.onSquash：先弹 CommitMessage（摘要取右键的那条，
   // 描述合并其余各条），确认后才压缩
   const head = git("rev-parse", "HEAD")
@@ -1533,7 +1533,7 @@ test("squashing selected commits asks for the squashed commit message first", as
       (element, key) => element.dispatchEvent(new MouseEvent("click", { bubbles: true, [key]: true })),
       multiSelectKey
     )
-    await row("squash probe b").evaluate(element => {
+    await row("squash probe b").evaluate((element) => {
       const rect = element.getBoundingClientRect()
       element.dispatchEvent(
         new MouseEvent("contextmenu", { bubbles: true, button: 2, clientX: rect.x + 4, clientY: rect.y + 4 })
@@ -1543,7 +1543,7 @@ test("squashing selected commits asks for the squashed commit message first", as
     const dialog = page.locator("#commit-message-dialog")
     await expect(dialog).toContainText("Squash 2 Commits", { timeout: 15000 })
     assert.equal(
-      await dialog.locator(".summary-field input").evaluate(input => (input as HTMLInputElement).value),
+      await dialog.locator(".summary-field input").evaluate((input) => (input as HTMLInputElement).value),
       "squash probe b"
     )
     await dialog.locator('button.commit-button:has-text("Squash 2 Commits")').click()
@@ -1562,7 +1562,7 @@ test("squashing selected commits asks for the squashed commit message first", as
   }
 })
 
-test("keyboard reorder moves the commit to the chosen location", async ({ mainWindow: page }) => {
+void test("keyboard reorder moves the commit to the chosen location", async ({ mainWindow: page }) => {
   // Desktop getContextMenuForSingleCommit「Reorder Commit」→ List keyboardInsertion：
   // ↓ 选插入位置，Enter 确认，按 onDropDataInsertion 插到那一行之前
   const head = git("rev-parse", "HEAD")
@@ -1572,7 +1572,7 @@ test("keyboard reorder moves the commit to the chosen location", async ({ mainWi
   try {
     await page.locator('[role="tab"]:has-text("History")').click()
     await row("reorder probe c").waitFor({ state: "visible", timeout: 15000 })
-    await row("reorder probe c").evaluate(element => {
+    await row("reorder probe c").evaluate((element) => {
       const rect = element.getBoundingClientRect()
       element.dispatchEvent(
         new MouseEvent("contextmenu", { bubbles: true, button: 2, clientX: rect.x + 4, clientY: rect.y + 4 })
@@ -1603,7 +1603,7 @@ test("keyboard reorder moves the commit to the chosen location", async ({ mainWi
   }
 })
 
-test("history list and commit details render :alias: emoji from the gemoji table", async ({ mainWindow: page }) => {
+void test("history list and commit details render :alias: emoji from the gemoji table", async ({ mainWindow: page }) => {
   // Desktop CommitListItem / ExpandableCommitSummary 都经 RichText 把 :alias: 换成 emoji；悬停提示保留原文
   const head = git("rev-parse", "HEAD")
   const summary = ":sparkles: emoji probe :nope:"
@@ -1623,7 +1623,7 @@ test("history list and commit details render :alias: emoji from the gemoji table
   }
 })
 
-test("file history truncates a long path inside the header and hides search, compare and reordering", async ({
+void test("file history truncates a long path inside the header and hides search, compare and reordering", async ({
   mainWindow: page
 }) => {
   // 原 Storybook History/FileHistory play：路径在标签里省略、标签不压关闭按钮、搜索与比较收起、行不能拖
@@ -1639,7 +1639,7 @@ test("file history truncates a long path inside the header and hides search, com
   try {
     await page.locator('[role="tab"]:has-text("Changes")').first().click()
     await page.locator(`.list-scroller [title="${file}"]`).waitFor({ state: "visible", timeout: 15000 })
-    await page.evaluate(name => {
+    await page.evaluate((name) => {
       const row = document.querySelector(`.list-scroller [title="${name}"]`)!
       const rect = row.getBoundingClientRect()
       row.dispatchEvent(
@@ -1653,12 +1653,12 @@ test("file history truncates a long path inside the header and hides search, com
       .locator('.desktop-list .desktop-list-row:has-text("file history probe")')
       .first()
       .waitFor({ state: "visible", timeout: 15000 })
-    const geometry = await page.evaluate(name => {
+    const geometry = await page.evaluate((name) => {
       const chip = document.querySelector<HTMLElement>(`[title="File history: ${name}"]`)!
       const text = chip.querySelector("span")!
       const close = document.querySelector<HTMLElement>('button[aria-label="Back to all commits"]')!
       const header = chip.parentElement!
-      const row = [...document.querySelectorAll<HTMLElement>(".desktop-list .desktop-list-row")].find(node =>
+      const row = [...document.querySelectorAll<HTMLElement>(".desktop-list .desktop-list-row")].find((node) =>
         node.textContent?.includes("file history probe")
       )!
       return {
@@ -1672,7 +1672,7 @@ test("file history truncates a long path inside the header and hides search, com
         headerRight: header.getBoundingClientRect().right,
         // 只看历史侧栏（标签所在一行的父容器），左侧仓库栏有自己的搜索框
         search: header.parentElement!.querySelector('input[placeholder^="Search commits"]') !== null,
-        compare: [...header.parentElement!.querySelectorAll("button")].some(button =>
+        compare: [...header.parentElement!.querySelectorAll("button")].some((button) =>
           button.textContent?.startsWith("Compare")
         ),
         draggable: row.closest("[draggable]")?.getAttribute("draggable") ?? null
@@ -1694,7 +1694,7 @@ test("file history truncates a long path inside the header and hides search, com
   }
 })
 
-test("changing the upstream outside the app refreshes the push button", async ({ mainWindow: page }) => {
+void test("changing the upstream outside the app refreshes the push button", async ({ mainWindow: page }) => {
   // 上游只记在 .git/config；监听要认它，否则状态里的上游一直是旧的
   const branch = git("branch", "--show-current")
   const upstream = git("rev-parse", "--abbrev-ref", "@{upstream}")
@@ -1709,7 +1709,7 @@ test("changing the upstream outside the app refreshes the push button", async ({
   }
   await expect
     .poll(async () =>
-      (await page.locator(".push-pull-button").evaluate(element => element.textContent ?? "")).includes(
+      (await page.locator(".push-pull-button").evaluate((element) => element.textContent ?? "")).includes(
         "upstream-probe"
       )
     )
@@ -1718,7 +1718,7 @@ test("changing the upstream outside the app refreshes the push button", async ({
 
 // 原 stories 里要真实布局、解码、剪贴板和动画帧的 play（LargeDiffSearch、SelectAllCopiesUnmountedRows、
 // DragOutsideViewport、RecoverAfterLoadFailure、HundredThousandLines、MatchesLoginAndName），在原生 WebKit 里验证
-test("100000-line diff finds the last line, copies unmounted rows and auto-scrolls a drag past the viewport", async ({
+void test("100000-line diff finds the last line, copies unmounted rows and auto-scrolls a drag past the viewport", async ({
   mainWindow: page
 }) => {
   const file = "large-search.txt"
@@ -1775,7 +1775,7 @@ test("100000-line diff finds the last line, copies unmounted rows and auto-scrol
     const dragged = await page.evaluate(async () => {
       const viewport = document.querySelector<HTMLElement>(".unified-diff")!
       viewport.scrollTop = 0
-      await new Promise(resolve => setTimeout(resolve, 200))
+      await new Promise((resolve) => setTimeout(resolve, 200))
       const gutter = document.querySelector('[aria-label="Line 1 added"]')!.closest<HTMLElement>(".line-number")!
       const rect = viewport.getBoundingClientRect()
       const start = gutter.getBoundingClientRect()
@@ -1795,9 +1795,9 @@ test("100000-line diff finds the last line, copies unmounted rows and auto-scrol
       while (viewport.scrollTop <= 80 && Date.now() < until) await new Promise(requestAnimationFrame)
       const scrolled = viewport.scrollTop
       document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }))
-      await new Promise(resolve => setTimeout(resolve, 200))
+      await new Promise((resolve) => setTimeout(resolve, 200))
       viewport.scrollTop = 0
-      await new Promise(resolve => setTimeout(resolve, 300))
+      await new Promise((resolve) => setTimeout(resolve, 300))
       const checked = (line: number) =>
         document.querySelector<HTMLInputElement>(`input[aria-label="Line ${line} added"]`)?.checked
       return { scrolled, first: checked(1), second: checked(2) }
@@ -1810,7 +1810,7 @@ test("100000-line diff finds the last line, copies unmounted rows and auto-scrol
   }
 })
 
-test("an image that fails to decode shows an error and the next valid revision replaces it", async ({
+void test("an image that fails to decode shows an error and the next valid revision replaces it", async ({
   mainWindow: page
 }) => {
   const file = "broken-image.png"
@@ -1841,7 +1841,8 @@ test("an image that fails to decode shows an error and the next valid revision r
     assert.equal(
       await page.evaluate(
         () =>
-          [...document.querySelectorAll('[role="alert"]')].filter(n => n.textContent?.includes("Unable to load")).length
+          [...document.querySelectorAll('[role="alert"]')].filter((n) => n.textContent?.includes("Unable to load"))
+            .length
       ),
       0
     )
@@ -1850,7 +1851,7 @@ test("an image that fails to decode shows an error and the next valid revision r
   }
 })
 
-test("a github.com repository completes @Copilot and :smile: in the commit description and Enter inserts them", async ({
+void test("a github.com repository completes @Copilot and :smile: in the commit description and Enter inserts them", async ({
   mainWindow: page
 }) => {
   const previousOrigin = git("remote", "get-url", "origin")
@@ -1865,7 +1866,7 @@ test("a github.com repository completes @Copilot and :smile: in the commit descr
     await description.waitFor({ state: "visible" })
     // 照真实输入：改值、光标放到末尾、派发 input 事件（hasgard 的 fill 不保证补全所需的光标位置）
     const type = (value: string) =>
-      page.evaluate(text => {
+      page.evaluate((text) => {
         const input = document.querySelector<HTMLTextAreaElement>("#commit-message-description")!
         input.focus()
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(input, text)
@@ -1877,7 +1878,7 @@ test("a github.com repository completes @Copilot and :smile: in the commit descr
         async () => {
           await type("")
           await type("Thanks @cop")
-          await new Promise(resolve => setTimeout(resolve, 300))
+          await new Promise((resolve) => setTimeout(resolve, 300))
           return page.evaluate(() => document.querySelector(".autocompletion-popup")?.textContent ?? "")
         },
         { timeout: 15000 }
@@ -1888,7 +1889,7 @@ test("a github.com repository completes @Copilot and :smile: in the commit descr
       const input = document.querySelector<HTMLTextAreaElement>("#commit-message-description")!
       for (const key of ["ArrowDown", "Enter"]) {
         input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))
-        await new Promise(resolve => setTimeout(resolve, 100))
+        await new Promise((resolve) => setTimeout(resolve, 100))
       }
     })
     await expect.poll(() => description.inputValue()).toBe("Thanks @Copilot ")
@@ -1897,7 +1898,7 @@ test("a github.com repository completes @Copilot and :smile: in the commit descr
       .poll(
         async () => {
           await type("Thanks @Copilot :smil")
-          await new Promise(resolve => setTimeout(resolve, 300))
+          await new Promise((resolve) => setTimeout(resolve, 300))
           return page.evaluate(() => document.querySelector(".autocompletion-popup")?.textContent ?? "")
         },
         { timeout: 15000 }
@@ -1907,7 +1908,7 @@ test("a github.com repository completes @Copilot and :smile: in the commit descr
       const input = document.querySelector<HTMLTextAreaElement>("#commit-message-description")!
       for (const key of ["ArrowDown", "Enter"]) {
         input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))
-        await new Promise(resolve => setTimeout(resolve, 100))
+        await new Promise((resolve) => setTimeout(resolve, 100))
       }
     })
     await expect.poll(() => description.inputValue()).toBe("Thanks @Copilot 😄 ")
@@ -1918,7 +1919,7 @@ test("a github.com repository completes @Copilot and :smile: in the commit descr
   }
 })
 
-test("blame of a 100000-line file stays virtualized and the last line opens its commit", async ({
+void test("blame of a 100000-line file stays virtualized and the last line opens its commit", async ({
   mainWindow: page
 }) => {
   const file = "large-blame.txt"
@@ -1935,7 +1936,7 @@ test("blame of a 100000-line file stays virtualized and the last line opens its 
   try {
     const entry = page.locator(`.list-scroller [title="${file}"]`)
     await entry.waitFor({ state: "visible", timeout: 15000 })
-    await page.evaluate(name => {
+    await page.evaluate((name) => {
       const row = document.querySelector(`.list-scroller [title="${name}"]`)!
       const rect = row.getBoundingClientRect()
       row.dispatchEvent(
@@ -1956,7 +1957,7 @@ test("blame of a 100000-line file stays virtualized and the last line opens its 
     assert.ok((await rendered()) < 200)
     await page.evaluate(() => {
       const line = [...document.querySelectorAll('[aria-label="Blame"] .whitespace-pre')].find(
-        node => node.textContent === "large blame last"
+        (node) => node.textContent === "large blame last"
       )!
       line.parentElement!.querySelector("button")!.click()
     })
@@ -1966,7 +1967,7 @@ test("blame of a 100000-line file stays virtualized and the last line opens its 
         page.evaluate(() =>
           JSON.stringify({
             history: [...document.querySelectorAll('[role="tab"]')].some(
-              tab => tab.textContent?.includes("History") && tab.getAttribute("aria-selected") === "true"
+              (tab) => tab.textContent?.includes("History") && tab.getAttribute("aria-selected") === "true"
             ),
             blame: document.querySelectorAll('[role="region"][aria-label="Blame"]').length
           })
@@ -1982,7 +1983,7 @@ test("blame of a 100000-line file stays virtualized and the last line opens its 
 })
 
 /** Desktop _undoCommit：先切到 Changes 页；git-store undoCommit 把被撤销提交的标题与正文放回提交框，改动回到工作区 */
-test("selecting consecutive commits shows their combined diff, non-consecutive ones show no diff", async ({
+void test("selecting consecutive commits shows their combined diff, non-consecutive ones show no diff", async ({
   mainWindow: page
 }) => {
   // Desktop SelectedCommits + getCommitRangeChangedFiles / getCommitRangeDiff
@@ -2038,7 +2039,7 @@ test("selecting consecutive commits shows their combined diff, non-consecutive o
   }
 })
 
-test("a selected commit from a merged-in branch is unreachable and left out of the combined diff", async ({
+void test("a selected commit from a merged-in branch is unreachable and left out of the combined diff", async ({
   mainWindow: page
 }) => {
   // Desktop getShasInDiff：相邻两行在不同分支上时，沿最新那个的父提交走不到的那行不计入 diff
@@ -2082,7 +2083,9 @@ test("a selected commit from a merged-in branch is unreachable and left out of t
     await page.locator('[role="tab"]:has-text("History")').click()
     await page.locator('.desktop-list [title="reach merge"]').first().waitFor({ state: "visible", timeout: 15000 })
     const order = await page.evaluate(() =>
-      [...document.querySelectorAll(".desktop-list [title^='reach ']")].map(row => row.getAttribute("title")).join(",")
+      [...document.querySelectorAll(".desktop-list [title^='reach ']")]
+        .map((row) => row.getAttribute("title"))
+        .join(",")
     )
     expect(order).toBe("reach merge,reach main 2,reach side,reach main 1")
     await click("reach main 2", null)
@@ -2102,7 +2105,7 @@ test("a selected commit from a merged-in branch is unreachable and left out of t
     await page.locator('a:has-text("1 unreachable commit")').first().click()
     const dialog = page.locator(".unreachable-commits")
     await expect(dialog).toContainText("reach side", { timeout: 15000 })
-    await expect.poll(() => dialog.evaluate(node => node.textContent?.includes("reach main 2") ?? false)).toBe(false)
+    await expect.poll(() => dialog.evaluate((node) => node.textContent?.includes("reach main 2") ?? false)).toBe(false)
     await dialog.locator('button:has-text("OK")').first().click()
     await dialog.waitFor({ state: "hidden", timeout: 15000 })
   } finally {
@@ -2114,7 +2117,7 @@ test("a selected commit from a merged-in branch is unreachable and left out of t
   }
 })
 
-test("undoing a local commit from history restores its message in the commit form", async ({ mainWindow: page }) => {
+void test("undoing a local commit from history restores its message in the commit form", async ({ mainWindow: page }) => {
   const main = realpathSync(smokeRepoPath)
   await clickRailRepository(page, main)
   const head = git("rev-parse", "HEAD")
@@ -2163,7 +2166,7 @@ test("undoing a local commit from history restores its message in the commit for
 })
 
 /** Desktop _refreshRepository → _updateRepositoryMissing：路径没了显示 MissingRepository，挪回来后「Check again」恢复 */
-test("a repository moved away shows the missing view and Check again recovers it", async ({ mainWindow: page }) => {
+void test("a repository moved away shows the missing view and Check again recovers it", async ({ mainWindow: page }) => {
   const other = realpathSync(`${smokeRepoPath}-ui-worktree`)
   const moved = `${other}-moved`
   await clickRailRepository(page, other)
@@ -2186,7 +2189,7 @@ test("a repository moved away shows the missing view and Check again recovers it
   }
 })
 
-test("saved Chinese language applies to welcome and Git identity before onboarding", async ({ mainWindow: page }) => {
+void test("saved Chinese language applies to welcome and Git identity before onboarding", async ({ mainWindow: page }) => {
   await page.evaluate(async () => {
     await window.__TAURI_INTERNALS__.invoke("plugin:event|emit", { event: "menu", payload: "preferences" })
   })

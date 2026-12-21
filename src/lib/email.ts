@@ -23,13 +23,13 @@ export function lookupPreferredEmail(account: Account): string {
     return getStealthEmailForUser(account.id, account.login, account.endpoint)
   }
 
-  const primary = emails.find(e => e.primary)
+  const primary = emails.find((e) => e.primary)
   if (primary && isEmailPublic(primary)) {
     return primary.email
   }
 
   const stealthSuffix = `@${getStealthEmailHostForEndpoint(account.endpoint)}`
-  const noReply = emails.find(e => e.email.toLowerCase().endsWith(stealthSuffix))
+  const noReply = emails.find((e) => e.email.toLowerCase().endsWith(stealthSuffix))
 
   if (noReply) {
     return noReply.email
@@ -119,7 +119,7 @@ export const isAttributableEmailFor = (account: Account, email: string) => {
   const needle = email.toLowerCase()
 
   return (
-    emails.some(e => e.verified && e.email.toLowerCase() === needle) ||
+    emails.some((e) => e.verified && e.email.toLowerCase() === needle) ||
     getStealthEmailForUser(id, login, endpoint).toLowerCase() === needle ||
     getLegacyStealthEmailForUser(login, endpoint).toLowerCase() === needle
   )

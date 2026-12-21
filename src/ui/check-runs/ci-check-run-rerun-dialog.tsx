@@ -72,15 +72,15 @@ export class CICheckRunRerunDialog extends React.Component<ICICheckRunRerunDialo
 
   private determineRerunnability = async () => {
     const checkRunsToConsider = this.props.failedOnly
-      ? this.props.checkRuns.filter(cr => cr.conclusion === APICheckConclusion.Failure)
+      ? this.props.checkRuns.filter((cr) => cr.conclusion === APICheckConclusion.Failure)
       : this.props.checkRuns
 
     // Eligibility comes from the platform adapter: GitHub suite metadata or GitLab job capability.
     if (!this.state.loadingCheckSuites) this.setState({ error: null, loadingCheckSuites: true })
     try {
       const eligibility = await this.props.dispatcher.canRerunChecks(checkRunsToConsider)
-      const rerunnable = checkRunsToConsider.filter(check => eligibility.has(check.id))
-      const nonRerunnable = checkRunsToConsider.filter(check => !eligibility.has(check.id))
+      const rerunnable = checkRunsToConsider.filter((check) => eligibility.has(check.id))
+      const nonRerunnable = checkRunsToConsider.filter((check) => !eligibility.has(check.id))
 
       this.setState({ loadingCheckSuites: false, rerunnable, nonRerunnable })
     } catch (error) {
@@ -165,7 +165,8 @@ export class CICheckRunRerunDialog extends React.Component<ICICheckRunRerunDialo
         onDismissed={this.props.onDismissed}
         loading={this.state.loadingCheckSuites || this.state.loadingRerun}
         disabled={this.state.loadingRerun}
-        dismissDisabled={this.state.loadingRerun}>
+        dismissDisabled={this.state.loadingRerun}
+      >
         <DialogContent>
           {this.state.error && (
             <div role="alert">

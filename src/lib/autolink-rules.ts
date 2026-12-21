@@ -137,11 +137,11 @@ export function autolinkRefSets(
   t: Translate
 ): RefSet[] {
   const refsets: RefSet[] = []
-  const valid = rules.filter(rule => validateAutolinkRule(rule) === null)
+  const valid = rules.filter((rule) => validateAutolinkRule(rule) === null)
   if (valid.length) {
     refsets.push([
       undefined,
-      valid.map(rule => ({
+      valid.map((rule) => ({
         prefix: rule.prefix,
         url: rule.url,
         alphanumeric: rule.alphanumeric,
@@ -182,7 +182,7 @@ export function findAutolinkSpans(text: string, refsets: Readonly<RefSet[]>): Au
             const [linkText, repo, num] = match
             const start = match.index
             const end = start + linkText.length
-            if (spans.some(span => start < span.end && end > span.start)) continue
+            if (spans.some((span) => start < span.end && end > span.start)) continue
             spans.push({ start, end, text: linkText, url: desc.url(repo, num), title: desc.title(repo, num) })
           }
         }
@@ -197,7 +197,7 @@ export function findAutolinkSpans(text: string, refsets: Readonly<RefSet[]>): Au
         const [, lead, linkText, num] = match
         const start = match.index + lead.length
         const end = start + linkText.length
-        if (spans.some(span => start < span.end && end > span.start)) continue
+        if (spans.some((span) => start < span.end && end > span.start)) continue
         spans.push({
           start,
           end,

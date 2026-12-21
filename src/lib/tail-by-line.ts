@@ -9,11 +9,11 @@ import { Tailer } from "./tailer"
 export function tailByLine(path: string, cb: (line: string) => void): Disposable {
   const tailer = new Tailer(path)
 
-  const onErrorDisposable = tailer.onError(error => {
+  const onErrorDisposable = tailer.onError((error) => {
     log.warn(`Unable to tail path: ${path}`, error)
   })
 
-  const onDataDisposable = tailer.onDataAvailable(stream => {
+  const onDataDisposable = tailer.onDataAvailable((stream) => {
     byline(stream).on("data", (buffer: Buffer) => {
       if (onDataDisposable.disposed) {
         return

@@ -44,7 +44,7 @@ export async function showNotification(options: IShowNotificationOptions): Promi
       focusWindow()
       options.onClick()
     }
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       notification.onshow = () => resolve(true)
       notification.onerror = () => {
         log.warn("Failed to show system notification")

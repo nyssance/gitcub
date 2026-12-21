@@ -7,7 +7,7 @@ import { executeGit, type ExecutionOptions } from "./git-execution"
 import { withTrampolineEnv } from "./trampoline/trampoline-environment"
 export function git(args: string[], repo: string, name?: string, options?: ExecutionOptions) {
   return withTrampolineEnv(
-    async environment => {
+    async (environment) => {
       try {
         return await executeGit(args, repo, name, { ...options, env: { ...environment, ...options?.env } })
       } catch (error) {

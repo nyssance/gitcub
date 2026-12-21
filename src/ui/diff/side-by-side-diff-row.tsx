@@ -495,7 +495,8 @@ export class SideBySideDiffRow extends React.Component<ISideBySideDiffRowProps, 
           tooltip={elementInfo.title}
           toolTipDirection={TooltipDirection.SOUTH}
           ariaLabel={elementInfo.title}
-          onButtonRef={this.getOnHunkExpansionRef(hunkIndex, expansionType)}>
+          onButtonRef={this.getOnHunkExpansionRef(hunkIndex, expansionType)}
+        >
           <Octicon symbol={elementInfo.icon} />
         </Button>
       </div>
@@ -574,7 +575,8 @@ export class SideBySideDiffRow extends React.Component<ISideBySideDiffRowProps, 
         onMouseLeave={this.onMouseLeaveHunk}
         onContextMenu={this.onContextMenuHunk}
         className={hunkHandleClassName}
-        style={style}>
+        style={style}
+      >
         <span className="focus-handle">
           {!this.props.showDiffCheckMarks && <div className="increased-hover-surface" style={{ height }} />}
           {!isOnlyOneCheckInRow && this.getCheckAllOcticon(selectionState, isFirst)}
@@ -594,7 +596,7 @@ export class SideBySideDiffRow extends React.Component<ISideBySideDiffRowProps, 
         className="sr-only"
         id={checkAllId}
         checked={selectionState === DiffSelectionType.All}
-        ref={input => {
+        ref={(input) => {
           if (input) input.indeterminate = selectionState === DiffSelectionType.Partial
         }}
         type="checkbox"
@@ -632,7 +634,8 @@ export class SideBySideDiffRow extends React.Component<ISideBySideDiffRowProps, 
       <div
         className={classNames("hunk-handle-place-holder", {
           selected: selectionState !== DiffSelectionType.None
-        })}></div>
+        })}
+      ></div>
     )
   }
 
@@ -678,7 +681,7 @@ export class SideBySideDiffRow extends React.Component<ISideBySideDiffRowProps, 
       hover: this.props.rowSelectableGroup?.isHovered
     })
 
-    const firstDefinedLineNumber = lineNumbers.find(ln => ln !== undefined)
+    const firstDefinedLineNumber = lineNumbers.find((ln) => ln !== undefined)
     if (firstDefinedLineNumber === undefined) {
       // This shouldn't be possible. If there are no line numbers, we shouldn't
       // be rendering this component.
@@ -701,7 +704,8 @@ export class SideBySideDiffRow extends React.Component<ISideBySideDiffRowProps, 
         id={wrapperID}
         className={classes}
         style={{ width: this.lineGutterWidth }}
-        onMouseDown={this.onMouseDownLineNumber}>
+        onMouseDown={this.onMouseDownLineNumber}
+      >
         {isSelectable &&
           this.renderLineNumberCheckbox(
             checkboxId,

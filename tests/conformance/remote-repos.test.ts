@@ -18,13 +18,13 @@ const repo = (host: string, name: string) => ({
 test("失败实例的旧行留在列表里，成功实例的新结果照常替换", () => {
   const previous = [repo("github.com", "a"), repo("git.example", "b"), repo("git.example", "c")]
   const seen = new Map([[repo("github.com", "d").url, repo("github.com", "d")]])
-  const merged = [...keepLastSuccessful(seen, previous, "git.example").values()].map(it => `${it.host}/${it.name}`)
+  const merged = [...keepLastSuccessful(seen, previous, "git.example").values()].map((it) => `${it.host}/${it.name}`)
   expect(merged).toEqual(["github.com/d", "git.example/b", "git.example/c"])
 })
 
 test("只补失败实例的行，不把别的实例的旧行带回来", () => {
   const previous = [repo("github.com", "a"), repo("git.example", "b")]
-  const merged = [...keepLastSuccessful(new Map(), previous, "git.example").values()].map(it => it.name)
+  const merged = [...keepLastSuccessful(new Map(), previous, "git.example").values()].map((it) => it.name)
   expect(merged).toEqual(["b"])
 })
 

@@ -32,7 +32,7 @@ export function mentionableUsersSource(
     // Desktop GitHubUserStore.getMentionableUsers：github.com 上补一个 Copilot
     getMentionableUsersMatching: async (repository, query, maxHits) => {
       let candidates = users
-      if (isDotCom(repository.endpoint) && !users.some(user => user.login === "Copilot")) {
+      if (isDotCom(repository.endpoint) && !users.some((user) => user.login === "Copilot")) {
         const { userId, login, avatarURL, endpoint } = copilotSweAgentBot
         candidates = [
           ...users,

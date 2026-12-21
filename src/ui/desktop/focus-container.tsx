@@ -121,7 +121,8 @@ export class FocusContainer extends React.Component<
         role={this.props.role}
         onClick={this.onClick}
         onMouseDown={this.onMouseDown}
-        onKeyDown={this.onKeyDown}>
+        onKeyDown={this.onKeyDown}
+      >
         {this.props.children}
       </div>
     )

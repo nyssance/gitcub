@@ -31,7 +31,7 @@ export class Terminal extends React.Component<TerminalProps> {
   public write(data: TerminalOutput) {
     if (Array.isArray(data)) {
       // Preserve the original Desktop implementation and contract.
-      data.forEach(chunk => this.terminal?.write(chunk))
+      data.forEach((chunk) => this.terminal?.write(chunk))
     } else {
       this.terminal?.write(data)
     }

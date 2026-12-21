@@ -25,12 +25,12 @@ export function createImageTokenChannel(resolveToken: (endpoint: string, token: 
     removeListener: (_channel, listener) => listeners.delete(listener),
     send: (_channel, requestId, token) => port2.postMessage({ requestId, token })
   })
-  port2.onmessage = event => {
+  port2.onmessage = (event) => {
     const { requestId, endpoint, token } = event.data
     if (!Number.isSafeInteger(requestId) || typeof endpoint !== "string" || typeof token !== "string") return
     for (const listener of listeners) listener(event, requestId, endpoint, token)
   }
-  port1.onmessage = event => {
+  port1.onmessage = (event) => {
     const { requestId, token } = event.data
     if (!Number.isSafeInteger(requestId) || (token !== null && typeof token !== "string")) return
     resolver.acceptResponse(endpoint, requestId, token)

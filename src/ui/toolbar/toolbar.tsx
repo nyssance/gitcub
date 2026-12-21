@@ -45,13 +45,13 @@ export function ToolbarRight(props: {
   pullRequestCount?: number
   pullRequestBadge?: ReactNode
 }) {
-  const numTagsToPush = useRepositoryStore(s => s.tagsToPush.length)
+  const numTagsToPush = useRepositoryStore((s) => s.tagsToPush.length)
   const toolbar = useRef<HTMLDivElement>(null)
-  const branchDropdownWidth = useToolbarStore(s => s.branchDropdownWidth)
-  const pushPullButtonWidth = useToolbarStore(s => s.pushPullButtonWidth)
-  const networkProgress = useRepositoryStore(s => s.networkProgress)
-  const lastFetched = useRepositoryStore(s => s.lastFetched)
-  const askForConfirmationOnForcePush = usePreferencesStore(s => s.confirmForcePush)
+  const branchDropdownWidth = useToolbarStore((s) => s.branchDropdownWidth)
+  const pushPullButtonWidth = useToolbarStore((s) => s.pushPullButtonWidth)
+  const networkProgress = useRepositoryStore((s) => s.networkProgress)
+  const lastFetched = useRepositoryStore((s) => s.lastFetched)
+  const askForConfirmationOnForcePush = usePreferencesStore((s) => s.confirmForcePush)
   const { status } = props
   // 原版在窗口尺寸变化时重算上下限（updateResizableConstraints）；这里量工具栏自己
   useEffect(() => {
@@ -71,7 +71,8 @@ export function ToolbarRight(props: {
         onResize={store.setBranchDropdownWidth}
         maximumWidth={branchDropdownWidth.max}
         minimumWidth={branchDropdownWidth.min}
-        description="Current branch dropdown button">
+        description="Current branch dropdown button"
+      >
         <BranchDropdown
           repo={props.busy ? null : props.repo}
           branch={props.status.branch}
@@ -94,7 +95,8 @@ export function ToolbarRight(props: {
         onResize={store.setPushPullButtonWidth}
         maximumWidth={pushPullButtonWidth.max}
         minimumWidth={pushPullButtonWidth.min}
-        description="Push pull button">
+        description="Push pull button"
+      >
         <PushPullButton
           aheadBehind={status.hasUpstream ? { ahead: status.ahead, behind: status.behind } : null}
           remoteName={pushPullRemoteName(status)}

@@ -77,12 +77,12 @@ const state = (page: Page) => page.evaluate(() => window.__TAURI_INTERNALS__.inv
 const author = (repo: { git: (...args: string[]) => string }) =>
   repo.git("show", "-s", "--format=%an <%ae>|%cn <%ce>", "HEAD")
 
-test("the seeded identities load and the test repositories join the list", async ({ mainWindow: page }) => {
+void test("the seeded identities load and the test repositories join the list", async ({ mainWindow: page }) => {
   await page.locator("#desktop-app-container").waitFor({ state: "visible", timeout: 30000 })
   const settings = await identitySettings(page)
   assert.equal(settings.mode, "git")
   assert.deepEqual(
-    settings.identities.map(identity => identity.login),
+    settings.identities.map((identity) => identity.login),
     ["mona", "hubot"]
   )
   await page.evaluate(
@@ -101,11 +101,11 @@ test("the seeded identities load and the test repositories join the list", async
     await page.locator(`[title="${repo.path}"]`).waitFor({ state: "visible", timeout: 30000 })
 })
 
-test("Git settings switch to per-account identities, validate edits and save them", async ({ mainWindow: page }) => {
+void test("Git settings switch to per-account identities, validate edits and save them", async ({ mainWindow: page }) => {
   await openSettings(page, "Git")
   const git = dialog(page).first()
   const radios = git.locator('[role="radio"]')
-  await expect.poll(() => radios.first().evaluate(element => element.getAttribute("aria-checked"))).toBe("true")
+  await expect.poll(() => radios.first().evaluate((element) => element.getAttribute("aria-checked"))).toBe("true")
   await expect(git).toContainText("Use Git configuration")
   // Git 配置模式：全局姓名与邮箱可编辑，账号身份与外部署名开关都不出现
   assert.equal(await git.locator(`input[aria-label="Name"]`).isVisible(), true)
@@ -118,7 +118,7 @@ test("Git settings switch to per-account identities, validate edits and save the
   // mona 是这台实例上登记的附加账号；hubot 没有登录，标成已登出
   const rows = await git
     .locator("li")
-    .evaluate(element => [...element.parentElement!.querySelectorAll("li")].map(row => row.textContent ?? ""))
+    .evaluate((element) => [...element.parentElement!.querySelectorAll("li")].map((row) => row.textContent ?? ""))
   assert.equal(rows.length, 2)
   assert.ok(!rows[0]!.includes("Signed out"), rows[0])
   assert.ok(rows[1]!.includes("Signed out"), rows[1])
@@ -141,7 +141,7 @@ test("Git settings switch to per-account identities, validate edits and save the
   const saved = await identitySettings(page)
   assert.equal(saved.mode, "desktop")
   assert.deepEqual(
-    saved.identities.map(identity => [identity.login, identity.name, identity.nameOverridden]),
+    saved.identities.map((identity) => [identity.login, identity.name, identity.nameOverridden]),
     [
       ["mona", "Mona Custom", true],
       ["hubot", "Hubot", false]
@@ -150,7 +150,7 @@ test("Git settings switch to per-account identities, validate edits and save the
   assert.equal(saved.manageExternalApplications, false)
 })
 
-test("an account's repositories are chosen from the accounts settings", async ({ mainWindow: page }) => {
+void test("an account's repositories are chosen from the accounts settings", async ({ mainWindow: page }) => {
   await openSettings(page, "Accounts")
   await dialog(page).first().locator('button:has-text("Manage repositories")').click()
   const manage = page.locator('[role="dialog"]:has-text("Manage repositories for @mona")')
@@ -176,7 +176,7 @@ test("an account's repositories are chosen from the accounts settings", async ({
   await dialog(page).first().waitFor({ state: "hidden" })
 })
 
-test("commits in an assigned repository use the account identity; others keep Git config", async ({
+void test("commits in an assigned repository use the account identity; others keep Git config", async ({
   mainWindow: page
 }) => {
   const identity = (path: string) =>
@@ -208,7 +208,7 @@ test("commits in an assigned repository use the account identity; others keep Gi
   await page.locator('.popover-component button:has-text("Cancel")').click()
 })
 
-test("the repository list offers an Account submenu and repository settings explain the identity", async ({
+void test("the repository list offers an Account submenu and repository settings explain the identity", async ({
   mainWindow: page
 }) => {
   const context = (path: string) =>
@@ -240,14 +240,14 @@ test("the repository list offers an Account submenu and repository settings expl
   await page.locator('[role="menuitem"]:has-text("Account")').waitFor({ state: "visible" })
   await page.evaluate(() => {
     const trigger = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
-      item => item.textContent === "Account"
+      (item) => item.textContent === "Account"
     )!
     trigger.focus()
     trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }))
   })
   const mona = page.locator('[role="menuitemcheckbox"]:has-text("@mona")')
   await mona.waitFor({ state: "visible" })
-  assert.equal(await mona.evaluate(element => element.getAttribute("aria-checked")), "false")
+  assert.equal(await mona.evaluate((element) => element.getAttribute("aria-checked")), "false")
   await page.screenshot(join(artifacts, "account-submenu.png"))
   await mona.click()
   await expect.poll(async () => (await state(page)).repositoryAccounts?.[beta.path]?.login ?? null).toBe("mona")
@@ -267,7 +267,7 @@ test("the repository list offers an Account submenu and repository settings expl
   await settings.waitFor({ state: "hidden" })
 })
 
-test("moving a repository's remote to another instance clears its account", async ({ mainWindow: page }) => {
+void test("moving a repository's remote to another instance clears its account", async ({ mainWindow: page }) => {
   assert.equal((await state(page)).repositoryAccounts?.[beta.path]?.login, "mona")
   await page.locator(`[title="${beta.path}"]`).click()
   await expect.poll(async () => (await state(page)).selectedRepository).toBe(beta.path)
@@ -287,7 +287,7 @@ test("moving a repository's remote to another instance clears its account", asyn
   await page.locator(`[title="${alpha.path}"]`).click()
 })
 
-test("a repository without a hosted remote picks any account, and publishing starts from it", async ({
+void test("a repository without a hosted remote picks any account, and publishing starts from it", async ({
   mainWindow: page
 }) => {
   const selectLocal = async () => {
@@ -311,7 +311,7 @@ test("a repository without a hosted remote picks any account, and publishing sta
   const account = settings.locator("select").first()
   await expect(account).toContainText("@mona · github.com")
   await expect.poll(() => account.inputValue()).toBe("")
-  await account.evaluate(element => {
+  await account.evaluate((element) => {
     const select = element as unknown as HTMLSelectElement
     Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "github.com\nmona")
     select.dispatchEvent(new Event("change", { bubbles: true }))
@@ -358,7 +358,7 @@ test("a repository without a hosted remote picks any account, and publishing sta
   await page.locator(`[title="${alpha.path}"]`).click()
 })
 
-test("external authorship installs beside the global Git config and uninstalls cleanly", async ({
+void test("external authorship installs beside the global Git config and uninstalls cleanly", async ({
   mainWindow: page
 }) => {
   const before = readFileSync(globalConfig, "utf8")
@@ -396,7 +396,7 @@ test("external authorship installs beside the global Git config and uninstalls c
   assert.equal(readFileSync(globalConfig, "utf8"), before)
 })
 
-test("an unassigned repository with several accounts asks which one before Git authenticates", async ({
+void test("an unassigned repository with several accounts asks which one before Git authenticates", async ({
   mainWindow: page
 }) => {
   // github.com 上有 mona 和 hubot 两个账号；alpha 不再指派给谁
@@ -443,7 +443,7 @@ test("an unassigned repository with several accounts asks which one before Git a
 
   await pull()
   await prompt.waitFor({ state: "visible" })
-  await prompt.locator("select").evaluate(element => {
+  await prompt.locator("select").evaluate((element) => {
     const select = element as unknown as HTMLSelectElement
     Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "hubot")
     select.dispatchEvent(new Event("change", { bubbles: true }))
@@ -461,7 +461,7 @@ test("an unassigned repository with several accounts asks which one before Git a
   await reload(page)
 })
 
-test("an operation the native side refuses for lack of an account asks, then runs again", async ({
+void test("an operation the native side refuses for lack of an account asks, then runs again", async ({
   mainWindow: page
 }) => {
   // 「从上游同步」不在推送／拉取／获取那条事先询问的路径上：原生侧拒绝后才问
@@ -503,7 +503,7 @@ test("an operation the native side refuses for lack of an account asks, then run
   await page.locator('[role="menuitem"]:has-text("Sync from upstream")').click()
   const prompt = page.locator('[role="alertdialog"]:has-text("Choose an account for alpha on github.com")')
   await prompt.waitFor({ state: "visible" })
-  await prompt.locator("select").evaluate(element => {
+  await prompt.locator("select").evaluate((element) => {
     const select = element as unknown as HTMLSelectElement
     Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "hubot")
     select.dispatchEvent(new Event("change", { bubbles: true }))
@@ -517,7 +517,7 @@ test("an operation the native side refuses for lack of an account asks, then run
   await reload(page)
 })
 
-test("signing out of an account asks whether to keep or clear its repositories", async ({ mainWindow: page }) => {
+void test("signing out of an account asks whether to keep or clear its repositories", async ({ mainWindow: page }) => {
   await openSettings(page, "Accounts")
   const accounts = dialog(page).first()
   const hubot = accounts.locator('[data-slot="item"]:has-text("hubot")')
@@ -542,7 +542,7 @@ test("signing out of an account asks whether to keep or clear its repositories",
   await accounts.waitFor({ state: "hidden" })
 })
 
-test("a repository assigned to a signed-out account offers signing in or another account", async ({
+void test("a repository assigned to a signed-out account offers signing in or another account", async ({
   mainWindow: page
 }) => {
   // alpha 指派给一个没有登录的账号；github.com 上还登录着 mona
@@ -581,7 +581,7 @@ test("a repository assigned to a signed-out account offers signing in or another
   await expect.poll(() => prompt.locator("select").inputValue()).toBe("Sign in to @ghost")
   await expect(prompt.locator("select")).toContainText("mona")
   await page.screenshot(join(artifacts, "signed-out-assignment.png"))
-  await prompt.locator("select").evaluate(element => {
+  await prompt.locator("select").evaluate((element) => {
     const select = element as unknown as HTMLSelectElement
     Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "mona")
     select.dispatchEvent(new Event("change", { bubbles: true }))

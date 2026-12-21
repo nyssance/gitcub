@@ -42,7 +42,8 @@ export class PasswordTextBox extends React.Component<ITextBoxProps, IPasswordTex
           ariaLabel="Toggle password visibility"
           tooltip="Toggle password visibility"
           onClick={this.onTogglePasswordVisibility}
-          ariaPressed={this.state.showPassword}>
+          ariaPressed={this.state.showPassword}
+        >
           <Octicon symbol={buttonIcon} />
         </Button>
       </div>

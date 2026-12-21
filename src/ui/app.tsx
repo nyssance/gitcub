@@ -137,125 +137,125 @@ const lastCloneAccount = new Map<string, string>()
 export function App() {
   const { t } = useTranslation()
   // 状态按功能分在 features/*/store.ts；这里只订阅、派生和组合。
-  const state = useAppStateStore(s => s.state)
-  const patch = useAppStateStore(s => s.patch)
-  const setState = useAppStateStore(s => s.update)
-  const initialWidth = useAppStateStore(s => s.initialWidth)
+  const state = useAppStateStore((s) => s.state)
+  const patch = useAppStateStore((s) => s.patch)
+  const setState = useAppStateStore((s) => s.update)
+  const initialWidth = useAppStateStore((s) => s.initialWidth)
 
-  const status = useRepositoryStore(s => s.status)
-  const multiCommitOperation = useRepositoryStore(s => s.multiCommitOperation)
-  const tagsToPush = useRepositoryStore(s => s.tagsToPush)
-  const stashList = useRepositoryStore(s => s.stashList)
-  const lfs = useRepositoryStore(s => s.lfs)
-  const setLfs = useRepositoryStore(s => s.setLfs)
-  const issues = useRepositoryStore(s => s.issues)
-  const mentionables = useRepositoryStore(s => s.mentionables)
-  const author = useRepositoryStore(s => s.author)
-  const setAuthor = useRepositoryStore(s => s.setAuthor)
-  const reloadKey = useRepositoryStore(s => s.reloadKey)
-  const diffKey = useRepositoryStore(s => s.diffKey)
-  const error = useRepositoryStore(s => s.error)
-  const missing = useRepositoryStore(s => s.missing)
-  const errors = useDialogsStore(s => s.errors)
-  const clearError = useDialogsStore(s => s.clearError)
-  const localChangesOverwritten = useDialogsStore(s => s.localChangesOverwritten)
-  const warnForcePushPrompt = useDialogsStore(s => s.warnForcePush)
-  const deletingTag = useDialogsStore(s => s.deletingTag)
-  const checkingOutCommit = useDialogsStore(s => s.checkingOutCommit)
-  const commitMessageDialog = useDialogsStore(s => s.commitMessageDialog)
-  const confirmCheckoutCommit = usePreferencesStore(s => s.confirmCheckoutCommit)
-  const setDeletingTag = useDialogsStore(s => s.setDeletingTag)
-  const answerWarnForcePush = useDialogsStore(s => s.answerWarnForcePush)
-  const confirmForcePush = usePreferencesStore(s => s.confirmForcePush)
-  const dismissLocalChangesOverwritten = useDialogsStore(s => s.dismissLocalChangesOverwritten)
-  const busy = useRepositoryStore(s => s.busy)
-  const showProgress = useRepositoryStore(s => s.showProgress)
-  const refresh = useRepositoryStore(s => s.refresh)
-  const run = useRepositoryStore(s => s.run)
+  const status = useRepositoryStore((s) => s.status)
+  const multiCommitOperation = useRepositoryStore((s) => s.multiCommitOperation)
+  const tagsToPush = useRepositoryStore((s) => s.tagsToPush)
+  const stashList = useRepositoryStore((s) => s.stashList)
+  const lfs = useRepositoryStore((s) => s.lfs)
+  const setLfs = useRepositoryStore((s) => s.setLfs)
+  const issues = useRepositoryStore((s) => s.issues)
+  const mentionables = useRepositoryStore((s) => s.mentionables)
+  const author = useRepositoryStore((s) => s.author)
+  const setAuthor = useRepositoryStore((s) => s.setAuthor)
+  const reloadKey = useRepositoryStore((s) => s.reloadKey)
+  const diffKey = useRepositoryStore((s) => s.diffKey)
+  const error = useRepositoryStore((s) => s.error)
+  const missing = useRepositoryStore((s) => s.missing)
+  const errors = useDialogsStore((s) => s.errors)
+  const clearError = useDialogsStore((s) => s.clearError)
+  const localChangesOverwritten = useDialogsStore((s) => s.localChangesOverwritten)
+  const warnForcePushPrompt = useDialogsStore((s) => s.warnForcePush)
+  const deletingTag = useDialogsStore((s) => s.deletingTag)
+  const checkingOutCommit = useDialogsStore((s) => s.checkingOutCommit)
+  const commitMessageDialog = useDialogsStore((s) => s.commitMessageDialog)
+  const confirmCheckoutCommit = usePreferencesStore((s) => s.confirmCheckoutCommit)
+  const setDeletingTag = useDialogsStore((s) => s.setDeletingTag)
+  const answerWarnForcePush = useDialogsStore((s) => s.answerWarnForcePush)
+  const confirmForcePush = usePreferencesStore((s) => s.confirmForcePush)
+  const dismissLocalChangesOverwritten = useDialogsStore((s) => s.dismissLocalChangesOverwritten)
+  const busy = useRepositoryStore((s) => s.busy)
+  const showProgress = useRepositoryStore((s) => s.showProgress)
+  const refresh = useRepositoryStore((s) => s.refresh)
+  const run = useRepositoryStore((s) => s.run)
 
-  const selected = useChangesStore(s => s.selected)
-  const setSelected = useChangesStore(s => s.setSelected)
-  const fileSelection = useChangesStore(s => s.fileSelection)
-  const setFileSelection = useChangesStore(s => s.setFileSelection)
-  const setFiles = useChangesStore(s => s.setFiles)
-  const diffError = useChangesStore(s => s.diffError)
-  const blaming = useChangesStore(s => s.blaming)
-  const setBlaming = useChangesStore(s => s.setBlaming)
+  const selected = useChangesStore((s) => s.selected)
+  const setSelected = useChangesStore((s) => s.setSelected)
+  const fileSelection = useChangesStore((s) => s.fileSelection)
+  const setFileSelection = useChangesStore((s) => s.setFileSelection)
+  const setFiles = useChangesStore((s) => s.setFiles)
+  const diffError = useChangesStore((s) => s.diffError)
+  const blaming = useChangesStore((s) => s.blaming)
+  const setBlaming = useChangesStore((s) => s.setBlaming)
 
-  const asking = useDialogsStore(s => s.asking)
-  const answer = useDialogsStore(s => s.answer)
-  const ask = useDialogsStore(s => s.ask)
-  const askingText = useDialogsStore(s => s.askingText)
-  const askText = useDialogsStore(s => s.askText)
-  const setAskingTextValue = useDialogsStore(s => s.setAskingTextValue)
-  const answerText = useDialogsStore(s => s.answerText)
-  const stashPrompt = useDialogsStore(s => s.stashPrompt)
-  const answerStashPrompt = useDialogsStore(s => s.answerStashPrompt)
-  const promptStashAndSwitch = useDialogsStore(s => s.promptStashAndSwitch)
-  const prefsOpen = useDialogsStore(s => s.prefsOpen)
-  const setPrefsOpen = useDialogsStore(s => s.setPrefsOpen)
-  const prefsTab = useDialogsStore(s => s.prefsTab)
-  const openPreferences = useDialogsStore(s => s.openPreferences)
-  const worktreesOpen = useDialogsStore(s => s.worktreesOpen)
-  const repositorySettingsOpen = useDialogsStore(s => s.repositorySettingsOpen)
-  const setWorktreesOpen = useDialogsStore(s => s.setWorktreesOpen)
-  const creatingPr = useDialogsStore(s => s.creatingPr)
-  const setCreatingPr = useDialogsStore(s => s.setCreatingPr)
-  const publishing = useDialogsStore(s => s.publishing)
-  const setPublishing = useDialogsStore(s => s.setPublishing)
-  const discarding = useDialogsStore(s => s.discarding)
-  const setDiscarding = useDialogsStore(s => s.setDiscarding)
+  const asking = useDialogsStore((s) => s.asking)
+  const answer = useDialogsStore((s) => s.answer)
+  const ask = useDialogsStore((s) => s.ask)
+  const askingText = useDialogsStore((s) => s.askingText)
+  const askText = useDialogsStore((s) => s.askText)
+  const setAskingTextValue = useDialogsStore((s) => s.setAskingTextValue)
+  const answerText = useDialogsStore((s) => s.answerText)
+  const stashPrompt = useDialogsStore((s) => s.stashPrompt)
+  const answerStashPrompt = useDialogsStore((s) => s.answerStashPrompt)
+  const promptStashAndSwitch = useDialogsStore((s) => s.promptStashAndSwitch)
+  const prefsOpen = useDialogsStore((s) => s.prefsOpen)
+  const setPrefsOpen = useDialogsStore((s) => s.setPrefsOpen)
+  const prefsTab = useDialogsStore((s) => s.prefsTab)
+  const openPreferences = useDialogsStore((s) => s.openPreferences)
+  const worktreesOpen = useDialogsStore((s) => s.worktreesOpen)
+  const repositorySettingsOpen = useDialogsStore((s) => s.repositorySettingsOpen)
+  const setWorktreesOpen = useDialogsStore((s) => s.setWorktreesOpen)
+  const creatingPr = useDialogsStore((s) => s.creatingPr)
+  const setCreatingPr = useDialogsStore((s) => s.setCreatingPr)
+  const publishing = useDialogsStore((s) => s.publishing)
+  const setPublishing = useDialogsStore((s) => s.setPublishing)
+  const discarding = useDialogsStore((s) => s.discarding)
+  const setDiscarding = useDialogsStore((s) => s.setDiscarding)
   const dialogBlocking = useDialogsStore(selectDialogBlocking)
-  const hookFailed = useDialogsStore(s => s.hookFailed)
-  const dismissHookFailed = useDialogsStore(s => s.dismissHookFailed)
-  const commitProgress = useDialogsStore(s => s.commitProgress)
-  const setCommitProgress = useDialogsStore(s => s.setCommitProgress)
+  const hookFailed = useDialogsStore((s) => s.hookFailed)
+  const dismissHookFailed = useDialogsStore((s) => s.dismissHookFailed)
+  const commitProgress = useDialogsStore((s) => s.commitProgress)
+  const setCommitProgress = useDialogsStore((s) => s.setCommitProgress)
 
-  const canvasPage = useWorkspaceStore(s => s.canvasPage)
-  const setCanvasPage = useWorkspaceStore(s => s.setCanvasPage)
-  const route = useWorkspaceStore(s => s.route)
-  const setRoute = useWorkspaceStore(s => s.setRoute)
-  const stashesVisible = useWorkspaceStore(s => s.stashesVisible)
-  const setStashesVisible = useWorkspaceStore(s => s.setStashesVisible)
-  const filterVisible = useWorkspaceStore(s => s.filterVisible)
-  const setFilterVisible = useWorkspaceStore(s => s.setFilterVisible)
-  const banner = useWorkspaceStore(s => s.banner)
-  const setBanner = useWorkspaceStore(s => s.setBanner)
+  const canvasPage = useWorkspaceStore((s) => s.canvasPage)
+  const setCanvasPage = useWorkspaceStore((s) => s.setCanvasPage)
+  const route = useWorkspaceStore((s) => s.route)
+  const setRoute = useWorkspaceStore((s) => s.setRoute)
+  const stashesVisible = useWorkspaceStore((s) => s.stashesVisible)
+  const setStashesVisible = useWorkspaceStore((s) => s.setStashesVisible)
+  const filterVisible = useWorkspaceStore((s) => s.filterVisible)
+  const setFilterVisible = useWorkspaceStore((s) => s.setFilterVisible)
+  const banner = useWorkspaceStore((s) => s.banner)
+  const setBanner = useWorkspaceStore((s) => s.setBanner)
 
-  const rawRemotes = useAccountsStore(s => s.rawRemotes)
-  const remoteErrors = useAccountsStore(s => s.remoteErrors)
-  const accounts = useAccountsStore(s => s.accounts)
+  const rawRemotes = useAccountsStore((s) => s.rawRemotes)
+  const remoteErrors = useAccountsStore((s) => s.remoteErrors)
+  const accounts = useAccountsStore((s) => s.accounts)
 
-  const graphRows = useHistoryStore(s => s.graphRows)
-  const graphDone = useHistoryStore(s => s.graphDone)
-  const graphLoading = useHistoryStore(s => s.graphLoading)
-  const localCommits = useHistoryStore(s => s.localCommits)
-  const networkProgress = useRepositoryStore(s => s.networkProgress)
-  const commitSha = useHistoryStore(s => s.commitSha)
-  const commitDetails = useHistoryStore(s => s.commitDetails)
-  const setCommitSha = useHistoryStore(s => s.setCommitSha)
-  const commitFiles = useHistoryStore(s => s.commitFiles)
-  const commitSelection = useHistoryStore(s => s.commitSelection)
-  const commitReachabilityTab = useHistoryStore(s => s.commitReachabilityTab)
-  const highlightedShas = useHistoryStore(s => s.highlightedShas)
-  const commitFile = useHistoryStore(s => s.commitFile)
-  const commitDiff = useHistoryStore(s => s.commitDiff)
-  const commitTokens = useHistoryStore(s => s.commitTokens)
-  const historyFile = useHistoryStore(s => s.historyFile)
-  const setHistoryFile = useHistoryStore(s => s.setHistoryFile)
-  const fileCommits = useHistoryStore(s => s.fileCommits)
-  const fileHistoryLoading = useHistoryStore(s => s.fileHistoryLoading)
-  const fileHistoryError = useHistoryStore(s => s.fileHistoryError)
-  const fileHistoryMore = useHistoryStore(s => s.fileHistoryMore)
-  const fileHistoryLoadingMore = useHistoryStore(s => s.fileHistoryLoadingMore)
-  const compared = useHistoryStore(s => s.compared)
-  const setCompared = useHistoryStore(s => s.setCompared)
-  const selectHistoryCommit = useHistoryStore(s => s.selectCommit)
+  const graphRows = useHistoryStore((s) => s.graphRows)
+  const graphDone = useHistoryStore((s) => s.graphDone)
+  const graphLoading = useHistoryStore((s) => s.graphLoading)
+  const localCommits = useHistoryStore((s) => s.localCommits)
+  const networkProgress = useRepositoryStore((s) => s.networkProgress)
+  const commitSha = useHistoryStore((s) => s.commitSha)
+  const commitDetails = useHistoryStore((s) => s.commitDetails)
+  const setCommitSha = useHistoryStore((s) => s.setCommitSha)
+  const commitFiles = useHistoryStore((s) => s.commitFiles)
+  const commitSelection = useHistoryStore((s) => s.commitSelection)
+  const commitReachabilityTab = useHistoryStore((s) => s.commitReachabilityTab)
+  const highlightedShas = useHistoryStore((s) => s.highlightedShas)
+  const commitFile = useHistoryStore((s) => s.commitFile)
+  const commitDiff = useHistoryStore((s) => s.commitDiff)
+  const commitTokens = useHistoryStore((s) => s.commitTokens)
+  const historyFile = useHistoryStore((s) => s.historyFile)
+  const setHistoryFile = useHistoryStore((s) => s.setHistoryFile)
+  const fileCommits = useHistoryStore((s) => s.fileCommits)
+  const fileHistoryLoading = useHistoryStore((s) => s.fileHistoryLoading)
+  const fileHistoryError = useHistoryStore((s) => s.fileHistoryError)
+  const fileHistoryMore = useHistoryStore((s) => s.fileHistoryMore)
+  const fileHistoryLoadingMore = useHistoryStore((s) => s.fileHistoryLoadingMore)
+  const compared = useHistoryStore((s) => s.compared)
+  const setCompared = useHistoryStore((s) => s.setCompared)
+  const selectHistoryCommit = useHistoryStore((s) => s.selectCommit)
 
   const sidebarPanel = useRef<PanelImperativeHandle>(null)
 
   const repo = state?.selectedRepository ?? null
-  const forcePushBranches = useRepositoryStore(s => (repo ? s.forcePushBranches[repo] : undefined))
+  const forcePushBranches = useRepositoryStore((s) => (repo ? s.forcePushBranches[repo] : undefined))
   // Desktop getCurrentBranchForcePushState：推拉按钮、菜单与空白页建议共用
   const forcePushBranchState = getCurrentBranchForcePushState(status, forcePushBranches)
   const stateLoaded = state !== null
@@ -267,14 +267,14 @@ export function App() {
     if (!registeredRepositoryPaths) return
     let active = true
     const runtime = getDesktopRuntime()
-    void Promise.all(registeredRepositoryPaths.map(path => runtime.repositoriesStore.addRepository(path, undefined)))
-      .then(repositories => {
+    void Promise.all(registeredRepositoryPaths.map((path) => runtime.repositoriesStore.addRepository(path, undefined)))
+      .then((repositories) => {
         if (active)
           runtime.appStore.selectRepository(
-            repositories.find(repository => repository.path === selectedRepositoryPath) ?? null
+            repositories.find((repository) => repository.path === selectedRepositoryPath) ?? null
           )
       })
-      .catch(error => log.error("Unable to synchronize repository stores", String(error)))
+      .catch((error) => log.error("Unable to synchronize repository stores", String(error)))
     return () => {
       active = false
     }
@@ -284,11 +284,11 @@ export function App() {
   // Desktop performDeferredLaunchActions：emoji 表不如首屏要紧，首屏绘制后才读，gemoji 是单独的异步 chunk
   //（WKWebView 没有 requestIdleCallback）
   useEffect(() => void loadEmoji(), [])
-  const emoji = useEmojiStore(s => s.emoji)
+  const emoji = useEmojiStore((s) => s.emoji)
   // Desktop BackgroundFetcher: the selected repository's periodic fetch shares the Git operation lock.
   useEffect(() => {
     const { appStore } = getDesktopRuntime()
-    appStore.backgroundFetch = async repository => {
+    appStore.backgroundFetch = async (repository) => {
       const { status, runBackground } = useRepositoryStore.getState()
       if (repository.path !== activeRepository() || !status.remote) return
       // Desktop 只给关联上 GitHub 的仓库后台 fetch；GitLab 是一等平台，已登录的 GitLab 远端同样 fetch
@@ -331,15 +331,15 @@ export function App() {
       .getState()
       .load(repo, selectedRemote, assignedLogin && JSON.stringify([assignedLogin, profileAvailable]))
   }, [repo, selectedRemote, assignedLogin, profileAvailable])
-  const pullRequestCount = usePullRequestsStore(s => s.list.length)
-  const pullRequestTarget = usePullRequestsStore(s => s.target)
+  const pullRequestCount = usePullRequestsStore((s) => s.list.length)
+  const pullRequestTarget = usePullRequestsStore((s) => s.target)
   // Desktop currentPullRequest：当前分支对应的开放 PR（按 PR 检出的分支叫 pr/<号>）
-  const currentPullRequest = usePullRequestsStore(s =>
-    status.branch ? s.list.find(pr => pr.head === status.branch || status.branch === `pr/${pr.number}`) : undefined
+  const currentPullRequest = usePullRequestsStore((s) =>
+    status.branch ? s.list.find((pr) => pr.head === status.branch || status.branch === `pr/${pr.number}`) : undefined
   )
 
   const repoHosts = useMemo(
-    () => [...new Set(Object.values(remotes).flatMap(r => (r ? [r.host] : [])))].toSorted(),
+    () => [...new Set(Object.values(remotes).flatMap((r) => (r ? [r.host] : [])))].toSorted(),
     [remotes]
   )
 
@@ -362,7 +362,7 @@ export function App() {
     (refresh = false) =>
       useAccountsStore
         .getState()
-        .refreshAccounts(accountHosts, refresh, host => showError(t("prefs.tokenRejectedNotice", { host }))),
+        .refreshAccounts(accountHosts, refresh, (host) => showError(t("prefs.tokenRejectedNotice", { host }))),
     [accountHosts, t]
   )
   useEffect(() => refreshAccounts(), [refreshAccounts])
@@ -377,8 +377,8 @@ export function App() {
   }, [state?.theme, state])
 
   // Desktop 在应用根节点设 underline-links 类与 tab-size；这里设在 html 上，弹层也算进去
-  const underlineLinks = usePreferencesStore(s => s.underlineLinks)
-  const tabSize = usePreferencesStore(s => s.tabSize)
+  const underlineLinks = usePreferencesStore((s) => s.underlineLinks)
+  const tabSize = usePreferencesStore((s) => s.tabSize)
   useEffect(() => {
     document.documentElement.classList.toggle("underline-links", underlineLinks)
     document.documentElement.style.tabSize = String(tabSize)
@@ -404,8 +404,8 @@ export function App() {
   // Desktop keeps the current changed file selected while it exists, and
   // selects the first remaining file when opening or refreshing a repository.
   useEffect(() => {
-    setSelected(current =>
-      status.changes.some(file => file.path === current) ? current : (status.changes[0]?.path ?? null)
+    setSelected((current) =>
+      status.changes.some((file) => file.path === current) ? current : (status.changes[0]?.path ?? null)
     )
   }, [status.changes, setSelected])
 
@@ -418,21 +418,21 @@ export function App() {
     const onVisible = () => document.visibilityState === "visible" && void refresh()
     window.addEventListener("focus", onFocus)
     document.addEventListener("visibilitychange", onVisible)
-    const un = listen<string>("repo-changed", e => {
+    const un = listen<string>("repo-changed", (e) => {
       // 事件在路上时可能已经切走了仓库，对一下再刷
       if (e.payload === repo) void refresh()
     })
     return () => {
       window.removeEventListener("focus", onFocus)
       document.removeEventListener("visibilitychange", onVisible)
-      void un.then(f => f())
+      void un.then((f) => f())
     }
   }, [refresh, repo])
 
   // 盯住当前仓库的文件变化；没有打开仓库时不盯
   useEffect(() => {
     if (!stateLoaded) return
-    void ipc.watchRepo(repo).catch(error => log.warn("Unable to watch repository", error))
+    void ipc.watchRepo(repo).catch((error) => log.warn("Unable to watch repository", error))
   }, [repo, stateLoaded])
 
   const currentRemote = remotes[repo ?? ""]
@@ -462,7 +462,7 @@ export function App() {
   )
 
   // Desktop refreshChangesSection 的 loadLocalCommits：Changes 页底部撤销栏要的那一条，跟着每次刷新取
-  const mostRecentLocalCommit = useHistoryStore(s => s.mostRecentLocalCommit)
+  const mostRecentLocalCommit = useHistoryStore((s) => s.mostRecentLocalCommit)
   useEffect(
     () =>
       useHistoryStore
@@ -487,10 +487,10 @@ export function App() {
     if (repo) useHistoryStore.getState().loadMoreFileHistory(repo)
   }, [repo])
 
-  const commits = useMemo(() => graphRows.map(row => row.commit), [graphRows])
+  const commits = useMemo(() => graphRows.map((row) => row.commit), [graphRows])
   // 提交图从全部分支、标签和贮藏遍历；压缩、挪动、重排和「已推送」判断只看 HEAD 历史
   const headCommits = useMemo(() => headHistory(graphRows, commits), [graphRows, commits])
-  const selectedCommitFile = useMemo(() => commitFiles.find(f => f.path === commitFile), [commitFiles, commitFile])
+  const selectedCommitFile = useMemo(() => commitFiles.find((f) => f.path === commitFile), [commitFiles, commitFile])
   const commitOldPath =
     selectedCommitFile && (selectedCommitFile.kind === "renamed" || selectedCommitFile.kind === "copied")
       ? selectedCommitFile.oldPath
@@ -584,13 +584,13 @@ export function App() {
     if (!state) return
     await run(async () => {
       await ipc
-        .cloneRepo(url, dest, options, progress => showProgress(progress.description ?? progress.title))
+        .cloneRepo(url, dest, options, (progress) => showProgress(progress.description ?? progress.title))
         .catch((error: unknown) => {
           throw new ErrorWithMetadata(toPresentableError(error), {
             retryAction: { type: RetryActionType.Clone, name, url, path: dest, options }
           })
         })
-      setState(current =>
+      setState((current) =>
         current
           ? {
               ...current,
@@ -598,7 +598,7 @@ export function App() {
                 repositoryAccounts: { ...current.repositoryAccounts, [dest]: options.repositoryAccount }
               }),
               selectedRepository: dest,
-              repositories: [dest, ...current.repositories.filter(path => path !== dest)]
+              repositories: [dest, ...current.repositories.filter((path) => path !== dest)]
             }
           : current
       )
@@ -625,7 +625,7 @@ export function App() {
       const root = await ipc.repositoryRoot(dir)
       patch({
         selectedRepository: root,
-        repositories: [root, ...state.repositories.filter(r => r !== root)]
+        repositories: [root, ...state.repositories.filter((r) => r !== root)]
       })
       setSelected(null)
       setFiles(new Map())
@@ -648,11 +648,11 @@ export function App() {
         ...(account.login && !account.ignored && !account.unauthorized
           ? [{ host, login: account.login, primary: true }]
           : []),
-        ...(state.additionalAccounts?.[host] ?? []).map(login => ({ host, login, primary: false }))
+        ...(state.additionalAccounts?.[host] ?? []).map((login) => ({ host, login, primary: false }))
       ])
       if (signedIn.length > 0) {
         const none = t("prefs.noAccount")
-        const labels = signedIn.map(account => `@${account.login} · ${account.host}`)
+        const labels = signedIn.map((account) => `@${account.login} · ${account.host}`)
         const choice = await askText(t("prefs.accountForTheNewRepository"), none, [none, ...labels])
         if (choice === null) return
         repositoryAccount = signedIn[labels.indexOf(choice)] ?? null
@@ -664,13 +664,13 @@ export function App() {
       if (repositoryAccount) await ipc.assignRepositoryAccount(dir, repositoryAccount)
       await ipc.writeGitAttributes(dir)
       const assigned = repositoryAccount
-      setState(current =>
+      setState((current) =>
         current
           ? {
               ...current,
               ...(assigned && { repositoryAccounts: { ...current.repositoryAccounts, [dir]: assigned } }),
               selectedRepository: dir,
-              repositories: [dir, ...current.repositories.filter(r => r !== dir)]
+              repositories: [dir, ...current.repositories.filter((r) => r !== dir)]
             }
           : current
       )
@@ -731,7 +731,7 @@ export function App() {
       description: t("toolbar.fastForwardingBranches"),
       value: refreshStartProgress
     })
-    await ipc.fastForwardBranches(path).catch(error => log.error("Branch fast-forwarding failed", error))
+    await ipc.fastForwardBranches(path).catch((error) => log.error("Branch fast-forwarding failed", error))
     setNetworkProgress(path, { kind: "generic", title, value: refreshStartProgress + 0.1 * 0.5 })
     // manually refresh branch protections after the push, to ensure
     // any new branch will immediately report as protected
@@ -763,7 +763,7 @@ export function App() {
           { name: remote },
           {
             onHookFailure,
-            progressCallback: progress =>
+            progressCallback: (progress) =>
               setNetworkProgress(path, { ...progress, title, value: progress.value * pullWeight })
           }
         ),
@@ -773,7 +773,7 @@ export function App() {
         (error: unknown) => ({ error })
       )
       await refreshAfterNetworkOperation(path, pullWeight + fetchWeight)
-      if (failure) withRetry(path, repository => ({ type: RetryActionType.Pull, repository }))(failure.error)
+      if (failure) withRetry(path, (repository) => ({ type: RetryActionType.Pull, repository }))(failure.error)
     })
   /** Desktop performFetch：获取占 0.9，刷新 0.1。远端照 GitStore.fetch：当前分支跟踪的远端在前，再默认远端，
    *  fork 再加 upstream（同名只取一次），进度按远端均分。后台任务（BackgroundFetcher）同样显示进度、快进其他分支，
@@ -782,12 +782,12 @@ export function App() {
     const repository =
       getDesktopRuntime()
         .appStore.getState()
-        .repositories.find(r => r.path === path) ?? new Repository(path, -1, null, false)
+        .repositories.find((r) => r.path === path) ?? new Repository(path, -1, null, false)
     const gitStore = getDesktopRuntime().appStore.gitStoreFor(repository)
     await gitStore.loadRemotes()
     const current = useRepositoryStore.getState().status.remote ?? gitStore.currentRemote?.name
     const remotes = [
-      ...new Set([current, gitStore.defaultRemote?.name, gitStore.upstreamRemote?.name].filter(name => !!name))
+      ...new Set([current, gitStore.defaultRemote?.name, gitStore.upstreamRemote?.name].filter((name) => !!name))
     ] as string[]
     if (remotes.length === 0) return
     const fetchWeight = 0.9
@@ -799,7 +799,7 @@ export function App() {
       await fetchRemote(
         { path },
         { name: remote },
-        progress =>
+        (progress) =>
           setNetworkProgress(path, { ...progress, title, value: (i * weight + progress.value * weight) * fetchWeight }),
         background
       ).catch((error: unknown) => {
@@ -817,7 +817,7 @@ export function App() {
   // Desktop MissingRepository 的动作（dispatcher removeRepository / relocateRepository / cloneAgain）
   const removeFromList = (path: string) => {
     if (!state) return
-    const remaining = state.repositories.filter(r => r !== path)
+    const remaining = state.repositories.filter((r) => r !== path)
     patch({ repositories: remaining, selectedRepository: remaining[0] ?? null })
   }
   const missingRepositoryDispatcher = {
@@ -836,7 +836,7 @@ export function App() {
       }
       patch({
         repositories: state.repositories
-          .map(r => (r === repository.path ? next : r))
+          .map((r) => (r === repository.path ? next : r))
           .filter((r, i, all) => all.indexOf(r) === i),
         selectedRepository: next
       })
@@ -912,8 +912,8 @@ export function App() {
                 target,
                 tagsToPush,
                 { forceWithLease, onHookFailure },
-                progress => setNetworkProgress(path, { ...progress, title, value: pushWeight * progress.value })
-              ).catch(withRetry(path, repository => ({ type: RetryActionType.Push, repository })))
+                (progress) => setNetworkProgress(path, { ...progress, title, value: pushWeight * progress.value })
+              ).catch(withRetry(path, (repository) => ({ type: RetryActionType.Push, repository })))
               clearTagsToPush(path)
               pushedTo = remote
             }
@@ -925,7 +925,7 @@ export function App() {
       )
       if (pushedTo === null) return
       const title = t("toolbar.fetchingRemote", { remote: pushedTo })
-      await fetchRemote({ path: repo }, { name: pushedTo }, progress =>
+      await fetchRemote({ path: repo }, { name: pushedTo }, (progress) =>
         setNetworkProgress(repo, { ...progress, title, value: pushWeight + progress.value * fetchWeight })
       )
       await refreshAfterNetworkOperation(repo, pushWeight + fetchWeight)
@@ -935,7 +935,7 @@ export function App() {
   // Desktop _undoCommit：有未提交改动时提示（可在「提示」里关掉）；撤销合并提交总是提示
   const doUndoCommit = async () => {
     if (!repo) return
-    const head = graphRows.find(row => row.head != null)?.commit
+    const head = graphRows.find((row) => row.head != null)?.commit
     const clean = status.changes.length === 0
     if (head && head.parentCount > 1) {
       const lead = clean ? "" : `${t("desktopUI.youHaveChangesInProgressUndoingTheMergeCommit")}\n\n`
@@ -966,7 +966,7 @@ export function App() {
     // Desktop _checkoutBranch 的 RetryActionType.Checkout 与 gitContext checkout
     const retry = withRetry(
       repo,
-      repository => ({ type: RetryActionType.Checkout, repository, branch: branchNamed(branch) }),
+      (repository) => ({ type: RetryActionType.Checkout, repository, branch: branchNamed(branch) }),
       { gitContext: { kind: "checkout", branchToCheckout: branchNamed(branch) } }
     )
     await run(() => checkoutWithStash(repo, branch, ipc, checkoutPrompts, checkoutStrategy()).catch(retry))
@@ -1019,7 +1019,9 @@ export function App() {
       (await run(async () => {
         // 超过 100MB 又没走 LFS 的文件，推上去会被 GitHub 拒——而那时提交已经在
         // 历史里了，得改历史才能救。提交前问一句便宜得多（原版同样的把关）。
-        const included = status.changes.filter(c => stateOf(c.path).include !== DiffSelectionType.None).map(c => c.path)
+        const included = status.changes
+          .filter((c) => stateOf(c.path).include !== DiffSelectionType.None)
+          .map((c) => c.path)
         const big = await ipc.oversizedFiles(repo, included)
         if (big.length > 0 && !(await ask(t("changes.oversized", { files: big.join("、") })))) {
           return false
@@ -1029,13 +1031,13 @@ export function App() {
         // 漏掉的话「没勾」并不会阻止它进这次提交。
         await applySelection(
           repo,
-          status.changes.map(c => {
+          status.changes.map((c) => {
             const st = stateOf(c.path)
             return { file: c, include: st.include, selection: st.selection, expectedDiff: st.diff }
           })
         )
         // Desktop commit 的 gitContext：错误对话框标题「提交失败」
-        const committed = await commitWithHooks(callbacks =>
+        const committed = await commitWithHooks((callbacks) =>
           ipc.commit(repo, summary, description, options, callbacks)
         ).catch((error: unknown) => {
           throw new ErrorWithMetadata(toPresentableError(error), {
@@ -1056,7 +1058,7 @@ export function App() {
     )
   }
 
-  const selectedChange = status.changes.find(c => c.path === selected) ?? null
+  const selectedChange = status.changes.find((c) => c.path === selected) ?? null
 
   /** 重写历史前问一句。
    *
@@ -1113,7 +1115,7 @@ export function App() {
     const { setMultiCommitOperation } = useRepositoryStore.getState()
     setMultiCommitOperation(path, { kind, progress: null })
     try {
-      return await operation(progress => setMultiCommitOperation(path, { kind, progress }))
+      return await operation((progress) => setMultiCommitOperation(path, { kind, progress }))
     } finally {
       setMultiCommitOperation(path, null)
     }
@@ -1140,7 +1142,7 @@ export function App() {
         {
           ...ipc,
           cherryPick: (path, commits) =>
-            withMultiCommitProgress(path, MultiCommitOperationKind.CherryPick, onProgress =>
+            withMultiCommitProgress(path, MultiCommitOperationKind.CherryPick, (onProgress) =>
               ipc.cherryPick(path, commits, showProgress, onProgress)
             )
         },
@@ -1152,8 +1154,8 @@ export function App() {
    *  描述合并其余各条，共同作者去重），提交后经 dispatcher.squash 的强推警告再压缩 */
   const doSquash = async (toSquashShas: readonly string[], ontoSha: string) => {
     if (!repo) return
-    const indexes = [...toSquashShas, ontoSha].map(sha => headCommits.findIndex(c => c.sha === sha))
-    if (indexes.some(index => index < 0)) return
+    const indexes = [...toSquashShas, ontoSha].map((sha) => headCommits.findIndex((c) => c.sha === sha))
+    if (indexes.some((index) => index < 0)) return
     const oldest = Math.max(...indexes)
     const lastRetained = headCommits[oldest + 1]?.sha ?? null
     const { postError, setCommitMessageDialog } = useDialogsStore.getState()
@@ -1162,15 +1164,15 @@ export function App() {
       return
     }
     const wanted = [ontoSha, ...toSquashShas]
-    const loaded = await Promise.all(wanted.map(sha => getCommits({ path: repo }, sha, 1)))
-      .then(commits => commits.flat())
+    const loaded = await Promise.all(wanted.map((sha) => getCommits({ path: repo }, sha, 1)))
+      .then((commits) => commits.flat())
       .catch((error: unknown) => {
         postError(error instanceof Error ? error : new Error(String(error)))
         return []
       })
     if (loaded.length !== wanted.length) return
     const [onto, ...rest] = loaded
-    const toSquash = rest.filter(commit => commit.sha !== onto.sha)
+    const toSquash = rest.filter((commit) => commit.sha !== onto.sha)
     const count = toSquash.length + 1
     const coAuthors = getUniqueCoauthorsAsAuthors([...toSquash, onto])
     setCommitMessageDialog({
@@ -1184,7 +1186,7 @@ export function App() {
       coAuthors,
       showCoAuthoredBy: coAuthors.length > 0,
       prepopulateCommitSummary: true,
-      onSubmitCommitMessage: async context => {
+      onSubmitCommitMessage: async (context) => {
         setCommitMessageDialog(null)
         if (!(await warnForcePush(oldest, t("warnForcePush.squash")))) return true
         const message = await ipc.formatCommitMessage(
@@ -1194,10 +1196,10 @@ export function App() {
           context.trailers ? [...context.trailers] : []
         )
         void rewrite(() =>
-          withMultiCommitProgress(repo, MultiCommitOperationKind.Squash, onProgress =>
+          withMultiCommitProgress(repo, MultiCommitOperationKind.Squash, (onProgress) =>
             ipc.squashCommits(
               repo,
-              toSquash.map(commit => commit.sha),
+              toSquash.map((commit) => commit.sha),
               onto.sha,
               lastRetained,
               message,
@@ -1212,11 +1214,11 @@ export function App() {
 
   /** 工具栏「压缩所选」：压到所选里最老的那条上 */
   const doSquashMany = async (shas: string[]) => {
-    const chosen = headCommits.filter(c => shas.includes(c.sha))
+    const chosen = headCommits.filter((c) => shas.includes(c.sha))
     const target = chosen.at(-1)
     if (chosen.length < 2 || !target) return
     await doSquash(
-      chosen.slice(0, -1).map(c => c.sha),
+      chosen.slice(0, -1).map((c) => c.sha),
       target.sha
     )
   }
@@ -1234,8 +1236,8 @@ export function App() {
     const baseIndex = row === 0 ? null : row - 1
     if (baseIndex !== null && baseIndex > headCommits.length) return
     const base = baseIndex === null ? null : (headCommits[baseIndex] ?? null)
-    const indexes = shas.map(sha => headCommits.findIndex(c => c.sha === sha)).toSorted((a, b) => a - b)
-    if (indexes.some(index => index < 0)) return
+    const indexes = shas.map((sha) => headCommits.findIndex((c) => c.sha === sha)).toSorted((a, b) => a - b)
+    if (indexes.some((index) => index < 0)) return
     const contiguous = indexes.every((value, i, array) => i === array.length - 1 || value === array[i + 1] - 1)
     if (contiguous) {
       const first = indexes[0]
@@ -1251,7 +1253,7 @@ export function App() {
     }
     if (!(await warnForcePush(oldest, t("warnForcePush.reorder")))) return
     void rewrite(() =>
-      withMultiCommitProgress(repo, MultiCommitOperationKind.Reorder, onProgress =>
+      withMultiCommitProgress(repo, MultiCommitOperationKind.Reorder, (onProgress) =>
         ipc.reorderCommits(repo, [...shas], base?.sha ?? null, lastRetained, onProgress)
       )
     )
@@ -1285,7 +1287,7 @@ export function App() {
         squash || !ours
           ? merging
           : merging.catch(
-              withRetry(repo, repository => ({
+              withRetry(repo, (repository) => ({
                 type: RetryActionType.Merge,
                 repository,
                 currentBranch: ours,
@@ -1302,11 +1304,11 @@ export function App() {
     try {
       let checkout: string | null = null
       if (name === status.branch) {
-        const branches = (await ipc.branchDetails(repo)).filter(b => !b.remote && b.name !== name)
+        const branches = (await ipc.branchDetails(repo)).filter((b) => !b.remote && b.name !== name)
         if (!branches.length) throw new Error(t("branch.lastBranch"))
         checkout = await askText(t("branch.switchBeforeDelete", { name }), branches[0].name)
         if (!checkout) return
-        if (!branches.some(b => b.name === checkout)) throw new Error(t("branch.unknownBranch", { name: checkout }))
+        if (!branches.some((b) => b.name === checkout)) throw new Error(t("branch.unknownBranch", { name: checkout }))
       }
       await run(async () => {
         if (checkout) await ipc.checkout(repo, checkout)
@@ -1326,14 +1328,14 @@ export function App() {
   // 对比列表、文件历史里的提交多半不在已翻到的那几页里，光在 commits 里找会落空
   const selectedCommit =
     [...commits, ...fileCommits, ...(compared?.ahead ?? []), ...(compared?.behind ?? [])].find(
-      c => c.sha === commitSha
+      (c) => c.sha === commitSha
     ) ?? null
 
   // Desktop getShasInDiff：从最新的那个沿父提交走，只走选中的；走不到的（合并带进来的另一条线）不在这份 diff 里
   const commitLookup = useMemo(
     () =>
       new Map(
-        [...commits, ...fileCommits, ...(compared?.ahead ?? []), ...(compared?.behind ?? [])].map(c => [c.sha, c])
+        [...commits, ...fileCommits, ...(compared?.ahead ?? []), ...(compared?.behind ?? [])].map((c) => [c.sha, c])
       ),
     [commits, fileCommits, compared]
   )
@@ -1372,7 +1374,7 @@ export function App() {
         void pickRepo()
         break
       case "clone-repository":
-        void askText(t("noRepos.cloneUrl")).then(url => {
+        void askText(t("noRepos.cloneUrl")).then((url) => {
           if (url) return doClone(url)
         })
         break
@@ -1388,7 +1390,7 @@ export function App() {
         break
       case "rename-branch":
         if (repo && status.branch)
-          void askText(t("branch.renameTo"), status.branch).then(to => {
+          void askText(t("branch.renameTo"), status.branch).then((to) => {
             if (to && to !== status.branch) void run(() => ipc.renameBranch(repo, status.branch ?? "", to))
           })
         break
@@ -1403,14 +1405,14 @@ export function App() {
         if (remote && repo)
           void (async () => {
             const target = await contributionRepository(repo, remote)
-            const details = (await ipc.branchDetails(repo)).find(b => !b.remote && b.name === status.branch)
+            const details = (await ipc.branchDetails(repo)).find((b) => !b.remote && b.name === status.branch)
             const upstream = details?.upstreamRemoteName
             const sources = await ipc.remotes(repo)
             const sourceRemote =
               sources.find(([name]) => name === upstream) ?? sources.find(([name]) => name === "origin")
             const head = details?.upstreamWithoutRemote ?? status.branch
             const prs = await ipc.pullRequests(target.host, target.owner, target.name, true, repo)
-            for (const pr of prs.filter(pr => pr.head === head)) {
+            for (const pr of prs.filter((pr) => pr.head === head)) {
               const source = await ipc.pullRequestSource(target.host, target.owner, target.name, pr.number, repo)
               if (
                 sourceRemote &&
@@ -1424,7 +1426,7 @@ export function App() {
               }
             }
             setCreatingPr(true)
-          })().catch(e => showError(e))
+          })().catch((e) => showError(e))
         break
       }
       case "go-to-commit-message":
@@ -1439,15 +1441,15 @@ export function App() {
         break
       case "remove-repository":
         if (repo)
-          void ask(t("rail.removeConfirm"), "confirmRepoRemoval").then(ok => {
+          void ask(t("rail.removeConfirm"), "confirmRepoRemoval").then((ok) => {
             if (!ok || !state) return
-            const remaining = state.repositories.filter(path => path !== repo)
+            const remaining = state.repositories.filter((path) => path !== repo)
             patch({ repositories: remaining, selectedRepository: remaining[0] ?? null })
           })
         break
       case "discard-all-changes":
         if (repo)
-          void ask(t("changes.discardAllConfirm"), "confirmDiscardChanges").then(ok => {
+          void ask(t("changes.discardAllConfirm"), "confirmDiscardChanges").then((ok) => {
             if (ok) return run(() => ipc.discardChanges(repo, status.changes))
           })
         break
@@ -1494,7 +1496,7 @@ export function App() {
                   ? `${gitlab ? "/-" : ""}/tree/${encodeURIComponent(status.branch ?? "HEAD")}`
                   : `${gitlab ? "/-" : ""}/compare`
             await openUrl(root + suffix)
-          })().catch(e => showError(e))
+          })().catch((e) => showError(e))
         break
       }
       case "show-changes":
@@ -1531,7 +1533,7 @@ export function App() {
         break
       case "toggle-changes-filter":
         patch({ selectedTab: "changes" })
-        setFilterVisible(value => !value)
+        setFilterVisible((value) => !value)
         break
       case "show-stashed-changes":
       case "hide-stashed-changes":
@@ -1564,8 +1566,8 @@ export function App() {
         // Desktop getGitHubHtmlUrl：fork 为上游贡献时打开上游
         if (hosted && repo)
           void contributionRepository(repo, hosted)
-            .then(r => openUrl(`https://${r.host}/${r.owner}/${r.name}`))
-            .catch(e => showError(e))
+            .then((r) => openUrl(`https://${r.host}/${r.owner}/${r.name}`))
+            .catch((e) => showError(e))
         break
       }
       case "stash-all-changes":
@@ -1582,8 +1584,8 @@ export function App() {
     }
   })
   useEffect(() => {
-    const un = listen<string>("menu", e => onMenu(e.payload))
-    return () => void un.then(f => f())
+    const un = listen<string>("menu", (e) => onMenu(e.payload))
+    return () => void un.then((f) => f())
   }, [])
 
   // 快捷键。键位照原版，一个不改——从 Desktop 过来的人肌肉记忆是现成的。
@@ -1591,7 +1593,7 @@ export function App() {
     const onKey = (e: KeyboardEvent) =>
       handleShortcut(e, {
         // ⌘3 原先切到侧栏的 PR 页签；PR 列表搬进分支下拉后，改为打开下拉的「Pull Requests」页签
-        onTab: tab => (tab === "pr" ? void emit("menu", "show-prs") : patch({ selectedTab: tab })),
+        onTab: (tab) => (tab === "pr" ? void emit("menu", "show-prs") : patch({ selectedTab: tab })),
         onFocusRepoSearch: () => document.querySelector<HTMLInputElement>(".rail-filter input")?.focus(),
         onOpenBranches: () => document.querySelector<HTMLElement>('[data-slot="popover-trigger"]')?.click(),
         onFocusSummary: () =>
@@ -1612,11 +1614,12 @@ export function App() {
   const askDialog = asking && (
     <AlertDialog
       open
-      onOpenChange={o => {
+      onOpenChange={(o) => {
         if (!o) {
           answer(false)
         }
-      }}>
+      }}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("common.confirmTitle")}</AlertDialogTitle>
@@ -1626,7 +1629,7 @@ export function App() {
           <Label className="font-normal">
             <Checkbox
               checked={asking.dontAskAgain}
-              onCheckedChange={checked => useDialogsStore.getState().setDontAskAgain(checked)}
+              onCheckedChange={(checked) => useDialogsStore.getState().setDontAskAgain(checked)}
             />
             {t("desktopUI.doNotShowThisMessageAgain")}
           </Label>
@@ -1635,13 +1638,15 @@ export function App() {
           <AlertDialogCancel
             onClick={() => {
               answer(false)
-            }}>
+            }}
+          >
             {t("common.cancel")}
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
               answer(true)
-            }}>
+            }}
+          >
             {t("common.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -1653,11 +1658,12 @@ export function App() {
   const askTextDialog = askingText && (
     <AlertDialog
       open
-      onOpenChange={o => {
+      onOpenChange={(o) => {
         if (!o) {
           answerText(null)
         }
-      }}>
+      }}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{askingText.message}</AlertDialogTitle>
@@ -1667,13 +1673,14 @@ export function App() {
             // 标题已经说了问的是什么，下拉不再重复同一句话
             ariaLabel={askingText.message}
             value={askingText.value}
-            onChange={event => setAskingTextValue(event.currentTarget.value)}>
+            onChange={(event) => setAskingTextValue(event.currentTarget.value)}
+          >
             {askingText.value === "" && (
               <option value="" disabled>
                 {t("publish.chooseAnAccount")}
               </option>
             )}
-            {askingText.choices.map(login => (
+            {askingText.choices.map((login) => (
               <option key={login} value={login}>
                 {login}
               </option>
@@ -1683,8 +1690,8 @@ export function App() {
           <Input
             autoFocus
             value={askingText.value}
-            onChange={e => setAskingTextValue(e.target.value)}
-            onKeyDown={e => {
+            onChange={(e) => setAskingTextValue(e.target.value)}
+            onKeyDown={(e) => {
               // 回车即确定——填个名字还要伸手去点按钮太笨
               if (e.key === "Enter" && askingText.value.trim()) {
                 answerText(askingText.value.trim())
@@ -1696,14 +1703,16 @@ export function App() {
           <AlertDialogCancel
             onClick={() => {
               answerText(null)
-            }}>
+            }}
+          >
             {t("common.cancel")}
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={!askingText.value.trim()}
             onClick={() => {
               answerText(askingText.value.trim())
-            }}>
+            }}
+          >
             {t("common.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -1713,14 +1722,14 @@ export function App() {
 
   const selectedPaths =
     fileSelection.repo === repo && fileSelection.anchor === selected
-      ? fileSelection.paths.filter(path => status.changes.some(file => file.path === path))
+      ? fileSelection.paths.filter((path) => status.changes.some((file) => file.path === path))
       : selected
         ? [selected]
         : []
 
   // 丢弃是不可逆的，照原版走一次确认
   const discardDialog = discarding && (
-    <AlertDialog open onOpenChange={o => !o && setDiscarding(null)}>
+    <AlertDialog open onOpenChange={(o) => !o && setDiscarding(null)}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("changes.discardTitle")}</AlertDialogTitle>
@@ -1733,7 +1742,7 @@ export function App() {
               const paths = discarding
               setDiscarding(null)
               if (!repo || !paths.length) return
-              const changes = status.changes.filter(c => paths.includes(c.path))
+              const changes = status.changes.filter((c) => paths.includes(c.path))
               if (!changes.length) return
               void run(() => ipc.discardChanges(repo, changes)).then(() => {
                 if (selected && paths.includes(selected)) setSelected(null)
@@ -1743,7 +1752,8 @@ export function App() {
                 // 但至少得说清楚东西去哪了。
                 setBanner(t("banner.discarded", { path: paths.join(", ") }))
               })
-            }}>
+            }}
+          >
             {t("changes.discard")}
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -1754,7 +1764,7 @@ export function App() {
   const prefs = (
     <Preferences
       open={prefsOpen}
-      onOpenChange={open => {
+      onOpenChange={(open) => {
         setPrefsOpen(open)
         if (!open) void refresh()
       }}
@@ -1788,7 +1798,7 @@ export function App() {
           )}
           <NoRepositoriesView
             repositories={state.repositories}
-            onSelect={r => navigate(routes.repo(r))}
+            onSelect={(r) => navigate(routes.repo(r))}
             onAdd={() => void pickRepo()}
             onClone={doClone}
           />
@@ -1820,7 +1830,7 @@ export function App() {
         <DeleteTag
           key="delete-tag"
           tagName={deletingTag}
-          onDeleteTag={async name => {
+          onDeleteTag={async (name) => {
             // Desktop deleteTag：删掉的标签不再待推送
             await run(async () => {
               await ipc.deleteTag(repo, name)
@@ -1844,7 +1854,7 @@ export function App() {
         <ConfirmCheckoutCommitDialog
           key="confirm-checkout-commit-dialog"
           askForConfirmationOnCheckoutCommit={confirmCheckoutCommit}
-          onCheckoutCommit={async ask => {
+          onCheckoutCommit={async (ask) => {
             usePreferencesStore.getState().setPrompt("confirmCheckoutCommit", ask)
             await doCheckoutCommit(checkingOutCommit)
           }}
@@ -1856,7 +1866,7 @@ export function App() {
           key="warn-force-push"
           operation={warnForcePushPrompt.operation}
           askForConfirmationOnForcePush={confirmForcePush}
-          onBegin={ask => answerWarnForcePush(true, ask)}
+          onBegin={(ask) => answerWarnForcePush(true, ask)}
           onDismissed={() => answerWarnForcePush(false)}
         />
       )}
@@ -1926,14 +1936,14 @@ export function App() {
           key={repo}
           repo={repo}
           onClose={() => setWorktreesOpen(false)}
-          onOpen={path => {
-            patch({ repositories: [path, ...state.repositories.filter(r => r !== path)] })
+          onOpen={(path) => {
+            patch({ repositories: [path, ...state.repositories.filter((r) => r !== path)] })
             navigate(routes.repo(path))
           }}
           onMove={(oldPath, newPath) => {
             // Desktop _moveWorktree: a renamed worktree keeps its place in the list and,
             // when it is the selected repository, the selection follows the new path.
-            patch({ repositories: state.repositories.map(r => (r === oldPath ? newPath : r)) })
+            patch({ repositories: state.repositories.map((r) => (r === oldPath ? newPath : r)) })
             if (repo === oldPath) navigate(routes.repo(newPath))
           }}
         />
@@ -1981,7 +1991,7 @@ export function App() {
             route={route}
             trendingActive={canvasPage === 0}
             onNavigate={navigate}
-            onSyncUpstream={r => {
+            onSyncUpstream={(r) => {
               const m = remotes[r]
               if (!m) return
               void run(async () => {
@@ -2002,7 +2012,8 @@ export function App() {
               patch({ repoOwnership: next })
             }}
           />
-        }>
+        }
+      >
         <div className="repository-content flex min-w-0 flex-1 flex-col">
           {route.kind === "inbox" ? (
             <Inbox
@@ -2010,7 +2021,7 @@ export function App() {
               hosts={Object.entries(accounts)
                 .filter(([, a]) => a.login && !a.ignored)
                 .map(([h]) => h)}
-              onOpenRepo={r => navigate(routes.repo(r))}
+              onOpenRepo={(r) => navigate(routes.repo(r))}
             />
           ) : route.kind !== "repo" ? (
             <Discover
@@ -2018,10 +2029,10 @@ export function App() {
               onNavigate={navigate}
               hosts={accountHosts}
               cloned={clonedByRemote}
-              onOpen={path => navigate(routes.repo(path))}
-              onCloned={path => {
+              onOpen={(path) => navigate(routes.repo(path))}
+              onCloned={(path) => {
                 // 克隆完直接把它加进列表并打开——这才是「发现」的目的
-                patch({ repositories: [path, ...state.repositories.filter(r => r !== path)] })
+                patch({ repositories: [path, ...state.repositories.filter((r) => r !== path)] })
                 navigate(routes.repo(path))
               }}
             />
@@ -2035,7 +2046,7 @@ export function App() {
                 hostedPlatform={
                   selectedRemote ? (accounts[selectedRemote.host]?.kind === "gitlab" ? "GitLab" : "GitHub") : null
                 }
-                onCheckout={b => doCheckout(b)}
+                onCheckout={(b) => doCheckout(b)}
                 onCreateBranch={(name, startPoint, noTrack) =>
                   run(async () => {
                     await ipc.createBranch(repo, name, startPoint, noTrack)
@@ -2044,16 +2055,16 @@ export function App() {
                 }
                 onDeleteBranch={doDeleteBranch}
                 onMergeBranch={(name, squash) => doMerge(name, squash)}
-                onRebaseBranch={async name => {
+                onRebaseBranch={async (name) => {
                   if (!(await warnForcePushOnRebase(name))) return
                   await rewrite(() =>
-                    withMultiCommitProgress(repo, MultiCommitOperationKind.Rebase, onProgress =>
+                    withMultiCommitProgress(repo, MultiCommitOperationKind.Rebase, (onProgress) =>
                       ipc.rebaseBranch(repo, name, showProgress, onProgress)
                     )
                   )
                 }}
-                onRenameBranch={from => {
-                  void askText(t("branch.renameTo"), from).then(to => {
+                onRenameBranch={(from) => {
+                  void askText(t("branch.renameTo"), from).then((to) => {
                     if (to && to !== from) void run(() => ipc.renameBranch(repo, from, to))
                   })
                 }}
@@ -2064,8 +2075,8 @@ export function App() {
                 onFetch={() => void doFetch(repo)}
                 onForcePush={() => void doPush(true)}
                 onWorktrees={() => setWorktreesOpen(true)}
-                onOpenWorktree={path => {
-                  patch({ repositories: [path, ...state.repositories.filter(r => r !== path)] })
+                onOpenWorktree={(path) => {
+                  patch({ repositories: [path, ...state.repositories.filter((r) => r !== path)] })
                   navigate(routes.repo(path))
                 }}
                 // Desktop 把 PR 列表放在分支下拉的「Pull Requests」页签里；只有托管远端才有
@@ -2098,7 +2109,7 @@ export function App() {
                                   {
                                     ...ipc,
                                     cherryPick: (path, commits) =>
-                                      withMultiCommitProgress(path, MultiCommitOperationKind.CherryPick, onProgress =>
+                                      withMultiCommitProgress(path, MultiCommitOperationKind.CherryPick, (onProgress) =>
                                         ipc.cherryPick(path, commits, showProgress, onProgress)
                                       )
                                   },
@@ -2151,21 +2162,22 @@ export function App() {
                   repository={
                     getDesktopRuntime()
                       .appStore.getState()
-                      .repositories.find(r => r.path === repo) ?? new Repository(repo, -1, null, true)
+                      .repositories.find((r) => r.path === repo) ?? new Repository(repo, -1, null, true)
                   }
                 />
               ) : (
                 <RepositorySplit
                   panelRef={sidebarPanel}
                   initialWidth={initialWidth ?? 250}
-                  onResize={width => patch({ sidebarWidth: width })}
+                  onResize={(width) => patch({ sidebarWidth: width })}
                   sidebar={
                     <div className="repository-sidebar">
                       <Tabs
                         // 旧版本存下的 "pr" 页签已不存在
                         value={state.selectedTab === "pr" ? "changes" : state.selectedTab}
-                        onValueChange={v => patch({ selectedTab: v })}
-                        className="flex min-h-0 flex-1 flex-col gap-0">
+                        onValueChange={(v) => patch({ selectedTab: v })}
+                        className="flex min-h-0 flex-1 flex-col gap-0"
+                      >
                         <TabsList variant="line" className="w-full shrink-0">
                           <TabsTrigger value="changes">
                             {t("tabs.changes")}
@@ -2210,17 +2222,17 @@ export function App() {
                           <Conflicts
                             operation={status.operation}
                             busy={busy}
-                            files={status.changes.filter(c => c.change === "conflicted")}
+                            files={status.changes.filter((c) => c.change === "conflicted")}
                             ours={status.branch}
                             theirs={status.theirs}
                             onResolve={(file, keep) => void run(() => ipc.resolveConflict(repo, file.path, keep))}
                             // 中止和收尾都按「正在进行的是哪个操作」来，不靠试错
-                            onAbort={op =>
+                            onAbort={(op) =>
                               void run(() => ipc.abortOperation(repo, op)).then(() =>
                                 useRepositoryStore.getState().dropRewrite(repo)
                               )
                             }
-                            onContinue={op =>
+                            onContinue={(op) =>
                               void run(() => {
                                 // Desktop base-rebase / cherry-pick onContinue：继续时切回进度对话框
                                 const kind =
@@ -2232,7 +2244,7 @@ export function App() {
                                       : null
                                 return kind === null
                                   ? ipc.continueOperation(repo, op)
-                                  : withMultiCommitProgress(repo, kind, onProgress =>
+                                  : withMultiCommitProgress(repo, kind, (onProgress) =>
                                       ipc.continueOperation(repo, op, onProgress)
                                     )
                               }).then(() => useRepositoryStore.getState().settleRewrite(repo))
@@ -2241,12 +2253,12 @@ export function App() {
                           {stashesVisible && (
                             <Stashes
                               stashes={stashList}
-                              onPop={name => void run(() => ipc.stashPop(repo, name))}
-                              onDrop={name =>
+                              onPop={(name) => void run(() => ipc.stashPop(repo, name))}
+                              onDrop={(name) =>
                                 void ask(
                                   t("desktopUI.areYouSureYouWantToDiscardTheseStashedChanges"),
                                   "confirmDiscardStash"
-                                ).then(ok => {
+                                ).then((ok) => {
                                   if (ok) return run(() => ipc.stashDrop(repo, name))
                                 })
                               }
@@ -2260,7 +2272,7 @@ export function App() {
                             branch={status.branch}
                             selected={selected}
                             selectedPaths={selectedPaths}
-                            onSelectionChange={paths => {
+                            onSelectionChange={(paths) => {
                               const anchor = paths.at(-1) ?? null
                               setFileSelection({ repo, anchor, paths })
                               selectFile(anchor)
@@ -2268,7 +2280,7 @@ export function App() {
                             onDiscardMany={setDiscarding}
                             onSelect={selectFile}
                             onIncludeChange={(path, include) =>
-                              setFiles(prev => {
+                              setFiles((prev) => {
                                 const c = prev.get(path)
                                 return new Map(prev).set(path, {
                                   include: include ? DiffSelectionType.All : DiffSelectionType.None,
@@ -2278,8 +2290,8 @@ export function App() {
                                 })
                               })
                             }
-                            onToggleAll={include =>
-                              setFiles(prev => {
+                            onToggleAll={(include) =>
+                              setFiles((prev) => {
                                 const next = new Map(prev)
                                 for (const c of status.changes) {
                                   const st = next.get(c.path)
@@ -2298,7 +2310,7 @@ export function App() {
                             issues={issues}
                             mentionables={mentionables}
                             remote={currentRemote ?? null}
-                            onDiscard={path => setDiscarding([path])}
+                            onDiscard={(path) => setDiscarding([path])}
                             // Desktop _appendIgnoreFile / _appendIgnoreRule：写完 .gitignore 后刷新仓库
                             onIgnore={(kind, patterns) =>
                               void run(() =>
@@ -2309,7 +2321,7 @@ export function App() {
                             }
                             rebaseConflict={status.operation === "rebase"}
                             externalEditorLabel={editorName}
-                            onBlame={path => setBlaming(path)}
+                            onBlame={(path) => setBlaming(path)}
                             onShowHistory={showFileHistory}
                             onCommit={doCommit}
                             onUndoCommit={() => void doUndoCommit()}
@@ -2320,13 +2332,13 @@ export function App() {
                                 (await rewrite(async () => {
                                   await applySelection(
                                     repo,
-                                    status.changes.map(file => ({
+                                    status.changes.map((file) => ({
                                       file,
                                       include: stateOf(file.path).include,
                                       selection: stateOf(file.path).selection
                                     }))
                                   )
-                                  return commitWithHooks(callbacks =>
+                                  return commitWithHooks((callbacks) =>
                                     ipc.amendCommit(repo, summary, description, callbacks)
                                   )
                                 })) ?? false
@@ -2363,16 +2375,16 @@ export function App() {
                               useHistoryStore.getState().setCommitSelection({ shas, isContiguous })
                             }
                             highlighted={highlightedShas}
-                            onRevert={sha => {
-                              const c = commits.find(x => x.sha === sha)
+                            onRevert={(sha) => {
+                              const c = commits.find((x) => x.sha === sha)
                               void run(() => ipc.revertCommit(repo, sha, (c?.parentCount ?? 1) > 1))
                             }}
-                            onCherryPick={sha => void doCherryPickMany([sha])}
-                            onCherryPickMany={shas => void doCherryPickMany(shas)}
-                            onSquashMany={shas => void doSquashMany(shas)}
+                            onCherryPick={(sha) => void doCherryPickMany([sha])}
+                            onCherryPickMany={(shas) => void doCherryPickMany(shas)}
+                            onSquashMany={(shas) => void doSquashMany(shas)}
                             onSquashOnto={(toSquash, onto) => void doSquash(toSquash, onto)}
-                            onCreateTag={sha => {
-                              void askText(t("history.tagName")).then(name => {
+                            onCreateTag={(sha) => {
+                              void askText(t("history.tagName")).then((name) => {
                                 if (!name) return
                                 void run(async () => {
                                   await ipc.createTag(repo, name, sha)
@@ -2383,19 +2395,19 @@ export function App() {
                             currentBranch={status.branch}
                             pushStatus={status}
                             localCommits={localCommits}
-                            onMerge={b => doMerge(b, false)}
+                            onMerge={(b) => doMerge(b, false)}
                             onCompared={setCompared}
                             onReorder={(shas, row) => void doReorderCommits(shas, row)}
                             onAmendCommit={(_sha, isLocal) => void startAmending(isLocal)}
                             onUndoCommit={() => void doUndoCommit()}
                             unpushedTags={tagsToPush}
                             onDeleteTag={setDeletingTag}
-                            onCheckoutCommit={commit => {
+                            onCheckoutCommit={(commit) => {
                               const oneLine = { sha: commit.sha, summary: commit.summary }
                               if (confirmCheckoutCommit) useDialogsStore.getState().setCheckingOutCommit(oneLine)
                               else void doCheckoutCommit(oneLine)
                             }}
-                            onCreateBranchFromCommit={commit =>
+                            onCreateBranchFromCommit={(commit) =>
                               useDialogsStore
                                 .getState()
                                 .setCreateBranchFromCommit({ sha: commit.sha, summary: commit.summary })
@@ -2409,15 +2421,15 @@ export function App() {
                                     : t("history.viewOnGitHubEnterprise")
                                 : undefined
                             }
-                            onResetTo={sha => {
+                            onResetTo={(sha) => {
                               // 重置会丢提交，问清楚要哪种：保留改动还是连改动一起丢
-                              void ask(t("history.resetKeepChanges")).then(keep =>
+                              void ask(t("history.resetKeepChanges")).then((keep) =>
                                 run(() => ipc.resetTo(repo, keep ? "mixed" : "hard", sha))
                               )
                             }}
                             onOpenInBrowser={
                               remotes[repo ?? ""]
-                                ? sha => {
+                                ? (sha) => {
                                     const r = remotes[repo ?? ""]
                                     if (r) void openUrl(`https://${r.host}/${r.owner}/${r.name}/commit/${sha}`)
                                   }
@@ -2427,7 +2439,8 @@ export function App() {
                         </TabsContent>
                       </Tabs>
                     </div>
-                  }>
+                  }
+                >
                   <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
                     {/* 逐行追溯占的是 diff 的位置：同一个文件，要么看改了什么，
                     要么看每行是谁改的，不会同时想看 */}
@@ -2436,7 +2449,7 @@ export function App() {
                         repo={repo}
                         file={blaming}
                         onClose={() => setBlaming(null)}
-                        onSelectCommit={sha => {
+                        onSelectCommit={(sha) => {
                           setBlaming(null)
                           patch({ selectedTab: "history" })
                           setCommitSha(sha)
@@ -2455,14 +2468,14 @@ export function App() {
                                   selected: commitSelection.shas.length,
                                   inDiff: shasInDiff.length,
                                   onShowCommits: useHistoryStore.getState().setCommitReachabilityTab,
-                                  onHighlight: which =>
+                                  onHighlight: (which) =>
                                     useHistoryStore
                                       .getState()
                                       .setHighlightedShas(
                                         which === "inDiff"
                                           ? shasInDiff
                                           : which === "notInDiff"
-                                            ? commitSelection.shas.filter(sha => !shasInDiff.includes(sha))
+                                            ? commitSelection.shas.filter((sha) => !shasInDiff.includes(sha))
                                             : []
                                       )
                                 }
@@ -2473,8 +2486,8 @@ export function App() {
                           autolinks={state.autolinks}
                           files={commitFiles}
                           selected={commitFile}
-                          onSelect={path => {
-                            const file = commitFiles.find(candidate => candidate.path === path)
+                          onSelect={(path) => {
+                            const file = commitFiles.find((candidate) => candidate.path === path)
                             useHistoryStore
                               .getState()
                               .selectCommitFile(
@@ -2485,7 +2498,8 @@ export function App() {
                                 rangeOldest
                               )
                           }}
-                          onShowHistory={showFileHistory}>
+                          onShowHistory={showFileHistory}
+                        >
                           <DiffView
                             file={commitFile}
                             diff={commitDiff}
@@ -2539,9 +2553,9 @@ export function App() {
                       <SubmoduleView
                         repo={repo}
                         file={selectedChange}
-                        onOpen={path => {
+                        onOpen={(path) => {
                           patch({
-                            repositories: [path, ...state.repositories.filter(r => r !== path)]
+                            repositories: [path, ...state.repositories.filter((r) => r !== path)]
                           })
                           navigate(routes.repo(path))
                         }}
@@ -2567,12 +2581,12 @@ export function App() {
 
 /** 改动列表连上勾选状态：订阅放在这里而不是 App，勾选或 diff 刷新只重渲染列表。 */
 function ConnectedChangesSidebar(props: Omit<ComponentProps<typeof ChangesSidebar>, "selectionOf" | "includeOf">) {
-  const files = useChangesStore(s => s.files)
+  const files = useChangesStore((s) => s.files)
   return (
     <ChangesSidebar
       {...props}
-      selectionOf={path => files.get(path)?.selection ?? null}
-      includeOf={path => files.get(path)?.include ?? DiffSelectionType.All}
+      selectionOf={(path) => files.get(path)?.selection ?? null}
+      includeOf={(path) => files.get(path)?.include ?? DiffSelectionType.All}
     />
   )
 }
@@ -2584,11 +2598,11 @@ function ChangesDiff({
   status,
   onDiscardLines
 }: Pick<ComponentProps<typeof DiffView>, "file" | "repo" | "status" | "onDiscardLines">) {
-  const diff = useChangesStore(s => s.diff)
-  const tokens = useChangesStore(s => s.tokens)
-  const lineEndings = useChangesStore(s => s.lineEndings)
-  const selection = useChangesStore(s => (file ? (s.files.get(file)?.selection ?? null) : null))
-  const setFiles = useChangesStore(s => s.setFiles)
+  const diff = useChangesStore((s) => s.diff)
+  const tokens = useChangesStore((s) => s.tokens)
+  const lineEndings = useChangesStore((s) => s.lineEndings)
+  const selection = useChangesStore((s) => (file ? (s.files.get(file)?.selection ?? null) : null))
+  const setFiles = useChangesStore((s) => s.setFiles)
   return (
     <DiffView
       file={file}
@@ -2599,9 +2613,9 @@ function ChangesDiff({
       status={status}
       lineEndings={lineEndings}
       onDiscardLines={onDiscardLines}
-      onSelectionChange={next =>
+      onSelectionChange={(next) =>
         file &&
-        setFiles(prev =>
+        setFiles((prev) =>
           new Map(prev).set(file, { include: next.getSelectionType(), selection: next, diff: diff ?? undefined })
         )
       }

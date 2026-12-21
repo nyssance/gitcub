@@ -52,8 +52,8 @@ export async function checkBranchNameRules(
   // filter the rules to only the relevant ones and get their IDs. use a Set to dedupe.
   const toCheck = new Set(
     branchRules
-      .filter(r => r.type === APIRepoRuleType.Creation || r.type === APIRepoRuleType.BranchNamePattern)
-      .map(r => r.ruleset_id)
+      .filter((r) => r.type === APIRepoRuleType.Creation || r.type === APIRepoRuleType.BranchNamePattern)
+      .map((r) => r.ruleset_id)
   )
 
   // there are no relevant rules for this branch name

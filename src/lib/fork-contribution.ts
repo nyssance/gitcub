@@ -13,7 +13,7 @@ import { getPendingRepositoryAccountChoice } from "./repository-account-choice"
 const sameRepository = (a: Remote, b: Remote) => a.host === b.host && a.owner === b.owner && a.name === b.name
 
 const findRepository = async (path: string) =>
-  (await getDesktopRuntime().repositoriesStore.getAll()).find(repository => repository.path === path) ?? null
+  (await getDesktopRuntime().repositoriesStore.getAll()).find((repository) => repository.path === path) ?? null
 
 /** Desktop getForkContributionTarget：没设过就是 Parent */
 export async function readForkContributionTarget(path: string) {

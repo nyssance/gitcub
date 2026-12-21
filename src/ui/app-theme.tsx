@@ -22,11 +22,11 @@ interface IAppThemeProps {
  */
 export class AppTheme extends React.PureComponent<IAppThemeProps> {
   public override componentDidMount() {
-    this.ensureTheme()
+    void this.ensureTheme()
   }
 
   public override componentDidUpdate() {
-    this.ensureTheme()
+    void this.ensureTheme()
   }
 
   public override componentWillUnmount() {

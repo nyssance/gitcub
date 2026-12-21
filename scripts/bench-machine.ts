@@ -18,6 +18,6 @@ export function machine() {
     os: darwin ? sysctl("kern.osproductversion") : null,
     git: git.exitCode === 0 ? git.stdout.toString().trim() : null,
     /** 1, 5 and 15 minute load averages when the report was written. */
-    loadAverage: loadavg().map(value => Math.round(value * 100) / 100)
+    loadAverage: loadavg().map((value) => Math.round(value * 100) / 100)
   }
 }

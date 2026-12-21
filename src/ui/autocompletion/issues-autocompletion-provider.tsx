@@ -37,7 +37,7 @@ export class IssuesAutocompletionProvider implements IAutocompletionProvider<IIs
 
   public getAutocompletionItems(text: string): Promise<ReadonlyArray<IIssueHit>> {
     this.updateIssuesScheduler.queue(() => {
-      this.dispatcher.refreshIssues(this.repository)
+      void this.dispatcher.refreshIssues(this.repository)
     })
 
     return this.issuesStore.getIssuesMatching(this.repository, text)
@@ -57,7 +57,8 @@ export class IssuesAutocompletionProvider implements IAutocompletionProvider<IIs
           tooltip={item.title}
           onlyWhenOverflowed={true}
           ancestorFocused={selected}
-          positionRelativeToTarget={selected}>
+          positionRelativeToTarget={selected}
+        >
           {item.title}
         </TooltippedContent>
       </div>

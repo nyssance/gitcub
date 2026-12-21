@@ -47,7 +47,7 @@ export function getRepositoriesForAccountHost(
 ): ReadonlyArray<AccountHostRepository> {
   const host = account.host.toLowerCase()
   return repositories
-    .flatMap(path => {
+    .flatMap((path) => {
       const raw = remotes[path]
       if (!raw) return []
       const remote = accountRemoteFor(raw, knownHosts)
@@ -74,7 +74,7 @@ export function getInitialAccountRepositorySelection(
   repositories: ReadonlyArray<AccountHostRepository>,
   account: AccountIdentity
 ): ReadonlySet<string> {
-  return new Set(repositories.filter(r => r.assigned === null || sameAccount(account, r.assigned)).map(r => r.path))
+  return new Set(repositories.filter((r) => r.assigned === null || sameAccount(account, r.assigned)).map((r) => r.path))
 }
 
 /**
@@ -117,11 +117,11 @@ export function isAssignedAccountSignedIn(
   repository: AccountHostRepository,
   signedIn: ReadonlyArray<AccountIdentity>
 ): boolean {
-  return signedIn.some(account => sameAccount(account, repository.assigned))
+  return signedIn.some((account) => sameAccount(account, repository.assigned))
 }
 
 export function matchesAccountRepositoryFilter(repository: AccountHostRepository, filter: string): boolean {
-  return [repository.name, repository.fullName, repository.path].some(value => value.toLowerCase().includes(filter))
+  return [repository.name, repository.fullName, repository.path].some((value) => value.toLowerCase().includes(filter))
 }
 
 export interface RepositoryAccountMenuItem {
@@ -145,13 +145,13 @@ export function buildRepositoryAccountMenu(
   signedIn: ReadonlyArray<string>
 ): ReadonlyArray<RepositoryAccountMenuItem> | null {
   if (host === null) return null
-  const eligible = signedIn.map(login => ({ host, login }))
-  const signedOut = assigned !== null && !eligible.some(account => sameAccount(account, assigned))
+  const eligible = signedIn.map((login) => ({ host, login }))
+  const signedOut = assigned !== null && !eligible.some((account) => sameAccount(account, assigned))
   const retainedCount = eligible.length + (signedOut ? 1 : 0)
   if (assigned === null ? eligible.length === 0 : retainedCount <= 1) return null
   return [
     ...(signedOut ? [{ login: assigned.login, checked: true, signedOut: true }] : []),
-    ...eligible.map(account => ({ login: account.login, checked: sameAccount(account, assigned), signedOut: false }))
+    ...eligible.map((account) => ({ login: account.login, checked: sameAccount(account, assigned), signedOut: false }))
   ]
 }
 
@@ -164,7 +164,7 @@ export function getPreselectedPublishAccount<T extends AccountIdentity>(
   choices: ReadonlyArray<T>,
   assigned: AccountIdentity | null | undefined
 ): T | undefined {
-  return choices.find(account => sameAccount(account, assigned)) ?? (choices.length === 1 ? choices[0] : undefined)
+  return choices.find((account) => sameAccount(account, assigned)) ?? (choices.length === 1 ? choices[0] : undefined)
 }
 
 /**
@@ -179,7 +179,7 @@ export function getRepositoryAccountChoices(
 ): ReadonlyArray<string> | null {
   if (host === null || assigned) return null
   const choices = signedIn.filter(
-    (login, index) => signedIn.findIndex(other => other.toLowerCase() === login.toLowerCase()) === index
+    (login, index) => signedIn.findIndex((other) => other.toLowerCase() === login.toLowerCase()) === index
   )
   return choices.length > 1 ? choices : null
 }
@@ -208,9 +208,9 @@ export function getSignedOutAssignment(
   if (host === null || !assigned) return null
   if (assigned.host.toLowerCase() !== host.toLowerCase()) return null
   const login = assigned.login.toLowerCase()
-  if (signedIn.some(name => name.toLowerCase() === login)) return null
+  if (signedIn.some((name) => name.toLowerCase() === login)) return null
   const others = signedIn.filter(
-    (name, index) => signedIn.findIndex(other => other.toLowerCase() === name.toLowerCase()) === index
+    (name, index) => signedIn.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === index
   )
   return { login: assigned.login, others }
 }

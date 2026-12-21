@@ -25,7 +25,7 @@ export function renderBranchHasRemoteWarning(branch: Branch) {
 
 export function renderBranchNameExistsOnRemoteWarning(sanitizedName: string, branches: ReadonlyArray<Branch>) {
   const alreadyExistsOnRemote = branches.some(
-    b => b.nameWithoutRemote === sanitizedName && b.type === BranchType.Remote
+    (b) => b.nameWithoutRemote === sanitizedName && b.type === BranchType.Remote
   )
 
   if (!alreadyExistsOnRemote) {

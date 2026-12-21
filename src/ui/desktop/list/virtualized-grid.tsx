@@ -359,7 +359,8 @@ export function Grid(props: GridProps) {
       id={id}
       role={role}
       style={{ ...gridStyle, ...style }}
-      tabIndex={tabIndex ?? undefined}>
+      tabIndex={tabIndex ?? undefined}
+    >
       {children.length > 0 && (
         <div
           className="ReactVirtualized__Grid__innerScrollContainer"
@@ -373,7 +374,8 @@ export function Grid(props: GridProps) {
             pointerEvents: isScrolling ? "none" : undefined,
             position: "relative",
             ...containerStyle
-          }}>
+          }}
+        >
           {children}
         </div>
       )}

@@ -142,7 +142,7 @@ export function parseGitWorktrees(data: string | undefined, _repoPath: string, b
     ...wt,
     type: wt.kind,
     branchName: wt.branch ?? undefined,
-    branch: wt.branch == null ? undefined : branches?.find(branch => branch.name === wt.branch)
+    branch: wt.branch == null ? undefined : branches?.find((branch) => branch.name === wt.branch)
   }))
 }
 
@@ -158,7 +158,7 @@ export function parseGitStatus(
   const status: NativeGitLensStatus | null = call("status/parse-gitlens", { data, porcelainVersion })
   if (status === null) return undefined
   const files = status.files.map(
-    file =>
+    (file) =>
       new GitStatusFile(repoPath, file.x, file.y, file.path, getUri?.(file.path), file.originalPath, file.submodule)
   )
   return new GitStatus(normalizeGitLensPath(repoPath), status.branch, status.sha, files, status.upstream)
@@ -248,7 +248,7 @@ export async function getCommits(
   skip?: number,
   additional: string[] = []
 ) {
-  return (await productionCommits(repo, revision, limit, skip, additional)).map(commit =>
+  return (await productionCommits(repo, revision, limit, skip, additional)).map((commit) =>
     Object.assign(commit, { parentCount: commit.parentSHAs.length })
   )
 }
@@ -304,7 +304,7 @@ export async function squash(
   base: string | null,
   message: string
 ) {
-  return call("squash", { repo: repo.path, shas: commits.map(c => c.sha), onto: onto.sha, base, message })
+  return call("squash", { repo: repo.path, shas: commits.map((c) => c.sha), onto: onto.sha, base, message })
 }
 export async function reorder(
   repo: { path: string },
@@ -312,7 +312,7 @@ export async function reorder(
   before: { sha: string } | null,
   base: string | null
 ) {
-  return call("reorder", { repo: repo.path, shas: commits.map(c => c.sha), before: before?.sha, base })
+  return call("reorder", { repo: repo.path, shas: commits.map((c) => c.sha), before: before?.sha, base })
 }
 export async function continueRebase(
   repo: { path: string },
@@ -322,7 +322,7 @@ export async function continueRebase(
 ) {
   const outcome = call("rebase/continue-detailed", {
     repo: repo.path,
-    paths: files.map(file => file.path),
+    paths: files.map((file) => file.path),
     resolutions: [...resolutions],
     editor: options?.gitEditor
   })
@@ -428,7 +428,7 @@ export async function createCommit(
   const status = call("status", { repo: repo.path })
   await applySelection(
     repo.path,
-    files.map(file => {
+    files.map((file) => {
       const raw = status.changes.find((raw: { path: string }) => raw.path === file.path)
       if (!raw) throw new Error(`Missing production status for ${file.path}`)
       return { file: raw, include: file.selection.getSelectionType(), selection: file.selection }
@@ -448,7 +448,7 @@ export async function createMergeCommit(
   resolutions = new Map<string, string>()
 ) {
   return parseCommitSHA(
-    call("commit/merge", { repo: repo.path, paths: files.map(f => f.path), resolutions: [...resolutions] })
+    call("commit/merge", { repo: repo.path, paths: files.map((f) => f.path), resolutions: [...resolutions] })
   )
 }
 
@@ -598,7 +598,7 @@ export function createDesktopStashMessage(branch: string) {
   return call("stash/message", { branch })
 }
 export async function createDesktopStashEntry(repo: { path: string }, branch: string, files: { path: string }[]) {
-  return call("stash/create", { repo: repo.path, branch, paths: files.map(file => file.path) })
+  return call("stash/create", { repo: repo.path, branch, paths: files.map((file) => file.path) })
 }
 export async function getLastDesktopStashEntryForBranch(repo: { path: string }, branch: string) {
   const entry = call("stash/last", { repo: repo.path, branch })
@@ -753,7 +753,7 @@ export async function getBlobImage(repo: { path: string }, file: string, revisio
   return getBlobImage(repo.path, file, revision)
 }
 export async function getBinaryPaths(repo: { path: string }, revision: string, files: { path: string }[]) {
-  return call("diff/binary-paths", { repo: repo.path, revision, paths: files.map(file => file.path) })
+  return call("diff/binary-paths", { repo: repo.path, revision, paths: files.map((file) => file.path) })
 }
 
 export async function getBranchOrError(repo: { path: string }, name: string) {
@@ -802,7 +802,7 @@ export async function continueCherryPick(
 ) {
   const outcome = call("cherry-pick/continue", {
     repo: repo.path,
-    paths: files.map(file => file.path),
+    paths: files.map((file) => file.path),
     resolutions: [...resolutions]
   })
   outcome.progress.forEach((progress: unknown) => progressCallback?.(progress))
@@ -916,7 +916,7 @@ export function streamCall(
     let pending = "",
       stderr = ""
     let response: unknown
-    child.stdout.setEncoding("utf8").on("data", text => {
+    child.stdout.setEncoding("utf8").on("data", (text) => {
       pending += text
       let newline: number
       while ((newline = pending.indexOf("\n")) >= 0) {
@@ -932,11 +932,11 @@ export function streamCall(
         }
       }
     })
-    child.stderr.setEncoding("utf8").on("data", text => {
+    child.stderr.setEncoding("utf8").on("data", (text) => {
       stderr += text
     })
     child.on("error", reject)
-    child.on("close", code => {
+    child.on("close", (code) => {
       if (code !== 0) reject(new Error(stderr || `Git bridge exited ${code}`))
       else if (response && typeof response === "object" && "error" in response)
         reject(new Error(String(response.error)))

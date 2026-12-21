@@ -98,5 +98,5 @@ const TestMenuEvents = [
 export type TestMenuEvent = (typeof TestMenuEvents)[number]
 
 export function isTestMenuEvent(value: unknown): value is TestMenuEvent {
-  return TestMenuEvents.some(event => event === value)
+  return TestMenuEvents.some((event) => event === value)
 }

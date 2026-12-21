@@ -293,7 +293,8 @@ export class TextBox extends React.Component<ITextBoxProps, ITextBoxState> {
           "no-invalid-state": this.props.displayInvalidState === false,
           "display-clear-button": this.props.displayClearButton === true,
           "display-prefixed-icon": prefixedIcon !== undefined
-        })}>
+        })}
+      >
         {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
         <InputGroup>
           {prefixedIcon && (

@@ -103,7 +103,7 @@ export class UiActivityMonitor implements IUiActivityMonitor {
   private onMenuEvent = () => this.emit("menu")
 }
 
-const interactionTargets = new Set(["button", "a", "input", "textarea", "label"].map(x => x.toUpperCase()))
+const interactionTargets = new Set(["button", "a", "input", "textarea", "label"].map((x) => x.toUpperCase()))
 const interactionRoles = new Set(["button", "option", "menuitem", "tab", "radio"])
 
 /**

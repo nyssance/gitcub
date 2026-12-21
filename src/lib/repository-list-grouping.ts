@@ -141,7 +141,7 @@ const toSortedListItems = (
   }
 
   return repositories
-    .map(r => {
+    .map((r) => {
       const repoState = localRepositoryStateLookup.get(r.id)
       const title = getDisplayTitle(r)
 

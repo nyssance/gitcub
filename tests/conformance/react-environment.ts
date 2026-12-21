@@ -7,12 +7,12 @@ const drain = globalThis.setTimeout
 const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
 actGlobal.IS_REACT_ACT_ENVIRONMENT = true
 configure({
-  asyncWrapper: async callback => {
+  asyncWrapper: async (callback) => {
     const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT
     actGlobal.IS_REACT_ACT_ENVIRONMENT = false
     try {
       const result = await callback()
-      await new Promise<void>(resolve => drain(resolve, 0))
+      await new Promise<void>((resolve) => drain(resolve, 0))
       return result
     } finally {
       actGlobal.IS_REACT_ACT_ENVIRONMENT = previous

@@ -30,16 +30,17 @@ export function UnreachableCommitsDialog({
   onDismissed: () => void
 }) {
   const { t, i18n } = useTranslation()
-  const shas = selectedTab === "reachable" ? shasInDiff : selectedShas.filter(sha => !shasInDiff.includes(sha))
+  const shas = selectedTab === "reachable" ? shasInDiff : selectedShas.filter((sha) => !shasInDiff.includes(sha))
   return (
-    <Dialog open onOpenChange={open => !open && onDismissed()}>
+    <Dialog open onOpenChange={(open) => !open && onDismissed()}>
       <DialogContent className="unreachable-commits gap-3 sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("history.commitReachability")}</DialogTitle>
         </DialogHeader>
         <Tabs
           value={selectedTab}
-          onValueChange={value => (value === "reachable" || value === "unreachable") && onTabChange(value)}>
+          onValueChange={(value) => (value === "reachable" || value === "unreachable") && onTabChange(value)}
+        >
           <TabsList>
             <TabsTrigger value="unreachable">{t("history.unreachable")}</TabsTrigger>
             <TabsTrigger value="reachable">{t("history.reachable")}</TabsTrigger>
@@ -57,7 +58,7 @@ export function UnreachableCommitsDialog({
           </LinkButton>
         </p>
         <ul className="unreachable-commit-list max-h-64 min-h-40 overflow-auto rounded-md border">
-          {shas.map(sha => {
+          {shas.map((sha) => {
             const commit = commitLookup.get(sha)
             return (
               <li key={sha} className="border-b px-3 py-2 last:border-b-0">

@@ -64,7 +64,8 @@ export class RenameWorktreeDialog extends React.Component<IRenameWorktreeDialogP
         title={i18n.t("desktopUI.renameWorktree")}
         loading={this.state.renaming}
         onSubmit={this.onSubmit}
-        onDismissed={this.props.onDismissed}>
+        onDismissed={this.props.onDismissed}
+      >
         <DialogContent>
           <TextBox label={i18n.t("desktopUI.name")} value={this.state.newName} onValueChanged={this.onNameChanged} />
         </DialogContent>

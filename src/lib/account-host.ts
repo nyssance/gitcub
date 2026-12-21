@@ -51,7 +51,7 @@ export function accountHostFor(host: string, knownHosts: readonly string[]): str
   if (/^\[.*\]:\d+$/.test(host)) return host
   if (knownHosts.includes(host)) return host
   const hostname = host.toLowerCase()
-  const candidates = knownHosts.filter(known => known !== host && hostnameOf(known) === hostname)
+  const candidates = knownHosts.filter((known) => known !== host && hostnameOf(known) === hostname)
   return candidates.length === 1 ? candidates[0]! : host
 }
 
@@ -64,7 +64,7 @@ export function instanceFromURL(url: URL): string | null {
   const path = url.pathname.replace(/\/+$/, "")
   if (path === "") return url.host
   const segments = path.slice(1).split("/")
-  if (segments.some(segment => segment === "" || segment === "." || segment === "..")) return null
+  if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) return null
   return `${url.host}${path}`
 }
 

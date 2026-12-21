@@ -5,7 +5,7 @@ import { Disposable } from "event-kit"
 
 import { StatsDatabase, StatsStore } from "../../src/lib/stats"
 
-it("without a metrics transport, reporting preserves pending data and delivery markers", async () => {
+void it("without a metrics transport, reporting preserves pending data and delivery markers", async () => {
   localStorage.removeItem("has-sent-stats-opt-in-ping")
   localStorage.removeItem("last-daily-stats-report")
   const db = new StatsDatabase("gitcub-disabled-stats")

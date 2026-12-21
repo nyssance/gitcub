@@ -33,17 +33,19 @@ export const useAccountsStore = create<AccountsStore>()((set, get) => ({
   rawRemotes: {},
   remoteErrors: {},
   accounts: {},
-  loadRemotes: repositories => {
+  loadRemotes: (repositories) => {
     const { rawRemotes, remoteErrors } = get()
     // 一批一次请求、一次更新：逐个请求时每个结果都让左栏重排一次，列表一行一行冒出来。
-    const batch = repositories.filter(repo => !(repo in rawRemotes || repo in remoteErrors || pendingRemotes.has(repo)))
+    const batch = repositories.filter(
+      (repo) => !(repo in rawRemotes || repo in remoteErrors || pendingRemotes.has(repo))
+    )
     if (batch.length === 0) return
     for (const repo of batch) pendingRemotes.add(repo)
     runFork(
-      call("repoRemotes", ipc => ipc.repoRemotes(batch)).pipe(
+      call("repoRemotes", (ipc) => ipc.repoRemotes(batch)).pipe(
         Effect.match({
-          onSuccess: results =>
-            set(store => {
+          onSuccess: (results) =>
+            set((store) => {
               const remotes = { ...store.rawRemotes }
               const errors = { ...store.remoteErrors }
               for (const { repo, remote, error } of results) {
@@ -52,17 +54,17 @@ export const useAccountsStore = create<AccountsStore>()((set, get) => ({
               }
               return { rawRemotes: remotes, remoteErrors: errors }
             }),
-          onFailure: error =>
-            set(store => ({
-              remoteErrors: { ...store.remoteErrors, ...Object.fromEntries(batch.map(repo => [repo, error.message])) }
+          onFailure: (error) =>
+            set((store) => ({
+              remoteErrors: { ...store.remoteErrors, ...Object.fromEntries(batch.map((repo) => [repo, error.message])) }
             }))
         }),
-        Effect.ensuring(Effect.sync(() => batch.forEach(repo => pendingRemotes.delete(repo))))
+        Effect.ensuring(Effect.sync(() => batch.forEach((repo) => pendingRemotes.delete(repo))))
       )
     )
   },
   setRemote: (repo, remote) =>
-    set(store =>
+    set((store) =>
       equal(store.rawRemotes[repo], remote) ? store : { rawRemotes: { ...store.rawRemotes, [repo]: remote } }
     ),
   refreshAccounts: (hosts, refresh, onRejected) => {
@@ -71,15 +73,15 @@ export const useAccountsStore = create<AccountsStore>()((set, get) => ({
       requestedHosts.add(host)
       runFork(
         Effect.gen(function* () {
-          const one = yield* call("accountInfo", ipc => ipc.accountInfo([host], refresh))
-          set(store => ({ accounts: { ...store.accounts, ...one } }))
+          const one = yield* call("accountInfo", (ipc) => ipc.accountInfo([host], refresh))
+          set((store) => ({ accounts: { ...store.accounts, ...one } }))
           if (one[host]?.unauthorized) {
             if (!rejectedHosts.has(host)) onRejected(host)
             rejectedHosts.add(host)
           } else rejectedHosts.delete(host)
           yield* call("synchronizeAccounts", () => getDesktopRuntime().synchronizeAccounts([host]))
         }).pipe(
-          Effect.catch(error => Effect.sync(() => log.warn(`Unable to refresh account on ${host}`, error.message)))
+          Effect.catch((error) => Effect.sync(() => log.warn(`Unable to refresh account on ${host}`, error.message)))
         )
       )
     }

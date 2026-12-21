@@ -52,7 +52,7 @@ export class ListItemInsertionOverlay extends React.PureComponent<
 
   public override componentDidMount() {
     this.onDragStartedDisposable = dragAndDropManager.onDragStarted(this.updateDragInProgressState)
-    this.onDragEndedDisposable = dragAndDropManager.onDragEnded(_dropTarget => {
+    this.onDragEndedDisposable = dragAndDropManager.onDragEnded((_dropTarget) => {
       this.updateDragInProgressState()
     })
   }

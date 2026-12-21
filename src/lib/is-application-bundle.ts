@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core"
 export function isApplicationBundleFromMetadata(metadata: string): boolean {
   const probableBundleIdentifiers = ["com.apple.application-bundle", "com.apple.application", "public.executable"]
 
-  if (probableBundleIdentifiers.some(id => metadata.includes(`"${id}"`))) {
+  if (probableBundleIdentifiers.some((id) => metadata.includes(`"${id}"`))) {
     return true
   }
 

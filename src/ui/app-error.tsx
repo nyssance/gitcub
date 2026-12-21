@@ -15,7 +15,7 @@ import { DefaultDialogFooter, Dialog, DialogContent, DialogFooter, OkCancelButto
 import { LinkButton } from "./desktop/link-button"
 import { Ref } from "./desktop/ref"
 
-const Terminal = React.lazy(() => import("./terminal").then(module => ({ default: module.Terminal })))
+const Terminal = React.lazy(() => import("./terminal").then((module) => ({ default: module.Terminal })))
 
 /** Desktop app.tsx dialogTransitionTimeout.exit */
 const dialogTransitionExitTimeout = 100
@@ -78,7 +78,7 @@ export function AppError({ error, onDismissed, onShowPreferences, onRetryAction:
             <>
               <p>{t("appError.filesThatExceedTheLimit")}</p>
               <ul>
-                {files.map(file => (
+                {files.map((file) => (
                   <li key={file}>{file}</li>
                 ))}
               </ul>
@@ -196,11 +196,13 @@ export function AppError({ error, onDismissed, onShowPreferences, onRetryAction:
       onDismissed={onDismissed}
       className={isRawGitError(error) ? "raw-git-error sm:max-w-[750px]" : undefined}
       role="alertdialog"
-      ariaDescribedBy="app-error-description">
+      ariaDescribedBy="app-error-description"
+    >
       <DialogContent
-        onRef={ref => {
+        onRef={(ref) => {
           dialogContent.current = ref
-        }}>
+        }}
+      >
         <div id="app-error-description">
           {renderErrorMessage(error)}
           {renderContentAfterErrorMessage(error)}

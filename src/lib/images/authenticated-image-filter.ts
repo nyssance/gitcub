@@ -37,7 +37,7 @@ export function installAuthenticatedImageFilter(
 ) {
   let imageOrigins = new Map<string, IImageOriginEntry>()
 
-  orderedWebRequest.onBeforeSendHeaders.addEventListener(async details => {
+  orderedWebRequest.onBeforeSendHeaders.addEventListener(async (details) => {
     const { origin, pathname } = new URL(details.url)
     const entry = imageOrigins.get(origin)
 

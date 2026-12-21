@@ -75,7 +75,7 @@ function setAt(record: object, path: string, value: unknown) {
 }
 
 function keyOf(record: unknown, keyPath: KeyPath): unknown {
-  return typeof keyPath === "string" ? valueAt(record, keyPath) : keyPath.map(path => valueAt(record, path))
+  return typeof keyPath === "string" ? valueAt(record, keyPath) : keyPath.map((path) => valueAt(record, path))
 }
 
 function keyString(key: unknown) {
@@ -157,13 +157,13 @@ export class Collection<T> {
   private async rows() {
     await this.table.database.open()
     let rows = this.source()
-    if (this.predicate) rows = rows.filter(row => this.predicate!(row.value))
+    if (this.predicate) rows = rows.filter((row) => this.predicate!(row.value))
     if (this.max !== undefined) rows = rows.slice(0, this.max)
     return rows
   }
 
   public async toArray(): Promise<T[]> {
-    return (await this.rows()).map(row => row.value)
+    return (await this.rows()).map((row) => row.value)
   }
 
   public async first(): Promise<T | undefined> {
@@ -187,7 +187,7 @@ export class Collection<T> {
     return new Collection<T>(
       this.table,
       this.source,
-      previous ? value => previous(value) && predicate(value) : predicate,
+      previous ? (value) => previous(value) && predicate(value) : predicate,
       this.max
     )
   }
@@ -231,7 +231,7 @@ export class WhereClause<T> {
 
   public between(lower: unknown, upper: unknown, includeLower = true, includeUpper = false) {
     return new Collection<T>(this.table, () =>
-      this.table.rowsInRange(this.index, key => {
+      this.table.rowsInRange(this.index, (key) => {
         const low = compareKeys(key, lower)
         const high = compareKeys(key, upper)
         return (includeLower ? low >= 0 : low > 0) && (includeUpper ? high <= 0 : high < 0)
@@ -316,7 +316,7 @@ export class Table<T, Key = unknown> {
       return row ? [row] : []
     }
     const members = this.indexMaps.get(index.name)!.get(keyString(value))
-    return members ? this.orderedByPrimary([...members].map(id => this.rows.get(id)!)) : []
+    return members ? this.orderedByPrimary([...members].map((id) => this.rows.get(id)!)) : []
   }
 
   public rowsInRange(index: IndexSpec, inRange: (key: unknown) => boolean): ReadonlyArray<Row<T>> {
@@ -327,11 +327,11 @@ export class Table<T, Key = unknown> {
     }
     return matches
       .toSorted((a, b) => compareKeys(a.indexKey, b.indexKey) || compareKeys(a.row.key, b.row.key))
-      .map(match => match.row)
+      .map((match) => match.row)
   }
 
   private indexNamed(name: string) {
-    const index = name === this.primary.name ? this.primary : this.indexes.find(index => index.name === name)
+    const index = name === this.primary.name ? this.primary : this.indexes.find((index) => index.name === name)
     if (!index) throw new Error(`${this.name} has no index ${name}`)
     return index
   }
@@ -387,7 +387,7 @@ export class Table<T, Key = unknown> {
     if (typeof keyOrCriteria === "object" && keyOrCriteria !== null && !Array.isArray(keyOrCriteria)) {
       const criteria = Object.entries(keyOrCriteria)
       const [name, value] = criteria[0]!
-      const index = criteria.length === 1 ? this.indexes.find(index => index.name === name) : undefined
+      const index = criteria.length === 1 ? this.indexes.find((index) => index.name === name) : undefined
       const candidates = index ? this.rowsByIndex(index, value) : this.rows.values()
       for (const row of candidates) {
         if (criteria.every(([property, expected]) => valueAt(row.value, property) === expected)) return row.value
@@ -544,7 +544,7 @@ export abstract class BaseDatabase {
   }
 
   private waitForTurn() {
-    return new Promise<void>(resolve => {
+    return new Promise<void>((resolve) => {
       this.waitingTransactions.push(resolve)
       this.scheduleIdleCheck()
     })

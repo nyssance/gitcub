@@ -8,7 +8,7 @@ function getNativeModule() {
   return supportsNotifications() ? native : null
 }
 /** Initializes the desktop-notifications system. */
-export const initializeNotifications: (opts: INotificationOptions) => void = opts =>
+export const initializeNotifications: (opts: INotificationOptions) => void = (opts) =>
   getNativeModule()?.initializeNotifications(notificationCallback, opts)
 
 /** Terminates the desktop-notifications system. */

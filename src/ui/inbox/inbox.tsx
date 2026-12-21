@@ -57,7 +57,7 @@ export function Inbox({
     // 本地状态：冲突、未推送。这两个不花网络。
     // 用只读引用和索引的摘要，不用完整 status：完整 status 要遍历工作区找未跟踪文件，
     // 列表里几百个仓库一起跑会把 CPU 和文件描述符打满。摘要也限并发，别一口气打开几百个仓库。
-    const work = mapLimit(repositories, localConcurrency, async repo => {
+    const work = mapLimit(repositories, localConcurrency, async (repo) => {
       try {
         const status = await ipc.repoSummary(repo)
         const conflicts = status.conflicts
@@ -93,8 +93,8 @@ export function Inbox({
 
     // 远端那半用搜索接口一次问完：逐个仓库轮询的请求数等于本地仓库数，
     // 而且只看得见你本地有的那些仓库——「等我评审」根本不在本地
-    const remote = hosts.flatMap(host =>
-      (["reviewRequested", "authored"] as const).map(async kind => {
+    const remote = hosts.flatMap((host) =>
+      (["reviewRequested", "authored"] as const).map(async (kind) => {
         try {
           const prs = await ipc.involvedPrs(host, kind, true)
           for (const pr of prs) {
@@ -115,7 +115,7 @@ export function Inbox({
       })
     )
 
-    Promise.all([work, ...remote]).then(() => {
+    void Promise.all([work, ...remote]).then(() => {
       if (!live) return
       setItems(found.toSorted((a, b) => `${a.kind}-${a.repo ?? a.url}`.localeCompare(`${b.kind}-${b.repo ?? b.url}`)))
       setErrors(failures.toSorted())
@@ -131,7 +131,7 @@ export function Inbox({
       <div className="flex h-9 shrink-0 items-center gap-2 overflow-x-auto border-b px-3">
         <span className="text-xs font-semibold whitespace-nowrap">{t("inbox.title")}</span>
         <div className="flex-1" />
-        <Button size="sm" variant="outline" disabled={busy} onClick={() => setRevision(value => value + 1)}>
+        <Button size="sm" variant="outline" disabled={busy} onClick={() => setRevision((value) => value + 1)}>
           {busy && <Spinner data-icon="inline-start" />}
           {t("inbox.refresh")}
         </Button>
@@ -140,7 +140,7 @@ export function Inbox({
         {!busy && errors.length > 0 && (
           <div role="alert" className="text-destructive px-3 py-2 text-xs">
             <p>{t("inbox.loadFailed")}</p>
-            {errors.map(error => (
+            {errors.map((error) => (
               <p key={error} className="break-words">
                 {error}
               </p>
@@ -155,10 +155,11 @@ export function Inbox({
             </EmptyHeader>
           </Empty>
         )}
-        {items.map(item => (
+        {items.map((item) => (
           <div
             key={`${item.repo ?? item.url}-${item.kind}`}
-            className="hover:bg-accent/50 flex h-14 items-center gap-3 border-b px-3">
+            className="hover:bg-accent/50 flex h-14 items-center gap-3 border-b px-3"
+          >
             <Icon kind={item.kind} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium">{item.title}</div>
@@ -171,7 +172,8 @@ export function Inbox({
             <Button
               size="sm"
               variant="outline"
-              onClick={() => (item.repo ? onOpenRepo(item.repo) : item.url && void openUrl(item.url))}>
+              onClick={() => (item.repo ? onOpenRepo(item.repo) : item.url && void openUrl(item.url))}
+            >
               {t("inbox.go")}
             </Button>
           </div>

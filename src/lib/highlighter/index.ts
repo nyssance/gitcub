@@ -34,7 +34,7 @@ function ensureWorker(): Worker {
 
 export function tokenizeFile(content: string, path: string): Promise<ITokens | undefined> {
   if (content.length === 0) return Promise.resolve(undefined)
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const id = nextId++
     pending.set(id, resolve)
     const req: HighlightRequest = { id, path, content }

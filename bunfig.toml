@@ -3,36 +3,48 @@
 printWidth = 120
 semi = false
 trailingComma = "none"
-bracketSameLine = true
-arrowParens = "avoid"
 sortImports = true
 ignorePatterns = [
-  "**/*.svg",
-  "src-tauri/gen",
-  "src-tauri/resources",
-  "src/upstream",
-  "src/ui/base",
-  "**/*.md",
-  "**/*.html",
-  "package.json",
-  "tests/conformance/upstream",
-  "tests/conformance/fixtures",
-  "Vendor/**",
-  "src-tauri/patches/**",
-  ".claude/**"
+    "**/*.svg",
+    "src-tauri/gen",
+    "src-tauri/resources",
+    "src/upstream",
+    "src/ui/base",
+    "**/*.md",
+    "**/*.html",
+    "package.json",
+    "tests/conformance/upstream",
+    "tests/conformance/fixtures",
+    "Vendor/**",
+    "src-tauri/patches/**",
+    ".claude/**"
 ]
 
 [fmt.sortTailwindcss]
 preserveWhitespace = true
 
+[[fmt.overrides]]
+files = ["*.toml"]
+options = { tabWidth = 4 }
+
 # Original upstream sources, test snapshots and repository fixtures.
 [lint]
+typeAware = true
+typeCheck = true
 ignorePatterns = [
-  "src/upstream/**",
-  "src/ui/base/**",
-  "tests/conformance/upstream/**",
-  "tests/conformance/fixtures/**",
-  ".claude/**"
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/target/**",
+    "**/coverage/**",
+    "Vendor/**",
+    "vendor/**",
+    "**/src-tauri/gen/**",
+    "src/upstream/**",
+    "src/ui/base/**",
+    "tests/conformance/upstream/**",
+    "tests/conformance/fixtures/**",
+    ".claude/**"
 ]
 
 [run]

@@ -68,10 +68,10 @@ const repositories = [
   "vscode-gitlens",
   "opencode",
   "financial-services"
-].map(name => `/preview/${name}`)
+].map((name) => `/preview/${name}`)
 const hosts = ["github.com"]
 const cloned = new Map<string, string>()
-const remoteProjects = projects.map(repo => ({ ...repo, host: "github.com", private: false }))
+const remoteProjects = projects.map((repo) => ({ ...repo, host: "github.com", private: false }))
 
 function DiscoveryWindow({ longLists = false }: { longLists?: boolean }) {
   const [route, setRoute] = useState<Route>({ kind: "mine" })
@@ -116,7 +116,8 @@ function DiscoveryWindow({ longLists = false }: { longLists?: boolean }) {
             onOwnershipChange={fn()}
             onSyncUpstream={fn()}
           />
-        }>
+        }
+      >
         <main className="min-w-0 flex-1">
           <Discover route={route} onNavigate={navigate} hosts={hosts} cloned={cloned} onOpen={fn()} onCloned={fn()} />
         </main>

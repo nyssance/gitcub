@@ -22,7 +22,7 @@ export class ChecksDispatcher {
   private cached: ICombinedRefCheck | null = null
   private subscribers = new Set<(status: ICombinedRefCheck | null) => void>()
   private polling: Fiber.Fiber<never, never> | undefined
-  readonly refresh = createCoalescingRunner(signal => this.fetchChecks(signal))
+  readonly refresh = createCoalescingRunner((signal) => this.fetchChecks(signal))
   readonly supportsRerun = true
   readonly supportsIndividualRerun = true
   private readonly remote: Remote
@@ -90,8 +90,8 @@ export class ChecksDispatcher {
       const checks = runs.map((run, index): IRefCheck => {
         const id = run.id ?? index + 1
         this.runs.set(id, run)
-        const status = Object.values(APICheckStatus).find(value => value === run.status) ?? APICheckStatus.Queued
-        const conclusion = Object.values(APICheckConclusion).find(value => value === run.conclusion) ?? null
+        const status = Object.values(APICheckStatus).find((value) => value === run.status) ?? APICheckStatus.Queued
+        const conclusion = Object.values(APICheckConclusion).find((value) => value === run.conclusion) ?? null
         return {
           id,
           name: run.name,
@@ -107,13 +107,13 @@ export class ChecksDispatcher {
       })
       this.cached = {
         checks,
-        status: checks.every(c => c.status === APICheckStatus.Completed)
+        status: checks.every((c) => c.status === APICheckStatus.Completed)
           ? APICheckStatus.Completed
           : APICheckStatus.InProgress,
         conclusion: null
       }
       this.onError(null)
-      this.subscribers.forEach(callback => callback(this.cached))
+      this.subscribers.forEach((callback) => callback(this.cached))
     } catch (error) {
       if (!signal.aborted) this.onError(String(error))
     }
@@ -125,7 +125,7 @@ export class ChecksDispatcher {
     /* Desktop telemetry is not sent by GitCub. */
   }
   async canRerunChecks(checks: ReadonlyArray<IRefCheck>) {
-    const native = checks.flatMap(check => {
+    const native = checks.flatMap((check) => {
       const run = this.runs.get(check.id)
       return run ? [run] : []
     })
@@ -146,7 +146,7 @@ export class ChecksDispatcher {
       if (run?.retry) targets.set(`${run.retry.kind}:${run.retry.id}`, run)
     }
     const results = await Promise.allSettled(
-      [...targets.values()].map(run => {
+      [...targets.values()].map((run) => {
         const individual = checks.length === 1 && !!run.workflow && !!run.jobId
         return ipc.rerunCheck(
           this.remote.host,
@@ -161,7 +161,7 @@ export class ChecksDispatcher {
         )
       })
     )
-    const errors = results.flatMap(result => (result.status === "rejected" ? [String(result.reason)] : []))
+    const errors = results.flatMap((result) => (result.status === "rejected" ? [String(result.reason)] : []))
     if (errors.length) throw new Error(errors.join("; "))
   }
   async manualRefreshSubscription(_repository: GitHubRepository, _ref: string, _checks: ReadonlyArray<IRefCheck>) {

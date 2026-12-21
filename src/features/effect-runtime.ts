@@ -32,7 +32,7 @@ export const call = Effect.fnUntraced(function* <A>(
   const client = yield* GitIpc
   return yield* Effect.tryPromise({
     try: () => invoke(client),
-    catch: error => new IpcError({ command, message: String(error) })
+    catch: (error) => new IpcError({ command, message: String(error) })
   })
 })
 
@@ -40,7 +40,7 @@ export const call = Effect.fnUntraced(function* <A>(
 export const attempt = <A>(run: () => Promise<A>): Effect.Effect<A, WorkflowError | OperationError> =>
   Effect.tryPromise({
     try: run,
-    catch: error =>
+    catch: (error) =>
       error instanceof BranchWorkflowError
         ? new WorkflowError({ code: error.code })
         : new OperationError({ message: String(error), error })

@@ -47,17 +47,17 @@ function notEmpty<TValue>(value: TValue | null | undefined): value is TValue {
 }
 
 export function parseReleaseEntries(notes: ReadonlyArray<string>): ReadonlyArray<ReleaseNote> {
-  return notes.map(n => parseEntry(n)).filter(notEmpty)
+  return notes.map((n) => parseEntry(n)).filter(notEmpty)
 }
 
 export function getReleaseSummary(latestRelease: ReleaseMetadata): ReleaseSummary {
   const entries = parseReleaseEntries(latestRelease.notes)
 
-  const enhancements = entries.filter(e => e.kind === "new" || e.kind === "added" || e.kind === "improved")
-  const bugfixes = entries.filter(e => e.kind === "fixed")
-  const other = entries.filter(e => e.kind === "removed" || e.kind === "other")
-  const thankYous = entries.filter(e => e.message.includes(" Thanks @"))
-  const pretext = entries.filter(e => e.kind === "pretext")
+  const enhancements = entries.filter((e) => e.kind === "new" || e.kind === "added" || e.kind === "improved")
+  const bugfixes = entries.filter((e) => e.kind === "fixed")
+  const other = entries.filter((e) => e.kind === "removed" || e.kind === "other")
+  const thankYous = entries.filter((e) => e.message.includes(" Thanks @"))
+  const pretext = entries.filter((e) => e.kind === "pretext")
 
   return {
     latestVersion: latestRelease.version,

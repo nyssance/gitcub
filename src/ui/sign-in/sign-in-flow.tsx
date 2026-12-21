@@ -28,7 +28,7 @@ interface ISignInProps {
  */
 export class SignIn extends React.Component<React.PropsWithChildren<ISignInProps>> {
   private onEndpointEntered = (url: string) => {
-    this.props.dispatcher.setSignInEndpoint(url)
+    void this.props.dispatcher.setSignInEndpoint(url)
   }
 
   private onBrowserSignInRequested = () => {

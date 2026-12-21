@@ -173,7 +173,7 @@ interface ICloneRequest {
 export class CloneRepository extends React.Component<ICloneRepositoryProps, ICloneRepositoryState> {
   private checkIsTopMostDialog = isTopMostDialog(
     () => {
-      this.validatePath()
+      void this.validatePath()
       window.addEventListener("focus", this.onWindowFocus)
     },
     () => {
@@ -223,16 +223,16 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     }
 
     this.gitHubTabAccount = this.getSelectedAccount()
-    this.initializePath()
+    void this.initializePath()
   }
 
   public override componentDidUpdate(prevProps: ICloneRepositoryProps) {
     if (prevProps.selectedTab !== this.props.selectedTab) {
-      this.validatePath()
+      void this.validatePath()
     }
 
     if (prevProps.initialURL !== this.props.initialURL) {
-      this.updateUrl(this.props.initialURL || "")
+      void this.updateUrl(this.props.initialURL || "")
     }
 
     // The effective account can also change without the picker, e.g. when the
@@ -248,7 +248,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     this.mounted = true
     const initialURL = this.props.initialURL
     if (initialURL) {
-      this.updateUrl(initialURL)
+      void this.updateUrl(initialURL)
     }
 
     this.checkIsTopMostDialog(this.props.isTopMost)
@@ -266,7 +266,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     this.setState({ initialPath, gitHubTabState, urlTabState }, () => {
       // React 19 batches promise continuations; use the committed initial path.
       const selectedTabState = this.getSelectedTabState()
-      this.updateUrl(selectedTabState.url)
+      void this.updateUrl(selectedTabState.url)
     })
   }
 
@@ -279,7 +279,8 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
         onSubmit={this.clone}
         onDismissed={this.props.onDismissed}
         loading={this.state.loading}
-        disabled={this.state.loading}>
+        disabled={this.state.loading}
+      >
         <TabBar onTabClicked={this.onTabClicked} selectedIndex={this.props.selectedTab}>
           <span id="github-tab">GitHub</span>
           <span id="url-tab">URL</span>
@@ -420,7 +421,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
   private resetGitHubTabSelection() {
     this.setGitHubTabState({ selectedItem: null, filterText: "" })
     if (this.props.selectedTab === CloneRepositoryTab.GitHub) {
-      this.updateUrl("")
+      void this.updateUrl("")
     } else {
       this.setTabState({ url: "" }, CloneRepositoryTab.GitHub)
     }
@@ -434,7 +435,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
   private getSelectedAccount(): Account | null {
     const accounts = this.getAccountsInPickerOrder(this.props.accounts)
     const { selectedAccount } = this.props
-    return accounts.find(a => isSameAccount(a, selectedAccount)) ?? accounts.at(0) ?? null
+    return accounts.find((a) => isSameAccount(a, selectedAccount)) ?? accounts.at(0) ?? null
   }
 
   private getTabState(tab: CloneRepositoryTab): IBaseTabState {
@@ -472,14 +473,14 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
   ): void {
     if (tab === CloneRepositoryTab.GitHub) {
       this.setState(
-        prevState => ({
+        (prevState) => ({
           gitHubTabState: { ...prevState.gitHubTabState, ...state }
         }),
         callback
       )
     } else if (tab === CloneRepositoryTab.Generic) {
       this.setState(
-        prevState => ({
+        (prevState) => ({
           urlTabState: { ...prevState.urlTabState, ...state }
         }),
         callback
@@ -490,7 +491,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
   }
 
   private setGitHubTabState<K extends keyof IGitHubTabState>(tabState: Pick<IGitHubTabState, K>): void {
-    this.setState(prevState => ({
+    this.setState((prevState) => ({
       gitHubTabState: merge(prevState.gitHubTabState, tabState)
     }))
   }
@@ -537,7 +538,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
 
   private onSelectionChanged = (selectedItem: IAPIRepository | null) => {
     this.setGitHubTabState({ selectedItem })
-    this.updateUrl(selectedItem === null ? "" : selectedItem.clone_url)
+    void this.updateUrl(selectedItem === null ? "" : selectedItem.clone_url)
   }
 
   private validatePath = async () => {
@@ -560,7 +561,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
       const key = tab === CloneRepositoryTab.GitHub ? "gitHubTabState" : "urlTabState"
       // React 19 may batch this with an earlier path update. Check the path
       // when applying the update so stale validation cannot restore it.
-      this.setState(current =>
+      this.setState((current) =>
         current[key].path === path ? { ...current, [key]: { ...current[key], error: pathValidation } } : null
       )
     }
@@ -716,7 +717,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
       // Respect the user's preference if they provided an SSH URL
       const protocol = parseRemote(url)?.protocol
 
-      return api.fetchRepositoryCloneInfo(owner, name, protocol).catch(err => {
+      return api.fetchRepositoryCloneInfo(owner, name, protocol).catch((err) => {
         log.error(`Failed to look up repository clone info for '${url}'`, err)
         return { url }
       })
@@ -728,7 +729,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
   private onItemClicked = (_repository: IAPIRepository, source: ClickSource) => {
     if (source.kind === "keyboard" && source.event.key === "Enter") {
       if (!this.checkIfCloningDisabled()) {
-        this.clone()
+        void this.clone()
       }
     }
   }
@@ -826,6 +827,6 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     // Verify the path after focus has been regained in
     // case the directory or directory contents has been
     // created/removed/altered while the user wasn't in-app.
-    this.validatePath()
+    void this.validatePath()
   }
 }

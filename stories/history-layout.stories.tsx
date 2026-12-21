@@ -83,7 +83,8 @@ function HistoryWindow() {
               onReorder={action}
             />
           </div>
-        }>
+        }
+      >
         <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
           <CommitDetails
             commit={commits[0]}
@@ -91,7 +92,8 @@ function HistoryWindow() {
             remote={{ host: "github.com", owner: "nyssance", name: "atlas" }}
             files={files}
             selected={selected}
-            onSelect={setSelected}>
+            onSelect={setSelected}
+          >
             <DiffView
               file={selected}
               diff={diff}

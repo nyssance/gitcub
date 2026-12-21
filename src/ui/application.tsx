@@ -39,13 +39,13 @@ export function Application() {
   const openAccounts = useCallback(() => {
     void ipc
       .loadState()
-      .then(state => {
+      .then((state) => {
         setNativeState(state)
         setAccountDialog(true)
         return ipc.accountInfo([...new Set(["github.com", "gitlab.com", ...state.accountHosts])], true)
       })
       .then(setNativeAccounts)
-      .catch(error => setError(String(error)))
+      .catch((error) => setError(String(error)))
   }, [])
   const [about, setAbout] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -58,7 +58,7 @@ export function Application() {
     let active = true
     void ipc
       .loadState()
-      .then(state => {
+      .then((state) => {
         if (!active) return
         setNativeState(state)
         void i18n.changeLanguage(state.language || (navigator.language.startsWith("zh") ? "zh-CN" : "en"))
@@ -73,14 +73,14 @@ export function Application() {
         }
         void ipc
           .accountInfo([...new Set(["github.com", "gitlab.com", ...state.accountHosts])], false)
-          .then(accounts => {
-            if (!active || !Object.values(accounts).some(account => !!account.login)) return
+          .then((accounts) => {
+            if (!active || !Object.values(accounts).some((account) => !!account.login)) return
             setWelcome(false)
             void persist()
           })
           .catch(() => undefined)
       })
-      .catch(error => {
+      .catch((error) => {
         if (active) setError(String(error))
       })
     return () => {
@@ -94,10 +94,10 @@ export function Application() {
       if (payload[0] === "show-about") setAbout(true)
     })
     return () => {
-      subscriptions.forEach(subscription => {
+      subscriptions.forEach((subscription) => {
         subscription.dispose()
       })
-      void menu.then(dispose => dispose())
+      void menu.then((dispose) => dispose())
     }
   }, [runtime])
 
@@ -110,8 +110,8 @@ export function Application() {
         // 先落盘再切到主界面：App 挂载时读到的状态里就带着 welcomed，不会再进一次欢迎页
         void ipc
           .loadState()
-          .then(state => ipc.saveState({ ...state, welcomed: true }))
-          .catch(error => log.warn("Unable to persist the welcome flag", String(error)))
+          .then((state) => ipc.saveState({ ...state, welcomed: true }))
+          .catch((error) => log.warn("Unable to persist the welcome flag", String(error)))
           .finally(() => setWelcome(false))
       },
       requestBrowserAuthenticationToDotcom: () => {
@@ -121,14 +121,14 @@ export function Application() {
       requestBrowserAuthentication: () => {
         openAccounts()
       },
-      beginDotComSignIn: callback => runtime.signInStore.beginDotComSignIn(callback),
-      beginEnterpriseSignIn: callback => {
+      beginDotComSignIn: (callback) => runtime.signInStore.beginDotComSignIn(callback),
+      beginEnterpriseSignIn: (callback) => {
         runtime.signInStore.beginEnterpriseSignIn(callback)
         openAccounts()
       },
       resetSignInState: () => runtime.signInStore.reset(),
       setSignInEndpoint: (url, fromGit) => runtime.signInStore.setEndpoint(url, fromGit),
-      removeAccount: async account => {
+      removeAccount: async (account) => {
         await runtime.accountsStore.removeAccount(account)
       },
       showPopup: (popup: Popup) => {
@@ -143,69 +143,69 @@ export function Application() {
     <div id="desktop-app-container">
       <TitleBar>
         <DialogStackContext.Provider value={{ isTopMost: true }}>
-        {welcome === null ? null : welcome ? (
-          <DesktopImportWelcome onImported={setNativeState}>
-            <Welcome key={welcomeKey} accounts={accounts} dispatcher={dispatcher} signInState={signIn} />
-          </DesktopImportWelcome>
-        ) : (
-          <App />
-        )}
-        {nativeState && (
-          <Preferences
-            open={accountDialog}
-            onOpenChange={open => {
-              setAccountDialog(open)
-              if (!open) {
-                runtime.signInStore.reset()
-                setWelcomeKey(key => key + 1)
-              }
-            }}
-            state={nativeState}
-            onPatch={patch => {
-              const next = { ...nativeState, ...patch }
-              setNativeState(next)
-              if (patch.language !== undefined)
-                void i18n.changeLanguage(patch.language || (navigator.language.startsWith("zh") ? "zh-CN" : "en"))
-              void ipc.saveState(next).catch(error => setError(String(error)))
-            }}
-            hosts={accountHosts}
-            accounts={nativeAccounts}
-            onAccountsChanged={() => {
-              void ipc
-                .accountInfo(accountHosts, true)
-                .then(accounts => {
-                  setNativeAccounts(accounts)
-                  if (Object.values(accounts).some(account => account.login && !account.ignored)) {
-                    setSignIn({ kind: SignInStep.Success, resultCallback: () => {} })
-                    setAccountDialog(false)
-                  }
-                })
-                .catch(error => setError(String(error)))
-            }}
-          />
-        )}
-        {about && (
-          <About
-            applicationName="GitCub"
-            applicationVersion={getVersion()}
-            applicationArchitecture={arch()}
-            onDismissed={() => setAbout(false)}
-            onShowAcknowledgements={() => {
-              void openUrl("https://github.com/nyssance/gitcub/blob/main/NOTICE.md")
-            }}
-            onShowTermsAndConditions={() => {
-              void openUrl("https://github.com/nyssance/gitcub/blob/main/LICENSE")
-            }}
-          />
-        )}
-        {error && (
-          <div role="alert" className="application-error">
-            {error}
-            <StandardButton variant="ghost" type="button" onClick={() => setError(null)}>
-              Dismiss
-            </StandardButton>
-          </div>
-        )}
+          {welcome === null ? null : welcome ? (
+            <DesktopImportWelcome onImported={setNativeState}>
+              <Welcome key={welcomeKey} accounts={accounts} dispatcher={dispatcher} signInState={signIn} />
+            </DesktopImportWelcome>
+          ) : (
+            <App />
+          )}
+          {nativeState && (
+            <Preferences
+              open={accountDialog}
+              onOpenChange={(open) => {
+                setAccountDialog(open)
+                if (!open) {
+                  runtime.signInStore.reset()
+                  setWelcomeKey((key) => key + 1)
+                }
+              }}
+              state={nativeState}
+              onPatch={(patch) => {
+                const next = { ...nativeState, ...patch }
+                setNativeState(next)
+                if (patch.language !== undefined)
+                  void i18n.changeLanguage(patch.language || (navigator.language.startsWith("zh") ? "zh-CN" : "en"))
+                void ipc.saveState(next).catch((error) => setError(String(error)))
+              }}
+              hosts={accountHosts}
+              accounts={nativeAccounts}
+              onAccountsChanged={() => {
+                void ipc
+                  .accountInfo(accountHosts, true)
+                  .then((accounts) => {
+                    setNativeAccounts(accounts)
+                    if (Object.values(accounts).some((account) => account.login && !account.ignored)) {
+                      setSignIn({ kind: SignInStep.Success, resultCallback: () => {} })
+                      setAccountDialog(false)
+                    }
+                  })
+                  .catch((error) => setError(String(error)))
+              }}
+            />
+          )}
+          {about && (
+            <About
+              applicationName="GitCub"
+              applicationVersion={getVersion()}
+              applicationArchitecture={arch()}
+              onDismissed={() => setAbout(false)}
+              onShowAcknowledgements={() => {
+                void openUrl("https://github.com/nyssance/gitcub/blob/main/NOTICE.md")
+              }}
+              onShowTermsAndConditions={() => {
+                void openUrl("https://github.com/nyssance/gitcub/blob/main/LICENSE")
+              }}
+            />
+          )}
+          {error && (
+            <div role="alert" className="application-error">
+              {error}
+              <StandardButton variant="ghost" type="button" onClick={() => setError(null)}>
+                Dismiss
+              </StandardButton>
+            </div>
+          )}
         </DialogStackContext.Provider>
       </TitleBar>
     </div>

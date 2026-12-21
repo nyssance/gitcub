@@ -2,4 +2,4 @@
 // undici does not provide. The suites never fetch over the network, so a pass-through is enough.
 import { interceptors } from "undici"
 
-interceptors.decompress ??= () => dispatch => dispatch
+interceptors.decompress ??= () => (dispatch) => dispatch

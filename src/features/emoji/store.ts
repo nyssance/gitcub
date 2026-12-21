@@ -17,8 +17,8 @@ let loading: Promise<void> | undefined
 /** Desktop loadInitialState 里的 readEmoji：只读一次，失败时保留空表 */
 export function loadEmoji() {
   loading ??= readEmoji().then(
-    emoji => useEmojiStore.setState({ emoji }),
-    error => console.warn("Unexpected issue when trying to read emoji into memory", error)
+    (emoji) => useEmojiStore.setState({ emoji }),
+    (error) => console.warn("Unexpected issue when trying to read emoji into memory", error)
   )
   return loading
 }

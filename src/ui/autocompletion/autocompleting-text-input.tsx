@@ -214,7 +214,7 @@ export abstract class AutocompletingTextInput<
       this.props.autocompleteItemFilter !== prevProps.autocompleteItemFilter &&
       this.state.autocompletionState !== null
     ) {
-      this.open(this.element?.value ?? "")
+      void this.open(this.element?.value ?? "")
     }
   }
 
@@ -244,7 +244,8 @@ export abstract class AutocompletingTextInput<
       <div
         className={classNames("autocompletion-item flex h-full min-w-0 items-center px-2", {
           "selected bg-accent text-accent-foreground": selected
-        })}>
+        })}
+      >
         {state.provider.renderItem(item, selected)}
       </div>
     )
@@ -291,7 +292,8 @@ export abstract class AutocompletingTextInput<
         minHeight={minHeight}
         trapFocus={false}
         className={className}
-        isDialog={false}>
+        isDialog={false}
+      >
         <List
           accessibleListId={this.state.autocompleteContainerId}
           ref={this.onAutocompletionListRef}
@@ -314,7 +316,7 @@ export abstract class AutocompletingTextInput<
     )
   }
 
-  private getRowId: (row: number) => string = row => {
+  private getRowId: (row: number) => string = (row) => {
     const state = this.state.autocompletionState
     if (!state) {
       return ""
@@ -500,7 +502,8 @@ export abstract class AutocompletingTextInput<
           left: caretCoordinates.left,
           top: caretCoordinates.top
         }}
-        ref={this.invisibleCaretRef}>
+        ref={this.invisibleCaretRef}
+      >
         &nbsp;
       </div>
     )
@@ -519,7 +522,7 @@ export abstract class AutocompletingTextInput<
       return
     }
 
-    this.open(this.element.value)
+    void this.open(this.element.value)
 
     this.props.onFocus?.(e)
   }
@@ -621,7 +624,7 @@ export abstract class AutocompletingTextInput<
 
     this.close()
     if (this.props.alwaysAutocomplete) {
-      this.open("")
+      void this.open("")
     }
   }
 

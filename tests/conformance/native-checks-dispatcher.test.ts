@@ -27,7 +27,7 @@ const run: CheckRun = {
   retry: null
 }
 
-it("subscribers share a scan and removing one does not discard another's result", async () => {
+void it("subscribers share a scan and removing one does not discard another's result", async () => {
   const original = ipc.checkRuns
   const entered = Promise.withResolvers<void>()
   const release = Promise.withResolvers<CheckRun[]>()
@@ -65,7 +65,7 @@ it("subscribers share a scan and removing one does not discard another's result"
   }
 })
 
-it("last unsubscribe cancels delivery and a new subscription ignores the old response", async () => {
+void it("last unsubscribe cancels delivery and a new subscription ignores the old response", async () => {
   const original = ipc.checkRuns
   const entered = Promise.withResolvers<void>()
   const old = Promise.withResolvers<CheckRun[]>()
@@ -83,7 +83,7 @@ it("last unsubscribe cancels delivery and a new subscription ignores the old res
     "sha",
     "",
     () => {},
-    error => errors.push(error)
+    (error) => errors.push(error)
   )
   const subscription = dispatcher.subscribeToCommitStatus(repository, "sha", () => assert.fail("stale delivery"))
   let replacement: ReturnType<typeof dispatcher.subscribeToCommitStatus> | undefined
@@ -94,7 +94,7 @@ it("last unsubscribe cancels delivery and a new subscription ignores the old res
     replacement = dispatcher.subscribeToCommitStatus(repository, "sha", () => delivered.resolve())
     await delivered.promise
     old.reject(new Error("stale failure"))
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
     assert.equal(dispatcher.tryGetCommitStatus(repository, "sha")?.checks[0].name, "fresh")
     assert.deepEqual(errors, [null])
     assert.equal(calls, 2)

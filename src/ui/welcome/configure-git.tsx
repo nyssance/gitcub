@@ -28,7 +28,8 @@ export class ConfigureGit extends React.Component<IConfigureGitProps> {
           onSave={this.props.done}
           saveLabel={i18n.t("welcome.finish")}
           globalUserName={this.props.globalUserName}
-          globalUserEmail={this.props.globalUserEmail}>
+          globalUserEmail={this.props.globalUserEmail}
+        >
           <Button onClick={this.cancel}>{i18n.t("common.cancel")}</Button>
         </ConfigureGitUser>
       </section>

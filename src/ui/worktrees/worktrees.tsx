@@ -40,12 +40,12 @@ export function Worktrees({
   const [revision, setRevision] = useState(0)
   const [deleting, setDeleting] = useState<Worktree | null>(null)
   const [renaming, setRenaming] = useState<Worktree | null>(null)
-  const confirmWorktreeRemoval = usePreferencesStore(s => s.confirmWorktreeRemoval)
+  const confirmWorktreeRemoval = usePreferencesStore((s) => s.confirmWorktreeRemoval)
   const deleteWorktree = async (path: string) => {
     setError(null)
     try {
       await ipc.removeWorktree(repo, path)
-      setRevision(v => v + 1)
+      setRevision((v) => v + 1)
     } catch (e) {
       setError(String(e))
     }
@@ -66,7 +66,7 @@ export function Worktrees({
         return false
       }
       onMove(worktreePath, newPath)
-      setRevision(v => v + 1)
+      setRevision((v) => v + 1)
       return true
     }
   }
@@ -87,10 +87,10 @@ export function Worktrees({
       .then(([trees, branches]) => {
         if (active) {
           setTrees(trees)
-          setBranches(branches.map(b => b.name))
+          setBranches(branches.map((b) => b.name))
         }
       })
-      .catch(e => active && setError(String(e)))
+      .catch((e) => active && setError(String(e)))
     return () => {
       active = false
     }
@@ -105,7 +105,7 @@ export function Worktrees({
         branches.includes(branch) ? undefined : branch.trim(),
         branches.includes(branch) ? branch : start
       )
-      setRevision(v => v + 1)
+      setRevision((v) => v + 1)
       setPath("")
       setBranch("")
     } catch (e) {
@@ -116,20 +116,21 @@ export function Worktrees({
   }
   return (
     <>
-      <Dialog open onOpenChange={value => !value && !busy && onClose()}>
+      <Dialog open onOpenChange={(value) => !value && !busy && onClose()}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t("worktree.title")}</DialogTitle>
           </DialogHeader>
           <div className="max-h-64 overflow-auto">
-            {trees.map(tree => (
+            {trees.map((tree) => (
               <div
                 key={tree.path}
                 className="flex items-center gap-2 py-2"
-                onContextMenu={event => {
+                onContextMenu={(event) => {
                   event.preventDefault()
                   void contextMenu(tree)
-                }}>
+                }}
+              >
                 <Button
                   variant="ghost"
                   className="min-w-0 flex-1 justify-start"
@@ -137,7 +138,8 @@ export function Worktrees({
                   onClick={() => {
                     onOpen(tree.path)
                     onClose()
-                  }}>
+                  }}
+                >
                   <span className="truncate" title={tree.path}>
                     {tree.branch ?? tree.path}
                   </span>
@@ -151,14 +153,16 @@ export function Worktrees({
                       variant="outline"
                       size="sm"
                       disabled={busy || !!tree.locked}
-                      onClick={() => setRenaming(tree)}>
+                      onClick={() => setRenaming(tree)}
+                    >
                       {t("worktree.rename")}
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
                       disabled={busy || tree.path === repo || !!tree.locked}
-                      onClick={() => requestDelete(tree)}>
+                      onClick={() => requestDelete(tree)}
+                    >
                       {t("worktree.remove")}
                     </Button>
                   </>
@@ -173,11 +177,11 @@ export function Worktrees({
                 id="worktree-branch"
                 disabled={busy}
                 value={branch}
-                onChange={e => setBranch(e.currentTarget.value)}
+                onChange={(e) => setBranch(e.currentTarget.value)}
                 list="worktree-branches"
               />
               <datalist id="worktree-branches">
-                {branches.map(b => (
+                {branches.map((b) => (
                   <option key={b} value={b} />
                 ))}
               </datalist>
@@ -187,9 +191,10 @@ export function Worktrees({
                 label={t("worktree.startPoint")}
                 value={start}
                 disabled={busy}
-                onChange={e => setStart(e.currentTarget.value)}>
+                onChange={(e) => setStart(e.currentTarget.value)}
+              >
                 <option value="HEAD">HEAD</option>
-                {branches.map(b => (
+                {branches.map((b) => (
                   <option key={b} value={b}>
                     {b}
                   </option>
@@ -199,17 +204,23 @@ export function Worktrees({
             <Field>
               <FieldLabel htmlFor="worktree-path">{t("worktree.path")}</FieldLabel>
               <div className="flex gap-2">
-                <Input id="worktree-path" disabled={busy} value={path} onChange={e => setPath(e.currentTarget.value)} />
+                <Input
+                  id="worktree-path"
+                  disabled={busy}
+                  value={path}
+                  onChange={(e) => setPath(e.currentTarget.value)}
+                />
                 <Button
                   variant="outline"
                   disabled={busy || !branch.trim()}
                   onClick={() =>
                     void open({ directory: true, multiple: false })
-                      .then(parent => {
+                      .then((parent) => {
                         if (typeof parent === "string") setPath(`${parent}/${branch.trim().replaceAll("/", "-")}`)
                       })
-                      .catch(e => setError(String(e)))
-                  }>
+                      .catch((e) => setError(String(e)))
+                  }
+                >
                   {t("worktree.chooseParent")}
                 </Button>
               </div>
@@ -239,7 +250,7 @@ export function Worktrees({
           worktreePath={deleting.path}
           options={{ isMissing: !!deleting.prunable }}
           askForConfirmationOnWorktreeRemoval={confirmWorktreeRemoval}
-          onConfirmWorktreeRemovalChanged={value =>
+          onConfirmWorktreeRemovalChanged={(value) =>
             usePreferencesStore.getState().setPrompt("confirmWorktreeRemoval", value)
           }
           onDismissed={() => setDeleting(null)}

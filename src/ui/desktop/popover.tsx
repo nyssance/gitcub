@@ -76,14 +76,16 @@ export function Popover(props: React.PropsWithChildren<IPopoverProps>) {
           (props.onMousedownOutside ?? props.onClickOutside)?.(
             details.event instanceof MouseEvent ? details.event : undefined
           )
-      }}>
+      }}
+    >
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner
           anchor={props.anchor}
           side={side as "top" | "bottom" | "left" | "right"}
           align={align}
           sideOffset={props.anchorOffset ?? 4}
-          className="isolate z-50">
+          className="isolate z-50"
+        >
           <PopoverPrimitive.Popup
             data-slot="popover-content"
             // Desktop 只在 trapFocus 时启用 FocusTrap；否则焦点留在原处（补全弹层不能把输入框的焦点抢走）
@@ -97,7 +99,8 @@ export function Popover(props: React.PropsWithChildren<IPopoverProps>) {
               "popover-component max-w-[calc(100vw-1.25rem)] overflow-y-auto",
               props.className
             )}
-            style={{ minHeight: props.minHeight, maxHeight: props.maxHeight, ...props.style }}>
+            style={{ minHeight: props.minHeight, maxHeight: props.maxHeight, ...props.style }}
+          >
             {props.children}
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>

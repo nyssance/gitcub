@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogFooter } from "../desktop/dialog"
 import { OkCancelButtonGroup } from "../desktop/dialog/ok-cancel-button-group"
 import type { Terminal as TerminalComponent } from "../terminal"
 
-const Terminal = React.lazy(() => import("../terminal").then(module => ({ default: module.Terminal })))
+const Terminal = React.lazy(() => import("../terminal").then((module) => ({ default: module.Terminal })))
 
 interface ICommitProgressProps {
   readonly subscribeToCommitOutput: TerminalOutputListener
@@ -27,7 +27,7 @@ export function CommitProgress({ subscribeToCommitOutput, onDismissed }: ICommit
       unsubscribe.current?.()
       unsubscribe.current = null
       if (terminal) {
-        unsubscribe.current = subscribeToCommitOutput(chunk => terminal.write(chunk)).unsubscribe
+        unsubscribe.current = subscribeToCommitOutput((chunk) => terminal.write(chunk)).unsubscribe
       }
     },
     [subscribeToCommitOutput]
@@ -53,7 +53,8 @@ export function CommitProgress({ subscribeToCommitOutput, onDismissed }: ICommit
       className="sm:max-w-[800px]"
       title={`Committing changes`}
       onDismissed={onClose}
-      onSubmit={onClose}>
+      onSubmit={onClose}
+    >
       <DialogContent>
         <React.Suspense fallback={<Spinner />}>
           <Terminal ref={terminalRef} hideCursor={true} cols={80} rows={20} />

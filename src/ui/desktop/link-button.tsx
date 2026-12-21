@@ -80,7 +80,8 @@ export class LinkButton extends React.Component<React.PropsWithChildren<ILinkBut
             aria-label={this.props.ariaLabel}
             role={role ?? "link"}
           />
-        }>
+        }
+      >
         {title && <Tooltip target={this.anchorRef}>{title}</Tooltip>}
         {this.props.children}
       </StandardButton>
@@ -96,7 +97,7 @@ export class LinkButton extends React.Component<React.PropsWithChildren<ILinkBut
 
     const uri = this.props.uri
     if (uri) {
-      shell.openExternal(uri)
+      void shell.openExternal(uri)
     }
 
     const onClick = this.props.onClick

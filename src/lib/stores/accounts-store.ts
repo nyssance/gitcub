@@ -96,7 +96,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
         requireSignIn: this.requireSignIn,
         onTokenRenewed: this.onTokenRenewed,
         onSignedIn: this.onSignedIn,
-        onTokenRefreshEvent: event => this.emitter.emit("token-refresh", event)
+        onTokenRefreshEvent: (event) => this.emitter.emit("token-refresh", event)
       },
       renewToken,
       now,
@@ -126,7 +126,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
 
   /** Handle a rejected API token without leaving unhandled callback errors. */
   public handleTokenInvalidated = (endpoint: string, token: string): void => {
-    void this.invalidateToken(endpoint, token).catch(error => {
+    void this.invalidateToken(endpoint, token).catch((error) => {
       log.error("Unable to invalidate rejected GitHub credentials", error)
       this.emitError(error)
     })
@@ -142,7 +142,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
   public async getAccountWithFreshToken(account: Account, minimumValidity = refreshMargin): Promise<Account> {
     await this.loadingPromise
     const token = await this.credentials.getFreshToken(account, minimumValidity)
-    const current = this.accounts.find(a => isSameAccount(a, account))
+    const current = this.accounts.find((a) => isSameAccount(a, account))
     if (current === undefined) {
       throw new AccountRequiresSignInError()
     }
@@ -159,7 +159,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
   ): Promise<{ readonly account: Account; readonly release: () => void }> {
     await this.loadingPromise
     const lease = await this.credentials.leaseToken(account, holder)
-    const current = this.accounts.find(a => isSameAccount(a, account))
+    const current = this.accounts.find((a) => isSameAccount(a, account))
     if (current === undefined) {
       lease.release()
       throw new AccountRequiresSignInError()
@@ -233,16 +233,14 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
   }
 
   private onTokenRenewed = (account: Account, accessToken: string) => {
-    this.accounts = this.accounts.map(a =>
-      isSameAccount(a, account)
-        ? this.credentials.inheritSession(a, a.withToken(accessToken))
-        : a
+    this.accounts = this.accounts.map((a) =>
+      isSameAccount(a, account) ? this.credentials.inheritSession(a, a.withToken(accessToken)) : a
     )
     this.save()
   }
 
   private onSignedIn = (account: Account) => {
-    const index = this.accounts.findIndex(a => isSameAccount(a, account))
+    const index = this.accounts.findIndex((a) => isSameAccount(a, account))
     if (index !== -1) {
       const next = [...this.accounts]
       next[index] = account
@@ -288,7 +286,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
   /** Refresh all accounts by fetching their latest info from the API. */
   public async refresh(): Promise<void> {
     await this.loadingPromise
-    await Promise.all(this.accounts.map(acc => this.tryUpdateAccount(acc)))
+    await Promise.all(this.accounts.map((acc) => this.tryUpdateAccount(acc)))
   }
 
   /**
@@ -302,7 +300,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
       const updated = await updatedAccount(fresh)
       const token = currentToken()
       if (token !== null) {
-        this.accounts = this.accounts.map(a =>
+        this.accounts = this.accounts.map((a) =>
           isSameAccount(a, account) ? this.credentials.inheritSession(a, updated.withToken(token)) : a
         )
         this.save()
@@ -314,12 +312,12 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
   }
 
   private retireAccount(account: Account): Account | null {
-    const current = this.accounts.find(a => isSameAccount(a, account))
+    const current = this.accounts.find((a) => isSameAccount(a, account))
     if (current === undefined) {
       return null
     }
     this.credentials.retire(account)
-    this.accounts = this.accounts.filter(a => !isSameAccount(a, account))
+    this.accounts = this.accounts.filter((a) => !isSameAccount(a, account))
     this.save()
     return current
   }
@@ -351,7 +349,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
 
   private getMigratedGHEAccounts(accounts: ReadonlyArray<IAccount>): ReadonlyArray<IAccount> | null {
     let migrated = false
-    const migratedAccounts = accounts.map(account => {
+    const migratedAccounts = accounts.map((account) => {
       let endpoint = account.endpoint
       const endpointURL = new URL(endpoint)
       // Migrate endpoints of subdomains of `.ghe.com` that use the `/api/v3`
@@ -435,7 +433,7 @@ export class AccountsStore extends TypedBaseStore<ReadonlyArray<Account>> {
   }
 
   private save() {
-    const usersWithoutTokens = this.accounts.map(account => account.withToken(""))
+    const usersWithoutTokens = this.accounts.map((account) => account.withToken(""))
     this.dataStore.setItem("users", JSON.stringify(usersWithoutTokens))
 
     this.emitUpdate(this.accounts)

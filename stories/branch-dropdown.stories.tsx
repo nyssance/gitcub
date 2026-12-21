@@ -64,7 +64,7 @@ const handlers = {
     const shas = ((args as { stdin?: string | null }).stdin ?? "").split("\n").filter(Boolean)
     return {
       exitCode: 0,
-      stdout: shas.map(s => `Preview <preview@example.test> ${now - (ages[s] ?? day)} +0000`).join("\0"),
+      stdout: shas.map((s) => `Preview <preview@example.test> ${now - (ages[s] ?? day)} +0000`).join("\0"),
       stderr: "",
       path: repo,
       gitError: null,
@@ -90,7 +90,7 @@ const meta = {
     onOpenWorktree: fn()
   },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="flex h-12 w-[900px]">
         <Story />
       </div>
@@ -139,7 +139,7 @@ export const PullRequestsTab: Story = {
     withNativeFixtures({ ...handlers, pull_request_repository: () => prRemote, pull_requests: () => [prRequest] })
   ],
   decorators: [
-    Story => (
+    (Story) => (
       <div className="flex h-12" style={{ width: 230 }}>
         <Story />
       </div>

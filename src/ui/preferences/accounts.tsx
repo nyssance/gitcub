@@ -62,7 +62,8 @@ export class Accounts extends React.Component<IAccountsProps, Record<string, nev
           <Button
             className={`add-account-button ${DialogPreferredFocusClassName}`}
             onClick={this.showAddAccountMenu}
-            ariaHaspopup="menu">
+            ariaHaspopup="menu"
+          >
             <Octicon symbol={octicons.plus} />
             {__DARWIN__ ? "Add Account" : "Add account"}
             <Octicon symbol={octicons.triangleDown} />
@@ -103,7 +104,8 @@ export class Accounts extends React.Component<IAccountsProps, Record<string, nev
           ariaLabel={`Actions for @${account.login}`}
           ariaHaspopup="menu"
           tooltip={`Actions for @${account.login}`}
-          applyTooltipAriaDescribedBy={false}>
+          applyTooltipAriaDescribedBy={false}
+        >
           <Octicon symbol={octicons.kebabHorizontal} />
         </Button>
       </li>

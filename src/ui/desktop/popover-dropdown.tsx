@@ -111,7 +111,8 @@ export class PopoverDropdown extends React.Component<
         maxHeight={this.props.maxHeight ?? maxPopoverContentHeight}
         decoration={decoration}
         onClickOutside={this.closePopover}
-        ariaLabelledby={this.dropdownHeaderId}>
+        ariaLabelledby={this.dropdownHeaderId}
+      >
         <div className="popover-dropdown-wrapper">
           <div className="popover-dropdown-header">
             <h3 id={this.dropdownHeaderId}>{contentTitle}</h3>
@@ -122,7 +123,8 @@ export class PopoverDropdown extends React.Component<
               type="button"
               className="close"
               onClick={this.closePopover}
-              aria-label="Close">
+              aria-label="Close"
+            >
               <Octicon symbol={octicons.x} />
             </StandardButton>
           </div>
@@ -151,7 +153,8 @@ export class PopoverDropdown extends React.Component<
           ariaExpanded={this.state.showPopover}
           ariaHaspopup="dialog"
           ariaControls={ariaControls}
-          ariaLabel={this.props.buttonAriaLabel}>
+          ariaLabel={this.props.buttonAriaLabel}
+        >
           <div className="button-content">{buttonContent}</div>
           <Octicon symbol={octicons.triangleDown} />
         </Button>

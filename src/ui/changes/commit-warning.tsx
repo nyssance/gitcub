@@ -42,7 +42,7 @@ export const CommitWarning: React.FunctionComponent<
   React.PropsWithChildren<{
     readonly icon: CommitWarningIcon
   }>
-> = props => {
+> = (props) => {
   return (
     <div className="commit-warning-component" onContextMenu={ignoreContextMenu}>
       <div className="warning-icon-container">{renderIcon(props.icon)}</div>

@@ -112,7 +112,7 @@ function findRepositoryForListItem(
   repositories: ReadonlyArray<IAPIRepository>,
   listItem: ICloneableRepositoryListItem
 ) {
-  return repositories.find(r => r.clone_url === listItem.url) ?? null
+  return repositories.find((r) => r.clone_url === listItem.url) ?? null
 }
 
 export class CloneableRepositoryFilterList extends React.PureComponent<ICloneableRepositoryFilterListProps> {

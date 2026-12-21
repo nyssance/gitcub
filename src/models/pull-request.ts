@@ -76,7 +76,8 @@ export type PullRequestSuggestedNextAction =
 /** Type guard which narrows a string to a PullRequestSuggestedNextAction */
 export function isIdPullRequestSuggestedNextAction(
   id: string
-): id is typeof PullRequestSuggestedNextAction.PreviewPullRequest | typeof PullRequestSuggestedNextAction.CreatePullRequest {
+): id is
+  typeof PullRequestSuggestedNextAction.PreviewPullRequest | typeof PullRequestSuggestedNextAction.CreatePullRequest {
   return (
     id === PullRequestSuggestedNextAction.PreviewPullRequest || id === PullRequestSuggestedNextAction.CreatePullRequest
   )

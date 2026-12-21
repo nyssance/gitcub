@@ -50,21 +50,21 @@ function harness(overrides: Partial<ChangesMenuContext> = {}) {
 }
 
 const describe = (entries: ChangesMenuEntry[]): string[] =>
-  entries.map(entry =>
+  entries.map((entry) =>
     entry.type === "separator"
       ? "—"
       : entry.type === "submenu"
-        ? `${entry.id}${entry.enabled ? "" : " (disabled)"} > [${entry.items.map(item => (item.type === "item" ? item.label : "?")).join(", ")}]`
+        ? `${entry.id}${entry.enabled ? "" : " (disabled)"} > [${entry.items.map((item) => (item.type === "item" ? item.label : "?")).join(", ")}]`
         : `${entry.id}${entry.enabled ? "" : " (disabled)"}`
   )
 
 const item = (entries: ChangesMenuEntry[], id: string) => {
-  const found = entries.find(entry => entry.type !== "separator" && entry.id === id)
+  const found = entries.find((entry) => entry.type !== "separator" && entry.id === id)
   assert.ok(found?.type === "item", id)
   return found
 }
 
-it("single file: Desktop order with ignore file, folder submenu, extension rule, copy and open items", () => {
+void it("single file: Desktop order with ignore file, folder submenu, extension rule, copy and open items", () => {
   const { entries, calls } = harness()
   assert.deepEqual(describe(entries), [
     "discard",
@@ -91,7 +91,7 @@ it("single file: Desktop order with ignore file, folder submenu, extension rule,
   item(entries, "reveal").action()
   item(entries, "open-in-editor").action()
   item(entries, "open-with-default").action()
-  const folder = entries.find(entry => entry.type === "submenu")!
+  const folder = entries.find((entry) => entry.type === "submenu")!
   assert.equal(folder.type, "submenu")
   if (folder.type === "submenu" && folder.items[0].type === "item") folder.items[0].action()
   assert.deepEqual(calls, [
@@ -107,14 +107,14 @@ it("single file: Desktop order with ignore file, folder submenu, extension rule,
   ])
 })
 
-it("a root-level file has no folder submenu and .gitignore cannot ignore itself", () => {
+void it("a root-level file has no folder submenu and .gitignore cannot ignore itself", () => {
   const target = file(".gitignore")
   const { entries } = harness({ file: target, files: [target] })
   assert.deepEqual(describe(entries).slice(0, 4), ["discard", "—", "ignore-file (disabled)", "—"])
   assert.equal(extname(".gitignore"), "")
 })
 
-it("several selected files: ignore selected, include / exclude, copy paths; at most five extension rules", () => {
+void it("several selected files: ignore selected, include / exclude, copy paths; at most five extension rules", () => {
   const files = [
     file("a.ts"),
     file("b.js"),
@@ -156,10 +156,10 @@ it("several selected files: ignore selected, include / exclude, copy paths; at m
     ["includeChanged", "a.ts", false],
     ["includeChanged", "b.js", false]
   ])
-  assert.deepEqual(calls.at(-1), ["copy", files.map(file => file.path).join("\n")])
+  assert.deepEqual(calls.at(-1), ["copy", files.map((file) => file.path).join("\n")])
 })
 
-it("a deleted file cannot be revealed or opened", () => {
+void it("a deleted file cannot be revealed or opened", () => {
   const target = file("gone.ts", "deleted")
   const { entries } = harness({ file: target, files: [target] })
   assert.equal(item(entries, "reveal").enabled, false)
@@ -167,7 +167,7 @@ it("a deleted file cannot be revealed or opened", () => {
   assert.equal(item(entries, "open-with-default").enabled, false)
 })
 
-it("the editor label and platform file manager name follow Desktop", () => {
+void it("the editor label and platform file manager name follow Desktop", () => {
   const { entries } = harness({ externalEditorLabel: "Zed", platform: "windows" })
   assert.equal(item(entries, "open-in-editor").label, 'nativeMenu.openIn {"name":"Zed"}')
   assert.equal(item(entries, "reveal").label, "changes.menu.showInExplorer")
@@ -182,7 +182,7 @@ it("the editor label and platform file manager name follow Desktop", () => {
   assert.equal(item(macos.entries, "open-with-default").enabled, true)
 })
 
-it("during a rebase conflict only untracked files can be discarded; copy and open stay", () => {
+void it("during a rebase conflict only untracked files can be discarded; copy and open stay", () => {
   const tracked = file("src/app/main.ts")
   assert.deepEqual(describe(harness({ rebaseConflict: true }).entries), [
     "copy-path",

@@ -24,7 +24,7 @@ export async function findGitHubTrampolineAccount(
 ): Promise<Account | undefined> {
   const accounts = await accountsStore.getAll()
   const parsedUrl = new URL(remoteUrl)
-  return accounts.find(a => new URL(getHTMLURL(a.endpoint)).origin === parsedUrl.origin)
+  return accounts.find((a) => new URL(getHTMLURL(a.endpoint)).origin === parsedUrl.origin)
 }
 
 export async function findGenericTrampolineAccount(trampolineToken: string, remoteUrl: string) {

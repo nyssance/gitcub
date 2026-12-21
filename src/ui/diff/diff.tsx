@@ -93,7 +93,7 @@ function FileDiffView(props: Props) {
   const [emptySearch, setEmptySearch] = useState(false)
   const [ariaLiveChangeSignal, setAriaLiveChangeSignal] = useState(false)
   const resetSearch = (searching: boolean, empty = false) => {
-    setAriaLiveChangeSignal(signal => !signal)
+    setAriaLiveChangeSignal((signal) => !signal)
     setQuery("")
     setSearchStep(0)
     setEmptySearch(empty)
@@ -113,20 +113,20 @@ function FileDiffView(props: Props) {
       }
     }
     window.addEventListener("keydown", onWindowKeyDown)
-    const subscription = listen<string>("menu", event => {
+    const subscription = listen<string>("menu", (event) => {
       if (event.payload === "find-text") showSearch()
     })
     return () => {
       window.removeEventListener("keydown", onWindowKeyDown)
-      void subscription.then(dispose => dispose())
+      void subscription.then((dispose) => dispose())
     }
   }, [])
   const onSearch = (searchQuery: string, direction: "next" | "previous") => {
-    setAriaLiveChangeSignal(signal => !signal)
+    setAriaLiveChangeSignal((signal) => !signal)
     if (searchQuery.trim() === "") {
       resetSearch(true, true)
     } else if (searchQuery === query && searchResults.total > 0) {
-      setSearchStep(step => step + (direction === "next" ? 1 : -1))
+      setSearchStep((step) => step + (direction === "next" ? 1 : -1))
     } else {
       setEmptySearch(false)
       setQuery(searchQuery)
@@ -158,14 +158,14 @@ function FileDiffView(props: Props) {
       ? (oldest
           ? ipc.commitRangeFileDiff(repo, oldest, sha, file, props.oldPath ?? null, true)
           : ipc.commitFileDiff(repo, sha, file, props.oldPath ?? null, true)
-        ).then(text => new DiffParser().parse(text))
-      : ipc.repoStatus(repo).then(status => {
-          const change = status.changes.find(c => c.path === file)
+        ).then((text) => new DiffParser().parse(text))
+      : ipc.repoStatus(repo).then((status) => {
+          const change = status.changes.find((c) => c.path === file)
           return getDiff(repo, file, fileKindOf(change ?? { kind: "unstaged", change: "modified" }), true).then(
-            result => result.diff
+            (result) => result.diff
           )
         })
-    void result.then(diff => active && setFiltered(diff)).catch(e => active && setError(String(e)))
+    void result.then((diff) => active && setFiltered(diff)).catch((e) => active && setError(String(e)))
     return () => {
       active = false
     }
@@ -222,12 +222,12 @@ function FileDiffView(props: Props) {
         hideWhitespaceChanges={hide}
         onHideWhitespaceChangesChanged={setHide}
         showSideBySideDiff={split}
-        onShowSideBySideDiffChanged={value => {
+        onShowSideBySideDiffChanged={(value) => {
           setSplit(value)
           localStorage.setItem("diff-layout", value ? "split" : "unified")
         }}
         wrap={wrap}
-        onWrapChanged={value => {
+        onWrapChanged={(value) => {
           setWrap(value)
           localStorage.setItem("diff-wrap", String(value))
         }}
@@ -241,7 +241,8 @@ function FileDiffView(props: Props) {
         onContextMenuCapture={() => {
           setMenuAt(null)
           setTextActions(null)
-        }}>
+        }}
+      >
         {error && (
           <div role="alert" className="text-destructive px-3 text-xs">
             {error}
@@ -267,11 +268,11 @@ function FileDiffView(props: Props) {
           searchStep={searchStep}
           selection={selection}
           onExpand={canExpand && !expanding ? (hunk, kind) => void expand({ hunk, kind }) : undefined}
-          onSelectionChange={next => {
+          onSelectionChange={(next) => {
             if (!props.selection) return
             props.onSelectionChange?.(hide ? restoreDiffSelection(props.selection, next, mapping) : next)
           }}
-          onContextLine={at => {
+          onContextLine={(at) => {
             // Desktop disables line-discard actions in the whitespace projection.
             if (!hide && !props.readOnly && at && props.diff) setMenuAt({ ...at, source: props.diff })
             else setMenuAt(null)
@@ -285,8 +286,9 @@ function FileDiffView(props: Props) {
             disabled={!textActions?.text}
             onClick={() => {
               if (textActions?.text)
-                void navigator.clipboard.writeText(textActions.text).catch(e => setError(String(e)))
-            }}>
+                void navigator.clipboard.writeText(textActions.text).catch((e) => setError(String(e)))
+            }}
+          >
             {t("diff.copy")}
           </ContextMenuItem>
           <ContextMenuItem disabled={!textActions} onClick={() => textActions?.selectAll()}>
@@ -299,7 +301,8 @@ function FileDiffView(props: Props) {
                 disabled={hide || menuAt?.source !== props.diff}
                 onClick={() => {
                   if (!hide && menuAt?.source === props.diff) props.onDiscardLines?.(menuAt.source, [menuAt.line])
-                }}>
+                }}
+              >
                 {t("diff.discardLine")}
               </ContextMenuItem>
               <ContextMenuItem
@@ -307,7 +310,8 @@ function FileDiffView(props: Props) {
                 disabled={hide || menuAt?.source !== props.diff}
                 onClick={() => {
                   if (!hide && menuAt?.source === props.diff) props.onDiscardLines?.(menuAt.source, menuAt.hunk)
-                }}>
+                }}
+              >
                 {t("diff.discardHunk")}
               </ContextMenuItem>
             </>
@@ -318,7 +322,8 @@ function FileDiffView(props: Props) {
               expanding ||
               (!expanded && visual?.hunks.length === 1 && visual.hunks[0].expansionType === DiffHunkExpansionType.None)
             }
-            onClick={() => (expanded?.source === props.diff ? setExpanded(null) : void expand(null))}>
+            onClick={() => (expanded?.source === props.diff ? setExpanded(null) : void expand(null))}
+          >
             {t(expanded?.source === props.diff ? "diff.collapse" : "diff.expandAll")}
           </ContextMenuItem>
         </ContextMenuGroup>
@@ -385,7 +390,8 @@ function TextDiffView({
           <Button
             variant="link"
             size="sm"
-            onClick={() => void ipc.revealInFileManager(fullPath(repo, file, __WIN32__ ? "windows" : "macos"))}>
+            onClick={() => void ipc.revealInFileManager(fullPath(repo, file, __WIN32__ ? "windows" : "macos"))}
+          >
             {t(
               __DARWIN__
                 ? "changes.menu.revealInFinder"
@@ -467,7 +473,7 @@ export function ImagePane({
     setError(null)
     ipc
       .imageDiff(repo, file, sha ?? undefined, sha && oldestSha && oldestSha !== sha ? `${oldestSha}^` : undefined)
-      .then(value => active && setData(value))
+      .then((value) => active && setData(value))
       .catch((e: unknown) => active && setError(String(e)))
     return () => {
       active = false

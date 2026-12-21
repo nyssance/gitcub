@@ -161,7 +161,7 @@ export class CommitStatusStore {
   private readonly limit = pLimit(MaxConcurrentFetches)
 
   public constructor(accountsStore: AccountsStore) {
-    accountsStore.getAll().then(this.onAccountsUpdated)
+    void accountsStore.getAll().then(this.onAccountsUpdated)
     accountsStore.onDidUpdate(this.onAccountsUpdated)
   }
 
@@ -177,7 +177,7 @@ export class CommitStatusStore {
 
     this.cache.clear()
     for (const subscription of this.subscriptions.values()) {
-      subscription.callbacks.forEach(cb => cb(null))
+      subscription.callbacks.forEach((cb) => cb(null))
     }
     this.queueRefresh()
   }
@@ -242,8 +242,8 @@ export class CommitStatusStore {
       }
 
       const accounts = this.accounts
-      this.limit(() => this.refreshSubscription(key))
-        .catch(e => log.error("Failed refreshing commit status", e))
+      void this.limit(() => this.refreshSubscription(key))
+        .catch((e) => log.error("Failed refreshing commit status", e))
         .then(() => {
           this.queue.delete(key)
           if (
@@ -278,7 +278,7 @@ export class CommitStatusStore {
 
     const check = manuallySetChecksToPending(cache.checks, pendingChecks)
     this.cache.set(key, { check, fetchedAt: new Date() })
-    subscription.callbacks.forEach(cb => cb(check))
+    subscription.callbacks.forEach((cb) => cb(check))
   }
 
   private async refreshSubscription(key: string) {
@@ -336,7 +336,7 @@ export class CommitStatusStore {
       return
     }
     this.cache.set(key, { check, fetchedAt: new Date() })
-    subscription.callbacks.forEach(cb => cb(check))
+    subscription.callbacks.forEach((cb) => cb(check))
   }
 
   private isSubscriptionCurrent(key: string, subscription: IRefStatusSubscription, account: Account) {
@@ -358,16 +358,16 @@ export class CommitStatusStore {
     if (
       existingChecks !== undefined &&
       existingChecks.check !== null &&
-      existingChecks.check.checks.some(c => c.actionsWorkflow !== undefined) &&
+      existingChecks.check.checks.some((c) => c.actionsWorkflow !== undefined) &&
       xor(
-        existingChecks.check.checks.map(cr => cr.id),
-        checks.map(cr => cr.id)
+        existingChecks.check.checks.map((cr) => cr.id),
+        checks.map((cr) => cr.id)
       ).length === 0
     ) {
       // Apply existing action workflow and job steps from cache to refreshed checks
       const mapped = new Array<IRefCheck>()
       for (const cr of checks) {
-        const matchingCheck = existingChecks.check.checks.find(c => c.id === cr.id)
+        const matchingCheck = existingChecks.check.checks.find((c) => c.id === cr.id)
 
         if (matchingCheck === undefined) {
           // Shouldn't happen, but if it did just keep what we have

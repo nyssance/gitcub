@@ -79,13 +79,13 @@ export const FILE_HISTORY_BATCH = 100
 /** 变基、拣选、压缩、重排的进度通道（ops.rs IMultiCommitOperationProgress） */
 function multiCommitProgress(onProgress?: (progress: IMultiCommitOperationProgress) => void) {
   const channel = new Channel<IMultiCommitOperationProgress>()
-  channel.onmessage = progress => onProgress?.(progress)
+  channel.onmessage = (progress) => onProgress?.(progress)
   return channel
 }
 function operationOutput(onOutput?: (text: string) => void) {
   const channel = new Channel<TerminalChunk>()
   const decoder = new TerminalOutputDecoder()
-  channel.onmessage = chunk => onOutput?.(decoder.push(chunk))
+  channel.onmessage = (chunk) => onOutput?.(decoder.push(chunk))
   return channel
 }
 // Native requests can arrive out of order. Finish stopping the previous watch
@@ -223,7 +223,7 @@ export const ipc = {
   discardChanges: (repo: string, files: FileChange[]) =>
     invoke<void>("discard_changes", {
       repo,
-      files: files.map(f => ({
+      files: files.map((f) => ({
         path: f.path,
         oldPath: f.oldPath,
         change: f.change,
@@ -312,7 +312,7 @@ export const ipc = {
       skip,
       additional: ["--not", "--remotes"]
     })
-    return details.map(commit => commit.sha)
+    return details.map((commit) => commit.sha)
   },
   commitFiles: (repo: string, sha: string) => invoke<CommitFile[]>("commit_files", { repo, sha }),
   /** `oldPath`：重命名或复制前的路径（Desktop getCommitDiff 会一并传给 git）。 */

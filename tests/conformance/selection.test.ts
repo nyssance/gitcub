@@ -10,8 +10,8 @@ import { DiffSelection, DiffSelectionType } from "../../src/upstream/models/diff
 import { call } from "./bridge.ts"
 import { git, setupEmptyRepository } from "./fixtures.ts"
 
-describe("GitCub selection integration regressions", () => {
-  it("partially stages an already staged new file", async t => {
+void describe("GitCub selection integration regressions", () => {
+  void it("partially stages an already staged new file", async (t) => {
     const repo = await setupEmptyRepository(t)
     await writeFile(join(repo.path, "new"), "line1\nline2\nline3\n")
     await git(["add", "new"], repo.path)
@@ -21,7 +21,7 @@ describe("GitCub selection integration regressions", () => {
     await applySelection(repo.path, [{ file, include: DiffSelectionType.Partial, selection }])
     assert.equal((await git(["show", ":new"], repo.path)).stdout, "line1\n")
   })
-  it("partially stages a deletion", async t => {
+  void it("partially stages a deletion", async (t) => {
     const repo = await setupEmptyRepository(t)
     await writeFile(join(repo.path, "file"), "line1\nline2\nline3\n")
     await git(["add", "."], repo.path)
@@ -32,7 +32,7 @@ describe("GitCub selection integration regressions", () => {
     await applySelection(repo.path, [{ file, include: DiffSelectionType.Partial, selection }])
     assert.equal((await git(["show", ":file"], repo.path)).stdout, "line2\nline3\n")
   })
-  it("reconstructs a rename before applying selected added lines", async t => {
+  void it("reconstructs a rename before applying selected added lines", async (t) => {
     const repo = await setupEmptyRepository(t)
     await writeFile(join(repo.path, "foo"), "line1\n")
     await git(["add", "."], repo.path)
@@ -46,7 +46,7 @@ describe("GitCub selection integration regressions", () => {
     assert.equal((await git(["show", ":bar"], repo.path)).stdout, "line1\nline2\n")
     assert.equal((await git(["ls-files", "foo"], repo.path)).stdout, "")
   })
-  it("refuses stale partial selections before changing the index", async t => {
+  void it("refuses stale partial selections before changing the index", async (t) => {
     const repo = await setupEmptyRepository(t)
     await writeFile(join(repo.path, "file"), "one\ntwo\n")
     await git(["add", "."], repo.path)
@@ -64,7 +64,7 @@ describe("GitCub selection integration regressions", () => {
     assert.equal((await git(["write-tree"], repo.path)).stdout, before)
     assert.equal(await readFile(join(repo.path, "file"), "utf8"), "one\ndifferent\n")
   })
-  it("discards only one contiguous group and preserves the other edit and index", async t => {
+  void it("discards only one contiguous group and preserves the other edit and index", async (t) => {
     const repo = await setupEmptyRepository(t)
     await writeFile(join(repo.path, "file"), "a\nold1\ncontext\nold2\nz\n")
     await git(["add", "."], repo.path)

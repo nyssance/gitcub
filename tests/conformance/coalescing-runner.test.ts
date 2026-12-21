@@ -3,7 +3,7 @@ import { it } from "node:test"
 
 import { createCoalescingRunner } from "../../src/lib/coalescing-runner"
 
-it("serializes a burst and reads changes made during the first scan in one trailing scan", async () => {
+void it("serializes a burst and reads changes made during the first scan in one trailing scan", async () => {
   const entered = Promise.withResolvers<void>()
   const release = Promise.withResolvers<void>()
   const values: number[] = []
@@ -20,7 +20,7 @@ it("serializes a burst and reads changes made during the first scan in one trail
   value = 2
   const trailing = Array.from({ length: 100 }, refresh)
   assert.deepEqual(values, [1])
-  assert.ok(trailing.every(result => result === trailing[0]))
+  assert.ok(trailing.every((result) => result === trailing[0]))
   release.resolve()
   await Promise.all([first, ...trailing])
   assert.deepEqual(values, [1, 2])
@@ -29,7 +29,7 @@ it("serializes a burst and reads changes made during the first scan in one trail
   assert.deepEqual(values, [1, 2, 3])
 })
 
-it("a failed scan rejects its callers without dropping the queued refresh", async () => {
+void it("a failed scan rejects its callers without dropping the queued refresh", async () => {
   const entered = Promise.withResolvers<void>()
   const release = Promise.withResolvers<void>()
   let calls = 0
@@ -49,7 +49,7 @@ it("a failed scan rejects its callers without dropping the queued refresh", asyn
   assert.equal(calls, 2)
 })
 
-it("changes during a trailing scan schedule another scan without overlap", async () => {
+void it("changes during a trailing scan schedule another scan without overlap", async () => {
   const entered = [Promise.withResolvers<void>(), Promise.withResolvers<void>()]
   const release = [Promise.withResolvers<void>(), Promise.withResolvers<void>()]
   let calls = 0
@@ -70,7 +70,7 @@ it("changes during a trailing scan schedule another scan without overlap", async
   assert.equal(calls, 3)
 })
 
-it("an unrelated repository can refresh while another repository is scanning", async () => {
+void it("an unrelated repository can refresh while another repository is scanning", async () => {
   const release = Promise.withResolvers<void>()
   const oldRepository = createCoalescingRunner(() => release.promise)
   let read = false
@@ -84,12 +84,12 @@ it("an unrelated repository can refresh while another repository is scanning", a
   await old
 })
 
-it("cancels the active wait and queued scan without waiting for native work", async () => {
+void it("cancels the active wait and queued scan without waiting for native work", async () => {
   const entered = Promise.withResolvers<void>()
   const native = Promise.withResolvers<void>()
   let calls = 0
   let delivered = false
-  const refresh = createCoalescingRunner(async signal => {
+  const refresh = createCoalescingRunner(async (signal) => {
     calls++
     entered.resolve()
     await native.promise
@@ -106,7 +106,7 @@ it("cancels the active wait and queued scan without waiting for native work", as
   assert.equal(delivered, false)
 })
 
-it("a fresh generation survives settlement of a cancelled generation", async () => {
+void it("a fresh generation survives settlement of a cancelled generation", async () => {
   const entered = Promise.withResolvers<void>()
   const oldNative = Promise.withResolvers<void>()
   let calls = 0

@@ -96,12 +96,12 @@ export class UserAutocompletionProvider implements IAutocompletionProvider<UserH
 
     // dotcom doesn't let you autocomplete on your own handle
     const account = this.account
-    const filtered = account ? users.filter(x => x.login !== account.login) : users
+    const filtered = account ? users.filter((x) => x.login !== account.login) : users
 
-    const hits = filtered.map(x => userToHit(this.repository, x))
+    const hits = filtered.map((x) => userToHit(this.repository, x))
 
     if (includeUnknownUser && text.length > 0) {
-      const exactMatch = hits.some(hit => hit.username.toLowerCase() === text.toLowerCase())
+      const exactMatch = hits.some((hit) => hit.username.toLowerCase() === text.toLowerCase())
 
       if (!exactMatch) {
         hits.push({

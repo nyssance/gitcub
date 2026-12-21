@@ -66,7 +66,7 @@ export const isCommittingFileHiddenByFilter = memoizeOne(
 
     // If we can find a file id included in the commit that does not exist in
     // the filtered items, then we are committing a hidden file.
-    return fileIdsIncludedInCommit.some(fId => !filteredItems.get(fId))
+    return fileIdsIncludedInCommit.some((fId) => !filteredItems.get(fId))
   }
 )
 

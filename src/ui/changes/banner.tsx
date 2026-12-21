@@ -40,7 +40,8 @@ export function Banner({
       className={cn(
         "flex h-8 shrink-0 items-center gap-2 border-b px-3 text-xs",
         warning ? "bg-destructive/10 text-foreground" : "bg-muted/60"
-      )}>
+      )}
+    >
       {warning ? (
         <AlertIcon size={14} className="text-destructive shrink-0" />
       ) : (

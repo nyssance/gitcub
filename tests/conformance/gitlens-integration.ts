@@ -65,7 +65,7 @@ function repositoryType(path: string): NativeRepositoryType {
 
 // ops::worktrees（应用工作树列表同一函数）→ GitWorktree 的数据字段。
 function worktrees(repoPath: string) {
-  return (call("worktree/list", { repo: repoPath }) as NativeWorktree[]).map(worktree => ({
+  return (call("worktree/list", { repo: repoPath }) as NativeWorktree[]).map((worktree) => ({
     repoPath,
     path: worktree.path,
     isDefault: worktree.main,
@@ -120,7 +120,7 @@ const subProviders = {
   cache: () => ({
     registerRepoPath(_uri: unknown, _gitDir: unknown) {},
     getCommonPath(repoPath: string): string | undefined {
-      return worktrees(repoPath).find(worktree => worktree.isDefault)?.path
+      return worktrees(repoPath).find((worktree) => worktree.isDefault)?.path
     }
   }),
   refs: () => ({
@@ -165,7 +165,7 @@ const subProviders = {
       return { values: options?.filter ? values.filter(options.filter) : values }
     },
     async getTag(repoPath: string, name: string) {
-      return tags(repoPath).find(tag => tag.name === name)
+      return tags(repoPath).find((tag) => tag.name === name)
     }
   }),
   worktrees: () => ({
@@ -246,9 +246,9 @@ const operationSubProviders = {
         return { conflicted: false }
       } catch (error) {
         const status = await ipc.repoStatus(repoPath)
-        const conflicts = status.changes.filter(change => change.change === "conflicted")
+        const conflicts = status.changes.filter((change) => change.change === "conflicted")
         if (status.operation === "merge" && conflicts.length > 0)
-          return { conflicted: true, conflicts: conflicts.map(change => ({ path: change.path })) }
+          return { conflicted: true, conflicts: conflicts.map((change) => ({ path: change.path })) }
         throw new MergeError({ ref }, toError(error))
       }
     },
@@ -330,7 +330,7 @@ const operationSubProviders = {
     async getBranch(repoPath: string, name?: string) {
       if (name == null) throw new NotMappedError("branches.getBranch", "current branch")
       const details = (await ipc.branchDetails(repoPath, `refs/heads/${name}`)).find(
-        branch => branch.reference === `refs/heads/${name}`
+        (branch) => branch.reference === `refs/heads/${name}`
       )
       return details && branchOf(repoPath, details)
     },
@@ -339,7 +339,7 @@ const operationSubProviders = {
       unsupported("branches.getBranches", options, ["filter"])
       const tip = await ipc.repositoryTip(repoPath)
       const current = tip.kind === "Valid" ? tip.branch.name : undefined
-      const values = (await ipc.branchDetails(repoPath)).map(details => ({
+      const values = (await ipc.branchDetails(repoPath)).map((details) => ({
         ...branchOf(repoPath, details),
         current: !details.remote && details.name === current
       }))
@@ -372,18 +372,18 @@ const operationSubProviders = {
       const id = (reference: string) => `${repoPath}|${reference.replace(/^refs\//, "")}`
       return {
         repoPath,
-        rows: rows.map(row => ({
+        rows: rows.map((row) => ({
           sha: row.commit.sha,
           // 贮藏行取 GraphRow.stash（refs/stash reflog 序号）；其余行按父提交个数分 merge / commit，同 GitLens
           kind: row.stash != null ? "stash" : row.commit.parentSHAs.length > 1 ? "merge" : "commit",
           stashNumber: row.stash != null ? String(row.stash) : undefined,
           parents: row.commit.parentSHAs,
           heads: (row.branches ?? [])
-            .filter(branch => branch.remote == null)
-            .map(branch => {
+            .filter((branch) => branch.remote == null)
+            .map((branch) => {
               const name = branch.reference.replace(/^refs\/heads\//, "")
-              const info = details.find(detail => detail.reference === branch.reference)
-              const worktree = checkouts.find(checkout => checkout.branch === name)
+              const info = details.find((detail) => detail.reference === branch.reference)
+              const worktree = checkouts.find((checkout) => checkout.branch === name)
               return {
                 id: id(branch.reference),
                 name,
@@ -393,7 +393,7 @@ const operationSubProviders = {
                 worktree: worktree ? { path: worktree.path, isDefault: worktree.main } : undefined
               }
             }),
-          remotes: (row.branches ?? []).flatMap(branch =>
+          remotes: (row.branches ?? []).flatMap((branch) =>
             branch.remote == null
               ? []
               : [
@@ -415,7 +415,7 @@ export class CliGitProvider {
     const all: Record<string, () => object> = subProviders
     const operations: Record<string, () => object> = operationSubProviders
     const provider: Record<string, unknown> = Object.fromEntries(
-      [...new Set([...Object.keys(all), ...Object.keys(operations)])].map(name => [
+      [...new Set([...Object.keys(all), ...Object.keys(operations)])].map((name) => [
         name,
         guarded(name, { ...all[name]?.(), ...operations[name]?.() })
       ])
@@ -499,7 +499,7 @@ function statusFile(repoPath: string, change: NativeChange) {
 
 // FileChange.kind → GitLens 三类工作区改动是否存在；both 同时算已暂存与未暂存。
 function workingChangesState(repoPath: string) {
-  const kinds = new Set(nativeStatus(repoPath).changes.map(change => change.kind))
+  const kinds = new Set(nativeStatus(repoPath).changes.map((change) => change.kind))
   return {
     staged: kinds.has("staged") || kinds.has("both"),
     unstaged: kinds.has("unstaged") || kinds.has("both"),
@@ -530,15 +530,15 @@ Object.assign(subProviders, {
       return {
         repoPath,
         branch: status.branch ?? undefined,
-        files: status.changes.map(change => statusFile(repoPath, change))
+        files: status.changes.map((change) => statusFile(repoPath, change))
       }
     },
     async getUntrackedFiles(repoPath: string, options?: object, cancellation?: AbortSignal) {
       unsupported("status.getUntrackedFiles", options)
       if (cancellation !== undefined) throw new NotMappedError("status.getUntrackedFiles", "cancellation")
       return nativeStatus(repoPath)
-        .changes.filter(change => change.kind === "untracked")
-        .map(change => statusFile(repoPath, change))
+        .changes.filter((change) => change.kind === "untracked")
+        .map((change) => statusFile(repoPath, change))
     },
     async getWorkingChangesState(repoPath: string, options?: object, cancellation?: AbortSignal) {
       unsupported("status.getWorkingChangesState", options)
@@ -566,7 +566,10 @@ Object.assign(subProviders, {
       return {
         repoPath,
         stashes: new Map(
-          stashes.map(stash => [stash.sha, { repoPath, sha: stash.sha, stashName: stash.name, message: stash.message }])
+          stashes.map((stash) => [
+            stash.sha,
+            { repoPath, sha: stash.sha, stashName: stash.name, message: stash.message }
+          ])
         )
       }
     },
@@ -586,12 +589,12 @@ Object.assign(subProviders, {
       unsupported("stash.applyStash", options, ["deleteAfter"])
       if (!options?.deleteAfter) throw new NotMappedError("stash.applyStash", "apply without deleteAfter")
       const stashes: NativeStashEntry[] = call("stash/list", { repo: repoPath })
-      const entry = stashes.find(stash => stash.name === stashName)
+      const entry = stashes.find((stash) => stash.name === stashName)
       if (!entry) throw new NotMappedError("stash.applyStash", `unknown stash ${stashName}`)
       call("stash/pop", { repo: repoPath, sha: entry.sha })
-      const conflicts = nativeStatus(repoPath).changes.filter(change => change.change === "conflicted")
+      const conflicts = nativeStatus(repoPath).changes.filter((change) => change.change === "conflicted")
       return conflicts.length > 0
-        ? { conflicted: true, conflicts: conflicts.map(change => ({ path: change.path })) }
+        ? { conflicted: true, conflicts: conflicts.map((change) => ({ path: change.path })) }
         : { conflicted: false }
     }
   }),
@@ -624,10 +627,10 @@ Object.assign(subProviders, {
       if (rev !== undefined) throw new NotMappedError("commits.getLog", "rev")
       if (options?.limit == null) throw new NotMappedError("commits.getLog", "unlimited")
       const infos: NativeCommitInfo[] = call("history", { repo: repoPath, limit: options.limit + 1 })
-      const commits = infos.slice(0, options.limit).map(info => commit(repoPath, info))
+      const commits = infos.slice(0, options.limit).map((info) => commit(repoPath, info))
       return {
         repoPath,
-        commits: new Map(commits.map(value => [value.sha, value])),
+        commits: new Map(commits.map((value) => [value.sha, value])),
         count: commits.length,
         limit: options.limit,
         hasMore: infos.length > options.limit

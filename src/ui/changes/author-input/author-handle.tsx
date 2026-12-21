@@ -119,7 +119,8 @@ export class AuthorHandle extends React.Component<IAuthorHandleProps> {
         onClick={this.onHandleClick}
         tabIndex={this.getTabIndex()}
         ref={this.containerRef}
-        onFocus={this.onFocus}>
+        onFocus={this.onFocus}
+      >
         {title && <Tooltip target={this.containerRef}>{this.getTitle()}</Tooltip>}
         <span aria-hidden="true">{getDisplayTextForAuthor(author)}</span>
         {!isKnownAuthor(author) && (
@@ -134,7 +135,8 @@ export class AuthorHandle extends React.Component<IAuthorHandleProps> {
           aria-label={`Remove ${getDisplayTextForAuthor(author)}`}
           type="button"
           onClick={this.onRemoveClick}
-          tabIndex={-1}>
+          tabIndex={-1}
+        >
           <Octicon className="delete" symbol={octicons.x} />
         </StandardButton>
       </Badge>

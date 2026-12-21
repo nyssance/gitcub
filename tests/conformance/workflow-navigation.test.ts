@@ -20,13 +20,13 @@ const context: PullRequestTargets = {
   remote: { host: "enterprise.example:8443", owner: "contributor", name: "fork" },
   targets: [{ fullName: "upstream/project", id: 32, defaultBranch: "develop", branches: ["develop"] }]
 }
-it("GitHub creation uses the target repository, source owner, actual base and Enterprise port", () => {
+void it("GitHub creation uses the target repository, source owner, actual base and Enterprise port", () => {
   const url = new URL(pullRequestCreationURL(context, 0, "feature/中文", "release/next"))
   assert.equal(url.host, "enterprise.example:8443")
   assert.equal(decodeURIComponent(url.pathname), "/upstream/project/compare/release/next...contributor:feature/中文")
   assert.equal(url.searchParams.get("expand"), "1")
 })
-it("GitLab creation preserves fork project IDs, subgroup paths and literal branch names", () => {
+void it("GitLab creation preserves fork project IDs, subgroup paths and literal branch names", () => {
   const url = new URL(
     pullRequestCreationURL(
       { ...context, kind: "gitlab", targets: [{ ...context.targets[0], fullName: "group/sub/project" }] },
@@ -42,7 +42,7 @@ it("GitLab creation preserves fork project IDs, subgroup paths and literal branc
   assert.equal(url.searchParams.get("merge_request[target_branch]"), "trunk")
   assert.throws(() => pullRequestCreationURL(context, 2, "a", "b"))
 })
-it("whitespace-filtered selection changes only the corresponding canonical patch lines", () => {
+void it("whitespace-filtered selection changes only the corresponding canonical patch lines", () => {
   const full = new DiffParser().parse(
     "diff --git a/a b/a\n--- a/a\n+++ b/a\n@@ -1,3 +1,3 @@\n-white space\n+white  space\n same\n-old\n+new\n"
   )
@@ -59,13 +59,13 @@ it("whitespace-filtered selection changes only the corresponding canonical patch
   assert.equal(next.isSelected(4), false, "visible deletion maps to canonical line 4")
   assert.equal(next.isSelected(5), true)
 })
-it("Desktop split rows pair added/deleted lines without losing original patch positions", () => {
+void it("Desktop split rows pair added/deleted lines without losing original patch positions", () => {
   const diff = new DiffParser().parse(
     "diff --git a/a b/a\n--- a/a\n+++ b/a\n@@ -1,2 +1,3 @@\n-old\n+new\n+extra\n same\n"
   )
   const rows = getDiffRows({ ...diff, kind: DiffType.Text, text: diff.contents }, true, false)
   assert.deepEqual(
-    rows.map(row => row.type),
+    rows.map((row) => row.type),
     ["Hunk", "Modified", "Added", "Context"]
   )
   const modified = rows[1]
@@ -77,7 +77,7 @@ it("Desktop split rows pair added/deleted lines without losing original patch po
 })
 
 for (const kind of ["github", "gitlab"] as const) {
-  it(`${kind} fork checkout uses a tracked request branch and preserves conflicting local branches`, async t => {
+  void it(`${kind} fork checkout uses a tracked request branch and preserves conflicting local branches`, async (t) => {
     const root = mkdtempSync(join(tmpdir(), "gitcub-request-checkout-"))
     t.after(() => rmSync(root, { recursive: true, force: true }))
     const git = (repo: string, ...args: string[]) =>
@@ -116,7 +116,7 @@ for (const kind of ["github", "gitlab"] as const) {
     assert.equal(git(repo, "rev-parse", "main"), base)
     assert.equal(git(repo, "rev-parse", "--abbrev-ref", "@{upstream}"), `github-desktop-${source.owner}/main`)
     const remoteBranch = (await ipc.branchDetails(repo)).find(
-      b => b.remote && b.name === `github-desktop-${source.owner}/main`
+      (b) => b.remote && b.name === `github-desktop-${source.owner}/main`
     )!
     assert.equal(remoteBranch.remoteName, `github-desktop-${source.owner}`)
     assert.equal(remoteBranch.nameWithoutRemote, "main")
@@ -169,7 +169,7 @@ for (const kind of ["github", "gitlab"] as const) {
 }
 
 // GitCub state adapter regression; upstream menu-template assertions stay unchanged.
-it("repository menu disables unsafe actions while busy, detached or conflicted", async () => {
+void it("repository menu disables unsafe actions while busy, detached or conflicted", async () => {
   const { repositoryMenuState } = await import("../../src/lib/menu/repository-menu-state")
   const context = {
     state: { selectedRepository: "/repo" } as import("../../src/models/app-state").AppState,
@@ -225,7 +225,7 @@ it("repository menu disables unsafe actions while busy, detached or conflicted",
   )
 })
 
-it("native menu request lookup uses the effective push URL instead of the fetch repository", async t => {
+void it("native menu request lookup uses the effective push URL instead of the fetch repository", async (t) => {
   const repo = mkdtempSync(join(tmpdir(), "gitcub-menu-push-url-"))
   t.after(() => rmSync(repo, { recursive: true, force: true }))
   const git = (...args: string[]) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" }).trim()

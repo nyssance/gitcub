@@ -43,12 +43,12 @@ const fetchPullRequests = (repo: string, remote: Remote) =>
       return
     }
     const target = yield* call("contributionRepository", () => contributionRepository(repo, remote))
-    const list = yield* call("pullRequests", ipc =>
+    const list = yield* call("pullRequests", (ipc) =>
       ipc.pullRequests(target.host, target.owner, target.name, true, repo)
     )
     usePullRequestsStore.setState({ target, list, loading: false })
   }).pipe(
-    Effect.catch(error =>
+    Effect.catch((error) =>
       Effect.sync(() => usePullRequestsStore.setState({ error: describeError(error), loading: false }))
     )
   )

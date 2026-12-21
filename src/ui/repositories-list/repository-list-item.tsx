@@ -127,7 +127,8 @@ const renderAheadBehindIndicator = (aheadBehind: IAheadBehind) => {
       className="ahead-behind"
       tagName="div"
       tooltip={aheadBehindTooltip}
-      disabled={enableAccessibleListToolTips()}>
+      disabled={enableAccessibleListToolTips()}
+    >
       {ahead > 0 && <Octicon symbol={octicons.arrowUp} />}
       {behind > 0 && <Octicon symbol={octicons.arrowDown} />}
     </TooltippedContent>
@@ -139,7 +140,8 @@ const renderChangesIndicator = () => {
     <TooltippedContent
       className="change-indicator-wrapper"
       tooltip="There are uncommitted changes in this repository"
-      disabled={enableAccessibleListToolTips()}>
+      disabled={enableAccessibleListToolTips()}
+    >
       <Octicon symbol={octicons.dotFill} />
     </TooltippedContent>
   )

@@ -84,10 +84,10 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
 
     switch (state.kind) {
       case SignInStep.EndpointEntry:
-        this.props.dispatcher.setSignInEndpoint(this.state.endpoint)
+        void this.props.dispatcher.setSignInEndpoint(this.state.endpoint)
         break
       case SignInStep.ExistingAccountWarning:
-        this.props.dispatcher
+        void this.props.dispatcher
           .removeAccount(state.existingAccount)
           .then(() => this.props.dispatcher.setSignInEndpoint(state.endpoint))
         break
@@ -258,7 +258,8 @@ export class SignIn extends React.Component<ISignInProps, ISignInState> {
         onSubmit={this.onSubmit}
         loading={state.loading}
         ref={this.dialogRef}
-        {...confirmationDialogProps}>
+        {...confirmationDialogProps}
+      >
         {errors}
         {this.renderStep()}
         {this.renderFooter()}

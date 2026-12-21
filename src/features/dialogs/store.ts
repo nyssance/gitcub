@@ -124,28 +124,28 @@ export const useDialogsStore = create<DialogsStore>()((set, get) => ({
   discarding: null,
   hookFailed: null,
   errors: [],
-  pushError: error => set(state => ({ errors: [...state.errors, error] })),
-  clearError: error => set(state => ({ errors: state.errors.filter(e => e !== error) })),
-  postError: error => {
+  pushError: (error) => set((state) => ({ errors: [...state.errors, error] })),
+  clearError: (error) => set((state) => ({ errors: state.errors.filter((e) => e !== error) })),
+  postError: (error) => {
     const localChangesOverwritten = localChangesOverwrittenHandler(error)
     if (localChangesOverwritten) set({ localChangesOverwritten })
     else get().pushError(error)
   },
   deletingTag: null,
-  setDeletingTag: deletingTag => set({ deletingTag }),
+  setDeletingTag: (deletingTag) => set({ deletingTag }),
   commitMessageDialog: null,
-  setCommitMessageDialog: commitMessageDialog => set({ commitMessageDialog }),
+  setCommitMessageDialog: (commitMessageDialog) => set({ commitMessageDialog }),
   checkingOutCommit: null,
-  setCheckingOutCommit: checkingOutCommit => set({ checkingOutCommit }),
+  setCheckingOutCommit: (checkingOutCommit) => set({ checkingOutCommit }),
   createBranchFromCommit: null,
-  setCreateBranchFromCommit: createBranchFromCommit => set({ createBranchFromCommit }),
+  setCreateBranchFromCommit: (createBranchFromCommit) => set({ createBranchFromCommit }),
   localChangesOverwritten: null,
   dismissLocalChangesOverwritten: () => set({ localChangesOverwritten: null }),
   commitProgress: null,
   warnForcePush: null,
-  askWarnForcePush: operation => {
+  askWarnForcePush: (operation) => {
     if (!usePreferencesStore.getState().confirmForcePush) return Promise.resolve(true)
-    return new Promise<boolean>(done => set({ warnForcePush: { operation, resolve: done } }))
+    return new Promise<boolean>((done) => set({ warnForcePush: { operation, resolve: done } }))
   },
   answerWarnForcePush: (begin, askForConfirmationOnForcePush) => {
     if (begin && askForConfirmationOnForcePush !== undefined)
@@ -155,41 +155,44 @@ export const useDialogsStore = create<DialogsStore>()((set, get) => ({
   },
   ask: (message, prompt) => {
     if (prompt && !usePreferencesStore.getState()[prompt]) return Promise.resolve(true)
-    return new Promise<boolean>(done => set({ asking: { message, prompt, dontAskAgain: false, resolve: done } }))
+    return new Promise<boolean>((done) => set({ asking: { message, prompt, dontAskAgain: false, resolve: done } }))
   },
-  setDontAskAgain: dontAskAgain => set(store => (store.asking ? { asking: { ...store.asking, dontAskAgain } } : store)),
+  setDontAskAgain: (dontAskAgain) =>
+    set((store) => (store.asking ? { asking: { ...store.asking, dontAskAgain } } : store)),
   // 原版只在确认时保存「不再显示」（onSubmit 里 setConfirmXxxSetting），取消不改设置
-  answer: ok => {
+  answer: (ok) => {
     const asking = get().asking
     if (ok && asking?.prompt && asking.dontAskAgain) usePreferencesStore.getState().setPrompt(asking.prompt, false)
     asking?.resolve(ok)
     set({ asking: null })
   },
   askText: (message, initial = "", choices) =>
-    new Promise<string | null>(done => set({ askingText: { message, value: initial, choices, resolve: done } })),
-  setAskingTextValue: value =>
-    set(store => (store.askingText ? { askingText: { ...store.askingText, value } } : store)),
-  answerText: value => {
+    new Promise<string | null>((done) => set({ askingText: { message, value: initial, choices, resolve: done } })),
+  setAskingTextValue: (value) =>
+    set((store) => (store.askingText ? { askingText: { ...store.askingText, value } } : store)),
+  answerText: (value) => {
     get().askingText?.resolve(value)
     set({ askingText: null })
   },
   promptStashAndSwitch: (name, current, hasAssociatedStash) =>
-    new Promise<boolean | "carry">(done => set({ stashPrompt: { name, current, hasAssociatedStash, resolve: done } })),
-  answerStashPrompt: choice => {
+    new Promise<boolean | "carry">((done) =>
+      set({ stashPrompt: { name, current, hasAssociatedStash, resolve: done } })
+    ),
+  answerStashPrompt: (choice) => {
     get().stashPrompt?.resolve(choice)
     set({ stashPrompt: null })
   },
-  openPreferences: tab => set(store => ({ prefsOpen: true, prefsTab: tab ?? store.prefsTab })),
-  setPrefsOpen: prefsOpen => set({ prefsOpen }),
-  setWorktreesOpen: worktreesOpen => set({ worktreesOpen }),
-  setRepositorySettingsOpen: repositorySettingsOpen => set({ repositorySettingsOpen }),
-  setCreatingPr: creatingPr => set({ creatingPr }),
-  setPublishing: publishing => set({ publishing }),
-  setDiscarding: next => set(store => ({ discarding: resolve(next, store.discarding) })),
+  openPreferences: (tab) => set((store) => ({ prefsOpen: true, prefsTab: tab ?? store.prefsTab })),
+  setPrefsOpen: (prefsOpen) => set({ prefsOpen }),
+  setWorktreesOpen: (worktreesOpen) => set({ worktreesOpen }),
+  setRepositorySettingsOpen: (repositorySettingsOpen) => set({ repositorySettingsOpen }),
+  setCreatingPr: (creatingPr) => set({ creatingPr }),
+  setPublishing: (publishing) => set({ publishing }),
+  setDiscarding: (next) => set((store) => ({ discarding: resolve(next, store.discarding) })),
   askHookFailure: (hookName, terminalOutput) =>
-    new Promise<"abort" | "ignore">(done => set({ hookFailed: { hookName, terminalOutput, resolve: done } })),
+    new Promise<"abort" | "ignore">((done) => set({ hookFailed: { hookName, terminalOutput, resolve: done } })),
   dismissHookFailed: () => set({ hookFailed: null }),
-  setCommitProgress: commitProgress => set({ commitProgress })
+  setCommitProgress: (commitProgress) => set({ commitProgress })
 }))
 
 /** Desktop AppStore.onHookFailure：钩子失败时弹 HookFailed；选了中止，这次操作随之失败但不再报错
@@ -201,7 +204,7 @@ export function hookFailureHandling() {
       useDialogsStore
         .getState()
         .askHookFailure(hookName, terminalOutput)
-        .then(resolution => {
+        .then((resolution) => {
           if (resolution === "abort") aborted = true
           return resolution
         }),

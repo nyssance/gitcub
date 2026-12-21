@@ -32,7 +32,7 @@ const meta = {
     onCompared: fn()
   },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="flex h-96 flex-col">
         <Story />
       </div>
@@ -58,7 +58,7 @@ export const FileHistory: Story = {
   },
   // 左栏的典型宽度：路径必须截断，关闭按钮仍在同一行
   decorators: [
-    Story => (
+    (Story) => (
       <div className="w-80">
         <Story />
       </div>

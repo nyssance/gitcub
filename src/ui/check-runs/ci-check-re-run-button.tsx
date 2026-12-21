@@ -20,7 +20,8 @@ export function CICheckReRunButton(props: {
   canReRunFailed: boolean
   onRerunChecks: (failedOnly: boolean) => void
 }) {
-  const failed = props.canReRunFailed && props.checkRuns.some(check => check.conclusion === APICheckConclusion.Failure)
+  const failed =
+    props.canReRunFailed && props.checkRuns.some((check) => check.conclusion === APICheckConclusion.Failure)
   if (!failed)
     return (
       <Button variant="outline" disabled={props.disabled} onClick={() => props.onRerunChecks(false)}>

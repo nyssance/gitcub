@@ -18,7 +18,7 @@ const meta = {
   component: CommitFileList,
   args: { files, selected: files[0].path, onSelect: fn() },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="h-72">
         <Story />
       </div>

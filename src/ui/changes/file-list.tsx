@@ -49,9 +49,11 @@ export function ChangesFileList({
   const rows = files.flatMap((file, i) => (selectedSet.has(file.path) ? [i] : []))
   // Desktop selectedFileIDs：右键按在选区里的行上时菜单作用于整个选区，否则只作用于这一行
   const targets = (path: string) =>
-    selectedSet.has(path) ? files.filter(file => selectedSet.has(file.path)) : files.filter(file => file.path === path)
+    selectedSet.has(path)
+      ? files.filter((file) => selectedSet.has(file.path))
+      : files.filter((file) => file.path === path)
   const includeFile = (path: string, include: boolean) => {
-    const file = files.find(file => file.path === path)
+    const file = files.find((file) => file.path === path)
     if (file?.submodule && file.change === "modified" && !file.submodule.commitChanged) return
     onIncludeChange(path, include)
   }
@@ -63,8 +65,8 @@ export function ChangesFileList({
       rowHeight={29}
       selectedRows={rows}
       selectionMode={onSelectionChange ? "multi" : "single"}
-      onSelectionChanged={rows => {
-        const paths = rows.map(row => files[row].path)
+      onSelectionChanged={(rows) => {
+        const paths = rows.map((row) => files[row].path)
         if (onSelectionChange) onSelectionChange(paths)
         else if (paths[0]) onSelect(paths[0])
       }}
@@ -76,7 +78,7 @@ export function ChangesFileList({
         if (file.submodule && file.change === "modified" && !file.submodule.commitChanged) return
         onIncludeChange(file.path, includeOf(file.path) === DiffSelectionType.None)
       }}
-      rowRenderer={row => {
+      rowRenderer={(row) => {
         const file = files[row]
         return (
           <ChangedFile
@@ -88,9 +90,9 @@ export function ChangesFileList({
             rebaseConflict={rebaseConflict}
             externalEditorLabel={externalEditorLabel}
             onIncludeChange={includeFile}
-            onDiscard={paths => (onDiscardMany ? onDiscardMany(paths) : onDiscard(paths[0]))}
-            onIgnoreFiles={paths => onIgnore("files", paths)}
-            onIgnoreRule={pattern => onIgnore("rule", [pattern])}
+            onDiscard={(paths) => (onDiscardMany ? onDiscardMany(paths) : onDiscard(paths[0]))}
+            onIgnoreFiles={(paths) => onIgnore("files", paths)}
+            onIgnoreRule={(pattern) => onIgnore("rule", [pattern])}
             onBlame={() => onBlame(file.path)}
             onShowHistory={onShowHistory && (() => onShowHistory(file.path))}
           />

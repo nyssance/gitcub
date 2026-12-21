@@ -31,5 +31,5 @@ export async function getShellEnv(
   const matches = stdout
     .slice(startMatch.index + startMatch[0].length, lastEndMatch.index)
     .matchAll(/([^=]+)=([^\0]*)\0/g)
-  return { kind: "success", env: Object.fromEntries(Array.from(matches, m => [m[1], m[2]])) }
+  return { kind: "success", env: Object.fromEntries(Array.from(matches, (m) => [m[1], m[2]])) }
 }

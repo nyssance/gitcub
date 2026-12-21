@@ -45,8 +45,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: canary
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -75,8 +73,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: canary
       - name: 标签与版本号一致
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -144,8 +140,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: canary
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}

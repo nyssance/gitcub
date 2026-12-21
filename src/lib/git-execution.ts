@@ -38,9 +38,9 @@ export function terminalOutputChannel(onTerminalOutputAvailable?: TerminalOutput
   const emit = (chunk: string) => {
     if (chunk.length === 0) return
     if (!started) {
-      onTerminalOutputAvailable?.(callback => {
+      onTerminalOutputAvailable?.((callback) => {
         subscribers.add(callback)
-        chunks.forEach(value => {
+        chunks.forEach((value) => {
           callback(value)
         })
         return { unsubscribe: () => subscribers.delete(callback) }
@@ -48,11 +48,11 @@ export function terminalOutputChannel(onTerminalOutputAvailable?: TerminalOutput
       started = true
     }
     pushTerminalChunk(chunks, 256 * 1024, chunk)
-    subscribers.forEach(callback => {
+    subscribers.forEach((callback) => {
       callback(chunk)
     })
   }
-  output.onmessage = chunk => emit(decoder.push(chunk))
+  output.onmessage = (chunk) => emit(decoder.push(chunk))
   return { output, finish: () => emit(decoder.finish()) }
 }
 

@@ -322,7 +322,7 @@ export async function getLatestPRWorkflowRunsLogsForCheckRun(
     const workFlowRunJobs = jobsCache.get(id) ?? (await api.fetchWorkflowRunJobs(owner, repo, id))
     jobsCache.set(id, workFlowRunJobs)
 
-    const matchingJob = workFlowRunJobs?.jobs.find(j => j.id === cr.id)
+    const matchingJob = workFlowRunJobs?.jobs.find((j) => j.id === cr.id)
     if (matchingJob === undefined) {
       mappedCheckRuns.push(cr)
       continue
@@ -482,7 +482,7 @@ function mapActionWorkflowsRunsToCheckRuns(
 
   const mappedCheckRuns: IRefCheck[] = []
   for (const cr of checkRuns) {
-    const matchingWR = actionWorkflowRuns.find(wr => wr.check_suite_id === cr.checkSuiteId)
+    const matchingWR = actionWorkflowRuns.find((wr) => wr.check_suite_id === cr.checkSuiteId)
     if (matchingWR === undefined) {
       mappedCheckRuns.push(cr)
       continue
@@ -558,7 +558,7 @@ export function getCheckRunsGroupedByActionWorkflowNameAndEvent(
   checkRuns: ReadonlyArray<IRefCheck>
 ): Map<string, ReadonlyArray<IRefCheck>> {
   const checkRunEvents = new Set(
-    checkRuns.map(c => c.actionsWorkflow?.event).filter(c => c !== undefined && c.trim() !== "")
+    checkRuns.map((c) => c.actionsWorkflow?.event).filter((c) => c !== undefined && c.trim() !== "")
   )
   const checkRunsHaveMultipleEventTypes = checkRunEvents.size > 1
 
@@ -585,7 +585,7 @@ export function getCheckRunsGroupedByActionWorkflowNameAndEvent(
 
   const sortedGroupNames = getCheckRunGroupNames(groups)
 
-  sortedGroupNames.forEach(gn => {
+  sortedGroupNames.forEach((gn) => {
     const group = groups.get(gn)
     if (group !== undefined) {
       const sortedGroup = group.toSorted((a, b) => a.name.localeCompare(b.name))
@@ -628,7 +628,7 @@ export function manuallySetChecksToPending(
 ): ICombinedRefCheck | null {
   const updatedChecks: IRefCheck[] = []
   for (const check of cachedChecks) {
-    const matchingCheck = pendingChecks.find(c => check.id === c.id)
+    const matchingCheck = pendingChecks.find((c) => check.id === c.id)
     if (matchingCheck === undefined) {
       updatedChecks.push(check)
       continue
@@ -638,7 +638,7 @@ export function manuallySetChecksToPending(
       ...check,
       status: APICheckStatus.InProgress,
       conclusion: null,
-      actionJobSteps: check.actionJobSteps?.map(js => ({
+      actionJobSteps: check.actionJobSteps?.map((js) => ({
         ...js,
         status: APICheckStatus.InProgress,
         conclusion: null
@@ -656,7 +656,7 @@ export function manuallySetChecksToPending(
  */
 export function getCheckStatusCountMap(checks: ReadonlyArray<IRefCheck>) {
   const countByStatus = new Map<string, number>()
-  checks.forEach(check => {
+  checks.forEach((check) => {
     const key = check.conclusion ?? check.status
     const currentCount: number = countByStatus.get(key) ?? 0
     countByStatus.set(key, currentCount + 1)

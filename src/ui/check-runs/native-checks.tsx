@@ -21,7 +21,7 @@ export function NativeChecks({
   anchor: HTMLElement
   onClose: () => void
 }) {
-  const assignment = useAppStateStore(s => (repo ? s.state?.repositoryAccounts?.[repo] : undefined))
+  const assignment = useAppStateStore((s) => (repo ? s.state?.repositoryAccounts?.[repo] : undefined))
   return (
     <RepositoryChecks
       key={JSON.stringify([

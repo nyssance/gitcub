@@ -164,13 +164,13 @@ export function Preferences({
     initial.current = { theme: theme.current, tabSize: usePreferencesStore.getState().tabSize }
   }, [open, initialTab])
   const view: AppState = { ...state, ...statePatch }
-  const patchDraft = (patch: Partial<AppState>) => setStatePatch(previous => ({ ...previous, ...patch }))
+  const patchDraft = (patch: Partial<AppState>) => setStatePatch((previous) => ({ ...previous, ...patch }))
   const draft: PreferencesDraft = {
     values: { ...preferences, ...preferenceDraft },
-    set: (key, value) => setPreferenceDraft(previous => ({ ...previous, [key]: value })),
+    set: (key, value) => setPreferenceDraft((previous) => ({ ...previous, [key]: value })),
     stage: (key, apply) => staged.current.set(key, apply),
     setInvalid: (key, value) =>
-      setInvalid(previous => {
+      setInvalid((previous) => {
         if (previous.has(key) === value) return previous
         const next = new Set(previous)
         if (value) next.add(key)
@@ -211,10 +211,11 @@ export function Preferences({
   return (
     <Dialog
       open={open}
-      onOpenChange={value => {
+      onOpenChange={(value) => {
         if (value) onOpenChange(true)
         else cancel()
-      }}>
+      }}
+    >
       {/* 比默认大一圈：仓库页里有 .gitignore 编辑框，440 高只能看三四行 */}
       <DialogContent className="h-[560px] gap-0 overflow-hidden p-0 sm:max-w-3xl">
         {/* 左右分栏（照 alwith-desktop 的 AuxWindowShell）：
@@ -222,14 +223,16 @@ export function Preferences({
         <Tabs
           orientation="vertical"
           value={tab}
-          onValueChange={value => {
+          onValueChange={(value) => {
             if (PreferencesTabs.includes(value)) setTab(value)
           }}
-          className="h-full min-h-0 gap-0">
+          className="h-full min-h-0 gap-0"
+        >
           <TabsList
             aria-label={t("prefs.title")}
-            className="w-48 shrink-0 items-stretch justify-start gap-0.5 rounded-none border-r bg-transparent px-3 py-4 group-data-vertical/tabs:h-full">
-            {PreferencesTabs.map(id => {
+            className="w-48 shrink-0 items-stretch justify-start gap-0.5 rounded-none border-r bg-transparent px-3 py-4 group-data-vertical/tabs:h-full"
+          >
+            {PreferencesTabs.map((id) => {
               const Icon = TAB_ICONS[id]
               return (
                 <TabsTrigger key={id} value={id} className="h-9 flex-none justify-start gap-2 px-3">
@@ -259,7 +262,7 @@ export function Preferences({
                   onSetProvider={(h, kind) => onPatch({ oauthProviders: { ...state.oauthProviders, [h]: kind } })}
                   onChanged={onAccountsChanged}
                   onSetClient={(h, id) => onPatch({ oauthClients: { ...state.oauthClients, [h]: id } })}
-                  onAddHost={h =>
+                  onAddHost={(h) =>
                     !state.accountHosts.includes(h) && onPatch({ accountHosts: [...state.accountHosts, h] })
                   }
                 />
@@ -271,7 +274,7 @@ export function Preferences({
                 <GitTab />
               </TabsContent>
               <TabsContent value="appearance" className="min-h-0 overflow-y-auto p-4">
-                <AppearanceTab theme={state.theme} onChange={theme => onPatch({ theme })} />
+                <AppearanceTab theme={state.theme} onChange={(theme) => onPatch({ theme })} />
                 <AppearanceFormatting />
               </TabsContent>
               <TabsContent value="notifications" className="min-h-0 overflow-y-auto p-4">
@@ -286,15 +289,15 @@ export function Preferences({
               <TabsContent value="trackpad" className="min-h-0 overflow-y-auto p-4">
                 <TrackpadTab
                   enabled={view.canvasTrackpadGestures ?? false}
-                  onChange={canvasTrackpadGestures => patchDraft({ canvasTrackpadGestures })}
+                  onChange={(canvasTrackpadGestures) => patchDraft({ canvasTrackpadGestures })}
                 />
               </TabsContent>
               <TabsContent value="advanced" className="min-h-0 overflow-y-auto p-4">
                 <BackgroundUpdatesSettings />
                 <DesktopImportSettings state={state} onPatch={onPatch} onAccountsChanged={onAccountsChanged} />
-                <AdvancedTab language={view.language} onChange={language => patchDraft({ language })} />
+                <AdvancedTab language={view.language} onChange={(language) => patchDraft({ language })} />
                 <SettingGroup>
-                  <AutolinkRules rules={view.autolinks ?? []} onChange={autolinks => patchDraft({ autolinks })} />
+                  <AutolinkRules rules={view.autolinks ?? []} onChange={(autolinks) => patchDraft({ autolinks })} />
                 </SettingGroup>
               </TabsContent>
               {/* Desktop renderFooter：OkCancelButtonGroup okButtonText="Save"，有校验错误时禁用 */}
@@ -374,7 +377,7 @@ export function AccountsTab({
    *  接着问哪些仓库用它；已有账号重新登录（刷新凭据）或实例上没有仓库时不问。 */
   const offerRepositories = (host: string, login: string) => {
     const known = [accounts[host]?.login, ...(additionalAccounts[host] ?? [])].some(
-      name => name?.toLowerCase() === login.toLowerCase()
+      (name) => name?.toLowerCase() === login.toLowerCase()
     )
     if (known) return
     const state = useAppStateStore.getState().state
@@ -393,7 +396,7 @@ export function AccountsTab({
     setError(null)
     try {
       await ipc.setToken(host, draft[host] ?? "")
-      setDraft(d => ({ ...d, [host]: "" }))
+      setDraft((d) => ({ ...d, [host]: "" }))
       await getDesktopRuntime().synchronizeAccounts([host])
       onChanged()
     } catch (e) {
@@ -423,7 +426,7 @@ export function AccountsTab({
       try {
         for (const path of paths) {
           await ipc.assignRepositoryAccount(path, null)
-          useAppStateStore.getState().update(state => {
+          useAppStateStore.getState().update((state) => {
             const repositoryAccounts = { ...state.repositoryAccounts }
             delete repositoryAccounts[path]
             return { ...state, repositoryAccounts }
@@ -459,7 +462,7 @@ export function AccountsTab({
     const attempt = new AbortController()
     const attemptId = crypto.randomUUID()
     const cancel = () => {
-      void ipc.oauthDeviceCancel(host, attemptId).catch(error => log.error("Unable to cancel sign-in", error))
+      void ipc.oauthDeviceCancel(host, attemptId).catch((error) => log.error("Unable to cancel sign-in", error))
     }
     attempt.signal.addEventListener("abort", cancel, { once: true })
     loginAttempt.current = attempt
@@ -485,7 +488,7 @@ export function AccountsTab({
           const login = status.accountAdded
           offerRepositories(host, login)
           onProfilesChanged?.(host, [
-            ...(additionalAccounts[host] ?? []).filter(name => name.toLowerCase() !== login.toLowerCase()),
+            ...(additionalAccounts[host] ?? []).filter((name) => name.toLowerCase() !== login.toLowerCase()),
             login
           ])
           return "done"
@@ -558,7 +561,8 @@ export function AccountsTab({
                 size="sm"
                 variant="outline"
                 disabled={busy}
-                onClick={() => a.login && setManaging({ host, login: a.login, primary: true })}>
+                onClick={() => a.login && setManaging({ host, login: a.login, primary: true })}
+              >
                 {t("prefs.manageRepositories")}
               </Button>
               <Button
@@ -569,7 +573,8 @@ export function AccountsTab({
                   a.login
                     ? confirmSignOut({ host, login: a.login }, () => signOut(host, true))
                     : void signOut(host, true)
-                }>
+                }
+              >
                 {t("prefs.signOut")}
               </Button>
             </ItemActions>
@@ -595,7 +600,7 @@ export function AccountsTab({
                   type="password"
                   aria-label={t("prefs.pasteToken")}
                   value={draft[host] ?? ""}
-                  onChange={e => setDraft(d => ({ ...d, [host]: e.currentTarget.value }))}
+                  onChange={(e) => setDraft((d) => ({ ...d, [host]: e.currentTarget.value }))}
                   onBlur={() => draft[host] && void save(host)}
                   placeholder={t("prefs.pasteToken")}
                   className="h-8 w-56 font-mono text-xs placeholder:font-sans"
@@ -620,9 +625,9 @@ export function AccountsTab({
                 aria-label={t("prefs.additionalAccountToken")}
                 placeholder={t("prefs.additionalAccountToken")}
                 value={draft[`profile:${host}`] ?? ""}
-                onChange={e => {
+                onChange={(e) => {
                   const value = e.currentTarget.value
-                  setDraft(d => ({ ...d, [`profile:${host}`]: value }))
+                  setDraft((d) => ({ ...d, [`profile:${host}`]: value }))
                 }}
               />
               <Button
@@ -639,20 +644,21 @@ export function AccountsTab({
                     )
                     offerRepositories(host, login)
                     onProfilesChanged(host, [
-                      ...(additionalAccounts[host] ?? []).filter(name => name.toLowerCase() !== login.toLowerCase()),
+                      ...(additionalAccounts[host] ?? []).filter((name) => name.toLowerCase() !== login.toLowerCase()),
                       login
                     ])
-                    setDraft(d => ({ ...d, [`profile:${host}`]: "" }))
+                    setDraft((d) => ({ ...d, [`profile:${host}`]: "" }))
                   } catch (error) {
                     setError(String(error))
                   } finally {
                     setBusy(false)
                   }
-                }}>
+                }}
+              >
                 {t("prefs.addAccount")}
               </Button>
             </div>
-            {(additionalAccounts[host] ?? []).map(login => (
+            {(additionalAccounts[host] ?? []).map((login) => (
               <Item size="sm" key={login} className="px-0">
                 <ItemContent>{login}</ItemContent>
                 <ItemActions>
@@ -660,7 +666,8 @@ export function AccountsTab({
                     disabled={busy}
                     size="sm"
                     variant="outline"
-                    onClick={() => setManaging({ host, login, primary: false })}>
+                    onClick={() => setManaging({ host, login, primary: false })}
+                  >
                     {t("prefs.manageRepositories")}
                   </Button>
                   <Button
@@ -675,7 +682,7 @@ export function AccountsTab({
                           await ipc.removeAccountToken(host, login)
                           onProfilesChanged(
                             host,
-                            (additionalAccounts[host] ?? []).filter(name => name !== login)
+                            (additionalAccounts[host] ?? []).filter((name) => name !== login)
                           )
                         } catch (error) {
                           setError(String(error))
@@ -683,7 +690,8 @@ export function AccountsTab({
                           setBusy(false)
                         }
                       })
-                    }>
+                    }
+                  >
                     {t("prefs.signOut")}
                   </Button>
                 </ItemActions>
@@ -705,10 +713,11 @@ export function AccountsTab({
                   label={t("prefs.provider")}
                   className="w-auto shrink-0"
                   value={providers[host] ?? a.kind ?? ""}
-                  onChange={event => {
+                  onChange={(event) => {
                     const kind = event.currentTarget.value
                     if (kind === "github" || kind === "gitlab") onSetProvider(host, kind)
-                  }}>
+                  }}
+                >
                   <option value="" disabled>
                     {t("prefs.chooseProvider")}
                   </option>
@@ -719,7 +728,7 @@ export function AccountsTab({
               <Input
                 aria-label={t("prefs.clientId")}
                 value={clientDraft[host] ?? clients[host] ?? ""}
-                onChange={e => setClientDraft(d => ({ ...d, [host]: e.currentTarget.value }))}
+                onChange={(e) => setClientDraft((d) => ({ ...d, [host]: e.currentTarget.value }))}
                 onBlur={() => {
                   const v = (clientDraft[host] ?? "").trim()
                   if (v && v !== clients[host]) onSetClient(host, v)
@@ -737,7 +746,8 @@ export function AccountsTab({
                       ? `https://${host}/settings/applications/new`
                       : `https://${host}/-/user_settings/applications`
                   )
-                }>
+                }
+              >
                 {t("prefs.createApp")}
               </Button>
             </div>
@@ -758,9 +768,10 @@ export function AccountsTab({
                 onClick={() =>
                   void navigator.clipboard.writeText(device.start.userCode).then(
                     () => setCopied(true),
-                    e => setError(String(e))
+                    (e) => setError(String(e))
                   )
-                }>
+                }
+              >
                 {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
               </Button>
             </div>
@@ -771,14 +782,16 @@ export function AccountsTab({
                 loginAttempt.current?.abort()
                 setDevice(null)
                 setBusy(false)
-              }}>
+              }}
+            >
               {t("common.cancel")}
             </Button>
             <StandardButton
               variant="ghost"
               type="button"
               className="text-muted-foreground mt-1 underline underline-offset-2"
-              onClick={() => void openUrl(device.start.verificationUriComplete ?? device.start.verificationUri)}>
+              onClick={() => void openUrl(device.start.verificationUriComplete ?? device.start.verificationUri)}
+            >
               {device.start.verificationUri}
             </StandardButton>
           </div>
@@ -789,12 +802,12 @@ export function AccountsTab({
 
   // Desktop accounts.tsx：「GitHub.com」「GitHub Enterprise」两节；GitLab 是一等平台，GitLab.com 与 GitHub.com 并列，
   // 自建 GitLab 与 GitHub Enterprise 同在实例一节
-  const instances = hosts.filter(host => host !== "github.com" && host !== "gitlab.com")
+  const instances = hosts.filter((host) => host !== "github.com" && host !== "gitlab.com")
   return (
     <SettingGroup>
       {managing && <ManageAccountRepositories account={managing} onDismissed={() => setManaging(null)} />}
       {signingOut && (
-        <Dialog open onOpenChange={open => !open && setSigningOut(null)}>
+        <Dialog open onOpenChange={(open) => !open && setSigningOut(null)}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>{t("prefs.signOutOfLogin", { login: signingOut.account.login })}</DialogTitle>
@@ -818,7 +831,7 @@ export function AccountsTab({
         </Dialog>
       )}
       <FieldGroup className="gap-6">
-        {["github.com", "gitlab.com"].map(host => (
+        {["github.com", "gitlab.com"].map((host) => (
           <FieldSet key={host} className="gap-0">
             <FieldLegend>{platformName(host)}</FieldLegend>
             {renderHost(host)}
@@ -830,7 +843,7 @@ export function AccountsTab({
           {instances.length === 0 && (
             <FieldDescription className="mb-2">{t("prefs.useAnInstanceAtWork")}</FieldDescription>
           )}
-          {instances.map(host => (
+          {instances.map((host) => (
             <div key={host} className="border-b py-3 first:pt-0">
               <FieldTitle className="mb-1">{host}</FieldTitle>
               {renderHost(host)}
@@ -841,7 +854,7 @@ export function AccountsTab({
             <Input
               aria-label={t("prefs.addInstanceHint")}
               value={newHost}
-              onChange={e => setNewHost(e.currentTarget.value)}
+              onChange={(e) => setNewHost(e.currentTarget.value)}
               placeholder="gitlab.example.com"
               className="h-8 w-56 text-xs"
             />
@@ -859,7 +872,8 @@ export function AccountsTab({
                 } catch (failure) {
                   setError(String(failure))
                 }
-              }}>
+              }}
+            >
               {t("prefs.addInstance")}
             </Button>
           </Field>
@@ -912,7 +926,7 @@ function GitTab() {
     let active = true
     setDefaultBranch(null)
     getGlobalConfigValue(DEFAULT_BRANCH_SETTING)
-      .then(value => {
+      .then((value) => {
         const initial = value ?? DEFAULT_BRANCH
         if (active) setDefaultBranch({ initial, value: initial })
       })
@@ -938,7 +952,7 @@ function GitTab() {
     setError(null)
     ipc
       .gitIdentity()
-      .then(value => active && setId({ initial: value, ...value }))
+      .then((value) => active && setId({ initial: value, ...value }))
       .catch((e: unknown) => active && setError(String(e)))
     return () => {
       active = false
@@ -975,13 +989,14 @@ function GitTab() {
                     {InvalidGitAuthorNameMessage}
                   </span>
                 )
-              }>
+              }
+            >
               <Input
                 disabled={!id}
                 value={id?.name ?? ""}
                 aria-label={t("prefs.name")}
                 aria-invalid={nameInvalid || undefined}
-                onChange={e => id && changeIdentity({ name: e.currentTarget.value, email: id.email })}
+                onChange={(e) => id && changeIdentity({ name: e.currentTarget.value, email: id.email })}
                 className="h-8 w-56"
               />
             </SettingRow>
@@ -991,7 +1006,7 @@ function GitTab() {
                 disabled={!id}
                 value={id?.email ?? ""}
                 aria-label={t("prefs.email")}
-                onChange={e => id && changeIdentity({ name: id.name, email: e.currentTarget.value })}
+                onChange={(e) => id && changeIdentity({ name: id.name, email: e.currentTarget.value })}
                 className="h-8 w-56"
               />
             </SettingRow>
@@ -1011,12 +1026,13 @@ function GitTab() {
                 </div>
               )}
             </>
-          }>
+          }
+        >
           <Input
             disabled={!defaultBranch}
             value={defaultBranch?.value ?? ""}
             aria-label={t("prefs.defaultBranch")}
-            onChange={e => changeDefaultBranch(e.currentTarget.value)}
+            onChange={(e) => changeDefaultBranch(e.currentTarget.value)}
             className="h-8 w-56"
           />
         </SettingRow>
@@ -1041,7 +1057,8 @@ function TrackpadTab({ enabled, onChange }: { enabled: boolean; onChange: (enabl
     <SettingGroup>
       <SettingRow
         title={t("prefs.canvasTrackpad")}
-        description={available === false ? t("prefs.noTrackpad") : undefined}>
+        description={available === false ? t("prefs.noTrackpad") : undefined}
+      >
         <Switch
           checked={available === true && enabled}
           disabled={available !== true}
@@ -1060,13 +1077,14 @@ function AppearanceTab({ theme, onChange }: { theme: string; onChange: (theme: s
       <SettingRow title={t("prefs.theme")}>
         <ToggleGroup
           value={[theme]}
-          onValueChange={values => {
+          onValueChange={(values) => {
             if (values.length) onChange(values[0])
           }}
           variant="outline"
           size="sm"
-          aria-label={t("prefs.theme")}>
-          {["light", "dark", "system"].map(v => (
+          aria-label={t("prefs.theme")}
+        >
+          {["light", "dark", "system"].map((v) => (
             <ToggleGroupItem key={v} value={v}>
               {t(`prefs.theme_${v}`)}
             </ToggleGroupItem>
@@ -1089,14 +1107,15 @@ function AdvancedTab({ language, onChange }: { language: string; onChange: (l: s
       <SettingRow title={t("prefs.language")} description={t("prefs.languageHint")}>
         <ToggleGroup
           value={[language || "system"]}
-          onValueChange={values => {
+          onValueChange={(values) => {
             if (!values.length) return
             onChange(values[0] === "system" ? "" : values[0])
           }}
           variant="outline"
           size="sm"
-          aria-label={t("prefs.language")}>
-          {options.map(o => (
+          aria-label={t("prefs.language")}
+        >
+          {options.map((o) => (
             <ToggleGroupItem key={o.id} value={o.id || "system"}>
               {o.label}
             </ToggleGroupItem>
@@ -1115,15 +1134,15 @@ function IntegrationSettings({ state, onPatch }: { state: AppState; onPatch: (pa
     let active = true
     void ipc
       .availableIntegrations()
-      .then(apps => active && setApps(apps))
-      .catch(e => active && setError(String(e)))
+      .then((apps) => active && setApps(apps))
+      .catch((e) => active && setError(String(e)))
     return () => {
       active = false
     }
   }, [])
   return (
     <SettingGroup>
-      {(["editor", "terminal"] as const).map(kind => {
+      {(["editor", "terminal"] as const).map((kind) => {
         const field = kind === "editor" ? "externalEditor" : "externalTerminal"
         const value = state[field] ?? ""
         return (
@@ -1131,12 +1150,13 @@ function IntegrationSettings({ state, onPatch }: { state: AppState; onPatch: (pa
             <Select
               ariaLabel={t(`prefs.${field}`)}
               value={value}
-              onChange={e => onPatch({ [field]: e.currentTarget.value })}>
+              onChange={(e) => onPatch({ [field]: e.currentTarget.value })}
+            >
               <option value="">{t("prefs.systemDefault")}</option>
-              {value && !apps.some(app => app.bundleId === value) && <option value={value}>{value}</option>}
+              {value && !apps.some((app) => app.bundleId === value) && <option value={value}>{value}</option>}
               {apps
-                .filter(app => app.kind === kind)
-                .map(app => (
+                .filter((app) => app.kind === kind)
+                .map((app) => (
                   <option key={app.bundleId} value={app.bundleId}>
                     {app.name}
                   </option>

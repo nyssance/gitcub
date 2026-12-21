@@ -26,11 +26,12 @@ export function RepositoryItem({ children, ...repo }: Props) {
             <a
               href={repo.url}
               className="truncate hover:underline"
-              onClick={event => {
+              onClick={(event) => {
                 event.preventDefault()
                 void openUrl(repo.url)
               }}
-              title={`${repo.owner}/${repo.name}`}>
+              title={`${repo.owner}/${repo.name}`}
+            >
               <span className="text-muted-foreground">{repo.owner}/</span>
               {repo.name}
             </a>

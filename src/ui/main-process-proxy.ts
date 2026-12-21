@@ -8,7 +8,7 @@ import type { EndpointToken } from "../upstream/lib/endpoint-token"
 let accounts: readonly EndpointToken[] = []
 const accountListeners = new Set<(accounts: readonly EndpointToken[]) => void>()
 export function updateAccounts(next: readonly EndpointToken[]) {
-  accounts = next.map(account => ({ ...account }))
+  accounts = next.map((account) => ({ ...account }))
   for (const listener of accountListeners) listener(accounts)
 }
 export function subscribeImageAccounts(listener: (accounts: readonly EndpointToken[]) => void) {

@@ -68,14 +68,14 @@ export class Tailer {
       // Subscribe on the watcher rather than passing a listener: Node registers a listener
       // argument the same way, while Bun's watcher only reaches it through "change" events.
       const watcher = Fs.watch(this.path)
-      watcher.on("change", event => {
+      watcher.on("change", (event) => {
         const state = this.state
         if (state?.watcher === watcher && event === "change") {
           this.state = { ...state, readPending: true }
           this.readNextChunk(watcher)
         }
       })
-      watcher.on("error", error => {
+      watcher.on("error", (error) => {
         if (this.state?.watcher === watcher) {
           this.handleError(error)
         }
@@ -127,7 +127,7 @@ export class Tailer {
     })
     this.state = { ...state, position: size, stream }
 
-    stream.on("error", error => {
+    stream.on("error", (error) => {
       if (this.state?.stream === stream) {
         this.handleError(error)
       }

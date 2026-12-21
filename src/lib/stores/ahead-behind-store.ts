@@ -107,11 +107,11 @@ export class AheadBehindStore {
 
       if (worker === undefined) {
         worker = getAheadBehind(repository, revSymmetricDifference(from, to))
-          .catch(e => {
+          .catch((e) => {
             log.error("Failed calculating ahead/behind status", e)
             return null
           })
-          .then(aheadBehind => {
+          .then((aheadBehind) => {
             this.cache.set(key, aheadBehind)
             return aheadBehind
           })
@@ -125,7 +125,7 @@ export class AheadBehindStore {
       if (aheadBehind !== null && !disposable.disposed) {
         callback(aheadBehind)
       }
-    }).catch(e => log.error("Failed calculating ahead/behind status", e))
+    }).catch((e) => log.error("Failed calculating ahead/behind status", e))
 
     return disposable
   }

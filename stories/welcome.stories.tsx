@@ -10,7 +10,7 @@ const meta = {
   parameters: { layout: "fullscreen" },
   beforeEach: installNativeFixtures,
   decorators: [
-    Story => (
+    (Story) => (
       <div className="flex min-h-screen flex-col">
         <Story />
       </div>

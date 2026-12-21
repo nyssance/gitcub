@@ -220,7 +220,7 @@ export class CredentialSessions {
   }
 
   private getSessionsForEndpoint(endpoint: string) {
-    return [...this.sessionsByKey.values()].filter(s => s.account.endpoint === endpoint)
+    return [...this.sessionsByKey.values()].filter((s) => s.account.endpoint === endpoint)
   }
 
   /** Resolve token snapshots held by long-lived clients without changing identity. */
@@ -229,9 +229,9 @@ export class CredentialSessions {
       // Accounts restored without a stored credential have an empty token.
       // We can't tell which of them a client belongs to, but none of them can
       // authenticate, so require all of them to sign in again.
-      const missing = this.getSessionsForEndpoint(endpoint).filter(s => s.credential === null)
+      const missing = this.getSessionsForEndpoint(endpoint).filter((s) => s.credential === null)
       if (missing.length > 0) {
-        await Promise.all(missing.map(s => this.requireSignIn(s)))
+        await Promise.all(missing.map((s) => this.requireSignIn(s)))
         throw new AccountRequiresSignInError()
       }
     }
@@ -360,7 +360,7 @@ export class CredentialSessions {
    * expire, or the session is retired. Callers must check the session again.
    */
   private waitForLeaseRelease(session: ICredentialSession, credential: IOAuthToken): Promise<void> {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       let timeout: ReturnType<typeof setTimeout> | undefined
       const done = () => {
         clearTimeout(timeout)
@@ -584,7 +584,7 @@ export class CredentialSessions {
     if (credential.expiresAt !== undefined && credential.expiresAt <= this.now() + leasedRenewalMargin) {
       return []
     }
-    return [...session.leases].filter(l => l.token === credential.accessToken).map(l => l.holder)
+    return [...session.leases].filter((l) => l.token === credential.accessToken).map((l) => l.holder)
   }
 
   private async rotate(session: ICredentialSession, credential: IOAuthToken): Promise<string> {

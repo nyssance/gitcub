@@ -88,7 +88,7 @@ export class GitHubUserStore extends BaseStore {
 
     const { endpoint } = account
 
-    const mentionables = response.users.map(u => {
+    const mentionables = response.users.map((u) => {
       const { name, login, avatar_url: avatarURL } = u
       const email = u.email || getLegacyStealthEmailForUser(login, endpoint)
       return { name, login, email, avatarURL }
@@ -106,7 +106,7 @@ export class GitHubUserStore extends BaseStore {
   public async getMentionableUsers(repository: GitHubRepository): Promise<ReadonlyArray<IMentionableUser>> {
     const mentionables = await this.database.getAllMentionablesForRepository(repository.dbID)
 
-    if (isDotCom(repository.endpoint) && !mentionables.some(x => x.login === "Copilot")) {
+    if (isDotCom(repository.endpoint) && !mentionables.some((x) => x.login === "Copilot")) {
       const { userId, login, avatarURL, endpoint } = copilotSweAgentBot
       const email = getStealthEmailForUser(userId, login, endpoint)
       return [...mentionables, { login, name: login, email, avatarURL }]
@@ -211,5 +211,5 @@ export function matchMentionableUsers(
   return hits
     .toSorted((x, y) => compare(x.ix, y.ix) || compare(x.user.login, y.user.login))
     .slice(0, maxHits)
-    .map(h => h.user)
+    .map((h) => h.user)
 }

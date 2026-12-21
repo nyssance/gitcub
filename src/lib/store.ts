@@ -18,8 +18,8 @@ const port: StorePort = {
   async storeReload(scope, store) {
     await invoke("store_reload", { scope, store })
   },
-  onStoreChanged: handler =>
-    listen<{ store: string; key: string; value: unknown }>("store-changed", event => handler(event.payload))
+  onStoreChanged: (handler) =>
+    listen<{ store: string; key: string; value: unknown }>("store-changed", (event) => handler(event.payload))
 }
 
 export const { openStore } = createStoreClient(() => port)

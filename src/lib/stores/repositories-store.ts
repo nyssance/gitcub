@@ -191,7 +191,7 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
         if (record.login !== undefined) continue
         assertNonNullable(record.id, "Missing repository id during migration")
         const repository = await this.toRepository(record)
-        const account = accounts.find(a => a.endpoint === repository.gitHubRepository?.endpoint)
+        const account = accounts.find((a) => a.endpoint === repository.gitHubRepository?.endpoint)
         const login = account?.login ?? null
         const ghRepo =
           record.gitHubRepositoryID === null
@@ -812,7 +812,7 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
         }
       }
 
-      const branchRecords = protectedBranches.map<IDatabaseProtectedBranch>(b => ({ repoId: dbID, name: b.name }))
+      const branchRecords = protectedBranches.map<IDatabaseProtectedBranch>((b) => ({ repoId: dbID, name: b.name }))
 
       // update cached values to avoid database lookup
       for (const item of branchRecords) {

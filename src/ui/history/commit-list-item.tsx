@@ -75,7 +75,7 @@ export class CommitListItem extends React.PureComponent<ICommitProps, ICommitLis
       dragAndDropManager.isDragOfTypeInProgress(DragType.Commit) &&
       onSquash !== undefined &&
       // don't squash if dragging one commit and dropping onto itself
-      selectedCommits.some(c => c.sha !== commit.sha)
+      selectedCommits.some((c) => c.sha !== commit.sha)
     ) {
       onSquash(selectedCommits, commit, false)
     }
@@ -83,7 +83,7 @@ export class CommitListItem extends React.PureComponent<ICommitProps, ICommitLis
 
   private onMouseEnter = () => {
     const { selectedCommits, commit, disableSquashing } = this.props
-    const isSelected = selectedCommits.some(c => c.sha === commit.sha)
+    const isSelected = selectedCommits.some((c) => c.sha === commit.sha)
     if (disableSquashing !== true && dragAndDropManager.isDragOfTypeInProgress(DragType.Commit) && !isSelected) {
       dragAndDropManager.emitEnterDropTarget({
         type: DropTargetType.Commit
@@ -122,12 +122,14 @@ export class CommitListItem extends React.PureComponent<ICommitProps, ICommitLis
           DropTargetSelector.PullRequest,
           DropTargetSelector.Commit,
           DropTargetSelector.ListInsertionPoint
-        ]}>
+        ]}
+      >
         <div
           className="commit"
           onMouseEnter={this.onMouseEnter}
           onMouseLeave={this.onMouseLeave}
-          onMouseUp={this.onMouseUp}>
+          onMouseUp={this.onMouseUp}
+        >
           <div className="info">
             <RichText
               className={summaryClassNames}
@@ -179,7 +181,8 @@ export class CommitListItem extends React.PureComponent<ICommitProps, ICommitLis
         tagName="div"
         className="unpushed-indicator"
         tooltip={this.props.unpushedIndicatorTitle}
-        disabled={enableAccessibleListToolTips()}>
+        disabled={enableAccessibleListToolTips()}
+      >
         <Octicon symbol={octicons.arrowUp} />
       </TooltippedContent>
     )

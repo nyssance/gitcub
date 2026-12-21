@@ -15,7 +15,7 @@ export async function readEmoji(): Promise<Map<string, Emoji>> {
       tmp.set(`:${alias}:`, { emoji: emoji.emoji, aliases: emoji.names, description: emoji.description, url: "" })
     }
   }
-  return new Map([...tmp.keys()].toSorted().map(key => [key, tmp.get(key)!]))
+  return new Map([...tmp.keys()].toSorted().map((key) => [key, tmp.get(key)!]))
 }
 
 /** Desktop RichText 里 emoji 那一步：Tokenizer 认出的 `:alias:` 换成字符，其余文字原样 */
@@ -23,6 +23,6 @@ export function emojify(text: string, emoji: Map<string, Emoji>): string {
   if (emoji.size === 0 || !text.includes(":")) return text
   return new Tokenizer(emoji)
     .tokenize(text)
-    .map(token => (token.kind === TokenType.Emoji ? (token.emoji ?? token.text) : token.text))
+    .map((token) => (token.kind === TokenType.Emoji ? (token.emoji ?? token.text) : token.text))
     .join("")
 }

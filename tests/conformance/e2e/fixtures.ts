@@ -23,7 +23,7 @@ const socket =
 const artifacts = join(
   root,
   "test-results",
-  process.argv.some(arg => arg.includes("macos-workflows")) ? "macos-workflows" : "desktop-e2e"
+  process.argv.some((arg) => arg.includes("macos-workflows")) ? "macos-workflows" : "desktop-e2e"
 )
 let app: ChildProcess
 let mockServer: IMockUpdateServer
@@ -91,7 +91,7 @@ async function poll<T>(get: () => Promise<T> | T, check: (value: T) => void, tim
     } catch (error) {
       failure = error
     }
-    await new Promise(resolve => setTimeout(resolve, interval))
+    await new Promise((resolve) => setTimeout(resolve, interval))
   } while (Date.now() < deadline)
   throw failure
 }
@@ -114,7 +114,7 @@ function locate(chain: Array<{ selector: string; first?: boolean }>): Element[] 
         const text = /:has-text\("([^"]*)"\)/.exec(step.selector)
         const css = step.selector.replaceAll(/:has-text\("[^"]*"\)/g, "")
         matches.push(
-          ...[...root.querySelectorAll(css)].filter(element => !text || element.textContent?.includes(text[1]))
+          ...[...root.querySelectorAll(css)].filter((element) => !text || element.textContent?.includes(text[1]))
         )
       }
     }
@@ -129,7 +129,7 @@ class Locator {
     return new Locator([...this.chain, { selector }])
   }
   first() {
-    const chain = this.chain.map(step => ({ ...step }))
+    const chain = this.chain.map((step) => ({ ...step }))
     chain.at(-1)!.first = true
     return new Locator(chain)
   }
@@ -158,7 +158,7 @@ class Locator {
   async waitFor(options: { state: string; timeout?: number }) {
     await poll(
       () => this.isVisible(),
-      value => assert.equal(value, options.state !== "hidden"),
+      (value) => assert.equal(value, options.state !== "hidden"),
       options.timeout
     )
   }
@@ -226,7 +226,7 @@ export class Page {
   async waitForFunction<R, A = undefined>(fn: (value: A) => R, value?: A, options?: { timeout?: number }) {
     await poll(
       () => this.evaluate(fn, value),
-      result => assert.ok(result),
+      (result) => assert.ok(result),
       options?.timeout
     )
   }
@@ -284,7 +284,7 @@ function matchers(value: unknown) {
       assert.ok(value instanceof Locator)
       await poll(
         () => value.textContent(),
-        text =>
+        (text) =>
           assert.ok(text?.includes(expected), `${JSON.stringify(text)} does not contain ${JSON.stringify(expected)}`),
         options?.timeout
       )
@@ -294,7 +294,7 @@ function matchers(value: unknown) {
         assert.ok(value instanceof Locator)
         await poll(
           () => value.isVisible(),
-          visible => assert.equal(visible, false)
+          (visible) => assert.equal(visible, false)
         )
       }
     }
@@ -303,13 +303,13 @@ function matchers(value: unknown) {
 export const expect = Object.assign(matchers, {
   poll: (get: () => unknown, options?: { timeout?: number; intervals?: number[] }) => ({
     toBe: (expected: unknown) =>
-      poll(get, value => matchers(value).toBe(expected), options?.timeout, options?.intervals?.[0]),
+      poll(get, (value) => matchers(value).toBe(expected), options?.timeout, options?.intervals?.[0]),
     toMatch: (expected: RegExp) =>
-      poll(get, value => matchers(value).toMatch(expected), options?.timeout, options?.intervals?.[0]),
+      poll(get, (value) => matchers(value).toMatch(expected), options?.timeout, options?.intervals?.[0]),
     toContain: (expected: string) =>
-      poll(get, value => matchers(value).toContain(expected), options?.timeout, options?.intervals?.[0]),
+      poll(get, (value) => matchers(value).toContain(expected), options?.timeout, options?.intervals?.[0]),
     toBeGreaterThanOrEqual: (expected: number) =>
-      poll(get, value => matchers(value).toBeGreaterThanOrEqual(expected), options?.timeout, options?.intervals?.[0])
+      poll(get, (value) => matchers(value).toBeGreaterThanOrEqual(expected), options?.timeout, options?.intervals?.[0])
   })
 })
 
@@ -331,7 +331,7 @@ export async function skipWelcome(page: Page, name: string, email: string) {
   const welcome = page.locator("#welcome")
   await poll(
     async () => (await input.isVisible()) || !(await welcome.isVisible()),
-    done => assert.ok(done, "welcome neither asked for a Git identity nor finished")
+    (done) => assert.ok(done, "welcome neither asked for a Git identity nor finished")
   )
   if (await input.isVisible()) {
     await input.fill(name)
@@ -352,7 +352,7 @@ before(
     mockServer = await createMockUpdateServer()
     // The account identity acceptance suite needs two things that only exist at launch: managed identities
     // (the native side loads them once) and a second account on github.com to assign repositories to.
-    const accountIdentity = process.argv.some(arg => arg.includes("account-identity-ui"))
+    const accountIdentity = process.argv.some((arg) => arg.includes("account-identity-ui"))
     await writeFile(
       join(directory, "state.json"),
       JSON.stringify({
@@ -387,7 +387,7 @@ before(
       )
     }
     const desktopProfile = join(directory, "desktop-profile")
-    if (process.argv.some(arg => arg.includes("macos-workflows"))) await mkdir(desktopProfile)
+    if (process.argv.some((arg) => arg.includes("macos-workflows"))) await mkdir(desktopProfile)
     const output: string[] = []
     let executable = join(root, `src-tauri/target/debug/gitcub${process.platform === "win32" ? ".exe" : ""}`)
     if (process.platform === "darwin") {
@@ -416,9 +416,9 @@ before(
       },
       stdio: ["ignore", "pipe", "pipe"]
     })
-    app.stdout?.on("data", data => output.push(data.toString()))
-    app.stderr?.on("data", data => output.push(data.toString()))
-    app.once("error", error => output.push(`[spawn-error] ${error.stack ?? error}\n`))
+    app.stdout?.on("data", (data) => output.push(data.toString()))
+    app.stderr?.on("data", (data) => output.push(data.toString()))
+    app.once("error", (error) => output.push(`[spawn-error] ${error.stack ?? error}\n`))
     app.once("close", (code, signal) => {
       output.push(`[close] code=${code ?? "null"} signal=${signal ?? "null"}\n`)
       void writeFile(join(artifacts, "native.log"), output.join(""))
@@ -428,14 +428,14 @@ before(
         if (app.exitCode !== null || app.signalCode !== null) throw new Error(`Tauri exited: ${output.join("")}`)
         return hasgard("ping")
       },
-      result => assert.ok(result),
+      (result) => assert.ok(result),
       30_000,
       250
     )
     if (process.platform === "darwin") {
       await poll(
         () => hasgard<string>("eval", "document.visibilityState"),
-        state =>
+        (state) =>
           assert.equal(state, "visible", "The native workflow window must be visible for WebKit to render frames"),
         5000
       )
@@ -444,7 +444,7 @@ before(
   { timeout: 45_000 }
 )
 
-afterEach(async context => {
+afterEach(async (context) => {
   if (app?.exitCode === null && app.signalCode === null) {
     const html = String(await hasgard("html").catch(String))
     await writeFile(join(artifacts, "failure.html"), html)
@@ -467,7 +467,7 @@ after(async () => {
   await writeFile(join(artifacts, "commands.json"), JSON.stringify(trace, null, 2))
   if (app?.exitCode === null && app.signalCode === null) {
     app.kill("SIGTERM")
-    await new Promise<void>(resolve => app.once("close", () => resolve()))
+    await new Promise<void>((resolve) => app.once("close", () => resolve()))
   }
   await mockServer?.close()
 })

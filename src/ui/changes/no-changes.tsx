@@ -25,7 +25,7 @@ function formatMenuItemLabel(text: string) {
     // character. A literal ampersand is escaped by putting another ampersand
     // in front of it (&&). Here we strip single ampersands and unescape
     // double ampersands. Example: "&Push && Pull" becomes "Push & Pull".
-    return text.replaceAll(/&?&/g, m => (m.length > 1 ? "&" : ""))
+    return text.replaceAll(/&?&/g, (m) => (m.length > 1 ? "&" : ""))
   }
 
   return text

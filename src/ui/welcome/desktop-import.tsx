@@ -23,12 +23,12 @@ export function DesktopImportWelcome({
     let active = true
     void ipc
       .detectDesktopImport()
-      .then(result => {
+      .then((result) => {
         if (!active) return
         setHasData(result.hasData)
         setPhase(result.handled || !result.installed ? "done" : "offer")
       })
-      .catch(e => {
+      .catch((e) => {
         if (active) {
           setError(String(e))
           setPhase("error")
@@ -58,7 +58,8 @@ export function DesktopImportWelcome({
   return (
     <section
       className="bg-background flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-6"
-      aria-label={t("welcome.desktopImportTitle")}>
+      aria-label={t("welcome.desktopImportTitle")}
+    >
       <div className="flex w-full max-w-lg flex-col gap-6 py-8">
         {phase === "loading" ? (
           <p role="status">{t("welcome.desktopDetecting")}</p>

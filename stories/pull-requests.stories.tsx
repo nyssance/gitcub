@@ -53,7 +53,7 @@ const meta = {
   ],
   args: { remote, isOnDefaultBranch: false, onCheckout: fn(), onCreate: fn(), onCreateBranch: fn() },
   decorators: [
-    Story => (
+    (Story) => (
       // 分支下拉里的样子：365px 宽的 branches-container
       <div className="branches-container h-96" style={{ width: 365 }}>
         <div className="branches-container-panel">

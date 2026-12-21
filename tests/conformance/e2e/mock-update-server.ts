@@ -189,7 +189,7 @@ export function createMockUpdateServer(): Promise<IMockUpdateServer> {
     })
 
     server.on("error", reject)
-    server.on("connection", socket => {
+    server.on("connection", (socket) => {
       sockets.add(socket)
       socket.on("close", () => sockets.delete(socket))
     })
@@ -213,7 +213,7 @@ export function createMockUpdateServer(): Promise<IMockUpdateServer> {
               socket.destroy()
             }
 
-            server.close(err => (err ? rej(err) : res()))
+            server.close((err) => (err ? rej(err) : res()))
           })
         }
       }

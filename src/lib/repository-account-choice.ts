@@ -91,7 +91,7 @@ export function ensureRepositoryAccount(path: string): Promise<boolean> {
     await ipc.assignRepositoryAccount(path, account)
     useAppStateStore
       .getState()
-      .update(state => ({ ...state, repositoryAccounts: { ...state.repositoryAccounts, [path]: account } }))
+      .update((state) => ({ ...state, repositoryAccounts: { ...state.repositoryAccounts, [path]: account } }))
     return true
   })().finally(() => pending.delete(path))
   pending.set(path, choose)

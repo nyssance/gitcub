@@ -47,7 +47,9 @@ const instant = { duration: 0 }
  * Wraps a list of suggested action components with extra styling
  * and animations.
  */
-export const SuggestedActionGroup: React.FunctionComponent<React.PropsWithChildren<ISuggestedActionGroup>> = props => {
+export const SuggestedActionGroup: React.FunctionComponent<React.PropsWithChildren<ISuggestedActionGroup>> = (
+  props
+) => {
   const cn = `suggested-action-group ${props.type || "normal"}`
   if (props.transitions === "replace") {
     const enableTransitions = props.enableTransitions ?? true
@@ -62,7 +64,8 @@ export const SuggestedActionGroup: React.FunctionComponent<React.PropsWithChildr
               initial={{ opacity: 0, x: "-100%" }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: "100%", transition: enableTransitions ? leave : instant }}
-              transition={enableTransitions ? enter : instant}>
+              transition={enableTransitions ? enter : instant}
+            >
               {child}
             </motion.div>
           )}

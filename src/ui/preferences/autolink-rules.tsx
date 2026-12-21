@@ -22,12 +22,12 @@ export function AutolinkRules({
   onChange: (rules: AutolinkRule[]) => void
 }) {
   const { t } = useTranslation()
-  const [draft, setDraft] = useState<AutolinkRule[]>(() => rules.map(rule => ({ ...rule })))
+  const [draft, setDraft] = useState<AutolinkRule[]>(() => rules.map((rule) => ({ ...rule })))
   const hintId = useId()
 
   const update = (next: AutolinkRule[]) => {
     setDraft(next)
-    onChange(next.filter(rule => validateAutolinkRule(rule) === null))
+    onChange(next.filter((rule) => validateAutolinkRule(rule) === null))
   }
   const edit = (index: number, patch: Partial<AutolinkRule>) =>
     update(draft.map((rule, i) => (i === index ? { ...rule, ...patch } : rule)))
@@ -53,7 +53,8 @@ export function AutolinkRules({
           size="sm"
           className="shrink-0"
           onClick={() => update([...draft, { ...emptyRule }])}
-          aria-describedby={hintId}>
+          aria-describedby={hintId}
+        >
           <PlusIcon data-icon="inline-start" size={16} />
           {t("prefs.autolinkAdd")}
         </Button>
@@ -78,7 +79,7 @@ export function AutolinkRules({
                     aria-invalid={errors?.prefix ? true : undefined}
                     aria-describedby={error ? errorId : undefined}
                     className="h-7 w-28 shrink-0 text-xs"
-                    onChange={event => edit(index, { prefix: event.currentTarget.value })}
+                    onChange={(event) => edit(index, { prefix: event.currentTarget.value })}
                   />
                   <Input
                     value={rule.url}
@@ -87,14 +88,15 @@ export function AutolinkRules({
                     aria-invalid={errors?.url ? true : undefined}
                     aria-describedby={error ? errorId : undefined}
                     className="h-7 min-w-0 flex-1 text-xs"
-                    onChange={event => edit(index, { url: event.currentTarget.value })}
+                    onChange={(event) => edit(index, { url: event.currentTarget.value })}
                   />
                   <Button
                     variant="ghost"
                     size="icon-xs"
                     aria-label={t("prefs.autolinkRemove")}
                     className="shrink-0"
-                    onClick={() => update(draft.filter((_, i) => i !== index))}>
+                    onClick={() => update(draft.filter((_, i) => i !== index))}
+                  >
                     <TrashIcon size={14} />
                   </Button>
                 </div>
@@ -109,13 +111,13 @@ export function AutolinkRules({
                     placeholder="Issue <num>"
                     aria-label={t("prefs.autolinkTitle")}
                     className="h-7 w-48 text-xs"
-                    onChange={event => edit(index, { title: event.currentTarget.value })}
+                    onChange={(event) => edit(index, { title: event.currentTarget.value })}
                   />
                   <label htmlFor={alphanumericId} className="flex items-center gap-1.5">
                     <Checkbox
                       id={alphanumericId}
                       checked={rule.alphanumeric}
-                      onCheckedChange={checked => edit(index, { alphanumeric: checked })}
+                      onCheckedChange={(checked) => edit(index, { alphanumeric: checked })}
                     />
                     {t("prefs.autolinkAlphanumeric")}
                   </label>
@@ -123,7 +125,7 @@ export function AutolinkRules({
                     <Checkbox
                       id={ignoreCaseId}
                       checked={rule.ignoreCase}
-                      onCheckedChange={checked => edit(index, { ignoreCase: checked })}
+                      onCheckedChange={(checked) => edit(index, { ignoreCase: checked })}
                     />
                     {t("prefs.autolinkIgnoreCase")}
                   </label>

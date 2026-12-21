@@ -217,8 +217,11 @@ export function instanceOfIBaseRebaseDetails(object: unknown): object is IBaseIn
   }
 
   return (
-    typeof object === "object" && object !== null && Object.keys(objectWithRequiredFields).every(key => key in object)
+    typeof object === "object" && object !== null && Object.keys(objectWithRequiredFields).every((key) => key in object)
   )
 }
 
-export const conflictSteps: readonly MultiCommitOperationStepKind[] = [MultiCommitOperationStepKind.ShowConflicts, MultiCommitOperationStepKind.ConfirmAbort]
+export const conflictSteps: readonly MultiCommitOperationStepKind[] = [
+  MultiCommitOperationStepKind.ShowConflicts,
+  MultiCommitOperationStepKind.ConfirmAbort
+]

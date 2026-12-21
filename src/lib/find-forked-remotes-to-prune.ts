@@ -17,10 +17,10 @@ export function findForkedRemotesToPrune(
   openPRs: ReadonlyArray<PullRequest>,
   allBranches: readonly Branch[]
 ) {
-  const prRemoteUrls = new Set(openPRs.map(pr => pr.head.gitHubRepository.cloneURL))
-  const branchRemotes = new Set(allBranches.map(branch => branch.upstreamRemoteName))
+  const prRemoteUrls = new Set(openPRs.map((pr) => pr.head.gitHubRepository.cloneURL))
+  const branchRemotes = new Set(allBranches.map((branch) => branch.upstreamRemoteName))
 
   return remotes.filter(
-    r => r.name.startsWith(ForkedRemotePrefix) && !prRemoteUrls.has(r.url) && !branchRemotes.has(r.name)
+    (r) => r.name.startsWith(ForkedRemotePrefix) && !prRemoteUrls.has(r.url) && !branchRemotes.has(r.name)
   )
 }

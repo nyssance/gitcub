@@ -103,7 +103,7 @@ export function CommitDetails({
           linesAdded={linesAdded}
           linesDeleted={linesDeleted}
           isExpanded={expandedSha === commit.sha}
-          onExpandChanged={expanded => setExpandedSha(expanded ? commit.sha : null)}
+          onExpandChanged={(expanded) => setExpandedSha(expanded ? commit.sha : null)}
           remote={remote}
           platform={platform}
           rules={autolinks}
@@ -130,7 +130,8 @@ export function MultipleCommitsSelected() {
   return (
     <div
       id="multiple-commits-selected"
-      className="text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 p-6 text-sm">
+      className="text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2 p-6 text-sm"
+    >
       <p className="text-foreground">{t("history.unableToDisplayDiffWhenMultipleNonConsecutiveCommitsAreSelected")}</p>
       <div>{t("history.youCan")}</div>
       <ul className="list-disc pl-5">

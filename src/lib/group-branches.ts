@@ -34,7 +34,7 @@ export function groupBranches(
 
   const recentBranchNames = new Set<string>()
   const defaultBranchName = defaultBranch ? defaultBranch.name : null
-  const recentBranchesWithoutDefault = recentBranches.filter(b => b.name !== defaultBranchName)
+  const recentBranchesWithoutDefault = recentBranches.filter((b) => b.name !== defaultBranchName)
   if (recentBranchesWithoutDefault.length > 0) {
     const recentBranches: IBranchListItem[] = []
 
@@ -54,10 +54,10 @@ export function groupBranches(
   }
 
   const remainingBranches = allBranches.filter(
-    b => b.name !== defaultBranchName && !recentBranchNames.has(b.name) && !b.isDesktopForkRemoteBranch
+    (b) => b.name !== defaultBranchName && !recentBranchNames.has(b.name) && !b.isDesktopForkRemoteBranch
   )
 
-  const remainingItems = remainingBranches.map(b => ({
+  const remainingItems = remainingBranches.map((b) => ({
     text: [b.name],
     id: b.name,
     branch: b

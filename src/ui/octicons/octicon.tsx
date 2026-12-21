@@ -54,7 +54,7 @@ export class Octicon extends React.Component<IOcticonProps, Record<string, never
     } else {
       const height = this.props.height ?? 16
       const naturalHeight = this.closestNaturalHeight(
-        Object.keys(symbol).map(h => Number.parseInt(h, 10)) as Array<number>,
+        Object.keys(symbol).map((h) => Number.parseInt(h, 10)) as Array<number>,
         height
       )
 
@@ -97,7 +97,8 @@ export class Octicon extends React.Component<IOcticonProps, Record<string, never
         ref={this.svgRef}
         tabIndex={-1}
         height={height}
-        width={width}>
+        width={width}
+      >
         {title !== undefined && (
           <Tooltip target={this.svgRef} direction={direction} applyAriaDescribedBy={false}>
             {title}

@@ -57,9 +57,9 @@ export function DesktopCommitForm(props: Props) {
   const [accounts, setAccounts] = useState(runtime.appStore.getState().accounts)
   const policy = useRepositoryPolicy(props.repo, props.branch, accounts)
   // Desktop 的 aheadBehind 来自仓库状态（commit-message.tsx 的 props 由 repositoryState 给出），不另读一次 status
-  const hasUpstream = useRepositoryStore(s => s.status.hasUpstream)
-  const ahead = useRepositoryStore(s => s.status.ahead)
-  const behind = useRepositoryStore(s => s.status.behind)
+  const hasUpstream = useRepositoryStore((s) => s.status.hasUpstream)
+  const ahead = useRepositoryStore((s) => s.status.ahead)
+  const behind = useRepositoryStore((s) => s.status.behind)
   const aheadBehind = useMemo(() => (hasUpstream ? { ahead, behind } : null), [hasUpstream, ahead, behind])
   const repository = policy.repository
   const currentRepository = useRef(repository)
@@ -68,12 +68,12 @@ export function DesktopCommitForm(props: Props) {
   const [coAuthors, setCoAuthors] = useState<readonly Author[]>([])
   const [showCoAuthors, setShowCoAuthors] = useState(false)
   const [spellcheck, setSpellcheck] = useState(true)
-  const showCommitLengthWarning = usePreferencesStore(s => s.showCommitLengthWarning)
+  const showCommitLengthWarning = usePreferencesStore((s) => s.showCommitLengthWarning)
   const [options, setOptions] = useState({ skipCommitHooks: false, signOffCommits: false, allowEmptyCommit: false })
   const [busy, setBusy] = useState(false)
-  const hookProgress = useChangesStore(s => s.hookProgress)
-  const subscribeToCommitOutput = useChangesStore(s => s.subscribeToCommitOutput)
-  const setCommitProgress = useDialogsStore(s => s.setCommitProgress)
+  const hookProgress = useChangesStore((s) => s.hookProgress)
+  const subscribeToCommitOutput = useChangesStore((s) => s.subscribeToCommitOutput)
+  const setCommitProgress = useDialogsStore((s) => s.setCommitProgress)
 
   const [message, setMessage] = useState<ICommitMessage | null>(null)
   const [amending, setAmending] = useState<Commit | null>(null)
@@ -95,9 +95,9 @@ export function DesktopCommitForm(props: Props) {
   useEffect(() => setAuthor(props.author), [props.author])
   const managedAccount = useMemo(() => getManagedAccountIdentity(author), [author])
   const files = props.changes
-    .filter(file => props.includeOf(file.path) !== DiffSelectionType.None)
+    .filter((file) => props.includeOf(file.path) !== DiffSelectionType.None)
     .map(
-      file =>
+      (file) =>
         new WorkingDirectoryFileChange(
           file.path,
           appStatus(file),
@@ -122,10 +122,10 @@ export function DesktopCommitForm(props: Props) {
         allowEmpty: options.allowEmptyCommit,
         coAuthors:
           context.trailers
-            ?.filter(trailer => trailer.token.toLowerCase() === "co-authored-by")
-            .map(trailer => trailer.value) ?? []
+            ?.filter((trailer) => trailer.token.toLowerCase() === "co-authored-by")
+            .map((trailer) => trailer.value) ?? []
       })
-      if (result) setOptions(previous => ({ ...previous, allowEmptyCommit: false }))
+      if (result) setOptions((previous) => ({ ...previous, allowEmptyCommit: false }))
       return result
     } catch (error) {
       setError(String(error))
@@ -156,7 +156,7 @@ export function DesktopCommitForm(props: Props) {
         setCoAuthors(gitStore.coAuthors)
         setShowCoAuthors(gitStore.showCoAuthoredBy)
       })
-      .catch(error => {
+      .catch((error) => {
         if (currentRepository.current === repository) setError(String(error))
       })
   }, [amendRequested, onAmendRequestHandled, repository, runtime])
@@ -173,7 +173,7 @@ export function DesktopCommitForm(props: Props) {
       const [commit] = await getCommits(repository, "HEAD", 1)
       if (!commit) return
       let failure = null as Error | null
-      const subscription = gitStore.onDidError(error => {
+      const subscription = gitStore.onDidError((error) => {
         failure = error
       })
       try {
@@ -231,7 +231,7 @@ export function DesktopCommitForm(props: Props) {
         showCommitLengthWarning={showCommitLengthWarning}
         {...options}
         showAllowEmptyCommitOption={true}
-        onUpdateCommitOptions={(_repo, next) => setOptions(previous => ({ ...previous, ...next }))}
+        onUpdateCommitOptions={(_repo, next) => setOptions((previous) => ({ ...previous, ...next }))}
         onPersistCommitMessage={setMessage}
         onCommitMessageFocusSet={() => {
           document.activeElement?.scrollIntoView({ block: "nearest" })
@@ -250,15 +250,15 @@ export function DesktopCommitForm(props: Props) {
           setMessage(null)
         }}
         onShowCreateForkDialog={() => {
-          if (policy.forkUrl) void openUrl(policy.forkUrl).catch(e => setError(String(e)))
+          if (policy.forkUrl) void openUrl(policy.forkUrl).catch((e) => setError(String(e)))
         }}
         onConfirmCommitWithUnknownCoAuthors={(authors, proceed) => setUnknownAuthors({ authors, proceed })}
-        onFilesToCommitNotVisible={proceed => {
+        onFilesToCommitNotVisible={(proceed) => {
           // Desktop ConfirmCommitFilteredChanges：可在「提示」里关掉
           void useDialogsStore
             .getState()
             .ask(i18n.t("desktopUI.youHaveAFilterApplied"), "confirmCommitFilteredChanges")
-            .then(ok => {
+            .then((ok) => {
               if (ok) proceed()
             })
         }}

@@ -8,7 +8,7 @@ const meta = {
   title: "Repositories/Navigation",
   component: RepositoryRail,
   decorators: [
-    Story => (
+    (Story) => (
       <div className="h-[620px] w-60">
         <Story />
       </div>
@@ -52,7 +52,7 @@ export const LongGroups: Story = {
     repositories: [...longRepositories, "/preview/team"],
     remotes: {
       ...Object.fromEntries(
-        longRepositories.map(path => [path, { host: "github.com", owner: "nyssance", name: path.split("/").at(-1)! }])
+        longRepositories.map((path) => [path, { host: "github.com", owner: "nyssance", name: path.split("/").at(-1)! }])
       ),
       "/preview/team": { host: "gitlab.example", owner: "team/subgroup", name: "team" }
     }

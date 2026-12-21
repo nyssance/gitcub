@@ -28,7 +28,7 @@ export function Stashes({
         {t("stash.title")}
         <span className="ml-auto font-normal">{stashes.length}</span>
       </div>
-      {stashes.map(s => (
+      {stashes.map((s) => (
         <div key={s.name} className="group/stash hover:bg-accent/50 flex h-8 items-center gap-2 px-3">
           <span className="min-w-0 flex-1 truncate text-xs" title={s.message}>
             {/* 本客户端建的贮藏消息是 Desktop 的 `!!GitHub_Desktop<分支>`，直接显示不好看，
@@ -39,7 +39,8 @@ export function Stashes({
             size="sm"
             variant="ghost"
             className="opacity-0 group-hover/stash:opacity-100"
-            onClick={() => onPop(s.name)}>
+            onClick={() => onPop(s.name)}
+          >
             {t("stash.pop")}
           </Button>
           <StandardButton
@@ -47,7 +48,8 @@ export function Stashes({
             type="button"
             title={t("stash.drop")}
             onClick={() => onDrop(s.name)}
-            className="text-muted-foreground hover:text-destructive shrink-0 opacity-0 group-hover/stash:opacity-100">
+            className="text-muted-foreground hover:text-destructive shrink-0 opacity-0 group-hover/stash:opacity-100"
+          >
             <TrashIcon size={14} />
           </StandardButton>
         </div>

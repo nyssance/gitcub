@@ -78,7 +78,7 @@ export class RepositoryIndicatorUpdater {
     this.lastRefreshStartedAt = Date.now()
 
     const done = new Set<number>()
-    const getNextRepository = () => this.getRepositories().find(x => !done.has(x.id))
+    const getNextRepository = () => this.getRepositories().find((x) => !done.has(x.id))
 
     const startTime = Date.now()
     let pausedTime = 0
@@ -131,7 +131,7 @@ export class RepositoryIndicatorUpdater {
 
   public pause() {
     if (!this.paused) {
-      this.pausePromise = new Promise<void>(resolve => {
+      this.pausePromise = new Promise<void>((resolve) => {
         this.resolvePausePromise = resolve
       })
 

@@ -804,7 +804,7 @@ export class API {
 
   private static emitTokenInvalidated(endpoint: string, token: string) {
     // Preserve the original Desktop implementation and contract.
-    this.tokenInvalidatedListeners.forEach(callback => callback(endpoint, token))
+    this.tokenInvalidatedListeners.forEach((callback) => callback(endpoint, token))
   }
 
   /** Create a new API client from the given account. */
@@ -1013,8 +1013,8 @@ export class API {
         // they can linger for longer than we'd like so we'll make
         // sure to exclude any such dangling repository, chances are
         // they won't be cloneable anyway.
-        onPage: page => {
-          callback(page.filter(x => x.owner !== null))
+        onPage: (page) => {
+          callback(page.filter((x) => x.owner !== null))
           options?.onPage?.(page)
         }
       })
@@ -1211,7 +1211,7 @@ export class API {
         // store an incorrect lastUpdated field in the database.
         suppressErrors: false
       })
-      return prs.filter(pr => Date.parse(pr.updated_at) >= sinceTime)
+      return prs.filter((pr) => Date.parse(pr.updated_at) >= sinceTime)
     } catch (e) {
       log.warn(`failed fetching updated PRs for repository ${owner}/${name}`, e)
       throw e
@@ -1433,8 +1433,8 @@ export class API {
     const path = `/repos/${owner}/${name}/check-suites/${checkSuiteId}/rerequest`
 
     return this.ghRequest("POST", path)
-      .then(x => x.ok)
-      .catch(err => {
+      .then((x) => x.ok)
+      .catch((err) => {
         log.debug(`Failed retry check suite id ${checkSuiteId} (${owner}/${name})`, err)
         return false
       })
@@ -1448,8 +1448,8 @@ export class API {
     const path = `/repos/${owner}/${name}/actions/runs/${workflowRunId}/rerun-failed-jobs`
 
     return this.ghRequest("POST", path)
-      .then(x => x.ok)
-      .catch(err => {
+      .then((x) => x.ok)
+      .catch((err) => {
         log.debug(`Failed to rerun failed workflow jobs for (${owner}/${name}): ${workflowRunId}`, err)
         return false
       })
@@ -1462,8 +1462,8 @@ export class API {
     const path = `/repos/${owner}/${name}/actions/jobs/${jobId}/rerun`
 
     return this.ghRequest("POST", path)
-      .then(x => x.ok)
-      .catch(err => {
+      .then((x) => x.ok)
+      .catch((err) => {
         log.debug(`Failed to rerun workflow job (${owner}/${name}): ${jobId}`, err)
         return false
       })
@@ -1471,11 +1471,11 @@ export class API {
 
   public async getAvatarToken() {
     return this.ghRequest("GET", `/desktop/avatar-token`)
-      .then(x => x.json())
+      .then((x) => x.json())
       .then((x: unknown) =>
         x && typeof x === "object" && "avatar_token" in x && typeof x.avatar_token === "string" ? x.avatar_token : null
       )
-      .catch(err => {
+      .catch((err) => {
         log.debug(`Failed to load avatar token`, err)
         return null
       })
@@ -1966,7 +1966,7 @@ export function getDotComAPIEndpoint(): string {
 
 /** Get the account for the endpoint. */
 export function getAccountForEndpoint(accounts: ReadonlyArray<Account>, endpoint: string): Account | null {
-  return accounts.find(a => a.endpoint === endpoint) ?? null
+  return accounts.find((a) => a.endpoint === endpoint) ?? null
 }
 
 export function getOAuthAuthorizationURL(

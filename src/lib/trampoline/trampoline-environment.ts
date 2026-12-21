@@ -88,12 +88,12 @@ export const GitUserAgent = memoizeOne(() =>
   // Can't use git() as that will call withTrampolineEnv which calls this method
   exec(["--version"], getWorkingDirectory())
     // https://github.com/git/git/blob/a9e066fa63149291a55f383cfa113d8bdbdaa6b3/help.c#L733-L739
-    .then(r => /git version (.*)/.exec(r.stdout)?.at(1) ?? "unknown")
-    .catch(e => {
+    .then((r) => /git version (.*)/.exec(r.stdout)?.at(1) ?? "unknown")
+    .catch((e) => {
       log.warn(`Could not get git version information`, e)
       return "unknown"
     })
-    .then(async v => {
+    .then(async (v) => {
       const suffix = development ? "-development" : ""
       const ghdVersion = `GitCub/${getVersion()}${suffix}`
       const { platform, arch } = await getGitEnvironment()
@@ -130,7 +130,7 @@ export async function withTrampolineEnv<T>(
   const nativeEnvironment = await getGitEnvironment()
   const helpers = await getTrampolineHelpers()
 
-  return withTrampolineToken(async token => {
+  return withTrampolineToken(async (token) => {
     isBackgroundTaskEnvironment.set(token, isBackgroundTask)
     trampolineEnvironmentPath.set(token, path)
     if (fallbackAccount !== undefined) {
@@ -188,7 +188,7 @@ export async function withTrampolineEnv<T>(
         // practical purposes, it's as good as we can get with the information we
         // have. We're limited by the ASKPASS flow here.
         if (isSSHAuthFailure(e)) {
-          deleteMostRecentSSHCredential(token)
+          void deleteMostRecentSSHCredential(token)
         }
       }
 
@@ -223,7 +223,7 @@ export async function withTrampolineEnv<T>(
       throw e
     } finally {
       removeMostRecentSSHCredential(token)
-      credentialLeases.get(token)?.forEach(release => {
+      credentialLeases.get(token)?.forEach((release) => {
         release()
       })
       credentialLeases.delete(token)

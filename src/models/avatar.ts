@@ -53,10 +53,10 @@ export function getAvatarUsersForCommit(gitHubRepository: GitHubRepository | nul
   const avatarUsers = []
 
   avatarUsers.push(getAvatarUserFromAuthor(commit.author, gitHubRepository))
-  avatarUsers.push(...commit.coAuthors.map(x => getAvatarUserFromAuthor(x, gitHubRepository)))
+  avatarUsers.push(...commit.coAuthors.map((x) => getAvatarUserFromAuthor(x, gitHubRepository)))
 
   const coAuthoredByCommitter = commit.coAuthors.some(
-    x => x.name === commit.committer.name && x.email === commit.committer.email
+    (x) => x.name === commit.committer.name && x.email === commit.committer.email
   )
 
   const webFlowCommitter = gitHubRepository !== null && isWebFlowCommitter(commit, gitHubRepository)
@@ -79,7 +79,7 @@ export function getAvatarUsersForCommit(gitHubRepository: GitHubRepository | nul
     }
   }
 
-  const avatarUsersByIdentity = new Map<string, IAvatarUser>(avatarUsers.map(x => [x.name + x.email, x]))
+  const avatarUsersByIdentity = new Map<string, IAvatarUser>(avatarUsers.map((x) => [x.name + x.email, x]))
 
   return [...avatarUsersByIdentity.values()]
 }

@@ -270,8 +270,8 @@ export function withGitLensIntegrationGlobals(file: string, source: string): str
     source = source.replace(line, "")
   }
   for (const title of Object.keys(adaptation.excluded)) {
-    const quoted = ["'", '"'].map(quote => `${quote}${title}${quote}`)
-    if (!quoted.some(needle => source.includes(needle)))
+    const quoted = ["'", '"'].map((quote) => `${quote}${title}${quote}`)
+    if (!quoted.some((needle) => source.includes(needle)))
       throw new Error(`GitLens integration block changed: ${file}: ${title}`)
   }
   return `import { after as suiteTeardown, afterEach as teardown, before as suiteSetup, beforeEach as setup, describe as __describe, it as __it } from "node:test";

@@ -21,7 +21,7 @@ Object.assign(globalThis, {
 })
 
 const changes = [] as unknown as RepoStatus["changes"]
-const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
 
 beforeEach(async () => {
   await settle()

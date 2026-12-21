@@ -11,7 +11,7 @@ const meta = {
   beforeEach: withNativeFixtures({ repo_summary: () => summary }),
   args: { repositories: [repo], hosts: [], onOpenRepo: fn() },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="flex h-96 flex-col">
         <Story />
       </div>
@@ -29,7 +29,7 @@ export const LocalActions: Story = {
 export const RemoteReview: Story = {
   args: { repositories: [], hosts: ["gitlab.example"] },
   beforeEach: withNativeFixtures({
-    involved_prs: args =>
+    involved_prs: (args) =>
       (args as { kind: string }).kind === "reviewRequested"
         ? [
             {

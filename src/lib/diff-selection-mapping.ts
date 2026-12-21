@@ -5,12 +5,12 @@ import { DiffSelection, DiffSelectionType } from "../upstream/models/diff/diff-s
 export function diffLineMapping(full: IRawDiff, display: IRawDiff): (number | undefined)[] {
   const canonical = new Map(
     full.hunks
-      .flatMap(h => h.lines)
+      .flatMap((h) => h.lines)
       .map((line, index) => [`${line.type}:${line.oldLineNumber}:${line.newLineNumber}`, index])
   )
   return display.hunks
-    .flatMap(h => h.lines)
-    .map(line => canonical.get(`${line.type}:${line.oldLineNumber}:${line.newLineNumber}`))
+    .flatMap((h) => h.lines)
+    .map((line) => canonical.get(`${line.type}:${line.oldLineNumber}:${line.newLineNumber}`))
 }
 export function projectDiffSelection(
   selection: DiffSelection,

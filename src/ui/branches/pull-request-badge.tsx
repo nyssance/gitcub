@@ -23,10 +23,11 @@ export function PullRequestBadge({ repo, request, remote }: { repo?: string; req
         aria-haspopup={true}
         aria-expanded={open}
         aria-label={`#${request.number}${hasStatus ? ` ${t("pr.checksDetail")}` : ""}`}
-        onClick={event => {
+        onClick={(event) => {
           event.stopPropagation()
-          if (hasStatus) setOpen(value => !value)
-        }}>
+          if (hasStatus) setOpen((value) => !value)
+        }}
+      >
         <span className="number">#{request.number}</span>
         {request.checks && <CIStatusIcon state={request.checks} />}
       </button>

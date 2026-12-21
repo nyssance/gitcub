@@ -28,7 +28,7 @@ export function UnknownAuthors({
   const { t } = useTranslation()
   const many = authors.length > MaxAuthorsToList
   return (
-    <AlertDialog open onOpenChange={open => !open && onDismissed()}>
+    <AlertDialog open onOpenChange={(open) => !open && onDismissed()}>
       <AlertDialogContent id="unknown-authors">
         <AlertDialogHeader>
           <AlertDialogTitle>{t("unknownAuthors.title")}</AlertDialogTitle>
@@ -40,7 +40,7 @@ export function UnknownAuthors({
         </AlertDialogHeader>
         {!many && (
           <ul className="author-list max-h-40 overflow-y-auto font-mono text-xs">
-            {authors.map(author => (
+            {authors.map((author) => (
               <li key={author.username} className="truncate" title={author.username}>
                 {author.username}
               </li>
@@ -53,7 +53,8 @@ export function UnknownAuthors({
             onClick={() => {
               onCommit()
               onDismissed()
-            }}>
+            }}
+          >
             {t("unknownAuthors.commitAnyway")}
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -106,7 +106,7 @@ function layout(width = 365, height = 384) {
     rect: Element.prototype.getBoundingClientRect,
     ResizeObserver: window.ResizeObserver,
     sizes: Object.fromEntries(
-      (["offsetWidth", "offsetHeight", "clientWidth", "clientHeight"] as const).map(key => [
+      (["offsetWidth", "offsetHeight", "clientWidth", "clientHeight"] as const).map((key) => [
         key,
         Object.getOwnPropertyDescriptor(key.startsWith("offset") ? HTMLElement.prototype : Element.prototype, key)!
       ])
@@ -160,14 +160,14 @@ const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, option
 test("autolink preferences emit only rules that pass validation, and removal emits the rest", async () => {
   const user = userEvent.setup()
   const emitted: unknown[] = []
-  const { rerender } = render(<AutolinkRules rules={[]} onChange={rules => emitted.push(rules)} />)
+  const { rerender } = render(<AutolinkRules rules={[]} onChange={(rules) => emitted.push(rules)} />)
   await user.click(screen.getByRole("button", { name: t("prefs.autolinkAdd") }))
   expect(emitted.at(-1)).toEqual([])
   await user.type(screen.getByLabelText(t("prefs.autolinkPrefix")), "JIRA-")
   expect(emitted.at(-1)).toEqual([])
   await user.type(screen.getByLabelText(t("prefs.autolinkUrl")), "https://jira.example.com/browse/JIRA-<num>")
   expect(emitted.at(-1)).toMatchObject([{ prefix: "JIRA-", url: "https://jira.example.com/browse/JIRA-<num>" }])
-  rerender(<AutolinkRules rules={emitted.at(-1) as never} onChange={rules => emitted.push(rules)} />)
+  rerender(<AutolinkRules rules={emitted.at(-1) as never} onChange={(rules) => emitted.push(rules)} />)
   await user.click(screen.getByRole("button", { name: t("prefs.autolinkRemove") }))
   expect(emitted.at(-1)).toEqual([])
 })
@@ -442,7 +442,7 @@ test("tags: a failed confirmation shows the error and deletes nothing (FailedCon
 test("tags: a pending confirmation opens once and locks the list until answered (PendingConfirmation)", async () => {
   let answer!: (value: string) => void
   const { user, dialog } = await openTags({
-    "plugin:dialog|message": () => new Promise<string>(resolve => (answer = resolve))
+    "plugin:dialog|message": () => new Promise<string>((resolve) => (answer = resolve))
   })
   const remove = dialog.getAllByRole("button", { name: t("tags.deleteLocal") })[0]
   await user.dblClick(remove)
@@ -603,7 +603,7 @@ test("create PR: a push that finishes after the branch changed is ignored (Ignor
   await waitFor(() => expect(callsOf("branch_details")).toHaveLength(2))
   await waitFor(() => expect(submit()).toBeEnabled())
   push.resolve()
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await new Promise((resolve) => setTimeout(resolve, 20))
   expect(args.onPushed).not.toHaveBeenCalled()
   expect(args.onOpenChange).not.toHaveBeenCalled()
   expect(openedUrls).toEqual([])
@@ -779,7 +779,7 @@ test("repository settings: an unreadable .gitignore is locked and never overwrit
   await user.click(screen.getByRole("tab", { name: t("repositorySettings.ignoredFiles") }))
   expect(ignoredFiles()).toBeDisabled()
   await user.click(screen.getByRole("button", { name: t("common.save") }))
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await new Promise((resolve) => setTimeout(resolve, 20))
   expect(callsOf("write_gitignore")).toEqual([])
 })
 test("repository settings: removing another remote applies at once and keeps unsaved drafts (RemoveOtherRemoteKeepsDrafts)", async () => {
@@ -925,7 +925,7 @@ test("PR list: a repository lookup that finishes after switching is ignored (Ign
   const old = Promise.withResolvers<typeof prRemote>()
   const nextRemote = { ...prRemote, name: "next-project" }
   const { args, view } = pullRequests({
-    pull_request_repository: remote => (remote.name === prRemote.name ? old.promise : nextRemote)
+    pull_request_repository: (remote) => (remote.name === prRemote.name ? old.promise : nextRemote)
   })
   await waitFor(() => expect(callsOf("pull_request_repository")).toContainEqual({ ...prRemote, repo: "/fixture" }))
   view.rerender(
@@ -937,7 +937,7 @@ test("PR list: a repository lookup that finishes after switching is ignored (Ign
   )
   await screen.findByText(request.title)
   old.resolve(prRemote)
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await new Promise((resolve) => setTimeout(resolve, 20))
   expect(callsOf("pull_requests")).not.toContainEqual(expect.objectContaining({ name: prRemote.name }))
   await user.click(screen.getAllByText(request.title)[0])
   expect(args.onCheckout).toHaveBeenCalledWith(request, nextRemote)
@@ -1085,7 +1085,7 @@ test("blame: a late result or error for the previous file is ignored (IgnoreLate
   for (const fail of [false, true]) {
     const old = Promise.withResolvers<typeof blameLines>()
     const nextLines = [{ ...blameLines[0], content: "new file content", sha: "c".repeat(40), shortSha: "ccccccc" }]
-    fixtures({ blame: args => (args.file === "src/main.tsx" ? old.promise : nextLines) })
+    fixtures({ blame: (args) => (args.file === "src/main.tsx" ? old.promise : nextLines) })
     layout(800, 384)
     const props = { repo, onClose: () => {}, onSelectCommit: () => {} }
     const view = render(<Blame {...props} file="src/main.tsx" />)
@@ -1094,7 +1094,7 @@ test("blame: a late result or error for the previous file is ignored (IgnoreLate
     expect(await screen.findByText("new file content")).toBeVisible()
     if (fail) old.reject(new Error("Old file failed"))
     else old.resolve(blameLines)
-    await new Promise(resolve => setTimeout(resolve, 20))
+    await new Promise((resolve) => setTimeout(resolve, 20))
     expect(screen.getByText("new file content")).toBeVisible()
     expect(screen.queryByText(blameLines[0].content)).not.toBeInTheDocument()
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
@@ -1115,7 +1115,7 @@ test("image pane: a late image or error for the previous file is ignored (Ignore
   const src = `data:image/svg+xml;base64,${next.current.data}`
   for (const fail of [false, true]) {
     const old = Promise.withResolvers<ImageDiff>()
-    fixtures({ image_diff: args => (args.file === "old.svg" ? old.promise : next) })
+    fixtures({ image_diff: (args) => (args.file === "old.svg" ? old.promise : next) })
     layout(600, 400)
     const view = render(<ImagePane repo={repo} file="old.svg" sha={null} />)
     await waitFor(() =>
@@ -1125,7 +1125,7 @@ test("image pane: a late image or error for the previous file is ignored (Ignore
     expect(await screen.findByRole("img")).toHaveAttribute("src", src)
     if (fail) old.reject(new Error("Old image failed"))
     else old.resolve({ previous: null, current: picture("red") })
-    await new Promise(resolve => setTimeout(resolve, 20))
+    await new Promise((resolve) => setTimeout(resolve, 20))
     expect(screen.getByRole("img")).toHaveAttribute("src", src)
     expect(screen.queryByText(t("diff.binary"))).not.toBeInTheDocument()
     cleanup()
@@ -1158,14 +1158,14 @@ test("submodule: a late result for the previous path does not retarget Open (Ign
   const user = userEvent.setup()
   const old = Promise.withResolvers<typeof submodule>()
   const next = { ...submodule, fullPath: `${repo}/vendor/next`, url: "https://gitlab.example/group/next.git" }
-  fixtures({ submodule_info: args => (args.file === "vendor/library" ? old.promise : next) })
+  fixtures({ submodule_info: (args) => (args.file === "vendor/library" ? old.promise : next) })
   const onOpen = mock()
   const view = render(<SubmoduleView repo={repo} file={{ ...file, path: "vendor/library" }} onOpen={onOpen} />)
   await waitFor(() => expect(callsOf("submodule_info")).toEqual([{ repo, file: "vendor/library" }]))
   view.rerender(<SubmoduleView repo={repo} file={{ ...file, path: "vendor/next" }} onOpen={onOpen} />)
   await screen.findByText(t("submodule.from", { url: next.url }))
   old.resolve(submodule)
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await new Promise((resolve) => setTimeout(resolve, 20))
   await user.click(screen.getByRole("button", { name: t("submodule.open") }))
   expect(onOpen).toHaveBeenCalledWith(next.fullPath)
   expect(onOpen).not.toHaveBeenCalledWith(submodule.fullPath)
@@ -1203,7 +1203,7 @@ test("inbox: a requested GitLab subgroup review opens its merge request page (Re
   const url = "https://gitlab.example/group/sub/project/-/merge_requests/42"
   inbox(
     {
-      involved_prs: args =>
+      involved_prs: (args) =>
         args.kind === "reviewRequested" ? [{ number: 42, head: "feature", title: "Review nested groups", url }] : []
     },
     { repositories: [], hosts: ["gitlab.example"] }
@@ -1251,7 +1251,7 @@ function discover(overrides: Parameters<typeof installNativeFixtures>[0]) {
 test("remote repositories: a rate limit is an error, not an empty or signed-out list, and Refresh recovers (RateLimitedAndRetry)", async () => {
   const user = userEvent.setup()
   discover({
-    my_repos: args => {
+    my_repos: (args) => {
       if (!args.refresh) throw new Error("HTTP 403 Forbidden: API rate limit exceeded")
       return [project]
     }
@@ -1290,7 +1290,7 @@ test("remote repositories: the Stars tab navigates and loads starred repositorie
           route={route}
           hosts={["github.com"]}
           cloned={new Map()}
-          onNavigate={uri => {
+          onNavigate={(uri) => {
             navigated.push(uri)
             const kind = new URL(uri).host
             if (kind === "mine" || kind === "stars") setRoute({ kind })
@@ -1360,11 +1360,11 @@ test("trending: back and forward follow the webview's own history (HistoryNaviga
   let atRepository = true
   let channel: { onmessage: (message: string) => void } | undefined
   trending({
-    sync_trending_webview: args => {
+    sync_trending_webview: (args) => {
       if (args.onLoad) channel = args.onLoad as typeof channel
       mockTrendingWebview(args)
     },
-    control_trending_webview: args => {
+    control_trending_webview: (args) => {
       if (args.action === "back" || args.action === "forward") {
         atRepository = args.action === "forward"
         channel?.onmessage("finished")
@@ -1391,7 +1391,7 @@ test("trending: back and forward follow the webview's own history (HistoryNaviga
 })
 
 // ---- Changes/File list ----
-const changedFiles = ["first.ts", "second.ts", "third.ts"].map(path => ({ ...file, path }))
+const changedFiles = ["first.ts", "second.ts", "third.ts"].map((path) => ({ ...file, path }))
 function ChangedFiles(props: Partial<ComponentProps<typeof ChangesFileList>> & { onSelect: (path: string) => void }) {
   const [selected, select] = useState<string | null>(props.selected ?? changedFiles[0].path)
   const [selectedPaths, selectPaths] = useState<string[]>(selected ? [selected] : [])
@@ -1407,13 +1407,13 @@ function ChangedFiles(props: Partial<ComponentProps<typeof ChangesFileList>> & {
         {...props}
         selected={selected}
         selectedPaths={selectedPaths}
-        onSelectionChange={paths => {
+        onSelectionChange={(paths) => {
           selectPaths(paths)
           const path = paths.at(-1) ?? null
           select(path)
           if (path) props.onSelect(path)
         }}
-        onSelect={path => {
+        onSelect={(path) => {
           select(path)
           props.onSelect(path)
         }}
@@ -1421,7 +1421,7 @@ function ChangedFiles(props: Partial<ComponentProps<typeof ChangesFileList>> & {
     </div>
   )
 }
-const currentRows = () => screen.getAllByRole("listitem").filter(row => row.getAttribute("aria-current") === "true")
+const currentRows = () => screen.getAllByRole("listitem").filter((row) => row.getAttribute("aria-current") === "true")
 test("changed files: arrows move the selection, Cmd+Down jumps to the end, Space toggles inclusion (KeyboardNavigation)", async () => {
   const user = userEvent.setup()
   layout(300, 288)
@@ -1461,7 +1461,7 @@ test("changed files: Shift selects a range, a checkbox toggles only its row, Exc
   expect(currentRows()).toHaveLength(2)
   await user.pointer({ target: screen.getByText("first.ts"), keys: "[MouseRight]" })
   const menu = within(screen.getByRole("menu"))
-  const labels = menu.getAllByRole("menuitem").map(item => item.textContent)
+  const labels = menu.getAllByRole("menuitem").map((item) => item.textContent)
   expect(labels[0]).toBe(t("changes.menu.discardSelected", { count: 2 }))
   expect(labels).toContain(t("changes.menu.copyPaths"))
   expect(labels.at(-1)).toBe(t("blame.open"))
@@ -1476,7 +1476,7 @@ test("changed files: native Select All selects every row, then Enter and Space t
     <ChangedFiles
       onSelect={() => {}}
       onIncludeChange={onIncludeChange}
-      includeOf={path => (path === "second.ts" ? DiffSelectionType.None : DiffSelectionType.All)}
+      includeOf={(path) => (path === "second.ts" ? DiffSelectionType.None : DiffSelectionType.All)}
     />
   )
   const first = (await screen.findByText("first.ts")).closest<HTMLElement>('[role="listitem"]')!
@@ -1574,7 +1574,7 @@ test("history: shift selects a consecutive range, cmd skips rows, and both are r
   await user.keyboard("{Shift>}")
   await user.click(screen.getByText("Third commit"))
   await user.keyboard("{/Shift}")
-  expect(last()).toEqual([three.map(c => c.sha), true])
+  expect(last()).toEqual([three.map((c) => c.sha), true])
   await user.click(screen.getByText(commit.summary))
   await user.keyboard("{Meta>}")
   await user.click(screen.getByText("Third commit"))
@@ -1592,7 +1592,8 @@ test("history: several consecutive commits show a combined summary, non-consecut
       files={[]}
       selected={null}
       onSelect={mock()}
-      range={range}>
+      range={range}
+    >
       <div />
     </CommitDetails>
   )
@@ -1622,13 +1623,13 @@ test("history: several consecutive commits show a combined summary, non-consecut
 test("history: the reachability dialog lists unreachable and reachable commits on their tabs (CommitReachabilityDialog)", async () => {
   const user = userEvent.setup()
   const merged = { ...commit, sha: "d".repeat(40), shortSha: "ddddddd", summary: "Merged in from a side branch" }
-  const lookup = new Map([...historyCommits, merged].map(c => [c.sha, c]))
+  const lookup = new Map([...historyCommits, merged].map((c) => [c.sha, c]))
   const onTabChange = mock()
   const onDismissed = mock()
   const dialog = (tab: "unreachable" | "reachable") => (
     <UnreachableCommitsDialog
       selectedShas={[...lookup.keys()]}
-      shasInDiff={historyCommits.map(c => c.sha)}
+      shasInDiff={historyCommits.map((c) => c.sha)}
       commitLookup={lookup}
       selectedTab={tab}
       onTabChange={onTabChange}
@@ -1731,7 +1732,8 @@ test("history: switching comparison drops the old result and offers no merge unt
   const user = userEvent.setup()
   const args = historySidebar({
     branches: () => [{ name: "main" }, { name: "release" }, { name: "next" }],
-    compare_commits: args => (args.theirs === "next" ? new Promise<never>(() => {}) : historyFixtures.compare_commits())
+    compare_commits: (args) =>
+      args.theirs === "next" ? new Promise<never>(() => {}) : historyFixtures.compare_commits()
   })
   await compareWith(user, "release")
   expect(await screen.findByRole("button", { name: t("history.mergeIn", { branch: "release" }) })).toBeEnabled()
@@ -1876,7 +1878,7 @@ const mentionProvider = (host: string, gitlab: boolean) =>
     completionRepository({ host, owner: "gitcub", name: "gitcub" }, gitlab)
   )
 const logins = async (provider: UserAutocompletionProvider, text: string) =>
-  (await provider.getAutocompletionItems(text)).map(hit => hit.username)
+  (await provider.getAutocompletionItems(text)).map((hit) => hit.username)
 test("emoji: the gemoji table keys every alias as :alias: and highlights the typed part", async () => {
   const emoji = await readEmoji()
   expect(emoji.size).toBeGreaterThan(1800)
@@ -1928,7 +1930,7 @@ test("co-authors: a typed GitLab username resolves through the platform with its
   const repository = completionRepository({ host: "gitlab.example", owner: "gitcub", name: "gitcub" }, true)
   const dev = { login: "dev", name: "Dev", email: "42-dev@users.noreply.gitlab.example", avatarURL: "" }
   const resolving = new CoAuthorAutocompletionProvider(
-    mentionableUsersSource(mentionable, { getByLogin: async () => null }, async login =>
+    mentionableUsersSource(mentionable, { getByLogin: async () => null }, async (login) =>
       login === "dev" ? dev : null
     ),
     repository
@@ -2275,7 +2277,7 @@ test("split diff: Escape during a gutter drag cancels it and mouseup commits not
   fireEvent.mouseDown(line.closest(".line-number")!, { button: 0 })
   fireEvent.keyDown(container.querySelector(".side-by-side-diff-container")!, { key: "Escape" })
   fireEvent.mouseUp(document)
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await new Promise((resolve) => setTimeout(resolve, 20))
   expect(onChange).not.toHaveBeenCalled()
   expect(line).toBeChecked()
   // 对照：不按 Escape 时同一次拖选在 mouseup 提交，取消选中这一行
@@ -2342,7 +2344,7 @@ function WorkingDiff(props: Partial<ComponentProps<typeof DiffView>> & { file?: 
         onDiscardLines={() => {}}
         {...props}
         selection={selection}
-        onSelectionChange={value => {
+        onSelectionChange={(value) => {
           setSelection(value)
           props.onSelectionChange?.(value)
         }}
@@ -2460,7 +2462,7 @@ test("working diff: an expansion that finishes after switching files is ignored 
   await user.click(await screen.findByRole("button", { name: "Expand Up" }))
   view.rerender(<WorkingDiff file="b.txt" />)
   contents.resolve({ modified: workingContents })
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await new Promise((resolve) => setTimeout(resolve, 20))
   expect(screen.queryByText("context1")).not.toBeInTheDocument()
 })
 test("diff search: ⌘F opens search, Enter and Shift+Enter step through every match, no match is announced (SearchEveryOccurrence)", async () => {
@@ -2729,7 +2731,7 @@ test("preferences: without a trackpad the switch is disabled and off and saving 
   expect(toggle()).not.toBeChecked()
   await user.click(toggle())
   await user.click(screen.getByRole("button", { name: t("common.save") }))
-  await new Promise(resolve => setTimeout(resolve, 20))
+  await new Promise((resolve) => setTimeout(resolve, 20))
   expect(onPatch).not.toHaveBeenCalled()
 })
 
@@ -2782,7 +2784,7 @@ test("virtual grid: controlled scrollTop, imperative scroll, recompute and ref r
         <button onClick={() => setMounted(false)}>Unmount</button>
         {mounted && (
           <Grid
-            ref={value => {
+            ref={(value) => {
               ref.current = value
               refs.push(value)
             }}

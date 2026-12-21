@@ -107,14 +107,16 @@ export class BranchListItem extends React.Component<IBranchListItemProps, IBranc
         className={className}
         onMouseEnter={this.onMouseEnter}
         onMouseLeave={this.onMouseLeave}
-        onMouseUp={this.onMouseUp}>
+        onMouseUp={this.onMouseUp}
+      >
         <Octicon className="icon" symbol={icon} />
         <TooltippedContent
           className="name"
           tooltip={name}
           onlyWhenOverflowed={true}
           tagName="div"
-          disabled={enableAccessibleListToolTips()}>
+          disabled={enableAccessibleListToolTips()}
+        >
           <HighlightText text={name} highlight={this.props.matches.title} />
         </TooltippedContent>
         {authorDate &&

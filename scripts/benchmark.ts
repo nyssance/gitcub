@@ -145,7 +145,7 @@ function createConflictRepository(directory: string, files: number, conflicts: n
   for (let i = 0; i < files; i++)
     write(
       path(i),
-      body(i, n => `line ${n} of file ${i}`)
+      body(i, (n) => `line ${n} of file ${i}`)
     )
   const binary = (tag: string) => new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, ...new TextEncoder().encode(tag)])
   for (let i = 0; i < 2; i++) write(`assets/image-${i}.png`, binary("base"))
@@ -156,7 +156,7 @@ function createConflictRepository(directory: string, files: number, conflicts: n
   for (let k = 0; k < 8; k++) {
     write(
       path(files - 300 - k),
-      body(files - 300 - k, n => `history ${k} ${n}`)
+      body(files - 300 - k, (n) => `history ${k} ${n}`)
     )
     git("commit", "-qam", `History ${k}`)
   }
@@ -164,7 +164,7 @@ function createConflictRepository(directory: string, files: number, conflicts: n
     for (let i = 0; i < conflicts; i++)
       write(
         path(i * 7),
-        body(i * 7, n => `${tag} change ${n}`)
+        body(i * 7, (n) => `${tag} change ${n}`)
       )
     for (let i = 0; i < 2; i++) write(`assets/image-${i}.png`, binary(tag))
     write("deps.lock", `${tag}\n`)
@@ -174,7 +174,7 @@ function createConflictRepository(directory: string, files: number, conflicts: n
   for (let i = 0; i < 200; i++)
     write(
       path(files - 1 - i),
-      body(files - 1 - i, n => `theirs only ${n}`)
+      body(files - 1 - i, (n) => `theirs only ${n}`)
     )
   git("commit", "-qam", "Theirs")
   git("checkout", "-q", "main")
@@ -292,7 +292,7 @@ try {
           "git CLI timings cover the git process only (start-up, execution, output); Desktop additionally parses in JavaScript, so they are a lower bound for Desktop.",
         machine: machine(),
         options,
-        repositories: reports.map(report => ({ ...report, label: basename(report.repo) }))
+        repositories: reports.map((report) => ({ ...report, label: basename(report.repo) }))
       },
       null,
       2

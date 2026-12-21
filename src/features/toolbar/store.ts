@@ -61,11 +61,11 @@ export const useToolbarStore = create<ToolbarStore>((set, get) => ({
     getNumber(branchDropdownWidthConfigKey, defaultBranchDropdownWidth),
     getNumber(pushPullButtonWidthConfigKey, defaultPushPullButtonWidth)
   ),
-  setAvailable: available => {
+  setAvailable: (available) => {
     const { branchDropdownWidth, pushPullButtonWidth } = get()
     set({ available, ...constraints(available, branchDropdownWidth, pushPullButtonWidth) })
   },
-  setBranchDropdownWidth: width => {
+  setBranchDropdownWidth: (width) => {
     setNumber(branchDropdownWidthConfigKey, width)
     const { available, pushPullButtonWidth } = get()
     set(constraints(available, width, pushPullButtonWidth))
@@ -75,7 +75,7 @@ export const useToolbarStore = create<ToolbarStore>((set, get) => ({
     const { available, pushPullButtonWidth } = get()
     set(constraints(available, defaultBranchDropdownWidth, pushPullButtonWidth))
   },
-  setPushPullButtonWidth: width => {
+  setPushPullButtonWidth: (width) => {
     setNumber(pushPullButtonWidthConfigKey, width)
     const { available, branchDropdownWidth } = get()
     set(constraints(available, branchDropdownWidth, width))

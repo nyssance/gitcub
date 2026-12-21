@@ -99,16 +99,16 @@ export class NotificationsStore {
     this.statsStore = statsStore
     this.aliveStore.setEnabled(getNotificationsEnabled())
     this.aliveStore.onAliveEventReceived(this.onAliveEventReceived)
-    repositoriesStore.onDidUpdate(repositories => {
-      const selected = repositories.find(r => r.id === this.repository?.id)
+    repositoriesStore.onDidUpdate((repositories) => {
+      const selected = repositories.find((r) => r.id === this.repository?.id)
       if (selected !== undefined) {
         this.selectRepository(selected)
       } else {
         this.repository = null
         this.resetCache()
       }
-      const recentIds = new Set(this.recentRepositories.map(r => r.id))
-      this.recentRepositories = repositories.filter(r => recentIds.has(r.id))
+      const recentIds = new Set(this.recentRepositories.map((r) => r.id))
+      this.recentRepositories = repositories.filter((r) => recentIds.has(r.id))
     })
   }
 
@@ -131,7 +131,7 @@ export class NotificationsStore {
 
   public simulateAliveEvent(event: DesktopAliveEvent) {
     if (development || releaseChannel === "test") {
-      this.handleAliveEvent(event, false)
+      void this.handleAliveEvent(event, false)
     }
   }
 
@@ -154,15 +154,15 @@ export class NotificationsStore {
 
     if (!this.isValidRepositoryForEvent(repository, event)) {
       if (this.isRecentRepositoryEvent(event)) {
-        this.statsStore.increment("pullRequestCommentNotificationFromRecentRepoCount")
+        void this.statsStore.increment("pullRequestCommentNotificationFromRecentRepoCount")
       } else {
-        this.statsStore.increment("pullRequestCommentNotificationFromNonRecentRepoCount")
+        void this.statsStore.increment("pullRequestCommentNotificationFromNonRecentRepoCount")
       }
       return
     }
 
     const pullRequests = await this.pullRequestCoordinator.getAllPullRequests(repository)
-    const pullRequest = pullRequests.find(pr => pr.pullRequestNumber === event.pull_request_number)
+    const pullRequest = pullRequests.find((pr) => pr.pullRequestNumber === event.pull_request_number)
 
     // If the PR is not in cache, it probably means the user didn't work on it
     // recently, so we don't want to show a notification.
@@ -188,7 +188,7 @@ export class NotificationsStore {
     const title = `@${comment.user.login} commented on your pull request`
     const body = `${pullRequest.title} #${pullRequest.pullRequestNumber}\n${truncateWithEllipsis(comment.body, 50)}`
     const onClick = () => {
-      this.statsStore.increment("pullRequestCommentNotificationClicked")
+      void this.statsStore.increment("pullRequestCommentNotificationClicked")
 
       this.onPullRequestCommentCallback?.(repository, pullRequest, comment)
     }
@@ -198,7 +198,7 @@ export class NotificationsStore {
       return
     }
 
-    this.statsStore.increment("pullRequestCommentNotificationCount")
+    void this.statsStore.increment("pullRequestCommentNotificationCount")
 
     const shown = await showNotification({
       title,
@@ -223,15 +223,15 @@ export class NotificationsStore {
 
     if (!this.isValidRepositoryForEvent(repository, event)) {
       if (this.isRecentRepositoryEvent(event)) {
-        this.statsStore.increment("pullRequestReviewNotificationFromRecentRepoCount")
+        void this.statsStore.increment("pullRequestReviewNotificationFromRecentRepoCount")
       } else {
-        this.statsStore.increment("pullRequestReviewNotificationFromNonRecentRepoCount")
+        void this.statsStore.increment("pullRequestReviewNotificationFromNonRecentRepoCount")
       }
       return
     }
 
     const pullRequests = await this.pullRequestCoordinator.getAllPullRequests(repository)
-    const pullRequest = pullRequests.find(pr => pr.pullRequestNumber === event.pull_request_number)
+    const pullRequest = pullRequests.find((pr) => pr.pullRequestNumber === event.pull_request_number)
 
     // If the PR is not in cache, it probably means the user didn't work on it
     // from Desktop, so we can maybe ignore it?
@@ -262,7 +262,7 @@ export class NotificationsStore {
     const title = `@${review.user.login} ${reviewVerb} your pull request`
     const body = `${pullRequest.title} #${pullRequest.pullRequestNumber}\n${truncateWithEllipsis(review.body, 50)}`
     const onClick = () => {
-      this.statsStore.recordPullRequestReviewNotificationClicked(review.state)
+      void this.statsStore.recordPullRequestReviewNotificationClicked(review.state)
 
       this.onPullRequestReviewSubmitCallback?.(repository, pullRequest, review)
     }
@@ -272,7 +272,7 @@ export class NotificationsStore {
       return
     }
 
-    this.statsStore.recordPullRequestReviewNotification(review.state)
+    void this.statsStore.recordPullRequestReviewNotification(review.state)
 
     const shown = await showNotification({
       title,
@@ -294,15 +294,15 @@ export class NotificationsStore {
 
     if (!this.isValidRepositoryForEvent(repository, event)) {
       if (this.isRecentRepositoryEvent(event)) {
-        this.statsStore.increment("checksFailedNotificationFromRecentRepoCount")
+        void this.statsStore.increment("checksFailedNotificationFromRecentRepoCount")
       } else {
-        this.statsStore.increment("checksFailedNotificationFromNonRecentRepoCount")
+        void this.statsStore.increment("checksFailedNotificationFromNonRecentRepoCount")
       }
       return
     }
 
     const pullRequests = await this.pullRequestCoordinator.getAllPullRequests(repository)
-    const pullRequest = pullRequests.find(pr => pr.pullRequestNumber === event.pull_request_number)
+    const pullRequest = pullRequests.find((pr) => pr.pullRequestNumber === event.pull_request_number)
 
     // If the PR is not in cache, it probably means it the checks weren't
     // triggered by a push from Desktop, so we can maybe ignore it?
@@ -333,7 +333,7 @@ export class NotificationsStore {
 
     this.cachedCommits.set(commitSHA, commit)
 
-    if (!account.emails.map(e => e.email).includes(commit.author.email)) {
+    if (!account.emails.map((e) => e.email).includes(commit.author.email)) {
       this.skipCommitShas.add(commitSHA)
       return
     }
@@ -347,13 +347,15 @@ export class NotificationsStore {
     // check suite already.
     // If one of more jobs are re-run, the check suite will have the same ID
     // but different check runs.
-    const checkSuiteCheckRunIds = checks.flatMap(check => (check.checkSuiteId === event.check_suite_id ? check.id : []))
+    const checkSuiteCheckRunIds = checks.flatMap((check) =>
+      check.checkSuiteId === event.check_suite_id ? check.id : []
+    )
 
-    if (checkSuiteCheckRunIds.every(id => this.skipCheckRuns.has(id))) {
+    if (checkSuiteCheckRunIds.every((id) => this.skipCheckRuns.has(id))) {
       return
     }
 
-    const numberOfFailedChecks = checks.filter(check => check.conclusion === APICheckConclusion.Failure).length
+    const numberOfFailedChecks = checks.filter((check) => check.conclusion === APICheckConclusion.Failure).length
 
     // Sometimes we could get a checks-failed event for a PR whose checks just
     // got restarted, so we won't get failed checks at that point. In that
@@ -374,7 +376,7 @@ export class NotificationsStore {
     const title = "Pull Request checks failed"
     const body = `${pullRequest.title} #${pullRequest.pullRequestNumber} (${shortSHA})\n${numberOfFailedChecks} ${pluralChecks} not successful.`
     const onClick = () => {
-      this.statsStore.increment("checksFailedNotificationClicked")
+      void this.statsStore.increment("checksFailedNotificationClicked")
 
       this.onChecksFailedCallback?.(repository, pullRequest, checks)
     }
@@ -384,7 +386,7 @@ export class NotificationsStore {
       return
     }
 
-    this.statsStore.increment("checksFailedNotificationCount")
+    void this.statsStore.increment("checksFailedNotificationCount")
 
     const shown = await showNotification({
       title,
@@ -423,7 +425,7 @@ export class NotificationsStore {
 
   private isRecentRepositoryEvent(event: DesktopAliveEvent) {
     return this.recentRepositories.some(
-      r => isRepositoryWithGitHubRepository(r) && this.isValidRepositoryForEvent(r, event)
+      (r) => isRepositoryWithGitHubRepository(r) && this.isValidRepositoryForEvent(r, event)
     )
   }
 

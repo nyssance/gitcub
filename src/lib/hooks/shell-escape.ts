@@ -14,7 +14,7 @@ const bashEscape = (arg: string) =>
     .replaceAll("'", String.raw`'\''`)
 
 const shQuoteCommand = (escapeFn: (arg: string) => string, cmd: string, ...args: string[]) =>
-  [cmd, ...args].map(a => `'${escapeFn(a)}'`).join(" ")
+  [cmd, ...args].map((a) => `'${escapeFn(a)}'`).join(" ")
 
 export const bash: Shell = {
   args: ["-ilc"],
@@ -41,7 +41,7 @@ const cmdEscape = (arg: string) =>
 
 export const cmd: Shell = {
   args: ["/d", "/s", "/c"],
-  quoteCommand: (cmd, ...args) => `"${[cmd, ...args].map(a => `"${cmdEscape(a)}"`).join(" ")}"`
+  quoteCommand: (cmd, ...args) => `"${[cmd, ...args].map((a) => `"${cmdEscape(a)}"`).join(" ")}"`
 }
 
 // https://github.com/ericcornelissen/shescape/blob/89072ba7de233f81f5553b52098671c94eb9bd0c/src/internal/win/powershell.js#L50
@@ -64,6 +64,6 @@ export const powershell: Shell = {
   args: ["-NonInteractive", "-Command"],
   quoteCommand: (cmd, ...args) =>
     `Start-Process -NoNewWindow -Wait -FilePath '${powershellEscape(cmd)}'${
-      args.length > 0 ? `-ArgumentList ${args.map(a => `'${powershellEscape(a)}'`).join(", ")}` : ""
+      args.length > 0 ? `-ArgumentList ${args.map((a) => `'${powershellEscape(a)}'`).join(", ")}` : ""
     }`
 }

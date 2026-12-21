@@ -23,7 +23,8 @@ export function RepositorySplit({
         defaultSize={initialWidth}
         minSize={220}
         maxSize="45%"
-        onResize={size => onResize?.(Math.round(size.inPixels))}>
+        onResize={(size) => onResize?.(Math.round(size.inPixels))}
+      >
         {sidebar}
       </ResizablePanel>
       <ResizableHandle />

@@ -49,12 +49,13 @@ export class Checkbox extends React.Component<ICheckboxProps> {
       <Field
         orientation="horizontal"
         className={cn("checkbox-component", this.props.className)}
-        onDoubleClick={event => {
+        onDoubleClick={(event) => {
           event.preventDefault()
           event.stopPropagation()
-        }}>
+        }}
+      >
         <StandardCheckbox
-          ref={element => {
+          ref={(element) => {
             this.element = element
           }}
           id={this.id}

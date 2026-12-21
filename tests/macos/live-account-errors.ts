@@ -49,12 +49,14 @@ const credentialLines = await new Promise<string>((resolveLines, reject) => {
     text += chunk.toString()
   })
   child.on("error", reject)
-  child.on("close", code => (code === 0 ? resolveLines(text) : reject(new Error(`git credential fill exited ${code}`))))
+  child.on("close", (code) =>
+    code === 0 ? resolveLines(text) : reject(new Error(`git credential fill exited ${code}`))
+  )
   child.stdin.end(`protocol=https\nhost=${host}\n\n`)
 })
 const token = credentialLines
   .split("\n")
-  .find(line => line.startsWith("password="))
+  .find((line) => line.startsWith("password="))
   ?.slice("password=".length)
 if (!token) throw new Error("No stored credential for the GitLab host; sign in with git credential first")
 async function api(path: string, bearer = token) {
@@ -148,7 +150,7 @@ async function invoke(command: string, args: unknown = {}) {
     })()`)
     if (result.failure) throw new Error(`${command}: ${redact(result.failure)}`)
     if (!result.pending) return result.value
-    await new Promise(resolve => setTimeout(resolve, 200))
+    await new Promise((resolve) => setTimeout(resolve, 200))
   }
   throw new Error(`${command}: native operation timed out after 180s`)
 }
@@ -167,7 +169,7 @@ async function until<T>(get: () => Promise<T>, check: (value: T) => boolean, sec
   while (Date.now() < deadline) {
     last = await get()
     if (check(last)) return last
-    await new Promise(resolve => setTimeout(resolve, 500))
+    await new Promise((resolve) => setTimeout(resolve, 500))
   }
   throw new Error(`${step}: deadline exceeded after ${seconds} seconds; last value ${redact(JSON.stringify(last))}`)
 }
@@ -253,7 +255,7 @@ try {
     stdio: "ignore"
   })
   let launchError: Error | undefined
-  app.on("error", error => {
+  app.on("error", (error) => {
     launchError = error
   })
   await until(
@@ -264,27 +266,27 @@ try {
         () => false
       )
     },
-    ok => ok,
+    (ok) => ok,
     45,
     "native application startup"
   )
 
   // The isolated profile has never shown the welcome flow; mark it complete and reload like a returning user.
   await evaluate(`(() => { localStorage.setItem("has-shown-welcome-flow", "1"); location.reload(); return true })()`)
-  await new Promise(resolve => setTimeout(resolve, 2000))
+  await new Promise((resolve) => setTimeout(resolve, 2000))
   await until(
     () =>
       invoke("load_state").then(
         () => true,
         () => false
       ),
-    ok => ok,
+    (ok) => ok,
     45,
     "reload after welcome flag"
   )
   await until(
     () => evaluate(`!!document.querySelector('[role="tablist"]')`) as Promise<boolean>,
-    ok => ok,
+    (ok) => ok,
     30,
     "main layout"
   )
@@ -315,12 +317,12 @@ try {
     const stars = await githubTotal("user/starred?per_page=100")
     if (stars.total > 100) {
       const listed = (await invoke("my_stars", { host: "github.com", refresh: true })) as { url: string }[]
-      assert.equal(new Set(listed.map(repo => repo.url)).size, stars.total)
+      assert.equal(new Set(listed.map((repo) => repo.url)).size, stars.total)
       record("github.pagination", {
         apiTotal: stars.total,
         apiPages: stars.pages,
         listed: listed.length,
-        unique: new Set(listed.map(repo => repo.url)).size
+        unique: new Set(listed.map((repo) => repo.url)).size
       })
     } else
       skipped["github.pagination"] =
@@ -329,7 +331,7 @@ try {
   }
 
   // The rail must start on "Mine" and stay there whatever the accounts report.
-  await until(selectedTab, tab => tab === "我的", 15, "rail tab")
+  await until(selectedTab, (tab) => tab === "我的", 15, "rail tab")
 
   // 4. Server unreachable: a transport failure, reported as such, not as a bad token or a signed-out account.
   for (const [name, unreachable] of [
@@ -378,7 +380,7 @@ try {
   const expectedRows = expectedRepositories + githubRepositories
   await until(
     () => texts('[role="tabpanel"] [role="listitem"]'),
-    rows => rows.length === expectedRows,
+    (rows) => rows.length === expectedRows,
     30,
     "hosted list"
   )
@@ -386,7 +388,7 @@ try {
   await clickText("button[aria-label]", "刷新", "last")
   const listAlerts = await until(
     alerts,
-    list => list.some(text => text.includes("HTTP 401")),
+    (list) => list.some((text) => text.includes("HTTP 401")),
     30,
     "hosted list refresh error"
   )
@@ -395,7 +397,7 @@ try {
   record("invalidToken", {
     status: 401,
     accounts: Object.fromEntries(
-      rejectedHosts.map(h => [
+      rejectedHosts.map((h) => [
         h === host ? "<host>" : h,
         { login: rejected[h].login, unauthorized: rejected[h].unauthorized, error: redact(rejected[h].error ?? "") }
       ])
@@ -403,7 +405,7 @@ try {
     cachedListItems: cachedList.length,
     refreshError: refreshedList.error,
     listRowsBeforeAndAfterRefreshError: [expectedRows, rowsAfterError.length],
-    listAlert: redact(listAlerts.find(text => text.includes("HTTP 401")) ?? ""),
+    listAlert: redact(listAlerts.find((text) => text.includes("HTTP 401")) ?? ""),
     railTab: await selectedTab(),
     screenshot: await capture("02-tokens-rejected-list")
   })
@@ -413,7 +415,7 @@ try {
   await clickText('[role="menuitem"]', "设置")
   await until(
     () => texts('[role="dialog"]'),
-    dialogs => dialogs.some(text => text.includes("设置")),
+    (dialogs) => dialogs.some((text) => text.includes("设置")),
     15,
     "settings dialog"
   )
@@ -422,14 +424,14 @@ try {
   await clickText('[role="dialog"] button', "重试")
   const rows = await until(
     accountRows,
-    rows => rows.some(text => text.includes(host) && text.includes("令牌已失效")),
+    (rows) => rows.some((text) => text.includes(host) && text.includes("令牌已失效")),
     30,
     "settings account rows"
   )
   const interesting = (list: string[]) =>
     list
-      .filter(text => [host, "github.com", offlineHost, unresolvableHost].some(h => text.includes(h)))
-      .map(text => redact(text))
+      .filter((text) => [host, "github.com", offlineHost, unresolvableHost].some((h) => text.includes(h)))
+      .map((text) => redact(text))
   record("settings.accountRows", { rows: interesting(rows), screenshot: await capture("03-settings-accounts") })
 
   // Recovery: valid tokens are back; the retry button succeeds at once and the native list refreshes.
@@ -438,9 +440,9 @@ try {
   await clickText('[role="dialog"] button', "重试")
   const recoveredRows = await until(
     accountRows,
-    rows =>
-      rows.some(text => text.includes(host) && text.includes(login)) &&
-      (!githubLogin || rows.some(text => text.includes("github.com") && text.includes(githubLogin))),
+    (rows) =>
+      rows.some((text) => text.includes(host) && text.includes(login)) &&
+      (!githubLogin || rows.some((text) => text.includes("github.com") && text.includes(githubLogin))),
     30,
     "settings rows after recovery"
   )
@@ -483,7 +485,7 @@ try {
   await clickText("button", "repository")
   await until(
     () => texts("button"),
-    labels => labels.some(text => text.includes("从 origin 获取")),
+    (labels) => labels.some((text) => text.includes("从 origin 获取")),
     30,
     "toolbar"
   )
@@ -491,20 +493,20 @@ try {
   // error is Git's own transport message in the toolbar error slot.
   const transport = /fatal|unable to access|Failed to connect|Could not resolve|Couldn't connect|refused/i
   await clickText("button", "从 origin 获取")
-  const fetchAlerts = await until(alerts, list => list.some(text => transport.test(text)), 60, "fetch error")
-  const fetchError = fetchAlerts.find(text => transport.test(text)) ?? ""
+  const fetchAlerts = await until(alerts, (list) => list.some((text) => transport.test(text)), 60, "fetch error")
+  const fetchError = fetchAlerts.find((text) => transport.test(text)) ?? ""
   const offlineShot = await capture("05-fetch-offline")
   // The remote comes back (a reachable project, read-only): the same button fetches and the error clears.
   await git("remote", "set-url", "origin", `https://${host}/${project}.git`)
   await clickText("button", "从 origin 获取")
-  await until(alerts, list => !list.some(text => transport.test(text)), 60, "fetch error cleared")
+  await until(alerts, (list) => !list.some((text) => transport.test(text)), 60, "fetch error cleared")
   const heads = await until(
     async () =>
       (await git("for-each-ref", "--format=%(refname)", "refs/remotes/origin")).stdout
         .trim()
         .split("\n")
         .filter(Boolean),
-    refs => refs.length > 1,
+    (refs) => refs.length > 1,
     60,
     "remote refs after recovery"
   )

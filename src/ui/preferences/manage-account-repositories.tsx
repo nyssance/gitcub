@@ -43,12 +43,12 @@ export function ManageAccountRepositories({
 }) {
   const { t } = useTranslation()
   const filterId = useId()
-  const repositories = useAppStateStore(store => store.state?.repositories)
-  const knownHosts = useAppStateStore(store => store.state?.accountHosts)
-  const assignments = useAppStateStore(store => store.state?.repositoryAccounts)
-  const additional = useAppStateStore(store => store.state?.additionalAccounts?.[account.host])
-  const primaryLogin = useAccountsStore(store => store.accounts[account.host]?.login ?? null)
-  const remotes = useAccountsStore(store => store.rawRemotes)
+  const repositories = useAppStateStore((store) => store.state?.repositories)
+  const knownHosts = useAppStateStore((store) => store.state?.accountHosts)
+  const assignments = useAppStateStore((store) => store.state?.repositoryAccounts)
+  const additional = useAppStateStore((store) => store.state?.additionalAccounts?.[account.host])
+  const primaryLogin = useAccountsStore((store) => store.accounts[account.host]?.login ?? null)
+  const remotes = useAccountsStore((store) => store.rawRemotes)
 
   const hostRepositories = useMemo(
     () => getRepositoriesForAccountHost(repositories ?? [], remotes, knownHosts ?? [], assignments ?? {}, account),
@@ -56,18 +56,18 @@ export function ManageAccountRepositories({
   )
   const signedIn = useMemo<AccountIdentity[]>(
     () =>
-      [...(primaryLogin ? [primaryLogin] : []), ...(additional ?? [])].map(login => ({ host: account.host, login })),
+      [...(primaryLogin ? [primaryLogin] : []), ...(additional ?? [])].map((login) => ({ host: account.host, login })),
     [primaryLogin, additional, account.host]
   )
 
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const known = useRef<ReadonlySet<string>>(new Set())
   useEffect(() => {
-    const paths = new Set(hostRepositories.map(repository => repository.path))
-    const added = hostRepositories.filter(repository => !known.current.has(repository.path))
+    const paths = new Set(hostRepositories.map((repository) => repository.path))
+    const added = hostRepositories.filter((repository) => !known.current.has(repository.path))
     known.current = paths
-    setSelected(previous => {
-      const next = new Set([...previous].filter(path => paths.has(path)))
+    setSelected((previous) => {
+      const next = new Set([...previous].filter((path) => paths.has(path)))
       for (const path of getInitialAccountRepositorySelection(added, account)) next.add(path)
       return next
     })
@@ -77,13 +77,13 @@ export function ManageAccountRepositories({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const filter = filterText.trim().toLowerCase()
-  const filtered = filter ? hostRepositories.filter(r => matchesAccountRepositoryFilter(r, filter)) : hostRepositories
+  const filtered = filter ? hostRepositories.filter((r) => matchesAccountRepositoryFilter(r, filter)) : hostRepositories
   const changes = getAccountRepositoryChanges(hostRepositories, account, selected)
-  const selectedCount = hostRepositories.filter(repository => selected.has(repository.path)).length
+  const selectedCount = hostRepositories.filter((repository) => selected.has(repository.path)).length
   const isEmpty = hostRepositories.length === 0
 
   const select = (paths: ReadonlyArray<string>, value: boolean) =>
-    setSelected(previous => {
+    setSelected((previous) => {
       const next = new Set(previous)
       for (const path of paths) {
         if (value) next.add(path)
@@ -99,7 +99,7 @@ export function ManageAccountRepositories({
       // 逐个写入并同步镜像：中途失败时已经写进去的指派仍然如实显示
       for (const change of changes) {
         await ipc.assignRepositoryAccount(change.path, change.account)
-        useAppStateStore.getState().update(state => {
+        useAppStateStore.getState().update((state) => {
           const repositoryAccounts = { ...state.repositoryAccounts }
           if (change.account) repositoryAccounts[change.path] = change.account
           else delete repositoryAccounts[change.path]
@@ -122,15 +122,16 @@ export function ManageAccountRepositories({
   }
 
   return (
-    <Dialog open onOpenChange={open => !open && !submitting && onDismissed()}>
+    <Dialog open onOpenChange={(open) => !open && !submitting && onDismissed()}>
       <DialogContent className="sm:max-w-xl">
         <form
           className="grid min-h-0 gap-3"
-          onSubmit={event => {
+          onSubmit={(event) => {
             event.preventDefault()
             if (isEmpty) onDismissed()
             else if (changes.length > 0) void submit()
-          }}>
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{t("prefs.manageRepositoriesForLogin", { login: account.login })}</DialogTitle>
             <DialogDescription>
@@ -157,7 +158,7 @@ export function ManageAccountRepositories({
                   value={filterText}
                   placeholder={t("prefs.filterRepositories")}
                   aria-label={t("prefs.filterRepositories")}
-                  onChange={event => setFilterText(event.currentTarget.value)}
+                  onChange={(event) => setFilterText(event.currentTarget.value)}
                   className="h-8 pl-8"
                 />
               </div>
@@ -172,10 +173,11 @@ export function ManageAccountRepositories({
                     variant="outline"
                     onClick={() =>
                       select(
-                        filtered.map(repository => repository.path),
+                        filtered.map((repository) => repository.path),
                         true
                       )
-                    }>
+                    }
+                  >
                     {t("prefs.selectAll")}
                   </Button>
                   <Button
@@ -184,10 +186,11 @@ export function ManageAccountRepositories({
                     variant="outline"
                     onClick={() =>
                       select(
-                        filtered.map(repository => repository.path),
+                        filtered.map((repository) => repository.path),
                         false
                       )
-                    }>
+                    }
+                  >
                     {t("prefs.selectNone")}
                   </Button>
                 </div>
@@ -196,15 +199,16 @@ export function ManageAccountRepositories({
                 ) : (
                   <ul
                     aria-label={t("prefs.repositoriesOnHost", { host: account.host })}
-                    className="max-h-64 divide-y overflow-y-auto">
-                    {filtered.map(repository => (
+                    className="max-h-64 divide-y overflow-y-auto"
+                  >
+                    {filtered.map((repository) => (
                       <RepositoryRow
                         key={repository.path}
                         repository={repository}
                         association={association(repository)}
                         assignment={getRepositoryAssignment(repository, account)}
                         selected={selected.has(repository.path)}
-                        onChange={value => select([repository.path], value)}
+                        onChange={(value) => select([repository.path], value)}
                       />
                     ))}
                   </ul>

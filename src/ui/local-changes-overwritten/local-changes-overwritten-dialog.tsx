@@ -65,7 +65,8 @@ export function LocalChangesOverwrittenDialog(props: ILocalChangesOverwrittenDia
       onSubmit={onSubmit}
       type="error"
       role="alertdialog"
-      ariaDescribedBy="local-changes-error-description">
+      ariaDescribedBy="local-changes-error-description"
+    >
       <DialogContent>
         <div id="local-changes-error-description">
           <p>
@@ -77,7 +78,7 @@ export function LocalChangesOverwrittenDialog(props: ILocalChangesOverwrittenDia
           {files.length > 0 && (
             <div className="files-list">
               <ul>
-                {files.map(fileName => (
+                {files.map((fileName) => (
                   <li key={fileName}>
                     <PathText path={fileName} />
                   </li>

@@ -9,7 +9,7 @@ import type { TerminalOutput } from "../../lib/git-execution"
 import { Dialog, DialogContent, DialogFooter } from "../desktop/dialog"
 import { OkCancelButtonGroup } from "../desktop/dialog/ok-cancel-button-group"
 
-const Terminal = React.lazy(() => import("../terminal").then(module => ({ default: module.Terminal })))
+const Terminal = React.lazy(() => import("../terminal").then((module) => ({ default: module.Terminal })))
 
 interface IHookFailedProps {
   readonly hookName: string
@@ -41,7 +41,8 @@ export function HookFailed({ hookName, terminalOutput, resolve, onDismissed }: I
       onSubmit={onIgnore}
       type="warning"
       role="alertdialog"
-      ariaDescribedBy="hook-failure-message">
+      ariaDescribedBy="hook-failure-message"
+    >
       <DialogContent>
         <p id="hook-failure-message">The {hookName} hook failed. What would you like to do?</p>
         <React.Suspense fallback={<Spinner />}>

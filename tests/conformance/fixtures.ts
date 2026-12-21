@@ -103,7 +103,7 @@ export async function isolateGitConfig(t: TestContext) {
   const config = join(await createTempDirectory(t), "empty-config")
   await writeFile(config, "")
   const environment = { GIT_CONFIG_GLOBAL: config, GIT_CONFIG_SYSTEM: config, GIT_CONFIG_NOSYSTEM: "1" }
-  const previous = Object.keys(environment).map(name => ({ name, value: process.env[name] }))
+  const previous = Object.keys(environment).map((name) => ({ name, value: process.env[name] }))
   t.after(() => {
     for (const { name, value } of previous) {
       if (value === undefined) delete process.env[name]
@@ -420,7 +420,7 @@ export const GitError = Object.fromEntries(
     "RebaseWithLocalChanges",
     "LocalChangesOverwritten",
     "SSHKeyAuditUnverified"
-  ].map(key => [key, key])
+  ].map((key) => [key, key])
 )
 
 export async function createBranch(repository: Repository, branch: string, startPoint: string) {

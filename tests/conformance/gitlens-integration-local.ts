@@ -1,5 +1,6 @@
-import { call } from "./bridge"
 import { normalizePath as normalizeGitLensPath } from "@gitlens/utils/path.js"
+
+import { call } from "./bridge"
 
 // GitLens c1f6e5f3c integration 套件（commits.searchTypeMerge、revision、revParseGitDir、env.gitDir、
 // gitIgnoreFilter）的最小适配：原版 helpers.ts 快照照常用 git CLI 准备仓库，它与这些套件导入的
@@ -29,7 +30,7 @@ export class CliGitProvider {
   readonly commits = {
     searchCommits: async (repoPath: string, search: object) => {
       const commits: NativeCommit[] = call("search", { repo: repoPath, search, limit: 0, skip: 0 })
-      return { log: { commits: new Map(commits.map(commit => [commit.sha, commit])) } }
+      return { log: { commits: new Map(commits.map((commit) => [commit.sha, commit])) } }
     }
   }
 
@@ -37,7 +38,7 @@ export class CliGitProvider {
   readonly stash = {
     getStash: async (repoPath: string, _options?: { includeFiles?: boolean }) => {
       const stashes: NativeStash[] = call("stash/list", { repo: repoPath })
-      return { stashes: new Map(stashes.map(stash => [stash.sha, stash])) }
+      return { stashes: new Map(stashes.map((stash) => [stash.sha, stash])) }
     }
   }
 

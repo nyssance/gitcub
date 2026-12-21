@@ -25,21 +25,21 @@ export function useAutocompletionProviders(
   accounts: ReadonlyArray<Account>,
   repo?: string
 ) {
-  const assigned = useAppStateStore(s => (repo ? s.state?.repositoryAccounts?.[repo] : undefined))
-  const platformAccounts = useAccountsStore(s => s.accounts)
-  const emoji = useEmojiStore(s => s.emoji)
+  const assigned = useAppStateStore((s) => (repo ? s.state?.repositoryAccounts?.[repo] : undefined))
+  const platformAccounts = useAccountsStore((s) => s.accounts)
+  const emoji = useEmojiStore((s) => s.emoji)
   const runtime = getDesktopRuntime()
   return useMemo(() => {
     const issueProvider: IAutocompletionProvider<Issue> = {
       kind: "issue",
       getRegExp: () => /(?:^|\n| )(?:#)([a-z\d\\+-][a-z\d_]*)?/g,
-      getAutocompletionItems: async text =>
+      getAutocompletionItems: async (text) =>
         issues
-          .filter(issue => `${issue.number} ${issue.title}`.toLowerCase().includes(text.toLowerCase()))
+          .filter((issue) => `${issue.number} ${issue.title}`.toLowerCase().includes(text.toLowerCase()))
           .slice(0, 20),
-      getCompletionText: issue => `#${issue.number}`,
-      getItemAriaLabel: issue => `#${issue.number} ${issue.title}`,
-      renderItem: issue => (
+      getCompletionText: (issue) => `#${issue.number}`,
+      getItemAriaLabel: (issue) => `#${issue.number} ${issue.title}`,
+      renderItem: (issue) => (
         <div className="issue">
           <span className="number">#{issue.number}</span> {issue.title}
         </div>
@@ -53,7 +53,7 @@ export function useAutocompletionProviders(
       const account = gitlab
         ? undefined
         : accounts.find(
-            account =>
+            (account) =>
               new URL(getHTMLURL(account.endpoint)).host === remote.host &&
               (!assigned ||
                 (assigned.host === remote.host && account.login.toLowerCase() === assigned.login.toLowerCase()))
@@ -61,7 +61,7 @@ export function useAutocompletionProviders(
       const source = mentionableUsersSource(
         mentionables,
         runtime.gitHubUserStore,
-        gitlab ? login => ipc.mentionableUser(remote.host, login, repo).catch(() => null) : undefined
+        gitlab ? (login) => ipc.mentionableUser(remote.host, login, repo).catch(() => null) : undefined
       )
       providers.push(
         new UserAutocompletionProvider(source, repository, account),

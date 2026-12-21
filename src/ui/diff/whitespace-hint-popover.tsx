@@ -17,22 +17,23 @@ export function WhitespaceHintPopover({ anchor, anchorPosition, onHideWhitespace
   const { t } = useTranslation()
   return (
     <Popover anchor={anchor} anchorPosition={anchorPosition} onClickOutside={onDismissed}>
-        <PopoverHeader>
-          <PopoverTitle>{t("diff.whitespaceTitle")}</PopoverTitle>
-          <PopoverDescription>{t("diff.whitespaceBody")}</PopoverDescription>
-        </PopoverHeader>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onDismissed}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            onClick={() => {
-              onHideWhitespaceInDiffChanged(false)
-              onDismissed()
-            }}>
-            {t("diff.showWhitespace")}
-          </Button>
-        </div>
+      <PopoverHeader>
+        <PopoverTitle>{t("diff.whitespaceTitle")}</PopoverTitle>
+        <PopoverDescription>{t("diff.whitespaceBody")}</PopoverDescription>
+      </PopoverHeader>
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" onClick={onDismissed}>
+          {t("common.cancel")}
+        </Button>
+        <Button
+          onClick={() => {
+            onHideWhitespaceInDiffChanged(false)
+            onDismissed()
+          }}
+        >
+          {t("diff.showWhitespace")}
+        </Button>
+      </div>
     </Popover>
   )
 }

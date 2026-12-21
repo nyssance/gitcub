@@ -40,7 +40,7 @@ if (isTauri()) {
       await menu.setAsAppMenu()
       render()
     })
-    .catch(error => {
+    .catch((error) => {
       console.error(error)
       render()
     })

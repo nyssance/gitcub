@@ -76,7 +76,7 @@ export function changesContextMenu(context: ChangesMenuContext): ChangesMenuEntr
 function defaultContextMenu(context: ChangesMenuContext): ChangesMenuEntry[] {
   const { file, files, t, actions } = context
   const { path } = file
-  const paths = files.map(file => file.path)
+  const paths = files.map((file) => file.path)
   const extensions = new Set<string>()
   for (const selected of files) {
     const extension = extname(selected.path)
@@ -116,7 +116,7 @@ function defaultContextMenu(context: ChangesMenuContext): ChangesMenuEntry[] {
     }
   } else if (paths.length > 1) {
     // Filter out any .gitignores that happens to be selected, ignoring those doesn't make sense.
-    const ignorable = paths.filter(path => basename(path) !== GitIgnoreFileName)
+    const ignorable = paths.filter((path) => basename(path) !== GitIgnoreFileName)
     items.push({
       type: "item",
       id: "ignore-selected",
@@ -216,7 +216,7 @@ function copySelectedPathsItem(context: ChangesMenuContext): ChangesMenuEntry {
     id: "copy-paths",
     label: t("changes.menu.copyPaths"),
     enabled: true,
-    action: () => actions.copy(files.map(file => fullPath(repositoryPath, file.path, platform)).join("\n"))
+    action: () => actions.copy(files.map((file) => fullPath(repositoryPath, file.path, platform)).join("\n"))
   }
 }
 
@@ -227,7 +227,7 @@ function copySelectedRelativePathsItem(context: ChangesMenuContext): ChangesMenu
     id: "copy-relative-paths",
     label: t("changes.menu.copyRelativePaths"),
     enabled: true,
-    action: () => actions.copy(files.map(file => relativePath(file.path, platform)).join("\n"))
+    action: () => actions.copy(files.map((file) => relativePath(file.path, platform)).join("\n"))
   }
 }
 

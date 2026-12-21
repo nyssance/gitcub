@@ -1779,14 +1779,14 @@ const suites = [
     globals: false,
     imports: { "../../src/ui/lib/bytes": join(root, "../../src/lib/format-bytes.ts") }
   },
-  ...["git", "clone", "lfs"].map(name => ({
+  ...["git", "clone", "lfs"].map((name) => ({
     file: `desktop/progress/${name}-test.ts`,
     globals: false,
     imports: Object.fromEntries(
       (name === "git"
         ? ["../../../src/lib/progress", "../../../src/lib/progress/git"]
         : [name === "lfs" ? "../../../src/lib/progress/lfs" : "../../../src/lib/progress"]
-      ).map(path => [path, adapter])
+      ).map((path) => [path, adapter])
     )
   })),
   { file: "desktop/enum-test.ts", globals: false, imports: { "../../src/lib/enum": upstream("lib/enum.ts") } },
@@ -1939,7 +1939,7 @@ const suites = [
       "../../helpers/status": adapter
     }
   },
-  ...["detect-conflict", "progress"].map(name => ({
+  ...["detect-conflict", "progress"].map((name) => ({
     file: `desktop/rebase/${name}-test.ts`,
     globals: false,
     imports: Object.fromEntries([
@@ -1998,7 +1998,7 @@ const suites = [
       dugite: fixtures
     }
   },
-  ...["only-ahead", "only-behind", "ahead-and-behind", "pull"].map(name => ({
+  ...["only-ahead", "only-behind", "ahead-and-behind", "pull"].map((name) => ({
     file: `desktop/pull/${name}-test.ts`,
     globals: false,
     imports: Object.fromEntries([
@@ -2054,7 +2054,7 @@ const suites = [
       "../../../src/models/status": upstream("models/status.ts")
     }
   },
-  ...["fetch", "lfs", "status"].map(name => ({
+  ...["fetch", "lfs", "status"].map((name) => ({
     file: `desktop/${name}-test.ts`,
     globals: false,
     imports: Object.fromEntries([
@@ -2083,7 +2083,7 @@ const suites = [
         : [])
     ])
   })),
-  ...["description", "reflog", "submodule", "format-patch"].map(name => ({
+  ...["description", "reflog", "submodule", "format-patch"].map((name) => ({
     file: `desktop/${name}-test.ts`,
     globals: false,
     imports: Object.fromEntries([
@@ -2135,7 +2135,7 @@ const suites = [
       "../../../src/lib/stores/helpers/find-default-remote": join(root, "upstream/desktop/find-default-remote.ts")
     }
   },
-  ...["add", "apply", "reset", "diff-stage", "diff-resolution"].map(name => ({
+  ...["add", "apply", "reset", "diff-stage", "diff-resolution"].map((name) => ({
     file: `desktop/${name}-test.ts`,
     globals: false,
     imports: Object.fromEntries([
@@ -2218,7 +2218,7 @@ const suites = [
       dugite: fixtures
     }
   },
-  ...["branch", "checkout", "merge", "ref", "diff-check"].map(name => ({
+  ...["branch", "checkout", "merge", "ref", "diff-check"].map((name) => ({
     file: `desktop/${name}-test.ts`,
     globals: false,
     imports: Object.fromEntries([
@@ -2279,7 +2279,7 @@ const suites = [
       "@gitlens/git/models/fileStatus.js": join(root, "upstream/gitlens/packages/git/src/models/fileStatus.ts")
     }
   },
-  ...["squash", "reorder"].map(operation => ({
+  ...["squash", "reorder"].map((operation) => ({
     file: `desktop/${operation}-test.ts`,
     globals: false,
     imports: {
@@ -2295,7 +2295,7 @@ const suites = [
     }
   })),
 
-  ...["rev-parse-test.ts", "config-test.ts", "revert-test.ts"].map(file => ({
+  ...["rev-parse-test.ts", "config-test.ts", "revert-test.ts"].map((file) => ({
     file: `desktop/${file}`,
     globals: false,
     imports:
@@ -2392,7 +2392,7 @@ const suites = [
       "../../src/models/diff": upstream("models/diff/index.ts")
     }
   },
-  ...["remote-management-test.ts", "remote-discovery-test.ts"].map(file => ({
+  ...["remote-management-test.ts", "remote-discovery-test.ts"].map((file) => ({
     file: `desktop/${file}`,
     globals: false,
     imports: Object.fromEntries([
@@ -2406,7 +2406,7 @@ const suites = [
   { file: "gitlens/blameParser.test.ts", globals: true, imports: { "../blameParser.js": adapter } },
   // GitLens integration suites: original helpers.ts snapshot, CliGitProvider shim over the Rust bridge
   // (gitlens-integration.ts); Mocha TDD globals and excluded blocks come from gitlens-integration-adaptations.ts.
-  ...["tags", "remotes", "worktrees", "config", "config.upstreamKeys", "clone", "provider", "refs"].map(name => ({
+  ...["tags", "remotes", "worktrees", "config", "config.upstreamKeys", "clone", "provider", "refs"].map((name) => ({
     file: `gitlens/integration/${name}.test.ts`,
     globals: false,
     imports: {
@@ -2431,7 +2431,7 @@ const suites = [
     "operations.indexLockHook",
     "graph.slashRemote",
     "graph.stashRows"
-  ].map(name => ({
+  ].map((name) => ({
     file: `gitlens/integration/${name}.test.ts`,
     globals: false,
     imports: {
@@ -2449,7 +2449,7 @@ const suites = [
   { file: "gitlens/fileStatus.utils.test.ts", globals: true, imports: { "../fileStatus.utils.js": adapter } },
   { file: "gitlens/remote.test.ts", globals: true, imports: { "../remote.utils.js": adapter } },
   { file: "gitlens/branch.utils.test.ts", globals: true, imports: { "../branch.utils.js": adapter } },
-  ...["commits.searchTypeMerge", "revision", "gitIgnoreFilter"].map(name => ({
+  ...["commits.searchTypeMerge", "revision", "gitIgnoreFilter"].map((name) => ({
     file: `gitlens/${name}.test.ts`,
     globals: true,
     imports: { "./helpers.js": gitlensIntegrationHelpers },
@@ -2491,9 +2491,9 @@ const suites = [
 try {
   const registry = JSON.parse(await readFile(join(root, "sources.json"), "utf8"))
   const registered = Object.keys(registry.sources)
-    .filter(file => !registry.sources[file].excluded)
+    .filter((file) => !registry.sources[file].excluded)
     .toSorted()
-  if (JSON.stringify(suites.map(suite => suite.file).toSorted()) !== JSON.stringify(registered)) {
+  if (JSON.stringify(suites.map((suite) => suite.file).toSorted()) !== JSON.stringify(registered)) {
     throw new Error("Upstream suite registry and runner differ")
   }
   for (const [path, metadata] of Object.entries({
@@ -2595,18 +2595,20 @@ try {
       }
     }
   ]
-  const requested = process.argv.slice(2).filter(argument => argument !== "--no-native")
+  const requested = process.argv.slice(2).filter((argument) => argument !== "--no-native")
   // --no-native leaves out the suites that launch the native app window (and inject keys).
   const native = (suite: { imports: Record<string, string> }) =>
-    Object.values(suite.imports).some(path => path.endsWith("e2e/fixtures.ts"))
-  const allSuites = [...suites, ...regressions].filter(suite => !process.argv.includes("--no-native") || !native(suite))
+    Object.values(suite.imports).some((path) => path.endsWith("e2e/fixtures.ts"))
+  const allSuites = [...suites, ...regressions].filter(
+    (suite) => !process.argv.includes("--no-native") || !native(suite)
+  )
   for (const file of requested) {
-    if (!allSuites.some(suite => suite.file === file)) throw new Error(`Unknown suite: ${file}`)
+    if (!allSuites.some((suite) => suite.file === file)) throw new Error(`Unknown suite: ${file}`)
   }
-  for (const suite of allSuites.filter(suite => requested.length === 0 || requested.includes(suite.file))) {
+  for (const suite of allSuites.filter((suite) => requested.length === 0 || requested.includes(suite.file))) {
     let source = await readFile(join(root, "local" in suite ? "" : "upstream", suite.file), "utf8")
     for (const [original, target] of Object.entries(suite.imports)) {
-      const needles = ["'", '"'].flatMap(quote => [
+      const needles = ["'", '"'].flatMap((quote) => [
         [`from ${quote}${original}${quote}`, `from ${JSON.stringify(target)}`],
         [`import(${quote}${original}${quote})`, `import(${JSON.stringify(target)})`]
       ])
@@ -2621,7 +2623,7 @@ try {
     }
     const { mocks = {} } = suite as { mocks?: Record<string, string> }
     for (const original of Object.keys(mocks)) {
-      if (!["'", '"'].some(quote => source.includes(`mock.module(${quote}${original}${quote}`)))
+      if (!["'", '"'].some((quote) => source.includes(`mock.module(${quote}${original}${quote}`)))
         throw new Error(`Upstream module mock changed: ${suite.file}: ${original}`)
     }
     source = withoutNativeDetails(suite.file, withoutRemovedCopilot(suite.file, source))
@@ -2727,7 +2729,7 @@ try {
           setup(build) {
             const { gitlensHelperImports } = suite as { gitlensHelperImports?: Record<string, string> }
             if (gitlensHelperImports)
-              build.onResolve({ filter: /./ }, args => {
+              build.onResolve({ filter: /./ }, (args) => {
                 if (args.importer !== gitlensIntegrationHelpers) return
                 const path = gitlensHelperImports[args.path]
                 return path ? { path } : undefined
@@ -2737,38 +2739,38 @@ try {
                 filter:
                   /^(?:@gitlens\/|@vscode\/l10n$|#env\/|\.\.\/utils\/status\.utils\.js$|\.\.\/\.\.\/\.\.\/(?:cliGitProvider|exec\/locator|service)\.js$|\.\/shadowCheck\.js$)/
               },
-              args => {
+              (args) => {
                 const path = resolveGitLensModule(args.path, args.importer, root)
                 return path ? { path } : undefined
               }
             )
-            build.onResolve({ filter: /^(?:\.\.\/){2,4}src\/ui\// }, args => {
+            build.onResolve({ filter: /^(?:\.\.\/){2,4}src\/ui\// }, (args) => {
               const original = args.path.split("/src/")[1].replace(/\.(tsx?|jsx?)$/, "")
               const target = (desktopUIPaths as Record<string, string>)[original]
               return target ? { path: join(root, "../../src", target) } : undefined
             })
             build.onResolve(
               { filter: /^(react(?:\/|$)|react-dom(?:\/|$)|scheduler$|@base-ui\/|@floating-ui\/|@testing-library\/)/ },
-              args => ({
+              (args) => ({
                 path: args.path,
                 external: true
               })
             )
-            build.onResolve({ filter: /^\.\.\/\.\.\/src\// }, args => {
+            build.onResolve({ filter: /^\.\.\/\.\.\/src\// }, (args) => {
               if (!/(app-store-test-harness|repository-builder-branch-pruner|temp)\.ts$/.test(args.importer)) return
               const rel = args.path.slice("../../src/".length)
-              const paths = ["../../src/", "../../src/upstream/"].flatMap(base =>
-                [".ts", "/index.ts"].map(ext => join(root, base + rel + ext))
+              const paths = ["../../src/", "../../src/upstream/"].flatMap((base) =>
+                [".ts", "/index.ts"].map((ext) => join(root, base + rel + ext))
               )
               const path = paths.find(existsSync)
               return path ? { path } : undefined
             })
-            build.onResolve({ filter: /^dugite$/ }, args =>
+            build.onResolve({ filter: /^dugite$/ }, (args) =>
               args.importer.replaceAll("\\", "/").endsWith("/helpers/repository-builder-branch-pruner.ts")
                 ? { path: fixtures }
                 : undefined
             )
-            build.onResolve({ filter: /^\.\.\/\.\.\/src\// }, args => {
+            build.onResolve({ filter: /^\.\.\/\.\.\/src\// }, (args) => {
               if (!args.importer.replaceAll("\\", "/").endsWith("/helpers/repository-builder-branch-pruner.ts")) return
               const paths: Record<string, string> = {
                 "../../src/lib/stores": "../../src/lib/stores/index.ts",
@@ -2776,10 +2778,10 @@ try {
               }
               return paths[args.path] ? { path: join(root, paths[args.path]) } : undefined
             })
-            build.onResolve({ filter: /^\.\/temp$/ }, args =>
+            build.onResolve({ filter: /^\.\/temp$/ }, (args) =>
               args.importer.replaceAll("\\", "/").endsWith("/helpers/git-config.ts") ? { path: fixtures } : undefined
             )
-            build.onResolve({ filter: /^\.\.\/\.\.\/src\// }, args => {
+            build.onResolve({ filter: /^\.\.\/\.\.\/src\// }, (args) => {
               if (!/(changes-state-helper|test-stats-store)\.ts$/.test(args.importer)) return
               const paths: Record<string, string> = {
                 "../../src/lib/app-state": "../../src/models/desktop-changes-state.ts",
@@ -2801,17 +2803,17 @@ try {
               path: join(root, "gitlens-status-utils.ts")
             }))
 
-            build.onResolve({ filter: /^node:test$/ }, args =>
+            build.onResolve({ filter: /^node:test$/ }, (args) =>
               suite.file === "desktop/reset-test.ts" && args.importer !== join(root, "enable-reset-test.mjs")
                 ? { path: join(root, "enable-reset-test.mjs") }
                 : { path: "node:test", external: true }
             )
-            build.onResolve({ filter: /^focus-trap-react$/ }, args =>
+            build.onResolve({ filter: /^focus-trap-react$/ }, (args) =>
               args.importer === join(root, "focus-trap.tsx")
                 ? { path: Bun.resolveSync(args.path, join(root, "../..")) }
                 : { path: join(root, "focus-trap.tsx") }
             )
-            build.onResolve({ filter: /^[^./]/ }, args => {
+            build.onResolve({ filter: /^[^./]/ }, (args) => {
               if (!args.importer.startsWith(buildDirectory) || isBuiltin(args.path) || args.path === "electron") return
               return { path: Bun.resolveSync(args.path, join(root, "../..")) }
             })
@@ -2819,12 +2821,12 @@ try {
             build.onResolve({ filter: /^electron$/ }, () => ({ path: join(root, "electron.ts") }))
             build.onResolve({ filter: /^@tauri-apps\/plugin-opener$/ }, () => ({ path: join(root, "opener.ts") }))
 
-            build.onResolve({ filter: /^\.\/build-environment$/ }, args =>
+            build.onResolve({ filter: /^\.\/build-environment$/ }, (args) =>
               args.importer.replaceAll("\\", "/").endsWith("/src/lib/desktop-features.ts")
                 ? { path: join(root, "build-environment.ts") }
                 : undefined
             )
-            build.onResolve({ filter: /./ }, args => {
+            build.onResolve({ filter: /./ }, (args) => {
               const specifier = args.path.replaceAll("\\", "/")
               const importer = args.importer.replaceAll("\\", "/")
               if (!importer.endsWith("/helpers/github-repo-builder.ts")) return
@@ -2842,7 +2844,7 @@ try {
                   )
                 }
             })
-            build.onResolve({ filter: /^\.\.\/\.\.\/src\/lib\/api$/ }, args =>
+            build.onResolve({ filter: /^\.\.\/\.\.\/src\/lib\/api$/ }, (args) =>
               args.importer.replaceAll("\\", "/").endsWith("/helpers/mock-api.ts")
                 ? { path: join(root, "../../src/lib/api.ts") }
                 : undefined
@@ -2850,10 +2852,10 @@ try {
 
             build.onResolve(
               { filter: /^(\.\.\/\.\.\/src\/models\/repository|\.\/repositories|\.\/repository-scaffolding)$/ },
-              args =>
+              (args) =>
                 args.importer.startsWith(join(root, "upstream/desktop/helpers/")) ? { path: fixtures } : undefined
             )
-            build.onResolve({ filter: /^\.\.\/\.\.\/src\/(models\/(github-repository|owner)|lib\/api)$/ }, args => {
+            build.onResolve({ filter: /^\.\.\/\.\.\/src\/(models\/(github-repository|owner)|lib\/api)$/ }, (args) => {
               if (!args.importer.endsWith("helpers/github-repo-builder.ts")) return
               const path = args.path.includes("/models/")
                 ? `${args.path.replace("../../src/", "../../src/")}.ts`
@@ -2910,7 +2912,7 @@ try {
   if (probe.exitCode !== 0) throw new Error("Cannot start the configured JavaScript test runtime")
   const isBun = probe.stdout.toString().trim() === "true"
   // Each Bun process gets one source mapping and fresh module mocks, like node:test workers.
-  const groups = isBun ? tests.map(test => [test]) : [tests]
+  const groups = isBun ? tests.map((test) => [test]) : [tests]
   for (const group of groups) {
     const child = Bun.spawn(
       [

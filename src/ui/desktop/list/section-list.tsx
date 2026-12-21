@@ -443,7 +443,7 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
     const ResizeObserverClass: typeof ResizeObserver = window.ResizeObserver
 
     if (ResizeObserver || false) {
-      this.resizeObserver = new ResizeObserverClass(entries => {
+      this.resizeObserver = new ResizeObserverClass((entries) => {
         for (const { target, contentRect } of entries) {
           if (target === this.list && this.list !== null) {
             // We might end up causing a recursive update by updating the state
@@ -732,7 +732,7 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
 
   // Preserve the original Desktop implementation and contract.
   private toggleSelection = (event: React.KeyboardEvent<HTMLElement>) => {
-    this.props.selectedRows.forEach(row => {
+    this.props.selectedRows.forEach((row) => {
       if (!this.props.onRowClick) {
         return
       }
@@ -1063,7 +1063,7 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
       }
 
       const selectable = this.canSelectRow(indexPath)
-      const selected = selectedRows.some(r => rowIndexPathEquals(r, indexPath))
+      const selected = selectedRows.some((r) => rowIndexPathEquals(r, indexPath))
       const customClasses = this.getCustomRowClassNames(indexPath)
 
       // An unselectable row shouldn't be focusable
@@ -1087,7 +1087,8 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
             onDropDataInsertion={this.props.onDropDataInsertion}
             itemIndex={indexPath}
             dragType={this.props.insertionDragType}
-            forcedFeedbackType={InsertionFeedbackType.None}>
+            forcedFeedbackType={InsertionFeedbackType.None}
+          >
             {row}
           </ListItemInsertionOverlay>
         ) : (
@@ -1314,7 +1315,8 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
       <FocusContainer
         className="list-focus-container"
         onKeyDown={this.onFocusContainerKeyDown}
-        onFocusWithinChanged={this.onFocusWithinChanged}>
+        onFocusWithinChanged={this.onFocusWithinChanged}
+      >
         <Grid
           id={this.props.accessibleListId}
           role="presentation"
@@ -1451,7 +1453,7 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
             if (this.props.selectedRows.length === 1) {
               return
             }
-            newSelection = this.props.selectedRows.filter(ix => !rowIndexPathEquals(ix, row))
+            newSelection = this.props.selectedRows.filter((ix) => !rowIndexPathEquals(ix, row))
           } else {
             newSelection = [...this.props.selectedRows, row]
           }

@@ -105,9 +105,9 @@ export class AuthorInput extends React.Component<IAuthorInputProps, IAuthorInput
       return true
     }
 
-    const usernames = authors.map(a => a.username)
+    const usernames = authors.map((a) => a.username)
 
-    return !usernames.some(u => u === item.username)
+    return !usernames.some((u) => u === item.username)
   })
 
   public constructor(props: IAuthorInputProps) {
@@ -189,7 +189,8 @@ export class AuthorInput extends React.Component<IAuthorInputProps, IAuthorInput
         className="added-author-container contents"
         ref={this.authorContainerRef}
         aria-labelledby="author-input-label"
-        role="listbox">
+        role="listbox"
+      >
         {this.props.authors.map((author, index) => {
           return this.renderAuthor(author, index)
         })}
@@ -350,7 +351,7 @@ export class AuthorInput extends React.Component<IAuthorInputProps, IAuthorInput
 
     let actionDescription = `Added ${authorToAdd.username}`
     if (!isKnownAuthor(authorToAdd)) {
-      this.attemptUnknownAuthorSearch(authorToAdd)
+      void this.attemptUnknownAuthorSearch(authorToAdd)
     } else {
       actionDescription += ` (${authorToAdd.name})`
     }
@@ -366,7 +367,7 @@ export class AuthorInput extends React.Component<IAuthorInputProps, IAuthorInput
   private async attemptUnknownAuthorSearch(author: UnknownAuthor) {
     const knownAuthor = this.props.authors
       .filter(isKnownAuthor)
-      .find(a => a.username?.toLowerCase() === author.username.toLowerCase())
+      .find((a) => a.username?.toLowerCase() === author.username.toLowerCase())
 
     if (knownAuthor !== undefined) {
       this.updateUnknownAuthor(knownAuthor)
@@ -393,7 +394,7 @@ export class AuthorInput extends React.Component<IAuthorInputProps, IAuthorInput
   }
 
   private updateUnknownAuthor(author: Author) {
-    const newAuthors = this.props.authors.map(a =>
+    const newAuthors = this.props.authors.map((a) =>
       a.username?.toLowerCase() === author.username?.toLowerCase() && !isKnownAuthor(a) ? author : a
     )
 

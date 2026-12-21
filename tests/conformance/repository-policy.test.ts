@@ -6,7 +6,7 @@ import { it } from "node:test"
 
 import { emptyRepositoryPolicy, loadRepositoryPolicy } from "../../src/lib/use-repository-policy"
 
-it("an unreachable remote host leaves the commit form without a policy error", async () => {
+void it("an unreachable remote host leaves the commit form without a policy error", async () => {
   const logged: unknown[][] = []
   const previous = log.info
   log.info = (...args: unknown[]) => void logged.push(args)
@@ -22,7 +22,7 @@ it("an unreachable remote host leaves the commit form without a policy error", a
   }
 })
 
-it("a repository without a hosted remote keeps the empty policy", async () => {
+void it("a repository without a hosted remote keeps the empty policy", async () => {
   const policy = await loadRepositoryPolicy("/repo", "main", [], {
     branchPolicy: () => Promise.resolve(null)
   })
@@ -32,7 +32,7 @@ it("a repository without a hosted remote keeps the empty policy", async () => {
   assert.equal(empty.rules.basicCommitWarning, false)
 })
 
-it("a reachable host without rules reports the branch as unprotected", async () => {
+void it("a reachable host without rules reports the branch as unprotected", async () => {
   const policy = await loadRepositoryPolicy("/repo", "main", [], {
     branchPolicy: () =>
       Promise.resolve({

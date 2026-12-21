@@ -32,7 +32,8 @@ export function WarnForcePushDialog({
       backdropDismissable={false}
       type="warning"
       role="alertdialog"
-      ariaDescribedBy="warn-force-push-confirmation-title warn-force-push-confirmation-message">
+      ariaDescribedBy="warn-force-push-confirmation-title warn-force-push-confirmation-message"
+    >
       <DialogContent>
         <p id="warn-force-push-confirmation-title">
           {t("warnForcePush.areYouSureYouWantToOperation", { operation: operation.toLowerCase() })}
@@ -44,7 +45,7 @@ export function WarnForcePushDialog({
           <Checkbox
             label={t("warnForcePush.doNotShowThisMessageAgain")}
             value={askForConfirmationOnForcePush ? CheckboxValue.Off : CheckboxValue.On}
-            onChange={checked => setAskForConfirmationOnForcePush(!checked)}
+            onChange={(checked) => setAskForConfirmationOnForcePush(!checked)}
           />
         </div>
       </DialogContent>

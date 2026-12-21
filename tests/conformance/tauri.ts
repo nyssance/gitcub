@@ -41,13 +41,13 @@ export async function invoke(command: string, args: Record<string, unknown>) {
       trampoline = child
       const requests = args.requests as Channel<unknown>
       const ready = new Promise<number>((resolve, reject) => {
-        createInterface({ input: child.stdout }).on("line", line => {
+        createInterface({ input: child.stdout }).on("line", (line) => {
           const frame = JSON.parse(line)
           if (frame.port) resolve(frame.port)
           else requests.onmessage(frame)
         })
         child.once("error", reject)
-        child.once("exit", code => reject(new Error(`Trampoline relay exited: ${code}`)))
+        child.once("exit", (code) => reject(new Error(`Trampoline relay exited: ${code}`)))
       })
       child.unref()
       // Bun's child streams have no unref; the relay must not keep Node's loop alive either.

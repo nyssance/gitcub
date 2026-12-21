@@ -36,20 +36,20 @@ class TrampolineUIHelper {
   }
 
   public promptAddingSSHHost(host: string, ip: string, keyType: string, fingerprint: string): Promise<boolean> {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       this.dispatcher.showPopup({
         type: PopupType.AddSSHHost,
         host,
         ip,
         keyType,
         fingerprint,
-        onSubmit: addHost => resolve(addHost)
+        onSubmit: (addHost) => resolve(addHost)
       })
     })
   }
 
   public promptSSHKeyPassphrase(keyPath: string): Promise<PromptSSHSecretResponse> {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       this.dispatcher.showPopup({
         type: PopupType.SSHKeyPassphrase,
         keyPath,
@@ -59,7 +59,7 @@ class TrampolineUIHelper {
   }
 
   public promptSSHUserPassword(username: string): Promise<PromptSSHSecretResponse> {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       this.dispatcher.showPopup({
         type: PopupType.SSHUserPassword,
         username,
@@ -69,7 +69,7 @@ class TrampolineUIHelper {
   }
 
   public promptForGenericGitAuthentication(endpoint: string, username?: string): Promise<IGitAccount | undefined> {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       this.dispatcher.showPopup({
         type: PopupType.GenericGitAuthentication,
         remoteUrl: endpoint,

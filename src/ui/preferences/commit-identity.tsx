@@ -53,7 +53,7 @@ export function CommitIdentity({
     let active = true
     ipc
       .commitIdentitySettings()
-      .then(settings => {
+      .then((settings) => {
         if (!active) return
         setSaved(settings)
         setMode(settings.mode)
@@ -69,7 +69,7 @@ export function CommitIdentity({
   }, [])
 
   const identities = saved ? withCommitIdentityEdits(saved.identities, edits) : []
-  const invalid = mode === "desktop" && identities.some(identity => !isValidManagedCommitIdentity(identity))
+  const invalid = mode === "desktop" && identities.some((identity) => !isValidManagedCommitIdentity(identity))
   useEffect(() => setInvalid("commitIdentity", invalid), [invalid, setInvalid])
 
   const commit = (
@@ -98,8 +98,8 @@ export function CommitIdentity({
   const changeIdentity = (edit: ICommitIdentityEdit) => {
     const key = getCommitIdentityKey(edit)
     const next = [
-      ...edits.filter(e => getCommitIdentityKey(e) !== key),
-      { ...edits.find(e => getCommitIdentityKey(e) === key), ...edit }
+      ...edits.filter((e) => getCommitIdentityKey(e) !== key),
+      { ...edits.find((e) => getCommitIdentityKey(e) === key), ...edit }
     ]
     setEdits(next)
     commit(mode, next, manageExternal)
@@ -114,8 +114,9 @@ export function CommitIdentity({
         aria-labelledby={heading}
         value={mode}
         disabled={!saved}
-        onValueChange={value => changeMode(value as CommitIdentityMode)}>
-        {modes.map(key => (
+        onValueChange={(value) => changeMode(value as CommitIdentityMode)}
+      >
+        {modes.map((key) => (
           <Label key={key} className="flex items-start gap-2 font-normal">
             <RadioGroupItem value={key} className="mt-0.5" />
             <span className="min-w-0">
@@ -156,7 +157,7 @@ export function CommitIdentity({
         <p className="text-muted-foreground pt-3 text-sm">{t("prefs.signInToAnAccountToConfigureItsCommitIdentity")}</p>
       ) : (
         <ul aria-labelledby={heading} className="divide-y pt-1">
-          {identities.map(identity => {
+          {identities.map((identity) => {
             const key = getCommitIdentityKey(identity)
             return (
               <ManagedIdentityRow
@@ -177,9 +178,9 @@ export function CommitIdentity({
 /** 身份对应的账号现在是否登录着：主账号看验证结果，附加账号看设置里登记的登录名。 */
 function useSignedOut(identity: IManagedCommitIdentity): boolean {
   const login = identity.login.toLowerCase()
-  const primary = useAccountsStore(store => store.accounts[identity.host]?.login ?? null)
-  const additional = useAppStateStore(store => store.state?.additionalAccounts?.[identity.host])
-  return primary?.toLowerCase() !== login && !additional?.some(profile => profile.toLowerCase() === login)
+  const primary = useAccountsStore((store) => store.accounts[identity.host]?.login ?? null)
+  const additional = useAppStateStore((store) => store.state?.additionalAccounts?.[identity.host])
+  return primary?.toLowerCase() !== login && !additional?.some((profile) => profile.toLowerCase() === login)
 }
 
 function ManagedIdentityRow({
@@ -231,7 +232,8 @@ function ManagedIdentityRow({
           onClick={onToggleExpanded}
           aria-expanded={expanded}
           aria-controls={expanded ? `${id}-editor` : undefined}
-          aria-label={t(expanded ? "prefs.doneEditingAccount" : "prefs.editAccount", { login, host })}>
+          aria-label={t(expanded ? "prefs.doneEditingAccount" : "prefs.editAccount", { login, host })}
+        >
           {t(expanded ? "prefs.done" : "prefs.edit")}
         </Button>
       </div>
@@ -244,7 +246,7 @@ function ManagedIdentityRow({
             overridden={identity.nameOverridden}
             error={nameError && t(`prefs.${nameError}`)}
             autoFocus
-            onValueChanged={value => onChanged({ host, login, name: value })}
+            onValueChanged={(value) => onChanged({ host, login, name: value })}
           />
           <ManagedIdentityField
             id={`${id}-email`}
@@ -252,7 +254,7 @@ function ManagedIdentityRow({
             value={email}
             overridden={identity.emailOverridden}
             error={emailError && t(`prefs.${emailError}`)}
-            onValueChanged={value => onChanged({ host, login, email: value })}
+            onValueChanged={(value) => onChanged({ host, login, email: value })}
           />
         </div>
       )}
@@ -290,13 +292,14 @@ function ManagedIdentityField({
         autoFocus={autoFocus}
         aria-invalid={error !== undefined || undefined}
         aria-describedby={`${id}-description`}
-        onChange={event => onValueChanged(event.currentTarget.value)}
+        onChange={(event) => onValueChanged(event.currentTarget.value)}
         className="h-8"
       />
       <span
         id={`${id}-description`}
         role={error === undefined ? undefined : "alert"}
-        className={cn("col-start-2 text-xs", error === undefined ? "text-muted-foreground" : "text-destructive")}>
+        className={cn("col-start-2 text-xs", error === undefined ? "text-muted-foreground" : "text-destructive")}
+      >
         {error ?? t(overridden ? "prefs.custom" : "prefs.fromYourProfile")}
       </span>
     </div>

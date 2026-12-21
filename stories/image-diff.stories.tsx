@@ -16,7 +16,7 @@ const meta = {
   component: ImageDiffView,
   args: { data: { previous, current } },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="flex h-96 flex-col">
         <Story />
       </div>

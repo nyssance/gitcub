@@ -4,11 +4,11 @@ import { inc, parse } from "semver"
 type Channel = "production" | "beta" | "test"
 
 function isBetaTag(version: SemVer) {
-  return version.prerelease.some(p => typeof p === "string" && p.startsWith("beta"))
+  return version.prerelease.some((p) => typeof p === "string" && p.startsWith("beta"))
 }
 
 function isTestTag(version: SemVer) {
-  return version.prerelease.some(p => typeof p === "string" && p.startsWith("test"))
+  return version.prerelease.some((p) => typeof p === "string" && p.startsWith("test"))
 }
 
 function tryGetBetaNumber(version: SemVer): number | null {

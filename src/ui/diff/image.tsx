@@ -59,7 +59,7 @@ function ImageComparison({ data }: { data: ImageDiffData }) {
   }, [failed])
   const loaded = (side: "previous" | "current") => (event: React.SyntheticEvent<HTMLImageElement>) => {
     const { naturalWidth: width, naturalHeight: height } = event.currentTarget
-    setDimensions(value =>
+    setDimensions((value) =>
       value[side]?.width === width && value[side]?.height === height ? value : { ...value, [side]: { width, height } }
     )
   }
@@ -108,11 +108,12 @@ function ImageComparison({ data }: { data: ImageDiffData }) {
         <ToggleGroup
           size="sm"
           value={[mode]}
-          onValueChange={values => {
+          onValueChange={(values) => {
             const next = values[0] as Mode | undefined
             if (next) changeMode(next)
-          }}>
-          {(["two-up", "swipe", "onion", "difference"] as const).map(m => (
+          }}
+        >
+          {(["two-up", "swipe", "onion", "difference"] as const).map((m) => (
             <ToggleGroupItem key={m} value={m}>
               {t(`diff.image_${m}`)}
             </ToggleGroupItem>
@@ -143,7 +144,8 @@ function ImageComparison({ data }: { data: ImageDiffData }) {
               <div
                 data-image-revision="previous"
                 className="absolute inset-0"
-                style={mode === "swipe" ? { clipPath: `inset(0 ${100 - ratio * 100}% 0 0)` } : undefined}>
+                style={mode === "swipe" ? { clipPath: `inset(0 ${100 - ratio * 100}% 0 0)` } : undefined}
+              >
                 {shot("previous", previous, t("diff.imageBefore"))}
               </div>
               <div
@@ -155,7 +157,8 @@ function ImageComparison({ data }: { data: ImageDiffData }) {
                     : mode === "onion"
                       ? { opacity: ratio }
                       : { mixBlendMode: "difference" }
-                }>
+                }
+              >
                 {shot("current", current, t("diff.imageAfter"))}
               </div>
             </div>
@@ -168,7 +171,7 @@ function ImageComparison({ data }: { data: ImageDiffData }) {
             max={100}
             step={0.1}
             value={[percentage]}
-            onValueChange={value => setPercentage(Array.isArray(value) ? value[0] : value)}
+            onValueChange={(value) => setPercentage(Array.isArray(value) ? value[0] : value)}
             className="w-64"
             aria-label={t(`diff.image_${mode}`)}
           />

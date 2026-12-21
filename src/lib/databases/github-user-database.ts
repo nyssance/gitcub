@@ -88,7 +88,7 @@ export class GitHubUserDatabase extends BaseDatabase {
       await this.mentionables.where("gitHubRepositoryID").equals(gitHubRepositoryID).delete()
 
       await this.touchMentionableCacheEntry(gitHubRepositoryID, eTag)
-      await this.mentionables.bulkAdd(mentionables.map(x => ({ ...x, gitHubRepositoryID })))
+      await this.mentionables.bulkAdd(mentionables.map((x) => ({ ...x, gitHubRepositoryID })))
     })
   }
 

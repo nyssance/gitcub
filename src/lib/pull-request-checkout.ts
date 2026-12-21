@@ -46,7 +46,7 @@ export function sameHostedRepository(left: Remote | null, right: Remote | null):
     !!left &&
     !!right &&
     ["host", "owner", "name"].every(
-      key => left[key as keyof Remote].toLowerCase() === right[key as keyof Remote].toLowerCase()
+      (key) => left[key as keyof Remote].toLowerCase() === right[key as keyof Remote].toLowerCase()
     )
   )
 }
@@ -73,9 +73,9 @@ export async function findPullRequestBranch(
   }
   const remoteRef = `${remote[0]}/${source.branch}`
   let branches = await git.branchDetails(repo)
-  const tracking = branches.find(b => !b.remote && b.upstream === remoteRef)
+  const tracking = branches.find((b) => !b.remote && b.upstream === remoteRef)
   if (tracking) return tracking.name
-  const hasRemote = () => branches.some(b => b.remote && b.name === remoteRef)
+  const hasRemote = () => branches.some((b) => b.remote && b.name === remoteRef)
   if (!hasRemote()) {
     await git.fetch(repo, remote[0])
     branches = await git.branchDetails(repo)

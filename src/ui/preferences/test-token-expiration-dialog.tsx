@@ -78,7 +78,7 @@ export class TestTokenExpirationDialog extends React.Component<
 
   public override componentDidUpdate(prevProps: ITestTokenExpirationDialogProps) {
     const account = this.getSelectedAccount()
-    const previousAccount = prevProps.accounts.find(a => getAccountKey(a) === this.state.accountKey)
+    const previousAccount = prevProps.accounts.find((a) => getAccountKey(a) === this.state.accountKey)
     if (account === undefined && (this.state.accountKey !== "" || this.props.accounts.length > 0)) {
       this.setState({ accountKey: firstAccountKey(this.props.accounts) }, this.loadExpiration)
     } else if (account !== previousAccount) {
@@ -98,7 +98,8 @@ export class TestTokenExpirationDialog extends React.Component<
         id="test-token-expiration"
         title="Test Token Expiration"
         onSubmit={this.onApply}
-        onDismissed={this.props.onDismissed}>
+        onDismissed={this.props.onDismissed}
+      >
         {error !== null && <DialogError>{error}</DialogError>}
         <DialogContent>
           <p>
@@ -111,7 +112,7 @@ export class TestTokenExpirationDialog extends React.Component<
             <>
               <Row>
                 <Select label="Account" value={this.state.accountKey} disabled={busy} onChange={this.onAccountChanged}>
-                  {this.props.accounts.map(account => (
+                  {this.props.accounts.map((account) => (
                     <option key={getAccountKey(account)} value={getAccountKey(account)}>
                       {account.login} ({account.friendlyEndpoint})
                     </option>
@@ -150,7 +151,7 @@ export class TestTokenExpirationDialog extends React.Component<
                 </div>
               </Row>
               <Row className="token-expiration-presets">
-                {this.presets.map(preset => (
+                {this.presets.map((preset) => (
                   <Button key={preset.label} type="button" disabled={disabled} onClick={preset.onClick}>
                     {preset.label}
                   </Button>
@@ -184,7 +185,7 @@ export class TestTokenExpirationDialog extends React.Component<
   }
 
   private getSelectedAccount() {
-    return this.props.accounts.find(a => getAccountKey(a) === this.state.accountKey)
+    return this.props.accounts.find((a) => getAccountKey(a) === this.state.accountKey)
   }
 
   private getChosenExpiration(): number | undefined {

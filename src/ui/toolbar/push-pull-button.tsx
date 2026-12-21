@@ -151,7 +151,8 @@ function ToolbarButton(props: {
       title={props.tooltip}
       disabled={props.disabled}
       onClick={props.onClick}
-      className={cn(buttonClassName, hasProgress && "disabled:opacity-100", props.className)}>
+      className={cn(buttonClassName, hasProgress && "disabled:opacity-100", props.className)}
+    >
       {hasProgress && (
         <div
           className="progress bg-toolbar-progress pointer-events-none absolute inset-0 origin-left transition-transform duration-300"
@@ -301,7 +302,7 @@ export function PushPullButton(props: Props) {
 
   const renderDropdownContent = (itemTypes: ReadonlyArray<DropdownItemType>) => (
     <div className="push-pull-dropdown mt-px flex max-w-full flex-col" onKeyDown={onDropdownKeyDown}>
-      {itemTypes.map(type => {
+      {itemTypes.map((type) => {
         const item = getDropdownItemWithType(type)
         return (
           <Button
@@ -312,7 +313,8 @@ export function PushPullButton(props: Props) {
               "h-fit flex-row items-start justify-start gap-2.5 rounded-none p-2.5 text-left font-normal whitespace-normal",
               "not-last:border-border hover:bg-accent not-last:border-b"
             )}
-            onClick={item.action}>
+            onClick={item.action}
+          >
             <Octicon symbol={item.icon} className="size-4 shrink-0" />
             <div className="text-container flex flex-col gap-y-[3px]">
               <div className="title font-semibold">{item.title}</div>
@@ -340,15 +342,17 @@ export function PushPullButton(props: Props) {
         icon={button.icon}
         disabled={props.disabled}
         onClick={button.onClick}
-        className="grow">
+        className="grow"
+      >
         {button.children}
       </ToolbarButton>
       <Popover
         open={isDropdownOpen}
-        onOpenChange={open => {
+        onOpenChange={(open) => {
           if (open) setDropdownWidth(dropdown.current?.offsetWidth)
           setDropdownOpen(open)
-        }}>
+        }}
+      >
         <PopoverTrigger
           aria-label={t("toolbar.pushPullFetchOptions")}
           render={
@@ -362,7 +366,8 @@ export function PushPullButton(props: Props) {
                 isDropdownOpen && "bg-toolbar-hover"
               )}
             />
-          }>
+          }
+        >
           <Octicon symbol={isDropdownOpen ? octicons.triangleUp : octicons.triangleDown} className="dropdownArrow" />
         </PopoverTrigger>
         <PopoverContent
@@ -374,7 +379,8 @@ export function PushPullButton(props: Props) {
           // MultiOption：与整组按钮同宽、右缘对齐（箭头在组的最右端），高度随内容
           style={{ width: dropdownWidth }}
           data-desktop-palette
-          className="bg-background overflow-hidden rounded-none border-t-0 p-0">
+          className="bg-background overflow-hidden rounded-none border-t-0 p-0"
+        >
           {renderDropdownContent(button.itemTypes)}
         </PopoverContent>
       </Popover>

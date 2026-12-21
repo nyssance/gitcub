@@ -105,7 +105,7 @@ interface IRichTextState {
 export class RichText extends React.Component<IRichTextProps, IRichTextState> {
   private getElements = memoizeOne(getElements)
   private getTitle = memoizeOne((text: string | ReadonlyArray<TokenResult>) =>
-    typeof text === "string" ? text : text.map(x => x.text).join("")
+    typeof text === "string" ? text : text.map((x) => x.text).join("")
   )
   private containerRef = createObservableRef<HTMLDivElement>()
   private readonly resizeObserver: ResizeObserver
@@ -116,7 +116,7 @@ export class RichText extends React.Component<IRichTextProps, IRichTextState> {
     super(props)
     this.state = { overflowed: false }
     this.containerRef.subscribe(this.onContainerRef)
-    this.resizeObserver = new ResizeObserver(entries => {
+    this.resizeObserver = new ResizeObserver((entries) => {
       const newWidth = entries[0].contentRect.width
 
       if (this.lastKnownWidth !== newWidth) {

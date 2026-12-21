@@ -28,7 +28,8 @@ export class InvalidatedToken extends React.Component<IInvalidatedTokenProps> {
         type="warning"
         title={platform() === "macos" ? "Invalidated Account Token" : "Invalidated account token"}
         onSubmit={this.onSubmit}
-        onDismissed={this.props.onDismissed}>
+        onDismissed={this.props.onDismissed}
+      >
         <DialogContent>
           Your account token is no longer valid and you have been signed out from your <Ref>{account.login}</Ref>{" "}
           account on <Ref>{account.friendlyEndpoint}</Ref>. Do you want to sign in again?

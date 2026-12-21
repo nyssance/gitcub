@@ -38,7 +38,7 @@ const transport = {
     const remove = handlers?.get(callback)
     handlers?.delete(callback)
     if (handlers?.size === 0) listeners.delete(channel)
-    void remove?.then(dispose => dispose()).catch(error => log.error("Unable to dispose event listener", error))
+    void remove?.then((dispose) => dispose()).catch((error) => log.error("Unable to dispose event listener", error))
   },
   async invoke(channel: string, ...args: unknown[]): Promise<unknown> {
     switch (channel) {
@@ -79,16 +79,16 @@ const transport = {
       case "focus-window":
         void getCurrentWindow()
           .setFocus()
-          .catch(error => log.error("Unable to focus window", error))
+          .catch((error) => log.error("Unable to focus window", error))
         return
       case "update-window-background-color":
         if (typeof args[0] !== "string") throw new TypeError("Background color must be a string")
         void getCurrentWebviewWindow()
           .setBackgroundColor(args[0])
-          .catch(error => log.error("Unable to set window background", error))
+          .catch((error) => log.error("Unable to set window background", error))
         return
       case "dialog-did-open":
-        void invoke("desktop_dialog_did_open").catch(error => log.error("Unable to notify about dialog", error))
+        void invoke("desktop_dialog_did_open").catch((error) => log.error("Unable to notify about dialog", error))
         return
       default:
         throw new Error(`Unsupported native event: ${channel}`)

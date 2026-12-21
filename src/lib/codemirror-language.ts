@@ -28,32 +28,33 @@ const eventAttributes = (
   "mouseup keydown keyup resize scroll unload"
 )
   .split(" ")
-  .map(n => `on${n}`)
+  .map((n) => `on${n}`)
 const nesting = configureNesting(
   [
-    { tag: "script", attrs: attrs => attrs.type == "text/typescript" || attrs.lang == "ts", parser: typescript },
-    { tag: "script", attrs: attrs => attrs.type == "text/babel" || attrs.type == "text/jsx", parser: jsx },
-    { tag: "script", attrs: attrs => attrs.type == "text/typescript-jsx", parser: tsx },
+    { tag: "script", attrs: (attrs) => attrs.type == "text/typescript" || attrs.lang == "ts", parser: typescript },
+    { tag: "script", attrs: (attrs) => attrs.type == "text/babel" || attrs.type == "text/jsx", parser: jsx },
+    { tag: "script", attrs: (attrs) => attrs.type == "text/typescript-jsx", parser: tsx },
     {
       tag: "script",
-      attrs: attrs => /^(importmap|speculationrules|application\/(.+\+)?json)$/i.test(attrs.type),
+      attrs: (attrs) => /^(importmap|speculationrules|application\/(.+\+)?json)$/i.test(attrs.type),
       parser: javascriptParser.configure({ top: "SingleExpression" })
     },
     {
       tag: "script",
-      attrs: attrs => !attrs.type || /^(?:text|application)\/(?:x-)?(?:java|ecma)script$|^module$|^$/i.test(attrs.type),
+      attrs: (attrs) =>
+        !attrs.type || /^(?:text|application)\/(?:x-)?(?:java|ecma)script$|^module$|^$/i.test(attrs.type),
       parser: javascriptParser
     },
     {
       tag: "style",
-      attrs: attrs =>
+      attrs: (attrs) =>
         (!attrs.lang || attrs.lang == "css") && (!attrs.type || /^(text\/)?(x-)?(stylesheet|css)$/i.test(attrs.type)),
       parser: cssParser
     }
   ],
   [
     { name: "style", parser: cssParser.configure({ top: "Styles" }) },
-    ...eventAttributes.map(name => ({ name, parser: javascriptParser }))
+    ...eventAttributes.map((name) => ({ name, parser: javascriptParser }))
   ]
 )
 const html = htmlParser.configure({ wrap: nesting })

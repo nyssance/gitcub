@@ -80,7 +80,7 @@ export type RefSet = [
 export function encodeHtmlWeak(s: string): string
 export function encodeHtmlWeak(s: string | undefined): string | undefined
 export function encodeHtmlWeak(s: string | undefined): string | undefined {
-  return s?.replace(/[<>&"]/g, c => {
+  return s?.replace(/[<>&"]/g, (c) => {
     switch (c) {
       case "<":
         return "&lt;"

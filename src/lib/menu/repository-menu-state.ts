@@ -55,7 +55,7 @@ export function repositoryMenuState(context: NativeMenuContext, defaultBranch?: 
     fetch: active && !!status.remote,
     "create-branch": mutable,
     "discard-all-changes": changed,
-    "stash-all-changes": changed && branch && !status.changes.some(file => file.change === "conflicted"),
+    "stash-all-changes": changed && branch && !status.changes.some((file) => file.change === "conflicted"),
     "compare-to-branch": branch,
     "toggle-stashed-changes": active && hasStashes
   }

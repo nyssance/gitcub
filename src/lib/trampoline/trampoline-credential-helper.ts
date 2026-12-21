@@ -119,7 +119,7 @@ async function getExternalCredential(input: Credential, token: string) {
  */
 function getAccountForRepository(accounts: ReadonlyArray<Account>, repository: Repository): Account | null {
   const identity = getRepositoryAccountIdentity(repository)
-  return accounts.find(account => isSameAccount(account, identity)) ?? null
+  return accounts.find((account) => isSameAccount(account, identity)) ?? null
 }
 
 /** Whether the URL has the same origin as the endpoint's web URL. */
@@ -158,7 +158,7 @@ async function getCredential(
     const failure = isBackgroundTask ? "unavailable-in-background" : "not-provided"
     const result =
       account?.endpoint === repositoryEndpoint
-        ? await getLeasedCredential(cred, store, token, account).catch(e => {
+        ? await getLeasedCredential(cred, store, token, account).catch((e) => {
             onOutcome(failure)
             throw e
           })
@@ -170,7 +170,7 @@ async function getCredential(
   const fallbackAccount = getTrampolineFallbackAccount(token)
   if (fallbackAccount !== undefined && isSameOrigin(credentialUrl, fallbackAccount.endpoint)) {
     // Only signed-in accounts can be used, with their current token.
-    const account = (await store.getAll()).find(a => isSameAccount(a, fallbackAccount))
+    const account = (await store.getAll()).find((a) => isSameAccount(a, fallbackAccount))
     return account === undefined ? undefined : getLeasedCredential(cred, store, token, account)
   }
 
@@ -277,21 +277,21 @@ export function createCredentialHelperTrampolineHandler(
   let repositories: ReadonlyArray<Repository> = []
   let accountsUpdated = false
   let repositoriesUpdated = false
-  accountsStore.onDidUpdate(updated => {
+  accountsStore.onDidUpdate((updated) => {
     accountsUpdated = true
     accounts = updated
   })
-  repositoriesStore.onDidUpdate(updated => {
+  repositoriesStore.onDidUpdate((updated) => {
     repositoriesUpdated = true
     repositories = updated
   })
   const ready = Promise.all([
-    accountsStore.getAll().then(initial => {
+    accountsStore.getAll().then((initial) => {
       if (!accountsUpdated) {
         accounts = initial
       }
     }),
-    repositoriesStore.getAll().then(initial => {
+    repositoriesStore.getAll().then((initial) => {
       if (!repositoriesUpdated) {
         repositories = initial
       }
@@ -301,7 +301,7 @@ export function createCredentialHelperTrampolineHandler(
     getAll: async () => accounts,
     leaseAccountToken: (account, holder) => accountsStore.leaseAccountToken(account, holder)
   }
-  return async command => {
+  return async (command) => {
     await ready
     const firstParameter = command.parameters.at(0)
     if (!firstParameter) {

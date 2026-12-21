@@ -44,7 +44,7 @@ export async function probeRemoteRepositoryAccounts(
   accounts: ReadonlyArray<Account>,
   remote: string
 ): Promise<ReadonlyArray<CloneAssignment>> {
-  const matches = await Promise.all(accounts.map(account => probeRemoteRepositoryAccount(account, remote)))
+  const matches = await Promise.all(accounts.map((account) => probeRemoteRepositoryAccount(account, remote)))
   return matches.filter((match): match is CloneAssignment => match !== null)
 }
 
@@ -80,8 +80,8 @@ export async function chooseAccountForRemoteRepository(
   choose: (repository: RepositoryWithGitHubRepository, accounts: ReadonlyArray<Account>) => Promise<Account | undefined>
 ): Promise<CloneAssignment | null | undefined> {
   const probed = await Promise.all(
-    accounts.map(account =>
-      probeRemoteRepositoryAccount(account, remote).catch(e => {
+    accounts.map((account) =>
+      probeRemoteRepositoryAccount(account, remote).catch((e) => {
         log.warn(`Couldn't check repository access for @${account.login} (${account.endpoint})`, e)
         return null
       })
@@ -102,12 +102,12 @@ export async function chooseAccountForRemoteRepository(
   assertIsRepositoryWithGitHubRepository(repository)
   const selected = await choose(
     repository,
-    accessible.map(match => match.account)
+    accessible.map((match) => match.account)
   )
   if (selected === undefined) {
     return undefined
   }
-  const match = accessible.find(match => isSameAccount(match.account, selected))
+  const match = accessible.find((match) => isSameAccount(match.account, selected))
   if (match === undefined) {
     throw new Error(`The account @${selected.login} can't access ${owner}/${name}.`)
   }
@@ -174,7 +174,7 @@ export function remoteMatchesEndpoint(remote: IGitRemoteURL, endpoint: string): 
  * non-default port. Otherwise the endpoint is derived from the remote's host.
  */
 export function getEndpointForRemote(remote: IGitRemoteURL, candidates: ReadonlyArray<string>): string | null {
-  const known = candidates.find(e => remoteMatchesEndpoint(remote, e))
+  const known = candidates.find((e) => remoteMatchesEndpoint(remote, e))
   if (known !== undefined) {
     return known
   }
@@ -192,7 +192,7 @@ export function matchGitHubRepository(
     return null
   }
 
-  const account = accounts.find(a => remoteMatchesEndpoint(parsedRemote, a.endpoint))
+  const account = accounts.find((a) => remoteMatchesEndpoint(parsedRemote, a.endpoint))
   return account === undefined ? null : { name: parsedRemote.name, owner: parsedRemote.owner, account }
 }
 
@@ -222,7 +222,7 @@ export function matchExistingRepository<T extends { readonly path: string }>(
     platform() === "windows" ? (p: string) => Path.normalize(p).toLowerCase() : (p: string) => Path.normalize(p)
 
   const needle = normalize(path)
-  return repos.find(r => normalize(r.path) === needle)
+  return repos.find((r) => normalize(r.path) === needle)
 }
 
 /**

@@ -10,7 +10,7 @@ import type { AccountsStore } from "./accounts-store"
 
 /** Checks whether or not an account is included in a list of accounts. */
 function accountIncluded(account: Account, accounts: ReadonlyArray<Account>) {
-  return accounts.find(a => accountEquals(a, account))
+  return accounts.find((a) => accountEquals(a, account))
 }
 
 import type { DesktopAliveEvent } from "../../models/desktop-alive-event"
@@ -72,9 +72,9 @@ export class AliveStore {
     this.enabled = enabled
 
     if (enabled) {
-      this.subscribeToAllAccounts()
+      void this.subscribeToAllAccounts()
     } else {
-      this.unsubscribeFromAllAccounts()
+      void this.unsubscribeFromAllAccounts()
     }
   }
 
@@ -85,14 +85,14 @@ export class AliveStore {
 
   private async subscribeToAllAccounts() {
     const accounts = await this.accountsStore.getAll()
-    this.subscribeToAccounts(accounts)
+    void this.subscribeToAccounts(accounts)
   }
 
   private async unsubscribeFromAllAccounts() {
     // Wait until previous (un)subscriptions finish
     await this.accountSubscriptionPromise
 
-    const subscribedAccounts = this.subscriptions.map(s => s.account)
+    const subscribedAccounts = this.subscriptions.map((s) => s.account)
     for (const account of subscribedAccounts) {
       this.unsubscribeFromAccount(account)
     }
@@ -115,7 +115,7 @@ export class AliveStore {
    * Do not use directly, use `subscribeToAccounts` instead.
    */
   private async _subscribeToAccounts(accounts: ReadonlyArray<Account>) {
-    const subscribedAccounts = this.subscriptions.map(s => s.account)
+    const subscribedAccounts = this.subscriptions.map((s) => s.account)
 
     // Clear subscriptions for accounts that are no longer in the list
     for (const account of subscribedAccounts) {
@@ -174,13 +174,13 @@ export class AliveStore {
       return
     }
 
-    const subscription = this.subscriptions.find(s => accountEquals(s.account, account))
+    const subscription = this.subscriptions.find((s) => accountEquals(s.account, account))
     if (subscription === undefined) {
       return
     }
 
     accountSession.session.unsubscribe([subscription.subscription])
-    this.subscriptions = this.subscriptions.filter(s => !accountEquals(s.account, account))
+    this.subscriptions = this.subscriptions.filter((s) => !accountEquals(s.account, account))
 
     this.sessionPerAccount.delete(getAccountKey(account))
 

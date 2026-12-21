@@ -213,7 +213,7 @@ export class Button extends React.Component<React.PropsWithChildren<IButtonProps
 
   public constructor(props: IButtonProps) {
     super(props)
-    this.innerButtonRef.subscribe(button => this.props.onButtonRef?.(button))
+    this.innerButtonRef.subscribe((button) => this.props.onButtonRef?.(button))
   }
 
   /**
@@ -274,7 +274,8 @@ export class Button extends React.Component<React.PropsWithChildren<IButtonProps
         aria-pressed={this.props.ariaPressed}
         aria-hidden={this.props.ariaHidden}
         aria-controls={this.props.ariaControls}
-        autoFocus={this.props.autoFocus}>
+        autoFocus={this.props.autoFocus}
+      >
         {tooltip && (
           <Tooltip
             className={this.props.tooltipClassName}
@@ -285,7 +286,8 @@ export class Button extends React.Component<React.PropsWithChildren<IButtonProps
             onlyWhenOverflowed={this.props.onlyShowTooltipWhenOverflowed}
             openOnTargetClick={this.props.openTooltipOnClick}
             applyAriaDescribedBy={this.props.applyTooltipAriaDescribedBy}
-            dismissable={this.props.tooltipDismissable}>
+            dismissable={this.props.tooltipDismissable}
+          >
             {tooltip}
           </Tooltip>
         )}

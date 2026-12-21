@@ -178,13 +178,13 @@ export class ApiRepositoriesStore extends BaseStore {
     const missing = new Map<string, IAPIRepository>()
     const repositories = new Map<string, IAPIRepository>()
 
-    currentState?.repositories.forEach(r => {
+    currentState?.repositories.forEach((r) => {
       missing.set(r.clone_url, r)
       repositories.set(r.clone_url, r)
     })
 
     const addPage = (page: ReadonlyArray<IAPIRepository>) => {
-      page.forEach(r => {
+      page.forEach((r) => {
         repositories.set(r.clone_url, r)
         missing.delete(r.clone_url)
       })

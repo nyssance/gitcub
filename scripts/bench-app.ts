@@ -145,7 +145,7 @@ function parseArguments(argv: string[]): Options {
   return options
 }
 
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function exec(command: string[]) {
   const child = Bun.spawn(command, { stdout: "pipe", stderr: "pipe" })
@@ -172,7 +172,7 @@ async function processes() {
 const isWebKitHelper = (command: string) => command.includes("/com.apple.WebKit.")
 
 async function webKitHelperPids() {
-  return new Set((await processes()).filter(row => isWebKitHelper(row.command)).map(row => row.pid))
+  return new Set((await processes()).filter((row) => isWebKitHelper(row.command)).map((row) => row.pid))
 }
 
 /** The main process, its descendants and, when `helpersBefore` is given, the WebKit XPC helpers that were not running before launch. */
@@ -190,10 +190,10 @@ async function processTree(pid: number, helpersBefore: Set<number> | null) {
     }
   }
   const own = rows.filter(
-    row => tree.has(row.pid) || (helpersBefore !== null && isWebKitHelper(row.command) && !helpersBefore.has(row.pid))
+    (row) => tree.has(row.pid) || (helpersBefore !== null && isWebKitHelper(row.command) && !helpersBefore.has(row.pid))
   )
-  const footprints = footprint(own.map(row => row.pid))
-  return own.map(row => ({
+  const footprints = footprint(own.map((row) => row.pid))
+  return own.map((row) => ({
     pid: row.pid,
     rssKiB: row.rssKiB,
     footprintKiB: footprints.get(row.pid) ?? 0,
@@ -205,8 +205,8 @@ async function processTree(pid: number, helpersBefore: Set<number> | null) {
 /** WebKit XPC helpers are launchd children, not the app's; only those that exit together with the app are its own.
  *  Call after the app has been terminated. */
 async function ownProcesses<T extends { pid: number; helper: boolean }>(tree: T[]) {
-  const alive = new Set((await processes()).map(row => row.pid))
-  return tree.filter(row => !(row.helper && alive.has(row.pid)))
+  const alive = new Set((await processes()).map((row) => row.pid))
+  return tree.filter((row) => !(row.helper && alive.has(row.pid)))
 }
 
 const sum = (tree: Array<{ rssKiB: number }>) => tree.reduce((total, row) => total + row.rssKiB, 0)
@@ -218,7 +218,7 @@ function footprint(pids: number[]) {
   if (pids.length === 0) return result
   const file = join(mkdtempSync(join(tmpdir(), "gitcub-bench-footprint-")), "footprint.json")
   try {
-    Bun.spawnSync(["footprint", "-f", "bytes", "-j", file, ...pids.flatMap(pid => ["-p", String(pid)])])
+    Bun.spawnSync(["footprint", "-f", "bytes", "-j", file, ...pids.flatMap((pid) => ["-p", String(pid)])])
     const report = JSON.parse(readFileSync(file, "utf8")) as { processes: Array<{ pid: number; footprint: number }> }
     for (const entry of report.processes) result.set(entry.pid, entry.footprint / 1024)
   } catch (error) {
@@ -318,7 +318,7 @@ async function until<T>(
 async function terminate(child: ChildProcess) {
   if (child.exitCode !== null || child.signalCode !== null) return
   child.kill("SIGTERM")
-  const exited = new Promise<void>(resolve => child.once("exit", () => resolve()))
+  const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()))
   await Promise.race([exited, sleep(5000)])
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL")
 }
@@ -547,7 +547,7 @@ function summarizeFrames(raw: {
           median: period,
           p95: at(raw.intervals, 0.95),
           max: Math.max(...raw.intervals),
-          dropped: raw.intervals.filter(interval => interval > period * 1.5).length
+          dropped: raw.intervals.filter((interval) => interval > period * 1.5).length
         }
       : null,
     stepMedian: at(steps, 0.5),
@@ -593,7 +593,7 @@ const installInvokeTrace = `(() => {
 async function measureDiff(evaluate: (expression: string) => Promise<unknown>, lines: number) {
   await until(
     () => evaluate(`!!${diffRowExpression}`).catch(() => false),
-    shown => shown === true,
+    (shown) => shown === true,
     60,
     "diff probe row",
     100
@@ -601,11 +601,11 @@ async function measureDiff(evaluate: (expression: string) => Promise<unknown>, l
   const finished = () =>
     until(
       () => evaluate(finishedExpression).catch(() => null) as Promise<[number, number] | null>,
-      done => done !== null,
+      (done) => done !== null,
       60,
       "diff probe",
       50
-    ).then(done => done![0])
+    ).then((done) => done![0])
   // The probe must not be on screen yet, or the clock would stop at the next unrelated mutation.
   if ((await evaluate(diffShowsExpression(diffLine(0)))) !== 0) throw new Error(`${diffProbe} was already shown`)
   await evaluate(armExpression(diffShowsExpression(diffLine(0)), 1))
@@ -630,7 +630,7 @@ async function measureDiff(evaluate: (expression: string) => Promise<unknown>, l
     await evaluate(clickExpression(scrollFrames(frameCount, Number(process.env.BENCH_SCROLL_STEP ?? 80))))
     const raw = await until(
       () => evaluate("JSON.stringify(window.__benchScrollFrames ?? null)") as Promise<string>,
-      value => value !== "null",
+      (value) => value !== "null",
       60,
       "scroll frames",
       100
@@ -683,7 +683,7 @@ async function measureHistoryDiff(evaluate: (expression: string) => Promise<unkn
       if (shown !== true && !selected) selected = (await evaluate(press(tipCommit)).catch(() => false)) === true
       return shown
     },
-    shown => shown === true,
+    (shown) => shown === true,
     60,
     "history probe row",
     250
@@ -695,11 +695,11 @@ async function measureHistoryDiff(evaluate: (expression: string) => Promise<unkn
   await evaluate(clickExpression(press(historyRowExpression)))
   return until(
     () => evaluate(finishedExpression).catch(() => null) as Promise<[number, number] | null>,
-    done => done !== null,
+    (done) => done !== null,
     60,
     "history diff probe",
     50
-  ).then(done => done![0])
+  ).then((done) => done![0])
 }
 
 // The header (`sidebar.tsx`, locales `changes.fileCount` / `fileCountFiltered`) counts every change, rows only the
@@ -787,7 +787,7 @@ async function launchGitCub(
   try {
     await until(
       () => hasgard(socket, readyExpression).catch(() => false),
-      ready => ready === true,
+      (ready) => ready === true,
       60,
       "GitCub ready"
     )
@@ -809,7 +809,7 @@ async function launchGitCub(
     })()`
     await until(
       () => hasgard(socket, showOtherTab).catch(() => false),
-      shown => shown === true,
+      (shown) => shown === true,
       60,
       "GitCub repository rail",
       200
@@ -817,7 +817,7 @@ async function launchGitCub(
     await until(
       () =>
         hasgard(socket, `${gitcubChangesExpression} === ${expected === 1 ? 2 : 1} && !!${target}`).catch(() => false),
-      shown => shown === true,
+      (shown) => shown === true,
       60,
       "GitCub small repository"
     )
@@ -828,10 +828,10 @@ async function launchGitCub(
     await hasgard(socket, clickExpression(`${target}.click()`))
     const [repositoryMs, changes] = await until(
       () => hasgard(socket, finishedExpression).catch(() => null) as Promise<[number, number] | null>,
-      done => done !== null,
+      (done) => done !== null,
       120,
       "GitCub changes list"
-    ).then(done => done!)
+    ).then((done) => done!)
     await sleep(settle)
     const afterRepository = await processTree(child.pid!, helpersBefore)
     if (heapSnapshot) await writeHeapSnapshot(socket, join(heapSnapshot, "repository.heap.json"))
@@ -843,14 +843,14 @@ async function launchGitCub(
       const hook = Bun.spawn(["sh", "-c", process.env.BENCH_REPOSITORY_HOOK], {
         stdout: "inherit",
         stderr: "inherit",
-        env: { ...process.env, BENCH_PIDS: afterRepository.map(entry => `${entry.pid}:${entry.command}`).join("\n") }
+        env: { ...process.env, BENCH_PIDS: afterRepository.map((entry) => `${entry.pid}:${entry.command}`).join("\n") }
       })
       await hook.exited
     }
     const idleFrom = traceSize(directory)
     await sleep(settle)
     const git = gitProcesses(directory, idleFrom)
-    const diff = diffLines > 0 ? await measureDiff(expression => hasgard(socket, expression), diffLines) : null
+    const diff = diffLines > 0 ? await measureDiff((expression) => hasgard(socket, expression), diffLines) : null
     if (diff) await sleep(settle)
     sample = {
       readyMs,
@@ -863,7 +863,7 @@ async function launchGitCub(
       diff,
       afterDiff: diff ? await processTree(child.pid!, helpersBefore) : null
     }
-    if (diff) diff.historyMs = await measureHistoryDiff(expression => hasgard(socket, expression))
+    if (diff) diff.historyMs = await measureHistoryDiff((expression) => hasgard(socket, expression))
   } finally {
     stop.done = true
     await terminate(child)
@@ -913,8 +913,8 @@ function gitProcesses(directory: string, idleFrom: number): NonNullable<Sample["
       .slice(from, to)
       .split("\n")
       .filter(Boolean)
-      .map(line => JSON.parse(line) as { event: string; sid: string; argv: string[] })
-      .filter(event => event.event === "start" && !event.sid.includes("/"))
+      .map((line) => JSON.parse(line) as { event: string; sid: string; argv: string[] })
+      .filter((event) => event.event === "start" && !event.sid.includes("/"))
   const repository = starts(0, idleFrom)
   const idle = starts(idleFrom, text.length)
   const commands: Record<string, number> = {}
@@ -927,7 +927,12 @@ function gitProcesses(directory: string, idleFrom: number): NonNullable<Sample["
     commands[name] = (commands[name] ?? 0) + 1
   }
   // Full argv of each one, so a fast path that deferred to git can be traced to its call.
-  return { repository: repository.length, idle: idle.length, commands, argv: [...repository, ...idle].map(e => e.argv) }
+  return {
+    repository: repository.length,
+    idle: idle.length,
+    commands,
+    argv: [...repository, ...idle].map((e) => e.argv)
+  }
 }
 
 // ── GitHub Desktop ──────────────────────────────────────────────────────────
@@ -956,15 +961,15 @@ class DevTools {
     const response = await fetch(`http://127.0.0.1:${this.port}/json`)
     const pages = (await response.json()) as Array<{ type: string; url: string; webSocketDebuggerUrl: string }>
     const page =
-      pages.find(page => page.type === "page" && page.url.includes("index.html")) ??
-      pages.find(page => page.type === "page")
+      pages.find((page) => page.type === "page" && page.url.includes("index.html")) ??
+      pages.find((page) => page.type === "page")
     if (!page) throw new Error("no page yet")
     const socket = new WebSocket(page.webSocketDebuggerUrl)
     await new Promise<void>((resolve, reject) => {
       socket.onopen = () => resolve()
       socket.onerror = () => reject(new Error("DevTools socket failed"))
     })
-    socket.onmessage = event => {
+    socket.onmessage = (event) => {
       const message = JSON.parse(String(event.data)) as {
         id?: number
         result?: { result?: { value?: unknown }; exceptionDetails?: unknown }
@@ -1032,7 +1037,7 @@ async function launchDesktop(repository: string, settle: number, expected: numbe
   try {
     await until(
       () => devtools.evaluate(readyExpression).catch(() => false),
-      ready => ready === true,
+      (ready) => ready === true,
       60,
       "Desktop ready"
     )
@@ -1059,7 +1064,7 @@ async function launchDesktop(repository: string, settle: number, expected: numbe
           })()`
           )
           .catch(() => false),
-      done => done === true,
+      (done) => done === true,
       60,
       "Desktop welcome flow",
       200
@@ -1073,14 +1078,14 @@ async function launchDesktop(repository: string, settle: number, expected: numbe
     )
     await until(
       () => devtools.evaluate("!!document.querySelector('#add-existing-repository')").catch(() => false),
-      shown => shown === true,
+      (shown) => shown === true,
       60,
       "Desktop add repository dialog",
       100
     )
     await until(
       () => devtools.evaluate(submitEnabledExpression).catch(() => false),
-      enabled => enabled === true,
+      (enabled) => enabled === true,
       60,
       "Desktop add repository button",
       50
@@ -1091,16 +1096,16 @@ async function launchDesktop(repository: string, settle: number, expected: numbe
     )
     const [repositoryMs, changes] = await until(
       () => devtools.evaluate(finishedExpression).catch(() => null) as Promise<[number, number] | null>,
-      done => done !== null,
+      (done) => done !== null,
       120,
       "Desktop changes list"
-    ).then(done => done!)
+    ).then((done) => done!)
     await sleep(settle)
     const afterRepository = await processTree(child.pid!, helpersBefore)
-    const diff = diffLines > 0 ? await measureDiff(expression => devtools.evaluate(expression), diffLines) : null
+    const diff = diffLines > 0 ? await measureDiff((expression) => devtools.evaluate(expression), diffLines) : null
     if (diff) await sleep(settle)
     const afterDiff = diff ? await processTree(child.pid!, helpersBefore) : null
-    if (diff) diff.historyMs = await measureHistoryDiff(expression => devtools.evaluate(expression))
+    if (diff) diff.historyMs = await measureHistoryDiff((expression) => devtools.evaluate(expression))
     return {
       readyMs,
       windowMs,
@@ -1134,33 +1139,35 @@ function median(values: number[]) {
 }
 
 function summarize(samples: Sample[]) {
-  const windows = samples.map(sample => sample.windowMs).filter((value): value is number => value !== null)
+  const windows = samples.map((sample) => sample.windowMs).filter((value): value is number => value !== null)
   return {
-    readyMs: median(samples.map(sample => sample.readyMs)),
+    readyMs: median(samples.map((sample) => sample.readyMs)),
     windowMs: windows.length ? median(windows) : null,
-    rssReadyKiB: median(samples.map(sample => sample.rssReadyKiB)),
-    repositoryMs: median(samples.map(sample => sample.repositoryMs)),
-    rssRepositoryKiB: median(samples.map(sample => sample.rssRepositoryKiB)),
-    diffOpenMs: samples.every(sample => sample.diff) ? median(samples.map(sample => sample.diff!.openMs)) : null,
-    diffScrollMs: samples.every(sample => sample.diff) ? median(samples.map(sample => sample.diff!.scrollMs)) : null,
-    historyDiffMs: samples.every(sample => sample.diff && sample.diff.historyMs !== null)
-      ? median(samples.map(sample => sample.diff!.historyMs!))
+    rssReadyKiB: median(samples.map((sample) => sample.rssReadyKiB)),
+    repositoryMs: median(samples.map((sample) => sample.repositoryMs)),
+    rssRepositoryKiB: median(samples.map((sample) => sample.rssRepositoryKiB)),
+    diffOpenMs: samples.every((sample) => sample.diff) ? median(samples.map((sample) => sample.diff!.openMs)) : null,
+    diffScrollMs: samples.every((sample) => sample.diff)
+      ? median(samples.map((sample) => sample.diff!.scrollMs))
       : null,
-    rssDiffKiB: samples.every(sample => sample.rssDiffKiB !== null)
-      ? median(samples.map(sample => sample.rssDiffKiB!))
+    historyDiffMs: samples.every((sample) => sample.diff && sample.diff.historyMs !== null)
+      ? median(samples.map((sample) => sample.diff!.historyMs!))
+      : null,
+    rssDiffKiB: samples.every((sample) => sample.rssDiffKiB !== null)
+      ? median(samples.map((sample) => sample.rssDiffKiB!))
       : null,
     footprintKiB: {
-      ready: median(samples.map(sample => sample.footprintKiB.ready)),
-      repository: median(samples.map(sample => sample.footprintKiB.repository)),
-      diff: samples.every(sample => sample.footprintKiB.diff !== null)
-        ? median(samples.map(sample => sample.footprintKiB.diff!))
+      ready: median(samples.map((sample) => sample.footprintKiB.ready)),
+      repository: median(samples.map((sample) => sample.footprintKiB.repository)),
+      diff: samples.every((sample) => sample.footprintKiB.diff !== null)
+        ? median(samples.map((sample) => sample.footprintKiB.diff!))
         : null
     },
     changes: samples[0]?.changes ?? 0,
     gitProcesses: samples[0]?.gitProcesses
       ? {
-          repository: median(samples.map(sample => sample.gitProcesses?.repository ?? 0)),
-          idle: median(samples.map(sample => sample.gitProcesses?.idle ?? 0))
+          repository: median(samples.map((sample) => sample.gitProcesses?.repository ?? 0)),
+          idle: median(samples.map((sample) => sample.gitProcesses?.idle ?? 0))
         }
       : null
   }
@@ -1252,7 +1259,7 @@ try {
   const expected = status.stdout
     .toString()
     .split("\0")
-    .filter(entry => /^.. /.test(entry)).length
+    .filter((entry) => /^.. /.test(entry)).length
   console.log(`Expected changes: ${expected}`)
   for (let launch = 1; launch <= options.launches; launch++) {
     console.log(`Launch ${launch}/${options.launches}: GitCub…`)

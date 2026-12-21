@@ -17,9 +17,9 @@ export function createCoalescingRunner(run: (signal: AbortSignal) => Promise<voi
   const start = (): Promise<void> => {
     const attempt = new AbortController()
     controller = attempt
-    const result = Effect.runPromise(Effect.tryPromise({ try: run, catch: error => error }), {
+    const result = Effect.runPromise(Effect.tryPromise({ try: run, catch: (error) => error }), {
       signal: attempt.signal
-    }).catch(error => {
+    }).catch((error) => {
       if (!attempt.signal.aborted) throw error
     })
     active = result

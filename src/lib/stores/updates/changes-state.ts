@@ -36,12 +36,12 @@ export function updateChangedFiles(
   // Populate a map for all files in the current working directory state
   const filesByID = new Map<string, WorkingDirectoryFileChange>()
   // Preserve the original Desktop implementation and contract.
-  state.workingDirectory.files.forEach(f => filesByID.set(f.id, f))
+  state.workingDirectory.files.forEach((f) => filesByID.set(f.id, f))
 
   // Attempt to preserve the selection state for each file in the new
   // working directory state by looking at the current files
   const mergedFiles = status.workingDirectory.files
-    .map(file => {
+    .map((file) => {
       const existingFile = filesByID.get(file.id)
       if (existingFile) {
         if (clearPartialState) {
@@ -59,7 +59,7 @@ export function updateChangedFiles(
 
   // Collect all the currently available file ids into a set to avoid O(N)
   // lookups using .find on the mergedFiles array.
-  const mergedFileIds = new Set(mergedFiles.map(x => x.id))
+  const mergedFileIds = new Set(mergedFiles.map((x) => x.id))
 
   // The file selection could have changed if the previously selected files
   // are no longer selectable (they were discarded or committed) but if they
@@ -74,7 +74,7 @@ export function updateChangedFiles(
     // The previously selected files might not be available in the working
     // directory any more due to having been committed or discarded so we'll
     // do a pass over and filter out any selected files that aren't available.
-    let selectedFileIDs = state.selection.selectedFileIDs.filter(id => mergedFileIds.has(id))
+    let selectedFileIDs = state.selection.selectedFileIDs.filter((id) => mergedFileIds.has(id))
 
     // Select the first file if we don't have anything selected and we
     // have something to select.
@@ -180,7 +180,7 @@ function performEffectsForMergeStateChange(
 
   // The branch name has changed while remaining conflicted -> the merge must have been aborted
   if (branchNameChanged) {
-    statsStore.increment("mergeAbortedAfterConflictsCount")
+    void statsStore.increment("mergeAbortedAfterConflictsCount")
     return
   }
 
@@ -191,9 +191,9 @@ function performEffectsForMergeStateChange(
     const previousTip = prevConflictState.currentTip
 
     if (previousTip !== currentTip) {
-      statsStore.increment("mergeSuccessAfterConflictsCount")
+      void statsStore.increment("mergeSuccessAfterConflictsCount")
     } else {
-      statsStore.increment("mergeAbortedAfterConflictsCount")
+      void statsStore.increment("mergeAbortedAfterConflictsCount")
     }
   }
 }
@@ -212,7 +212,7 @@ function performEffectsForRebaseStateChange(
 
   // The branch name has changed while remaining conflicted -> the rebase must have been aborted
   if (branchNameChanged) {
-    statsStore.increment("rebaseAbortedAfterConflictsCount")
+    void statsStore.increment("rebaseAbortedAfterConflictsCount")
     return
   }
 
@@ -225,7 +225,7 @@ function performEffectsForRebaseStateChange(
     const previousTipChanged = previousTip !== currentTip && currentBranch === prevConflictState.targetBranch
 
     if (!previousTipChanged) {
-      statsStore.increment("rebaseAbortedAfterConflictsCount")
+      void statsStore.increment("rebaseAbortedAfterConflictsCount")
     }
   }
 
@@ -300,7 +300,7 @@ export function selectWorkingDirectoryFiles(
       selectedFileIDs = [] as string[]
     }
   } else {
-    selectedFileIDs = files.map(x => x.id)
+    selectedFileIDs = files.map((x) => x.id)
   }
 
   return {

@@ -107,7 +107,7 @@ function loadPrompts(): Prompts {
 // 原版打算把默认值改成 false，先把当前行为（true）落盘，免得以后改默认影响老用户
 if (getBoolean(showCommitLengthWarningKey) === undefined) setBoolean(showCommitLengthWarningKey, true)
 
-export const usePreferencesStore = create<PreferencesStore>()(set => ({
+export const usePreferencesStore = create<PreferencesStore>()((set) => ({
   ...loadPrompts(),
   showCommitLengthWarning: getBoolean(showCommitLengthWarningKey, false),
   uncommittedChangesStrategy:
@@ -125,48 +125,48 @@ export const usePreferencesStore = create<PreferencesStore>()(set => ({
     setBoolean(PromptKeys[prompt][0], value)
     set({ [prompt]: value } as Pick<Prompts, Prompt>)
   },
-  setShowCommitLengthWarning: value => {
+  setShowCommitLengthWarning: (value) => {
     setBoolean(showCommitLengthWarningKey, value)
     set({ showCommitLengthWarning: value })
   },
-  setUncommittedChangesStrategy: value => {
+  setUncommittedChangesStrategy: (value) => {
     localStorage.setItem(uncommittedChangesStrategyKey, value)
     set({ uncommittedChangesStrategy: value })
   },
-  setShowDiffCheckMarks: value => {
+  setShowDiffCheckMarks: (value) => {
     setBoolean(showDiffCheckMarksKey, value)
     set({ showDiffCheckMarks: value })
   },
-  setUnderlineLinks: value => {
+  setUnderlineLinks: (value) => {
     setBoolean(underlineLinksKey, value)
     set({ underlineLinks: value })
   },
-  setTabSize: value => {
+  setTabSize: (value) => {
     setNumber(tabSizeKey, value)
     set({ tabSize: value })
   },
-  setDateFormat: value => {
+  setDateFormat: (value) => {
     setDateFormatPreference(value)
     set({ dateFormat: value })
   },
-  setTimeFormat: value => {
+  setTimeFormat: (value) => {
     setTimeFormatPreference(value)
     set({ timeFormat: value })
   },
-  setNumberFormat: value => {
+  setNumberFormat: (value) => {
     setNumberFormatPreference(value)
     set({ numberFormat: value })
   },
-  setPreferAbsoluteDates: value => {
+  setPreferAbsoluteDates: (value) => {
     setPreferAbsoluteDates(value)
     set({ preferAbsoluteDates: value })
   },
   // 这两项由已移植的 store 自己落盘并启停后台任务，这里只同步显示
-  setRepositoryIndicatorsEnabled: value => {
+  setRepositoryIndicatorsEnabled: (value) => {
     getDesktopRuntime().appStore._setRepositoryIndicatorsEnabled(value)
     set({ repositoryIndicatorsEnabled: value })
   },
-  setNotificationsEnabled: value => {
+  setNotificationsEnabled: (value) => {
     getDesktopRuntime().notificationsStore.setNotificationsEnabled(value)
     set({ notificationsEnabled: value })
   }

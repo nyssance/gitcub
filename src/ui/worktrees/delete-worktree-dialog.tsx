@@ -55,7 +55,8 @@ export class DeleteWorktreeDialog extends React.Component<IDeleteWorktreeDialogP
         disabled={this.state.isDeleting}
         loading={this.state.isDeleting}
         role="alertdialog"
-        ariaDescribedBy="delete-worktree-confirmation">
+        ariaDescribedBy="delete-worktree-confirmation"
+      >
         <DialogContent>
           <p id="delete-worktree-confirmation">
             {i18n.t(isMissing ? "desktopUI.missingWorktreeConfirm" : "desktopUI.deleteWorktreeConfirm", { name })}

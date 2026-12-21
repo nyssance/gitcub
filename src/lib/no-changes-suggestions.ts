@@ -49,5 +49,5 @@ export function primarySuggestion(state: NoChangesRepositoryState): PrimarySugge
 /** Desktop createDesktopStashMessage：`!!GitHub_Desktop<branch>`；只有本客户端建的、挂在当前分支上的才算 */
 export function desktopStashForBranch(stashes: ReadonlyArray<StashEntry>, branch: string | null): StashEntry | null {
   if (branch === null) return null
-  return stashes.find(stash => stash.ours && stash.message.endsWith(`<${branch}>`)) ?? null
+  return stashes.find((stash) => stash.ours && stash.message.endsWith(`<${branch}>`)) ?? null
 }

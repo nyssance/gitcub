@@ -9,7 +9,7 @@ const meta = {
   title: "Changes/Inline error",
   component: InlineError,
   decorators: [
-    Story => (
+    (Story) => (
       <TooltipProvider>
         <div className="flex w-64 max-w-full flex-col">
           <Story />

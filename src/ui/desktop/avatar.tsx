@@ -24,7 +24,7 @@ const avatarTokenCache = new ExpiringOperationCache<{ endpoint: string; accounts
       throw new Error("Avatar tokens are only available for ghe.com")
     }
 
-    const account = accounts.find(a => a.endpoint === endpoint)
+    const account = accounts.find((a) => a.endpoint === endpoint)
     if (!account) {
       throw new Error("No account found for endpoint")
     }
@@ -56,7 +56,7 @@ const botAvatarCache = new ExpiringOperationCache<{ user: IAvatarUser; accounts:
       throw new Error("Avatar URL already resolved or endpoint is missing")
     }
 
-    const account = accounts.find(a => a.endpoint === user.endpoint)
+    const account = accounts.find((a) => a.endpoint === user.endpoint)
 
     if (!account) {
       throw new Error("No account found for endpoint")
@@ -81,7 +81,7 @@ const botAvatarCache = new ExpiringOperationCache<{ user: IAvatarUser; accounts:
 )
 
 const knownAvatars: ReadonlyArray<IAvatarUser> = knownDotComBots
-  .flatMap<[IKnownBot, string]>(bot => [
+  .flatMap<[IKnownBot, string]>((bot) => [
     [bot, getStealthEmailForUser(bot.userId, bot.login, bot.endpoint)],
     [bot, getLegacyStealthEmailForUser(bot.login, bot.endpoint)]
   ])
@@ -91,7 +91,7 @@ const knownAvatars: ReadonlyArray<IAvatarUser> = knownDotComBots
 
 // Preload some of the more popular bot avatars so we don't have to hit the API
 // Preserve the original Desktop implementation and contract.
-knownAvatars.forEach(user => botAvatarCache.set({ user, accounts: [] }, user, Infinity))
+knownAvatars.forEach((user) => botAvatarCache.set({ user, accounts: [] }, user, Infinity))
 
 /**
  * This maps contains avatar URLs that have failed to load and
@@ -127,7 +127,7 @@ function pruneExpiredFailingAvatars() {
   }
 
   // Preserve the original Desktop implementation and contract.
-  expired.forEach(url => FailingAvatars.delete(url))
+  expired.forEach((url) => FailingAvatars.delete(url))
 }
 
 interface IAvatarProps {
@@ -341,7 +341,7 @@ export class Avatar extends React.Component<IAvatarProps, IAvatarState> {
 
   private onImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const { src } = e.currentTarget
-    const candidates = this.state.candidates.filter(x => x !== src)
+    const candidates = this.state.candidates.filter((x) => x !== src)
     this.setState({ candidates, imageError: candidates.length === 0 })
   }
 
@@ -364,7 +364,8 @@ export class Avatar extends React.Component<IAvatarProps, IAvatarState> {
         tooltipClassName={this.props.title ? undefined : "user-info"}
         tooltip={title}
         direction={TooltipDirection.NORTH}
-        tagName="div">
+        tagName="div"
+      >
         {this.renderAvatar()}
       </TooltippedContent>
     )
@@ -374,7 +375,7 @@ export class Avatar extends React.Component<IAvatarProps, IAvatarState> {
     const { imageError, user } = this.state
     const alt = user ? `Avatar for ${user.name || user.email}` : `Avatar for unknown user`
     const now = Date.now()
-    const src = this.state.candidates.find(c => {
+    const src = this.state.candidates.find((c) => {
       const lastFailed = FailingAvatars.get(c)
       return lastFailed === undefined || now - lastFailed > RetryLimit
     })
@@ -446,14 +447,14 @@ export class Avatar extends React.Component<IAvatarProps, IAvatarState> {
     this.setState({
       avatarToken: avatarTokenCache
         .get({ endpoint, accounts })
-        .then(token => {
+        .then((token) => {
           if (!this.cancelAvatarRequests) {
             if (token && this.state.user?.endpoint === endpoint) {
               this.resetAvatarCandidates(token)
             }
           }
         })
-        .catch(e => log.debug(`Failed to fetch avatar token: ${e}`))
+        .catch((e) => log.debug(`Failed to fetch avatar token: ${e}`))
     })
   }
 
@@ -490,7 +491,7 @@ export class Avatar extends React.Component<IAvatarProps, IAvatarState> {
     if (user?.endpoint && !user.avatarURL && getBotLogin(user)) {
       botAvatarCache
         .get({ user, accounts })
-        .then(resolved => {
+        .then((resolved) => {
           if (
             !this.cancelAvatarRequests &&
             user.endpoint === resolved.endpoint &&

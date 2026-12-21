@@ -22,7 +22,7 @@ function remoteProgressChannel<K extends RemoteProgress["kind"]>(
   progressCallback?: (progress: RemoteProgress & { kind: K }) => void
 ) {
   const channel = new Channel<GitProgressEvent>()
-  channel.onmessage = progress => {
+  channel.onmessage = (progress) => {
     if (progress.kind === "context" && !progress.text.startsWith("remote: Counting objects")) return
     const description = progress.kind === "progress" ? progress.details.text : progress.text
     progressCallback?.({ kind, title, description, value: progress.percent, remote } as RemoteProgress & { kind: K })

@@ -21,7 +21,7 @@ export function createObservableRef<T>(current?: T): ObservableRef<T> {
     (instance: T | null) => {
       callback.current = instance
       // Preserve the original Desktop component contract.
-      subscribers.forEach(cb => cb(instance))
+      subscribers.forEach((cb) => cb(instance))
     },
     {
       current: current ?? null,

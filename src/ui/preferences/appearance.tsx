@@ -56,7 +56,7 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
     }
 
     if (!usePropTheme) {
-      this.initializeSelectedTheme()
+      void this.initializeSelectedTheme()
     }
   }
 
@@ -91,7 +91,7 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
 
   private onDateFormatChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const value = event.currentTarget.value
-    const match = dateFormats.find(f => f.pattern === value)
+    const match = dateFormats.find((f) => f.pattern === value)
     if (match !== undefined) {
       this.props.onSelectedDateFormatChanged(match.pattern)
     }
@@ -99,14 +99,14 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
 
   private onTimeFormatChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const value = event.currentTarget.value
-    const match = timeFormats.find(f => f.pattern === value)
+    const match = timeFormats.find((f) => f.pattern === value)
     if (match !== undefined) {
       this.props.onSelectedTimeFormatChanged(match.pattern)
     }
   }
 
   private onNumberFormatChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const match = numberFormats.find(n => numberFormatToKey(n) === event.currentTarget.value)
+    const match = numberFormats.find((n) => numberFormatToKey(n) === event.currentTarget.value)
     if (match) {
       this.props.onSelectedNumberFormatChanged(match)
     }
@@ -195,7 +195,8 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
           <Select
             label={platform() === "macos" ? "Date Format" : "Date format"}
             value={this.props.selectedDateFormat}
-            onChange={this.onDateFormatChanged}>
+            onChange={this.onDateFormatChanged}
+          >
             {dateFormats.map(({ pattern, example }) => (
               <option key={pattern} value={pattern}>
                 {example} ({pattern})
@@ -206,7 +207,8 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
           <Select
             label={platform() === "macos" ? "Time Format" : "Time format"}
             value={this.props.selectedTimeFormat}
-            onChange={this.onTimeFormatChanged}>
+            onChange={this.onTimeFormatChanged}
+          >
             {timeFormats.map(({ pattern, example }) => (
               <option key={pattern} value={pattern}>
                 {example} ({pattern})
@@ -218,8 +220,9 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
         <Select
           label={platform() === "macos" ? "Number Format" : "Number format"}
           value={numberFormatToKey(this.props.selectedNumberFormat)}
-          onChange={this.onNumberFormatChanged}>
-          {numberFormats.map(format => (
+          onChange={this.onNumberFormatChanged}
+        >
+          {numberFormats.map((format) => (
             <option key={numberFormatToKey(format)} value={numberFormatToKey(format)}>
               {formatNumber(1234567.89, format)}
             </option>
@@ -246,8 +249,9 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
         <Select
           value={this.state.selectedTabSize.toString()}
           label={platform() === "macos" ? "Diff Tab Size" : "Diff tab size"}
-          onChange={this.onSelectedTabSizeChanged}>
-          {availableTabSizes.map(n => (
+          onChange={this.onSelectedTabSizeChanged}
+        >
+          {availableTabSizes.map((n) => (
             <option key={n} value={n}>
               {n === tabSizeDefault ? `${n} (default)` : n}
             </option>

@@ -77,7 +77,7 @@ async function invoke(command: string, args: unknown = {}) {
     })()`)
     if (result.failure) throw new Error(`${command}: ${result.failure}`)
     if (!result.pending) return result.value
-    await new Promise(resolve => setTimeout(resolve, 200))
+    await new Promise((resolve) => setTimeout(resolve, 200))
   }
   throw new Error(`${command}: native operation timed out after 180s`)
 }
@@ -85,7 +85,7 @@ async function until(check: () => Promise<boolean>, seconds: number, step: strin
   const deadline = Date.now() + seconds * 1000
   while (Date.now() < deadline) {
     if (await check()) return
-    await new Promise(resolve => setTimeout(resolve, 3000))
+    await new Promise((resolve) => setTimeout(resolve, 3000))
   }
   throw new Error(`${step}: deadline exceeded after ${seconds} seconds`)
 }
@@ -112,7 +112,7 @@ try {
     stdio: "ignore"
   })
   let launchError: Error | undefined
-  app.on("error", error => {
+  app.on("error", (error) => {
     launchError = error
   })
   await until(

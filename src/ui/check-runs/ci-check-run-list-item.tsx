@@ -119,7 +119,8 @@ export class CICheckRunListItem extends React.PureComponent<ICICheckRunListItemP
           tooltip={name}
           onlyWhenOverflowed={true}
           tagName={isHeader === false ? "span" : "h3"}
-          direction={TooltipDirection.NORTH}>
+          direction={TooltipDirection.NORTH}
+        >
           {name}
         </TooltippedContent>
 
@@ -158,7 +159,8 @@ export class CICheckRunListItem extends React.PureComponent<ICICheckRunListItemP
         className={classes}
         onClick={this.toggleCheckRunExpansion}
         ariaExpanded={!selectable ? this.props.isCheckRunExpanded : undefined}
-        ariaControls={`checkrun-${checkRun.id}`}>
+        ariaControls={`checkrun-${checkRun.id}`}
+      >
         {content}
       </Button>
     )
@@ -182,7 +184,8 @@ export class CICheckRunListItem extends React.PureComponent<ICICheckRunListItemP
         role="region"
         className={classes}
         id={`checkrun-${checkRun.id}`}
-        aria-labelledby={`check-run-header-${checkRun.id}`}>
+        aria-labelledby={`check-run-header-${checkRun.id}`}
+      >
         <CICheckRunStepListHeader
           checkRun={checkRun}
           onRerunJob={this.props.onRerunJob ? this.rerunJob : undefined}

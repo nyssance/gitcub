@@ -17,16 +17,16 @@ const file = (path: string, linesAdded: number | null, linesDeleted: number | nu
   linesDeleted
 })
 
-it("sums the numstat of every file and counts binary files as 0", () => {
+void it("sums the numstat of every file and counts binary files as 0", () => {
   const counts = changesetLineCounts([file("a.txt", 3, 1), file("image.png", null, null), file("b.txt", 0, 4)])
   assert.deepEqual(counts, { linesAdded: 3, linesDeleted: 5 })
 })
 
-it("is empty for an empty changeset", () => {
+void it("is empty for an empty changeset", () => {
   assert.deepEqual(changesetLineCounts([]), { linesAdded: 0, linesDeleted: 0 })
 })
 
-it("hides the counts when both are zero or several commits are selected", () => {
+void it("hides the counts when both are zero or several commits are selected", () => {
   assert.equal(showsLineCounts({ linesAdded: 0, linesDeleted: 0 }), false)
   assert.equal(showsLineCounts({ linesAdded: 1, linesDeleted: 0 }), true)
   assert.equal(showsLineCounts({ linesAdded: 0, linesDeleted: 2 }), true)

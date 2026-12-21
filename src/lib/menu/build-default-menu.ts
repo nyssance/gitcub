@@ -467,7 +467,7 @@ export function buildDefaultMenuTemplate({
     click() {
       shell
         .openExternal("https://github.com/desktop/desktop/issues/new/choose")
-        .catch(err => log.error("Failed opening issue creation page", err))
+        .catch((err) => log.error("Failed opening issue creation page", err))
     }
   }
 
@@ -476,7 +476,7 @@ export function buildDefaultMenuTemplate({
     click() {
       shell
         .openExternal(`https://github.com/contact?from_desktop_app=1&app_version=${app.getVersion()}`)
-        .catch(err => log.error("Failed opening contact support page", err))
+        .catch((err) => log.error("Failed opening contact support page", err))
     }
   }
 
@@ -485,7 +485,7 @@ export function buildDefaultMenuTemplate({
     click() {
       shell
         .openExternal("https://docs.github.com/en/desktop")
-        .catch(err => log.error("Failed opening user guides page", err))
+        .catch((err) => log.error("Failed opening user guides page", err))
     }
   }
 
@@ -496,7 +496,7 @@ export function buildDefaultMenuTemplate({
         .openExternal(
           "https://docs.github.com/en/desktop/installing-and-configuring-github-desktop/overview/keyboard-shortcuts"
         )
-        .catch(err => log.error("Failed opening keyboard shortcuts page", err))
+        .catch((err) => log.error("Failed opening keyboard shortcuts page", err))
     }
   }
 
@@ -592,7 +592,9 @@ function zoom(direction: ZoomDirection): ClickHandler {
       // zoom factors the value is referring to.
       const currentZoom = findClosestValue(zoomFactors, rawZoom)
 
-      const nextZoomLevel = zoomFactors.find(f => (direction === ZoomDirection.In ? f > currentZoom : f < currentZoom))
+      const nextZoomLevel = zoomFactors.find((f) =>
+        direction === ZoomDirection.In ? f > currentZoom : f < currentZoom
+      )
 
       // If we couldn't find a zoom level (likely due to manual manipulation
       // of the zoom factor in devtools) we'll just snap to the closest valid

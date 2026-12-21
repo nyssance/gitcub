@@ -252,7 +252,7 @@ interface ICommitMessageState {
 function findCommitMessageAutoCompleteProvider(
   providers: ReadonlyArray<IAutocompletionProvider<object>>
 ): ReadonlyArray<IAutocompletionProvider<object>> {
-  return providers.filter(provider => !(provider instanceof CoAuthorAutocompletionProvider))
+  return providers.filter((provider) => !(provider instanceof CoAuthorAutocompletionProvider))
 }
 
 function findCoAuthorAutoCompleteProvider(
@@ -496,14 +496,14 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
   }
 
   private onSubmit = () => {
-    this.createCommit()
+    void this.createCommit()
   }
 
   private getCoAuthorTrailers() {
     const { coAuthors } = this.props
     const token = "Co-Authored-By"
     return this.isCoAuthorInputEnabled
-      ? coAuthors.filter(isKnownAuthor).map(a => ({ token, value: `${a.name} <${a.email}>` }))
+      ? coAuthors.filter(isKnownAuthor).map((a) => ({ token, value: `${a.name} <${a.email}>` }))
       : []
   }
 
@@ -633,7 +633,7 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
       (this.canCommit() || this.canAmend()) &&
       this.canExcecuteCommitShortcut(event)
     ) {
-      this.createCommit()
+      void this.createCommit()
       event.preventDefault()
     }
   }
@@ -645,13 +645,13 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
       commitAuthor !== null ? getAvatarUserFromAuthor(commitAuthor, gitHubRepository) : undefined
 
     const repositoryAccount = this.props.repositoryAccount
-    const accountEmails = repositoryAccount?.emails.filter(e => e.verified).map(e => e.email) ?? []
+    const accountEmails = repositoryAccount?.emails.filter((e) => e.verified).map((e) => e.email) ?? []
 
     if (repositoryAccount && isDotCom(repositoryAccount.endpoint)) {
       const { id, login, endpoint } = repositoryAccount
       const stealthEmail = getStealthEmailForUser(id, login, endpoint)
 
-      if (!accountEmails.map(x => x.toLowerCase()).includes(stealthEmail.toLowerCase())) {
+      if (!accountEmails.map((x) => x.toLowerCase()).includes(stealthEmail.toLowerCase())) {
         accountEmails.push(stealthEmail)
       }
     }
@@ -785,7 +785,7 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
     const items: IMenuItem[] = [this.getAddRemoveCoAuthorsMenuItem()]
 
     items.push({ type: "separator" }, this.getCommitSpellcheckEnabilityMenuItem(this.props.commitSpellcheckEnabled))
-    showContextualMenu(items)
+    void showContextualMenu(items)
   }
 
   private onAutocompletingInputContextMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -823,7 +823,8 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
           })}
           onClick={this.onCommitOptionsButtonClick}
           ariaLabel={ariaLabel}
-          tooltip={ariaLabel}>
+          tooltip={ariaLabel}
+        >
           <Octicon symbol={octicons.gear} />
         </Button>
       </>
@@ -872,7 +873,7 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
       })
     }
 
-    showContextualMenu(items)
+    void showContextualMenu(items)
   }
 
   private renderCoAuthorToggleButton() {
@@ -888,7 +889,8 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
         onClick={this.onCoAuthorToggleButtonClick}
         ariaLabel={this.toggleCoAuthorsText}
         tooltip={this.toggleCoAuthorsText}
-        disabled={this.props.isCommitting === true}>
+        disabled={this.props.isCommitting === true}
+      >
         <Octicon symbol={addAuthorIcon} />
       </Button>
     )
@@ -1124,7 +1126,8 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
         decoration={PopoverDecoration.Balloon}
         minHeight={200}
         ariaLabelledby="commit-message-rule-failure-popover-header"
-        onClickOutside={this.closeRuleFailurePopover}>
+        onClickOutside={this.closeRuleFailurePopover}
+      >
         <h3 id="commit-message-rule-failure-popover-header">{header}</h3>
 
         <RepoRulesMetadataFailureList
@@ -1261,7 +1264,8 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
         tooltip={tooltip}
         tooltipDismissable={false}
         onlyShowTooltipWhenOverflowed={buttonEnabled}
-        ariaDescribedBy={this.props.submitButtonAriaDescribedBy}>
+        ariaDescribedBy={this.props.submitButtonAriaDescribedBy}
+      >
         <>
           {loading}
           <span className="min-w-0 truncate">{commitButton}</span>
@@ -1286,7 +1290,8 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
         direction={TooltipDirection.NORTH}
         className="length-hint text-muted-foreground shrink-0 text-xs"
         tooltipClassName="length-hint-tooltip"
-        ariaLabel="Open Summary Length Info">
+        ariaLabel="Open Summary Length Info"
+      >
         <Octicon symbol={octicons.lightBulb} />
       </ToggledtippedContent>
     )
@@ -1319,7 +1324,8 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
         aria-label={`${ariaLabelPrefix}: Commit message fails repository rules${bypassMessage}. View details.`}
         aria-haspopup="dialog"
         aria-expanded={this.state.isRuleFailurePopoverOpen}
-        onClick={this.toggleRuleFailurePopover}>
+        onClick={this.toggleRuleFailurePopover}
+      >
         <Octicon
           symbol={canBypass ? octicons.alert : octicons.stop}
           className={canBypass ? "warning-icon" : "error-icon"}
@@ -1402,7 +1408,8 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
         aria-label="Create commit"
         className={className}
         onContextMenu={this.onContextMenu}
-        ref={this.wrapperRef}>
+        ref={this.wrapperRef}
+      >
         <div className={summaryClassName} ref={this.summaryGroupRef}>
           {this.renderAvatar()}
 

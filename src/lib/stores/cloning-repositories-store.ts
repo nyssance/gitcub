@@ -59,7 +59,7 @@ export class CloningRepositoriesStore extends BaseStore {
         defaultBranch: options.defaultBranch,
         fallbackAccount
       }
-      await cloneRepo(url, path, cloneOptions, progress => {
+      await cloneRepo(url, path, cloneOptions, (progress) => {
         this.stateByID.set(repository.id, progress)
         this.emitUpdate()
       })
@@ -101,7 +101,7 @@ export class CloningRepositoriesStore extends BaseStore {
   public remove(repository: CloningRepository) {
     this.stateByID.delete(repository.id)
 
-    const repoIndex = this._repositories.findIndex(r => r.id === repository.id)
+    const repoIndex = this._repositories.findIndex((r) => r.id === repository.id)
     if (repoIndex !== -1) {
       this._repositories.splice(repoIndex, 1)
     }

@@ -44,8 +44,9 @@ export class RadioGroup<T extends string | number> extends React.Component<IRadi
         value={this.props.selectedKey}
         aria-labelledby={this.props.ariaLabelledBy}
         className={this.props.className}
-        onValueChange={value => this.props.onSelectionChanged(value as T)}>
-        {this.props.radioButtonKeys.map(key => (
+        onValueChange={(value) => this.props.onSelectionChanged(value as T)}
+      >
+        {this.props.radioButtonKeys.map((key) => (
           <RadioButton
             key={key}
             grouped
@@ -53,7 +54,8 @@ export class RadioGroup<T extends string | number> extends React.Component<IRadi
             checked={this.props.selectedKey === key}
             tabIndex={this.props.selectedKey === key ? 0 : -1}
             onSelected={() => {}}
-            onDoubleClick={this.props.onRadioButtonDoubleClick}>
+            onDoubleClick={this.props.onRadioButtonDoubleClick}
+          >
             {this.props.renderRadioButtonLabelContents(key)}
           </RadioButton>
         ))}

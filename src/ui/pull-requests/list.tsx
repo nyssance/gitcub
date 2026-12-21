@@ -83,14 +83,14 @@ export function PullRequests({
   const [filterText, setFilterText] = useState("")
   // 展开哪条 PR 的检查项。一次只展开一条——同时摊开几十个 job 没人看得过来
   const [inspecting, setInspecting] = useState<{ url: string; anchor: HTMLElement } | null>(null)
-  const inspectedRequest = list.find(pr => pr.url === inspecting?.url)
+  const inspectedRequest = list.find((pr) => pr.url === inspecting?.url)
   const [selected, setSelected] = useState<IPullRequestListItem | null>(null)
 
   const groups = useMemo(
     () => [
       {
         identifier: "pull-requests",
-        items: list.map(pr => ({ id: pr.url, text: [pr.title, getSubtitle(pr, t)], pullRequest: pr }))
+        items: list.map((pr) => ({ id: pr.url, text: [pr.title, getSubtitle(pr, t)], pullRequest: pr }))
       }
     ],
     [list, t]
@@ -119,8 +119,8 @@ export function PullRequests({
         onFilterTextChanged={setFilterText}
         placeholderText={t("desktopUI.filter")}
         invalidationProps={list}
-        onItemClick={item => target && onCheckout(item.pullRequest, target)}
-        getItemAriaLabel={item => `#${item.pullRequest.number} ${item.pullRequest.title}`}
+        onItemClick={(item) => target && onCheckout(item.pullRequest, target)}
+        getItemAriaLabel={(item) => `#${item.pullRequest.number} ${item.pullRequest.title}`}
         getGroupAriaLabel={() => t("pr.pullRequestsIn", { repository: repositoryName })}
         renderGroupHeader={() => (
           <div className="filter-list-group-header">{t("pr.pullRequestsIn", { repository: repositoryName })}</div>
@@ -132,7 +132,8 @@ export function PullRequests({
             disabled={loading || !remote}
             onClick={refresh}
             aria-label={t("pr.refreshPullRequests")}
-            title={t("pr.refreshPullRequests")}>
+            title={t("pr.refreshPullRequests")}
+          >
             <SyncIcon size={16} className={loading ? "animate-spin" : undefined} />
           </Button>
         )}
@@ -160,14 +161,14 @@ export function PullRequests({
             <ContextMenu>
               <ContextMenuTrigger
                 className={`pull-request-item ${pr.draft ? "draft" : "open"}`}
-                onDragOver={event => {
+                onDragOver={(event) => {
                   if (!repo || !target || !onCherryPick || !canDropCommits(event.dataTransfer, repo)) return
                   event.preventDefault()
                   event.dataTransfer.dropEffect = "copy"
                   event.currentTarget.classList.add("drop-target")
                 }}
-                onDragLeave={event => event.currentTarget.classList.remove("drop-target")}
-                onDrop={event => {
+                onDragLeave={(event) => event.currentTarget.classList.remove("drop-target")}
+                onDrop={(event) => {
                   event.currentTarget.classList.remove("drop-target")
                   if (!repo || !target || !onCherryPick) return
                   const shas = takeCommitDrag(event.dataTransfer, repo)
@@ -175,7 +176,8 @@ export function PullRequests({
                   event.preventDefault()
                   event.stopPropagation()
                   onCherryPick(pr, target, shas)
-                }}>
+                }}
+              >
                 <div>
                   {pr.draft ? (
                     <GitPullRequestDraftIcon size={16} className="icon" />
@@ -198,10 +200,11 @@ export function PullRequests({
                       size="icon-xs"
                       aria-label={t("pr.checksDetail")}
                       title={t("pr.checksDetail")}
-                      onClick={event => {
+                      onClick={(event) => {
                         event.stopPropagation()
                         setInspecting(inspecting?.url === pr.url ? null : { url: pr.url, anchor: event.currentTarget })
-                      }}>
+                      }}
+                    >
                       <CIStatusIcon state={pr.checks} />
                     </Button>
                   )}
@@ -210,10 +213,11 @@ export function PullRequests({
               <ContextMenuContent>
                 <ContextMenuGroup>
                   <ContextMenuItem
-                    onClick={event => {
+                    onClick={(event) => {
                       event.stopPropagation()
                       void openUrl(pr.url)
-                    }}>
+                    }}
+                  >
                     {t("pr.viewOnline")}
                   </ContextMenuItem>
                 </ContextMenuGroup>

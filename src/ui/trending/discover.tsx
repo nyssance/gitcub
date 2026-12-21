@@ -34,14 +34,15 @@ export function Discover({ route, onNavigate, hosts, cloned, onOpen, onCloned }:
   return (
     <Tabs
       value={route.kind}
-      onValueChange={value => {
-        const tab = TABS.find(tab => tab.kind === value)
+      onValueChange={(value) => {
+        const tab = TABS.find((tab) => tab.kind === value)
         if (tab) onNavigate(tab.uri)
       }}
-      className="h-full min-h-0 gap-0">
+      className="h-full min-h-0 gap-0"
+    >
       <div className="flex shrink-0 items-center gap-3 overflow-x-auto border-b px-4 py-2">
         <TabsList className="shrink-0" aria-label={t("rail.discover")}>
-          {TABS.map(tab => (
+          {TABS.map((tab) => (
             <TabsTrigger key={tab.kind} value={tab.kind}>
               {t(`discover.${tab.kind}`)}
             </TabsTrigger>
@@ -55,12 +56,13 @@ export function Discover({ route, onNavigate, hosts, cloned, onOpen, onCloned }:
           variant="ghost"
           aria-label={t("discover.refresh")}
           title={t("discover.refresh")}
-          onClick={() => reload.current?.()}>
+          onClick={() => reload.current?.()}
+        >
           <RefreshCwIcon />
         </Button>
       </div>
 
-      {(["mine", "stars"] as const).map(kind => (
+      {(["mine", "stars"] as const).map((kind) => (
         <TabsContent key={kind} value={kind} className="min-h-0">
           {route.kind === kind && (
             <RemoteRepoList

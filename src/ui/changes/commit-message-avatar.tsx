@@ -115,7 +115,7 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
       isGitConfigLocal: false
     }
     if (props.isActive !== false) {
-      this.determineGitConfigLocation()
+      void this.determineGitConfigLocation()
     }
   }
 
@@ -135,7 +135,7 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
         this.props.user?.email !== prevProps.user?.email ||
         this.props.repository.path !== prevProps.repository.path)
     ) {
-      this.determineGitConfigLocation()
+      void this.determineGitConfigLocation()
     }
 
     if (
@@ -207,7 +207,8 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
           className="avatar-button"
           ariaLabel={ariaLabel}
           onButtonRef={this.onButtonRef}
-          onClick={this.onAvatarClick}>
+          onClick={this.onAvatarClick}
+        >
           {warningType !== "none" && this.renderWarningBadge()}
           <Avatar accounts={this.props.accounts} user={user} title={null} />
         </Button>
@@ -239,7 +240,7 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
   }
 
   private openPopover = () => {
-    this.setState(prevState => {
+    this.setState((prevState) => {
       if (!prevState.isPopoverOpen) {
         return { isPopoverOpen: true }
       }
@@ -248,7 +249,7 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
   }
 
   private closePopover = () => {
-    this.setState(prevState => {
+    this.setState((prevState) => {
       if (prevState.isPopoverOpen) {
         return { isPopoverOpen: false }
       }
@@ -342,8 +343,9 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
             <Select
               label="Your Account Emails"
               value={this.state.accountEmail}
-              onChange={this.onSelectedGitHubEmailChange}>
-              {this.props.accountEmails.map(n => (
+              onChange={this.onSelectedGitHubEmailChange}
+            >
+              {this.props.accountEmails.map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
@@ -386,7 +388,8 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
               {sharedHeader} doesn't match your GitHub{accountTypeSuffix} account{userName}.{" "}
               <LinkButton
                 ariaLabel="Learn more about commit attribution"
-                uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user">
+                uri="https://docs.github.com/en/github/committing-changes-to-your-project/why-are-my-commits-linked-to-the-wrong-user"
+              >
                 Learn more
               </LinkButton>
             </div>
@@ -487,7 +490,8 @@ export class CommitMessageAvatar extends React.Component<ICommitMessageAvatarPro
         decoration={PopoverDecoration.Balloon}
         onMousedownOutside={this.closePopover}
         onClickOutside={this.closePopover}
-        ariaLabelledby="commit-avatar-popover-header">
+        ariaLabelledby="commit-avatar-popover-header"
+      >
         <h3 id="commit-avatar-popover-header">{header}</h3>
 
         {warningType !== "none" ? this.renderWarningPopover() : this.renderGitConfigPopover()}

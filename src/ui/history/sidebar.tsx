@@ -166,7 +166,7 @@ interface Props {
  *  固定列表）或行上没有 onHead（旧数据）时整个列表都算 */
 export function headHistory(rows: GraphRow[], commits: CommitInfo[]): CommitInfo[] {
   if (rows.length !== commits.length) return commits
-  return rows.filter(row => row.stash == null && row.onHead !== false).map(row => row.commit)
+  return rows.filter((row) => row.stash == null && row.onHead !== false).map((row) => row.commit)
 }
 
 /** 同 Desktop `commit-list.tsx` 的 RowHeight */
@@ -211,7 +211,7 @@ export function HistorySidebar({
   onCompared
 }: Props) {
   const { t } = useTranslation()
-  const emoji = useEmojiStore(s => s.emoji)
+  const emoji = useEmojiStore((s) => s.emoji)
   // 对比的那条分支。null = 不对比，看普通历史
   // 正在拖的那一行、拖到了哪一行（都是 list 里的下标）
   const [selection, setSelection] = useState<Set<string>>(new Set())
@@ -236,7 +236,7 @@ export function HistorySidebar({
     setBranchError(null)
     ipc
       .branches(repo)
-      .then(bs => active && setBranches(bs.map(b => b.name)))
+      .then((bs) => active && setBranches(bs.map((b) => b.name)))
       .catch((e: unknown) => active && setBranchError(String(e)))
     return () => {
       active = false
@@ -245,7 +245,7 @@ export function HistorySidebar({
   const scrollAreaRef = useRef<HTMLDivElement>(null)
   // 真正滚动的是 ScrollArea 里的 Viewport，不是 Root
   const viewport = () => scrollAreaRef.current?.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? null
-  const scrollToTopRequest = useHistoryStore(s => s.scrollToTopRequest)
+  const scrollToTopRequest = useHistoryStore((s) => s.scrollToTopRequest)
   useEffect(() => {
     if (scrollToTopRequest > 0) viewport()?.scrollTo({ top: 0 })
   }, [scrollToTopRequest])
@@ -271,7 +271,7 @@ export function HistorySidebar({
           matchRegex: options.includes("regex"),
           matchWholeWord: options.includes("word")
         })
-        .then(value => active && setFound(value))
+        .then((value) => active && setFound(value))
         .catch((e: unknown) => active && setSearchError(String(e)))
     }, 250)
     return () => {
@@ -291,7 +291,7 @@ export function HistorySidebar({
     let stale = false
     ipc
       .compareCommits(repo, currentBranch ?? "HEAD", against, 200)
-      .then(c => {
+      .then((c) => {
         if (stale) return
         setComparison(c)
         onCompared?.(c)
@@ -313,7 +313,7 @@ export function HistorySidebar({
   const searching = query.trim().length > 0
   // 列表不是完整的 log：不画泳道、不给拖、不按下标改写历史
   const filtered = searching || !!fileHistory
-  const selectedRows = list.filter(commit => selection.has(commit.sha)).map(commit => commit.sha)
+  const selectedRows = list.filter((commit) => selection.has(commit.sha)).map((commit) => commit.sha)
   // Desktop commit-list isContiguous：选中的行下标逐个相邻
   const selectedIndexes = list.flatMap((commit, index) => (selection.has(commit.sha) ? [index] : []))
   const isContiguous = selectedIndexes.every((index, at) => at === 0 || index === selectedIndexes[at - 1]! + 1)
@@ -357,7 +357,7 @@ export function HistorySidebar({
   }
   /** Desktop commit-list onKeyboardReorder：进入键盘重排，插入位置从第一条所选开始 */
   const startKeyboardReorder = (shas: string[]) => {
-    const first = list.findIndex(commit => shas.includes(commit.sha))
+    const first = list.findIndex((commit) => shas.includes(commit.sha))
     setKeyboardReorder({ shas, row: Math.max(first, 0) })
   }
   // Desktop List onKeyDown 的 keyboardInsertionData 分支：Esc 取消，Enter 确认，
@@ -432,7 +432,8 @@ export function HistorySidebar({
           <Badge
             variant="secondary"
             className="h-7 max-w-full min-w-0 shrink justify-start font-mono text-[11px]"
-            title={t("history.fileHistory", { path: fileHistory.path })}>
+            title={t("history.fileHistory", { path: fileHistory.path })}
+          >
             <span className="min-w-0 truncate">{fileHistory.path}</span>
           </Badge>
           <Button
@@ -441,7 +442,8 @@ export function HistorySidebar({
             className="shrink-0"
             aria-label={t("history.closeFileHistory")}
             title={t("history.closeFileHistory")}
-            onClick={onCloseFileHistory}>
+            onClick={onCloseFileHistory}
+          >
             <X />
           </Button>
         </>
@@ -453,10 +455,10 @@ export function HistorySidebar({
             </InputGroupAddon>
             <InputGroupInput
               value={query}
-              onChange={e => setQuery(e.currentTarget.value)}
+              onChange={(e) => setQuery(e.currentTarget.value)}
               placeholder={t("history.searchPlaceholder")}
               aria-label={t("history.searchPlaceholder")}
-              onKeyDown={e => e.key === "Escape" && setQuery("")}
+              onKeyDown={(e) => e.key === "Escape" && setQuery("")}
             />
             <InputGroupAddon align="inline-end">
               {/* 区分大小写 / 全字 / 正则 / 全部满足，对应 GitLens 搜索框的四个开关；收进框内菜单，开着的选项让按钮高亮 */}
@@ -469,7 +471,8 @@ export function HistorySidebar({
                       aria-label={t("history.matchOptions")}
                       title={t("history.matchOptions")}
                     />
-                  }>
+                  }
+                >
                   <SlidersHorizontal />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -477,18 +480,20 @@ export function HistorySidebar({
                   className="min-w-44"
                   // 菜单经 portal 渲染，React 事件仍冒泡到 InputGroupAddon，它的点击会把焦点抢回输入框，
                   // 之后按 Esc 关菜单会被输入框当成清空搜索
-                  onClick={event => event.stopPropagation()}>
+                  onClick={(event) => event.stopPropagation()}
+                >
                   <DropdownMenuGroup>
                     <DropdownMenuLabel>{t("history.matchOptions")}</DropdownMenuLabel>
                     {SEARCH_OPTIONS.map(({ value, label, icon: Icon }) => (
                       <DropdownMenuCheckboxItem
                         key={value}
                         checked={options.includes(value)}
-                        onCheckedChange={checked =>
-                          setOptions(previous =>
-                            checked ? [...previous, value] : previous.filter(option => option !== value)
+                        onCheckedChange={(checked) =>
+                          setOptions((previous) =>
+                            checked ? [...previous, value] : previous.filter((option) => option !== value)
                           )
-                        }>
+                        }
+                      >
                         <Icon />
                         {t(label)}
                       </DropdownMenuCheckboxItem>
@@ -505,7 +510,8 @@ export function HistorySidebar({
                       aria-label={t("history.searchHelp")}
                       title={t("history.searchHelp")}
                     />
-                  }>
+                  }
+                >
                   <CircleHelp />
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-80 gap-2 text-xs">
@@ -514,7 +520,7 @@ export function HistorySidebar({
                     <PopoverDescription className="text-xs">{t("history.searchHelpHint")}</PopoverDescription>
                   </PopoverHeader>
                   <ul className="flex flex-col gap-1">
-                    {SEARCH_OPERATORS.map(operator => (
+                    {SEARCH_OPERATORS.map((operator) => (
                       <li key={operator}>{t(`history.op_${operator}`)}</li>
                     ))}
                   </ul>
@@ -534,17 +540,18 @@ export function HistorySidebar({
                   aria-label={against ? `${t("history.compareWith")}: ${against}` : t("history.compareWith")}
                   title={against ? `${t("history.compareWith")}: ${against}` : t("history.compareWith")}
                 />
-              }>
+              }
+            >
               <GitCompareIcon size={16} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-h-80 min-w-52">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>{t("history.compareWith")}</DropdownMenuLabel>
-                <DropdownMenuRadioGroup value={against ?? ""} onValueChange={value => setAgainst(value || null)}>
+                <DropdownMenuRadioGroup value={against ?? ""} onValueChange={(value) => setAgainst(value || null)}>
                   <DropdownMenuRadioItem value="">{t("history.noCompare")}</DropdownMenuRadioItem>
                   {branches
-                    .filter(b => b !== currentBranch)
-                    .map(b => (
+                    .filter((b) => b !== currentBranch)
+                    .map((b) => (
                       <DropdownMenuRadioItem key={b} value={b}>
                         {b}
                       </DropdownMenuRadioItem>
@@ -563,10 +570,11 @@ export function HistorySidebar({
             size="sm"
             variant="outline"
             disabled={list.some((commit, index) => selection.has(commit.sha) && stashOf(index) != null)}
-            onClick={() => onCherryPickMany([...selectedRows].toReversed())}>
+            onClick={() => onCherryPickMany([...selectedRows].toReversed())}
+          >
             {t("history.cherryPick")}
           </Button>
-          {!filtered && selectedRows.every(sha => headIndex.has(sha)) && (
+          {!filtered && selectedRows.every((sha) => headIndex.has(sha)) && (
             <Button size="sm" variant="outline" onClick={() => onSquashMany(selectedRows)}>
               {t("history.squashSelected")}
             </Button>
@@ -653,7 +661,7 @@ export function HistorySidebar({
               })}
           </div>
           <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
-            {virtualItems.map(row => {
+            {virtualItems.map((row) => {
               const c = list[row.index]
               const i = row.index
               const on = selection.size ? selection.has(c.sha) : c.sha === selected
@@ -674,21 +682,21 @@ export function HistorySidebar({
                   // 拖动重排。搜索结果里不给拖：那时的下标不是 log 里的下标，
                   // 照着它算落点会错位
                   draggable={!filtered && stash == null}
-                  onDragStart={e => {
+                  onDragStart={(e) => {
                     setDragging(i)
                     const chosen = selection.has(c.sha) ? selection : new Set([c.sha])
                     startCommitDrag(
                       e.dataTransfer,
                       repo,
                       list
-                        .filter(commit => chosen.has(commit.sha))
-                        .map(commit => commit.sha)
+                        .filter((commit) => chosen.has(commit.sha))
+                        .map((commit) => commit.sha)
                         .toReversed()
                     )
                     // Firefox 不设 data 就不触发 drag
                     e.dataTransfer.setData("text/plain", c.sha)
                   }}
-                  onDragOver={e => {
+                  onDragOver={(e) => {
                     if (dragging === null) return
                     e.preventDefault()
                     e.dataTransfer.dropEffect = "move"
@@ -699,7 +707,7 @@ export function HistorySidebar({
                     setDragging(null)
                     setDragOver(null)
                   }}
-                  onDrop={e => {
+                  onDrop={(e) => {
                     e.preventDefault()
                     endCommitDrag()
                     const from = dragging
@@ -709,9 +717,10 @@ export function HistorySidebar({
                     // 重排只在 HEAD 历史里成立：拖的和落点都得在里面
                     const dragged = list[from]?.sha ?? ""
                     const chosen = selection.has(dragged) ? selectedRows : [dragged]
-                    if (h === undefined || !chosen.every(sha => headIndex.has(sha))) return
+                    if (h === undefined || !chosen.every((sha) => headIndex.has(sha))) return
                     onReorder(chosen, h)
-                  }}>
+                  }}
+                >
                   {/* Desktop ListItemInsertionOverlay：拖到哪一行上面、或键盘插入位置在这行上面（最后一行可在下面），
                       画 darwin-line + darwin-circle */}
                   {((dragOver === i && dragging !== null && dragging !== i) || keyboardReorder?.row === i) && (
@@ -725,13 +734,13 @@ export function HistorySidebar({
                       render={
                         <Item
                           size="sm"
-                          onClick={event => {
+                          onClick={(event) => {
                             if (event.shiftKey && anchor.current !== null) {
                               const start = Math.min(anchor.current, i),
                                 end = Math.max(anchor.current, i)
-                              setSelection(new Set(list.slice(start, end + 1).map(commit => commit.sha)))
+                              setSelection(new Set(list.slice(start, end + 1).map((commit) => commit.sha)))
                             } else if (event.metaKey || event.ctrlKey) {
-                              setSelection(previous => {
+                              setSelection((previous) => {
                                 const next = new Set(previous.size ? previous : selected ? [selected] : [])
                                 if (next.has(c.sha)) next.delete(c.sha)
                                 else next.add(c.sha)
@@ -757,7 +766,8 @@ export function HistorySidebar({
                               : "duration-250"
                           }`}
                         />
-                      }>
+                      }
+                    >
                       {/* 提交图那一列。搜索结果和文件历史不是连续历史，画泳道是错的，所以不画 */}
                       {!filtered && rows[row.index] && (
                         <CommitGraph
@@ -784,14 +794,16 @@ export function HistorySidebar({
                                 ref: `stash@{${stash}}`,
                                 base: c.parentSHAs[0]?.slice(0, 7) ?? ""
                               })}
-                              className="text-muted-foreground h-4 rounded border-dashed px-1 text-[10px] font-normal">
+                              className="text-muted-foreground h-4 rounded border-dashed px-1 text-[10px] font-normal"
+                            >
                               {t("history.stashBadge", { index: stash })}
                             </Badge>
                           )}
                           {/* 原版空摘要显示 "Empty commit message" 并用次级色 */}
                           <span
                             className={cn("min-w-0 flex-1 truncate", !c.summary && "text-muted-foreground")}
-                            title={c.summary}>
+                            title={c.summary}
+                          >
                             {emojify(c.summary, emoji) || t("history.emptySummary")}
                           </span>
                           {/* 指向这个提交的分支 / 标签：原版 tag-indicator 在摘要右侧，最多占一半宽 */}
@@ -806,7 +818,8 @@ export function HistorySidebar({
                                     "list-badge max-w-20 shrink truncate rounded px-1 text-[10px] leading-4",
                                     // HEAD 所在的分支加粗
                                     rows[row.index].head === r && "font-semibold"
-                                  )}>
+                                  )}
+                                >
                                   {r}
                                 </span>
                               ))}
@@ -829,22 +842,25 @@ export function HistorySidebar({
                         <>
                           <ContextMenuItem
                             disabled={list.some((commit, index) => selection.has(commit.sha) && stashOf(index) != null)}
-                            onClick={() => onCherryPickMany([...selectedRows].toReversed())}>
+                            onClick={() => onCherryPickMany([...selectedRows].toReversed())}
+                          >
                             {t("history.cherryPickCommits", { count: selectedRows.length })}
                           </ContextMenuItem>
                           <ContextMenuItem
-                            disabled={!onSquashOnto || filtered || !selectedRows.every(sha => headIndex.has(sha))}
+                            disabled={!onSquashOnto || filtered || !selectedRows.every((sha) => headIndex.has(sha))}
                             onClick={() =>
                               onSquashOnto?.(
-                                selectedRows.filter(sha => sha !== c.sha),
+                                selectedRows.filter((sha) => sha !== c.sha),
                                 c.sha
                               )
-                            }>
+                            }
+                          >
                             {t("history.squashCommitsEllipsis", { count: selectedRows.length })}
                           </ContextMenuItem>
                           <ContextMenuItem
-                            disabled={filtered || !selectedRows.every(sha => headIndex.has(sha))}
-                            onClick={() => startKeyboardReorder(selectedRows)}>
+                            disabled={filtered || !selectedRows.every((sha) => headIndex.has(sha))}
+                            onClick={() => startKeyboardReorder(selectedRows)}
+                          >
                             {t("history.reorderCommitsEllipsis", { count: selectedRows.length })}
                           </ContextMenuItem>
                         </>
@@ -915,21 +931,22 @@ function Section({
   empty: string
 }) {
   const { t } = useTranslation()
-  const emoji = useEmojiStore(s => s.emoji)
+  const emoji = useEmojiStore((s) => s.emoji)
   return (
     <div>
       <div className="bg-muted/50 text-muted-foreground sticky top-0 px-3 py-1 text-[11px] font-semibold">{title}</div>
       {commits.length === 0 ? (
         <div className="text-muted-foreground px-3 py-2">{empty}</div>
       ) : (
-        commits.map(c => (
+        commits.map((c) => (
           <Item
             key={c.sha}
             size="sm"
             tabIndex={-1}
             onClick={() => onSelect(c.sha)}
             data-selected={c.sha === selected || undefined}
-            className="desktop-list-row flex h-auto w-full cursor-default flex-col items-start gap-0.5 rounded-none px-3 py-1.5 text-left">
+            className="desktop-list-row flex h-auto w-full cursor-default flex-col items-start gap-0.5 rounded-none px-3 py-1.5 text-left"
+          >
             <span className="flex w-full min-w-0 items-center">
               <span className="min-w-0 flex-1 truncate text-xs">{emojify(c.summary, emoji)}</span>
               {unpushed(c.sha) && <UnpushedIndicator title={t("history.unpushed")} />}
@@ -967,10 +984,10 @@ function KeyboardReorderLayer({
   elementRef: RefObject<HTMLDivElement | null>
 }) {
   const { t } = useTranslation()
-  const emoji = useEmojiStore(s => s.emoji)
+  const emoji = useEmojiStore((s) => s.emoji)
   if (!box) return null
   const rect = box.getBoundingClientRect()
-  const commits = list.filter(commit => reorder.shas.includes(commit.sha))
+  const commits = list.filter((commit) => reorder.shas.includes(commit.sha))
   const commit = commits[0]
   // Desktop PopoverScreenBorderPadding
   const padding = 10
@@ -989,7 +1006,8 @@ function KeyboardReorderLayer({
           left: rect.left + padding,
           bottom: window.innerHeight - rect.top + padding,
           width: rect.width - 2 * padding
-        }}>
+        }}
+      >
         <h4>{t("history.reorderCommits")}</h4>
         <p>
           {t("history.reorderHintUse")} <KeyboardShortcut darwinKeys={["↑"]} keys={["↑"]} />
@@ -1004,7 +1022,8 @@ function KeyboardReorderLayer({
         <div ref={elementRef} className="keyboard-insertion-element" style={{ top: 0, left: 0 }}>
           <div
             id="commit-drag-element"
-            className={cn("in-keyboard-insertion-mode", commits.length > 1 && "multiple-selected")}>
+            className={cn("in-keyboard-insertion-mode", commits.length > 1 && "multiple-selected")}
+          >
             <div className="commit-box">
               <div className="count">{commits.length}</div>
               <div className="commit flex min-w-0 flex-1 flex-col gap-[3px] px-2.5">
@@ -1045,7 +1064,7 @@ function CommitByline({ commit }: { commit: CommitInfo }) {
   const { t } = useTranslation()
   const authors = commitAuthors(commit)
   // Desktop commit-list-item renderRelativeTime：「外观 › 优先显示绝对日期」
-  const preferAbsoluteDates = usePreferencesStore(s => s.preferAbsoluteDates)
+  const preferAbsoluteDates = usePreferencesStore((s) => s.preferAbsoluteDates)
   return (
     <div className="flex min-w-0 items-center gap-1">
       <span className="flex shrink-0">
@@ -1054,7 +1073,8 @@ function CommitByline({ commit }: { commit: CommitInfo }) {
             key={`${index}:${author.email}`}
             size="sm"
             className={cn("ring-background data-[size=sm]:size-4", index > 0 && "-ml-1.5 ring-1")}
-            title={`${author.name} <${author.email}>`}>
+            title={`${author.name} <${author.email}>`}
+          >
             <AvatarImage src={avatarUrl(author.email, 32)} alt={author.name} loading="lazy" />
             <AvatarFallback className="text-foreground group-data-[size=sm]/avatar:text-[10px]">
               {author.name.trim().slice(0, 1).toUpperCase() || "?"}
@@ -1065,7 +1085,7 @@ function CommitByline({ commit }: { commit: CommitInfo }) {
       <ItemDescription className="min-w-0 flex-1 truncate text-[11px]">
         {authors.length > 2
           ? t("history.peopleCount", { count: authors.length })
-          : authors.map(author => author.name).join(", ")}
+          : authors.map((author) => author.name).join(", ")}
         {` • ${preferAbsoluteDates ? formatDate(new Date(commit.time * 1000)) : relativeTime(commit.time)}`}
       </ItemDescription>
     </div>
@@ -1147,7 +1167,8 @@ function CommitContextMenuItems({
       </ContextMenuItem>
       <ContextMenuItem
         disabled={isCurrent || onCheckoutCommit === undefined}
-        onClick={() => onCheckoutCommit?.(commit)}>
+        onClick={() => onCheckoutCommit?.(commit)}
+      >
         {t("history.checkoutCommit")}
       </ContextMenuItem>
       <ContextMenuItem disabled={!canRewrite || row === undefined} onClick={onKeyboardReorder}>
@@ -1175,7 +1196,7 @@ function CommitContextMenuItems({
           <ContextMenuSub>
             <ContextMenuSubTrigger>{t("history.deleteTag")}</ContextMenuSubTrigger>
             <ContextMenuSubContent>
-              {tags.map(name => (
+              {tags.map((name) => (
                 <ContextMenuItem key={name} disabled={!unpushedTags.includes(name)} onClick={() => onDeleteTag(name)}>
                   {name}
                 </ContextMenuItem>

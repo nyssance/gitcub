@@ -9,7 +9,7 @@ const meta = {
   component: Trending,
   args: { active: true },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="h-[600px]">
         <Story />
       </div>

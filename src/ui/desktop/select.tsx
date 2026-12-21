@@ -75,7 +75,8 @@ export class Select extends React.Component<React.PropsWithChildren<ISelectProps
           onChange={this.props.onChange}
           value={this.props.value}
           defaultValue={this.props.defaultValue}
-          disabled={this.props.disabled}>
+          disabled={this.props.disabled}
+        >
           {this.props.children}
         </NativeSelect>
       </Field>

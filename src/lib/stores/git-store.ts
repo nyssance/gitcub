@@ -193,7 +193,7 @@ export class GitStore extends BaseStore {
       // rebuild the local history state by combining the commits _before_ the
       // merge base with the current commits on the tip of this current branch
       const remainingHistory = existingHistory.slice(index)
-      this._history = [...commits.map(c => c.sha), ...remainingHistory]
+      this._history = [...commits.map((c) => c.sha), ...remainingHistory]
     }
 
     this.storeCommits(commits)
@@ -224,7 +224,7 @@ export class GitStore extends BaseStore {
     }
 
     this.storeCommits(commits)
-    return commits.map(c => c.sha)
+    return commits.map((c) => c.sha)
   }
 
   public async refreshTags() {
@@ -249,7 +249,7 @@ export class GitStore extends BaseStore {
     if (previousTags !== null) {
       // We don't await for the emition of updates to finish
       // to make this method return earlier.
-      this.emitUpdatesForChangedTags(previousTags, this._localTags)
+      void this.emitUpdatesForChangedTags(previousTags, this._localTags)
     }
   }
 
@@ -285,7 +285,7 @@ export class GitStore extends BaseStore {
     }
 
     if (numCreatedTags > 0) {
-      this.statsStore.increment("tagsCreated", numCreatedTags)
+      void this.statsStore.increment("tagsCreated", numCreatedTags)
     }
 
     const commitsToStore = []
@@ -308,7 +308,7 @@ export class GitStore extends BaseStore {
 
     if (createdBranch === true) {
       await this.loadBranches()
-      return this.allBranches.find(x => x.type === BranchType.Local && x.name === name)
+      return this.allBranches.find((x) => x.type === BranchType.Local && x.name === name)
     }
 
     return undefined
@@ -327,7 +327,7 @@ export class GitStore extends BaseStore {
     await this.refreshTags()
     this.addTagToPush(name)
 
-    this.statsStore.increment("tagsCreatedInDesktop")
+    void this.statsStore.increment("tagsCreatedInDesktop")
   }
 
   public async deleteTag(name: string) {
@@ -343,7 +343,7 @@ export class GitStore extends BaseStore {
     await this.refreshTags()
     this.removeTagToPush(name)
 
-    this.statsStore.increment("tagsDeleted")
+    void this.statsStore.increment("tagsDeleted")
   }
 
   /** The list of ordered SHAs. */
@@ -460,7 +460,7 @@ export class GitStore extends BaseStore {
 
     this._upstreamDefaultBranch =
       this._allBranches.find(
-        b =>
+        (b) =>
           b.type === BranchType.Remote &&
           b.remoteName === UpstreamRemoteName &&
           b.nameWithoutRemote === upstreamDefaultBranch
@@ -475,7 +475,7 @@ export class GitStore extends BaseStore {
   }
 
   private removeTagToPush(tagToDelete: string) {
-    this._tagsToPush = this._tagsToPush.filter(tagName => tagName !== tagToDelete)
+    this._tagsToPush = this._tagsToPush.filter((tagName) => tagName !== tagToDelete)
 
     storeTagsToPush(this.repository, this._tagsToPush)
     this.emitUpdate()
@@ -600,11 +600,11 @@ export class GitStore extends BaseStore {
     if (skip !== undefined) {
       // perform a soft ammend to the list of local commits
       const previousSHAs = new Set(this._localCommitSHAs)
-      newCommitSHAs = localCommits.map(c => c.sha).filter(sha => !previousSHAs.has(sha))
+      newCommitSHAs = localCommits.map((c) => c.sha).filter((sha) => !previousSHAs.has(sha))
       this._localCommitSHAs = [...this._localCommitSHAs, ...newCommitSHAs]
     } else {
       // reset the local commits since its a page reset
-      newCommitSHAs = localCommits.map(c => c.sha)
+      newCommitSHAs = localCommits.map((c) => c.sha)
       this._localCommitSHAs = [...newCommitSHAs]
     }
 
@@ -644,8 +644,8 @@ export class GitStore extends BaseStore {
 
     const paths = status.workingDirectory.files
 
-    const deletedFiles = paths.filter(p => p.status.kind === AppFileStatusKind.Deleted)
-    const deletedFilePaths = deletedFiles.map(d => d.path)
+    const deletedFiles = paths.filter((p) => p.status.kind === AppFileStatusKind.Deleted)
+    const deletedFilePaths = deletedFiles.map((d) => d.path)
 
     await checkoutPaths(repository, deletedFilePaths)
 
@@ -805,7 +805,7 @@ export class GitStore extends BaseStore {
       // that we believe to be a trailer among what interpret-trailers
       // --parse told us was a trailer. This step is a bit redundant
       // but it ensure we match exactly with what Git thinks is a trailer
-      const foundTrailerIx = coAuthorTrailers.findIndex(t => t.value === trailer.value)
+      const foundTrailerIx = coAuthorTrailers.findIndex((t) => t.value === trailer.value)
 
       if (foundTrailerIx === -1) {
         continue
@@ -834,7 +834,7 @@ export class GitStore extends BaseStore {
       timestamp: Date.now()
     }
 
-    const extractedAuthors = extractedTrailers.map(t => GitAuthor.parse(t.value))
+    const extractedAuthors = extractedTrailers.map((t) => GitAuthor.parse(t.value))
     const newAuthors: Author[] = []
 
     // Last step, phew! The most likely scenario where we
@@ -852,7 +852,7 @@ export class GitStore extends BaseStore {
       const { name, email } = extractedAuthor
       const existing = this.coAuthors
         .filter(isKnownAuthor)
-        .find(a => a.name === name && a.email === email && a.username !== null)
+        .find((a) => a.name === name && a.email === email && a.username !== null)
       newAuthors.push(existing ?? { kind: "known", name, email, username: null })
     }
 
@@ -989,7 +989,7 @@ export class GitStore extends BaseStore {
       const remote = remotes[i]
       const startProgressValue = i * weight
 
-      await this.fetchRemote(remote, backgroundTask, progress => {
+      await this.fetchRemote(remote, backgroundTask, (progress) => {
         if (progress && progressCallback) {
           progressCallback({
             ...progress,
@@ -1036,7 +1036,7 @@ export class GitStore extends BaseStore {
       // Updating the local HEAD symref isn't critical so we don't want
       // to show an error message to the user and have them retry the
       // entire pull operation if it fails.
-      await updateRemoteHEAD(repo, remote, backgroundTask).catch(e => log.error("Failed updating remote HEAD", e))
+      await updateRemoteHEAD(repo, remote, backgroundTask).catch((e) => log.error("Failed updating remote HEAD", e))
     }
   }
 
@@ -1144,7 +1144,7 @@ export class GitStore extends BaseStore {
     this._stashEntryCount = stash.stashEntryCount
     this.emitUpdate()
 
-    this.loadFilesForCurrentStashEntry()
+    void this.loadFilesForCurrentStashEntry()
   }
 
   /**
@@ -1223,7 +1223,7 @@ export class GitStore extends BaseStore {
     // been removed we'll default to the default branch.
     this._currentRemote =
       currentRemoteName !== null
-        ? (remotes.find(r => r.name === currentRemoteName) ?? this._defaultRemote)
+        ? (remotes.find((r) => r.name === currentRemoteName) ?? this._defaultRemote)
         : this._defaultRemote
 
     // Preserve the original Desktop implementation and contract.
@@ -1251,7 +1251,7 @@ export class GitStore extends BaseStore {
       return
     }
 
-    const remoteWithUpstreamName = remotes.find(r => r.name === UpstreamRemoteName)
+    const remoteWithUpstreamName = remotes.find((r) => r.name === UpstreamRemoteName)
     if (remoteWithUpstreamName) {
       const error = new UpstreamAlreadyExistsError(this.repository, remoteWithUpstreamName)
       this.emitError(error)
@@ -1411,11 +1411,11 @@ export class GitStore extends BaseStore {
             onHookFailure === undefined
               ? undefined
               : (hookName, terminalOutput) =>
-                  onHookFailure(hookName, terminalOutput).then(result => {
+                  onHookFailure(hookName, terminalOutput).then((result) => {
                     aborted = result === "abort"
                     return result
                   })
-        }).catch(e => (aborted ? MergeResult.Failed : Promise.reject(e))),
+        }).catch((e) => (aborted ? MergeResult.Failed : Promise.reject(e))),
       {
         gitContext: {
           kind: "merge",
@@ -1452,7 +1452,7 @@ export class GitStore extends BaseStore {
     const submodules = await listSubmodules(this.repository)
 
     for (const file of files) {
-      const foundSubmodule = submodules.some(s => s.path === file.path)
+      const foundSubmodule = submodules.some((s) => s.path === file.path)
 
       if (file.status.kind !== AppFileStatusKind.Deleted && !foundSubmodule) {
         if (moveToTrash) {
@@ -1501,13 +1501,13 @@ export class GitStore extends BaseStore {
     const changedFilesInIndex = await getIndexChanges(this.repository)
 
     // Only reset paths if they have changes in the index
-    const necessaryPathsToReset = pathsToReset.filter(x => changedFilesInIndex.has(x))
+    const necessaryPathsToReset = pathsToReset.filter((x) => changedFilesInIndex.has(x))
 
-    const submodulePaths = pathsToCheckout.filter(p => submodules.find(s => s.path === p))
+    const submodulePaths = pathsToCheckout.filter((p) => submodules.find((s) => s.path === p))
 
     // Don't attempt to checkout files that are submodules or don't exist in the index after our reset
     const necessaryPathsToCheckout = pathsToCheckout.filter(
-      x => !submodulePaths.includes(x) || changedFilesInIndex.get(x) !== IndexStatus.Added
+      (x) => !submodulePaths.includes(x) || changedFilesInIndex.get(x) !== IndexStatus.Added
     )
 
     // We're trying to not invoke git linearly with the number of files to discard

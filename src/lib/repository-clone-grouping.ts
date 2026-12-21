@@ -45,7 +45,7 @@ function getIcon(gitHubRepo: IAPIRepository): OcticonSymbol {
 
 const toListItems = (repositories: ReadonlyArray<IAPIRepository>) =>
   repositories
-    .map<ICloneableRepositoryListItem>(repo => ({
+    .map<ICloneableRepositoryListItem>((repo) => ({
       id: repo.html_url,
       text: [`${repo.owner.login}/${repo.name}`],
       url: repo.clone_url,
@@ -59,7 +59,7 @@ export function groupRepositories(
   repositories: ReadonlyArray<IAPIRepository>,
   login: string
 ): ReadonlyArray<IFilterListGroup<ICloneableRepositoryListItem>> {
-  const groups = groupBy(repositories, x =>
+  const groups = groupBy(repositories, (x) =>
     caseInsensitiveEquals(x.owner.login, login) ? YourRepositoriesIdentifier : x.owner.login
   )
 

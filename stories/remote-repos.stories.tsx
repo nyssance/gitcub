@@ -19,7 +19,7 @@ const meta = {
   title: "Discovery/Repositories",
   component: Discover,
   decorators: [
-    Story => (
+    (Story) => (
       <div className="h-96">
         <Story />
       </div>
@@ -39,7 +39,7 @@ type Story = StoryObj<typeof meta>
 
 export const RateLimited: Story = {
   beforeEach: withNativeFixtures({
-    my_repos: args => {
+    my_repos: (args) => {
       if (!(args as { refresh: boolean }).refresh) throw new Error("HTTP 403 Forbidden: API rate limit exceeded")
       return [project]
     }

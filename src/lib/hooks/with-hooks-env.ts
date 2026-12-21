@@ -84,7 +84,7 @@ export async function hookArgs(path: string, interceptHooks: readonly string[], 
 /** The native side of onHookProgress / onHookFailure */
 export function hookEvents(options?: HookCallbackOptions) {
   const channel = new Channel<HookEvent>()
-  channel.onmessage = event => {
+  channel.onmessage = (event) => {
     if (event.kind === "progress") {
       const { id, hookName, status } = event
       options?.onHookProgress?.(
@@ -98,7 +98,7 @@ export function hookEvents(options?: HookCallbackOptions) {
     const resolution = options?.onHookFailure?.(event.hookName, terminalOutput) ?? Promise.resolve("abort")
     void resolution
       .catch(() => "abort" as const)
-      .then(result => invoke("resolve_hook_failure", { id: event.id, ignore: result === "ignore" }))
+      .then((result) => invoke("resolve_hook_failure", { id: event.id, ignore: result === "ignore" }))
   }
   return channel
 }

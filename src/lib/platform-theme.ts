@@ -10,7 +10,7 @@ export function setNativeThemeSource(theme: "light" | "dark" | "system") {
   if (isTauri())
     void getCurrentWindow()
       .setTheme(theme === "system" ? null : theme)
-      .catch(error => log.error("Unable to apply window theme", error))
+      .catch((error) => log.error("Unable to apply window theme", error))
 }
 export async function shouldUseDarkColors() {
   return document.documentElement.classList.contains("dark")

@@ -19,7 +19,7 @@ export async function clone(
 ) {
   progressCallback?.({ kind: "clone", title: `Cloning into ${path}`, value: 0 })
   const progress = new Channel<NonNullable<GitCommandResult["progress"]>[number]>()
-  progress.onmessage = event =>
+  progress.onmessage = (event) =>
     progressCallback?.({
       kind: "clone",
       title: `Cloning into ${path}`,

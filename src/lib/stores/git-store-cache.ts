@@ -40,7 +40,7 @@ export class GitStoreCache {
     const key = getRepositoryStateKey(repository)
     const entry = this.gitStores.get(key)
     if (entry !== undefined) {
-      entry.subscriptions.forEach(s => s.dispose())
+      entry.subscriptions.forEach((s) => s.dispose())
       this.gitStores.delete(key)
     }
   }
@@ -71,7 +71,7 @@ export class GitStoreCache {
     const gitStore = new GitStore(this.getRepository(repository), this.shell, this.statsStore)
     const subscriptions = [
       gitStore.onDidUpdate(() => this.onGitStoreUpdated(gitStore.repositorySnapshot, gitStore)),
-      gitStore.onDidError(error => this.onDidError(error))
+      gitStore.onDidError((error) => this.onDidError(error))
     ]
     this.gitStores.set(key, { gitStore, subscriptions })
 

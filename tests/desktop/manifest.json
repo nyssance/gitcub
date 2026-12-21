@@ -3367,8 +3367,6 @@
       "exclusion": "User requested removal of Copilot on 2026-10-21. Feature and runtime packaging removed; retained snapshot is provenance only, not executed or claimed compatible."
     }
   },
-  "gitcub_regressions": [
-    "empty_repository_can_exclude_a_file"
-  ],
+  "gitcub_regressions": ["empty_repository_can_exclude_a_file"],
   "support_sha256": "204affe5b15803e7a7e3e4df7f618669e9976e2b3e536517b87c7f5d2af6a021"
 }

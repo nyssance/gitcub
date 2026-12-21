@@ -19,13 +19,13 @@ export function WindowControls() {
 
   useEffect(() => {
     let alive = true
-    void win.isMaximized().then(m => alive && setMaximized(m))
+    void win.isMaximized().then((m) => alive && setMaximized(m))
     const un = win.onResized(() => {
-      void win.isMaximized().then(m => alive && setMaximized(m))
+      void win.isMaximized().then((m) => alive && setMaximized(m))
     })
     return () => {
       alive = false
-      void un.then(f => f())
+      void un.then((f) => f())
     }
   }, [win])
 
@@ -35,7 +35,8 @@ export function WindowControls() {
       type="button"
       className={`window-control ${name}`}
       onClick={onClick}
-      aria-label={name}>
+      aria-label={name}
+    >
       <svg aria-hidden viewBox="0 0 10 10" width="10" height="10">
         <path d={path} />
       </svg>

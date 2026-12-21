@@ -77,7 +77,7 @@ export async function applySelection(
  * 整文件丢弃走的是另一条路（进废纸篓再复位），这里只动文件内容，不碰文件本身。 */
 export async function discardLines(repo: string, file: string, raw: IRawDiff, lines: number[]): Promise<void> {
   if (lines.length === 0) return
-  const change = (await ipc.repoStatus(repo)).changes.find(change => change.path === file)
+  const change = (await ipc.repoStatus(repo)).changes.find((change) => change.path === file)
   if (!change) throw new Error("The file is no longer changed. Refresh the diff.")
   const current = (await getDiff(repo, file, fileKindOf(change))).diff
   if (current.contents !== raw.contents)

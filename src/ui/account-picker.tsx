@@ -119,8 +119,8 @@ export class AccountPicker extends React.Component<IAccountPickerProps, IAccount
       selectedAccount: Account | null
     ) =>
       this.getFilterListGroups(accounts, groupByHost, allowNoAccount)
-        .flatMap(x => x.items)
-        .find(x =>
+        .flatMap((x) => x.items)
+        .find((x) =>
           // Prioritize selectedItemId (i.e. our own internal state) which
           // gets reset when the selectedAccount props changes.
           selectedItemId
@@ -235,7 +235,8 @@ export class AccountPicker extends React.Component<IAccountPickerProps, IAccount
         buttonContent={this.renderButtonContent()}
         label="Account"
         ref={this.popoverRef}
-        openButtonClassName={this.props.openButtonClassName}>
+        openButtonClassName={this.props.openButtonClassName}
+      >
         <SectionFilterList<IAccountListItem>
           className="account-list"
           rowHeight={groupByHost ? this.getRowHeight : 47}

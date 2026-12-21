@@ -80,10 +80,10 @@ let cancelCurrent: () => void = () => {}
 
 export const useChangesStore = create<ChangesStore>()((set, get) => ({
   amendRequest: null,
-  requestAmend: repo => set({ amendRequest: repo }),
+  requestAmend: (repo) => set({ amendRequest: repo }),
   consumeAmendRequest: () => set({ amendRequest: null }),
   undoRequest: null,
-  requestUndo: repo => set({ undoRequest: repo }),
+  requestUndo: (repo) => set({ undoRequest: repo }),
   consumeUndoRequest: () => set({ undoRequest: null }),
   selected: null,
   fileSelection: { repo: null, anchor: null, paths: [] },
@@ -96,12 +96,12 @@ export const useChangesStore = create<ChangesStore>()((set, get) => ({
   hookProgress: null,
   subscribeToCommitOutput: null,
   reset: () => set({ selected: null, files: new Map(), diff: null, tokens: undefined }),
-  setSelected: next => set(store => ({ selected: resolve(next, store.selected) })),
-  setFileSelection: fileSelection => set({ fileSelection }),
-  setFiles: next => set(store => ({ files: resolve(next, store.files) })),
-  setBlaming: blaming => set({ blaming }),
-  setHookProgress: hookProgress => set({ hookProgress }),
-  setSubscribeToCommitOutput: subscribeToCommitOutput => set({ subscribeToCommitOutput }),
+  setSelected: (next) => set((store) => ({ selected: resolve(next, store.selected) })),
+  setFileSelection: (fileSelection) => set({ fileSelection }),
+  setFiles: (next) => set((store) => ({ files: resolve(next, store.files) })),
+  setBlaming: (blaming) => set({ blaming }),
+  setHookProgress: (hookProgress) => set({ hookProgress }),
+  setSubscribeToCommitOutput: (subscribeToCommitOutput) => set({ subscribeToCommitOutput }),
   // 文件内容可能变了而 Git 状态没变，所以监听刷新（diffKey）也要重新取
   selectFile: (repo, path, changes, revision) => {
     if (get().selected === path) return
@@ -129,7 +129,7 @@ export const useChangesStore = create<ChangesStore>()((set, get) => ({
       set({ diff: null })
       return () => {}
     }
-    const change = changes.find(c => c.path === selected)
+    const change = changes.find((c) => c.path === selected)
     // 子模块不是文件：它的「diff」由 SubmoduleView 自己去取
     if (change?.submodule) {
       set({ diff: null, tokens: undefined })
@@ -141,14 +141,14 @@ export const useChangesStore = create<ChangesStore>()((set, get) => ({
         [
           // 语法高亮独立于 diff：失败或太大就只是没颜色
           Effect.tryPromise(() => getSyntaxTokens(repo, selected)).pipe(
-            Effect.match({ onSuccess: tokens => set({ tokens }), onFailure: () => {} })
+            Effect.match({ onSuccess: (tokens) => set({ tokens }), onFailure: () => {} })
           ),
           Effect.tryPromise(() =>
             getDiff(repo, selected, fileKindOf(change ?? { kind: "unstaged", change: "modified" }))
           ).pipe(
             Effect.match({
               onSuccess: ({ diff, lineEndings }) =>
-                set(store => {
+                set((store) => {
                   const current = store.files.get(selected)
                   const selection = current?.selection
                     ? current.selection.withSelectableLines(selectableLines(diff))
@@ -165,7 +165,7 @@ export const useChangesStore = create<ChangesStore>()((set, get) => ({
                     })
                   }
                 }),
-              onFailure: error => set({ diffError: String(error.cause ?? error) })
+              onFailure: (error) => set({ diffError: String(error.cause ?? error) })
             })
           )
         ],

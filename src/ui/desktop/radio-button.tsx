@@ -47,7 +47,8 @@ export class RadioButton<T extends string | number> extends React.Component<
       <FieldLabel
         className="radio-button-component flex items-center gap-2"
         htmlFor={this.id}
-        onDoubleClick={event => this.props.onDoubleClick?.(this.props.value, event)}>
+        onDoubleClick={(event) => this.props.onDoubleClick?.(this.props.value, event)}
+      >
         <RadioGroupItem
           id={this.id}
           value={this.props.value}
@@ -62,7 +63,8 @@ export class RadioButton<T extends string | number> extends React.Component<
     ) : (
       <RadioGroup
         value={this.props.checked ? this.props.value : null}
-        onValueChange={() => this.props.onSelected(this.props.value)}>
+        onValueChange={() => this.props.onSelected(this.props.value)}
+      >
         {content}
       </RadioGroup>
     )

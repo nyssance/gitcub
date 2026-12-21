@@ -74,7 +74,7 @@ export class CICheckRunPopover extends React.PureComponent<ICICheckRunPopoverPro
       this.props.branchName
     )
 
-    this.onStatus(combinedCheck)
+    void this.onStatus(combinedCheck)
     this.subscribe()
   }
 
@@ -241,8 +241,8 @@ export class CICheckRunPopover extends React.PureComponent<ICICheckRunPopoverPro
 
     const somePendingNoFailures =
       !loading &&
-      checkRuns.some(v => v.conclusion === null) &&
-      !checkRuns.some(v => v.conclusion !== null && FailingCheckConclusions.includes(v.conclusion))
+      checkRuns.some((v) => v.conclusion === null) &&
+      !checkRuns.some((v) => v.conclusion !== null && FailingCheckConclusions.includes(v.conclusion))
 
     const successfulishConclusions: readonly APICheckConclusion[] = [
       APICheckConclusion.Success,
@@ -252,12 +252,12 @@ export class CICheckRunPopover extends React.PureComponent<ICICheckRunPopoverPro
     const allSuccessIsh =
       !loading && // quick return: if loading, no list
       !somePendingNoFailures && // quick return: if some pending, can't all be success
-      !checkRuns.some(v => v.conclusion !== null && !successfulishConclusions.includes(v.conclusion))
+      !checkRuns.some((v) => v.conclusion !== null && !successfulishConclusions.includes(v.conclusion))
 
     const allFailure =
       !loading && // quick return if loading, no list
       !somePendingNoFailures && // quick return: if some failing, can't all be failure
-      !checkRuns.some(v => v.conclusion === null || !FailingCheckConclusions.includes(v.conclusion))
+      !checkRuns.some((v) => v.conclusion === null || !FailingCheckConclusions.includes(v.conclusion))
 
     return (
       <div className="ci-check-run-list-header">
@@ -315,7 +315,8 @@ export class CICheckRunPopover extends React.PureComponent<ICICheckRunPopoverPro
           anchorPosition={PopoverAnchorPosition.Bottom}
           decoration={PopoverDecoration.Balloon}
           ariaLabelledby="ci-check-run-header"
-          onClickOutside={this.props.closePopover}>
+          onClickOutside={this.props.closePopover}
+        >
           <div className="ci-check-run-list-wrapper">
             {this.renderHeader()}
             {this.renderList()}

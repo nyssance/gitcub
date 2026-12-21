@@ -102,10 +102,11 @@ export function ChangedFile({
         if (changed.submodule && changed.change === "modified" && !changed.submodule.commitChanged) return
         onIncludeChange(changed.path, include)
       },
-      copy: text => void navigator.clipboard.writeText(text),
-      reveal: path => shell.showItemInFolder(path),
-      openInEditor: path => void ipc.openInEditor(path).catch(error => log.error("Unable to open in editor", error)),
-      openWithDefault: path => void shell.openPath(path)
+      copy: (text) => void navigator.clipboard.writeText(text),
+      reveal: (path) => shell.showItemInFolder(path),
+      openInEditor: (path) =>
+        void ipc.openInEditor(path).catch((error) => log.error("Unable to open in editor", error)),
+      openWithDefault: (path) => void shell.openPath(path)
     }
   })
 
@@ -116,7 +117,8 @@ export function ChangedFile({
           size="sm"
           onClick={onSelect}
           data-selected={selected || undefined}
-          className="desktop-list-row border-b-border h-[29px] cursor-default gap-0 rounded-none border-x-0 border-t-0 px-2.5 py-0">
+          className="desktop-list-row border-b-border h-[29px] cursor-default gap-0 rounded-none border-x-0 border-t-0 px-2.5 py-0"
+        >
           <ItemMedia className="w-5 justify-start">
             <Checkbox
               // 原版复选框 tabIndex=-1：焦点落在行上，空格切换勾选（List 的键盘行点击已处理）
@@ -127,10 +129,10 @@ export function ChangedFile({
                 !uncommittable && (partial ? include !== DiffSelectionType.None : include === DiffSelectionType.Partial)
               }
               disabled={uncommittable}
-              onCheckedChange={include => onIncludeChange(file.path, include)}
-              onMouseDown={e => e.stopPropagation()}
-              onMouseUp={e => e.stopPropagation()}
-              onClick={e => e.stopPropagation()}
+              onCheckedChange={(include) => onIncludeChange(file.path, include)}
+              onMouseDown={(e) => e.stopPropagation()}
+              onMouseUp={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
               aria-label={t("changes.include", { path: file.path })}
               title={
                 uncommittable
@@ -165,9 +167,10 @@ export function ChangedFile({
       <ContextMenuContent
         // Portal mouse events still bubble through React's file row. Native
         // Desktop menus do not: keep menu actions from collapsing selection.
-        onMouseDown={event => event.stopPropagation()}
-        onMouseUp={event => event.stopPropagation()}
-        onClick={event => event.stopPropagation()}>
+        onMouseDown={(event) => event.stopPropagation()}
+        onMouseUp={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
+      >
         <MenuEntries entries={entries} />
         <ContextMenuSeparator />
         <ContextMenuItem onClick={onBlame}>{t("blame.open")}</ContextMenuItem>
@@ -195,7 +198,8 @@ function MenuEntries({ entries }: { entries: ChangesMenuEntry[] }) {
         key={entry.id}
         disabled={!entry.enabled}
         variant={entry.id === "discard" ? "destructive" : "default"}
-        onClick={entry.action}>
+        onClick={entry.action}
+      >
         {entry.label}
       </ContextMenuItem>
     )

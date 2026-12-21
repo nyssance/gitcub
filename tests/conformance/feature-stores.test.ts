@@ -9,7 +9,7 @@ import { useRepositoryStore } from "../../src/features/repository/store"
 import { BranchWorkflowError } from "../../src/lib/branch-workflows"
 import { GitError } from "../../src/lib/git-error"
 
-const tick = (ms = 5) => new Promise(resolve => setTimeout(resolve, ms))
+const tick = (ms = 5) => new Promise((resolve) => setTimeout(resolve, ms))
 
 test("任务组中断后，还在路上的请求不再写状态", async () => {
   const group = createTaskGroup()
@@ -23,7 +23,7 @@ test("任务组中断后，还在路上的请求不再写状态", async () => {
 
 test("后端调用失败成为带命令名的 IpcError，服务从上下文注入", async () => {
   const failing = Effect.provideService(
-    call("repoStatus", client => client.repoStatus("/r")),
+    call("repoStatus", (client) => client.repoStatus("/r")),
     GitIpc,
     { repoStatus: () => Promise.reject(new Error("fatal: not a git repository")) } as never
   )
@@ -37,7 +37,7 @@ test("后端调用失败成为带命令名的 IpcError，服务从上下文注�
 test("操作锁被占时第二个操作直接放弃，结束后复位忙状态", async () => {
   const store = useRepositoryStore.getState()
   let release!: () => void
-  const first = store.run(() => new Promise<string>(resolve => (release = () => resolve("done"))))
+  const first = store.run(() => new Promise<string>((resolve) => (release = () => resolve("done"))))
   expect(useRepositoryStore.getState().busy).toBe(true)
   let ran = false
   expect(

@@ -29,13 +29,13 @@ export const Progress: Story = {
   render: () => {
     const listeners = new Set<(chunk: string) => void>()
     setTimeout(() => {
-      listeners.forEach(listener => {
+      listeners.forEach((listener) => {
         listener("pre-commit hook done after 0.10s\r\n")
       })
     }, 50)
     return (
       <CommitProgress
-        subscribeToCommitOutput={callback => {
+        subscribeToCommitOutput={(callback) => {
           listeners.add(callback as (chunk: string) => void)
           callback("Running pre-commit hook...\r\n")
           return { unsubscribe: () => listeners.delete(callback as (chunk: string) => void) }
@@ -48,7 +48,7 @@ export const Progress: Story = {
 
 /** 发布仓库、建 PR 这类对话框里推送时 pre-push 失败：HookFailed 叠在上面，照样能选 */
 export const OverAnotherDialog: Story = {
-  render: args => (
+  render: (args) => (
     <>
       <Dialog open>
         <DialogContent>

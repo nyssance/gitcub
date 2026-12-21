@@ -22,7 +22,7 @@ const published: NoChangesRepositoryState = {
   stashEntry: null
 }
 
-it("follows Desktop renderRemoteAction in order", () => {
+void it("follows Desktop renderRemoteAction in order", () => {
   assert.equal(remoteSuggestion({ ...published, branch: null }), null)
   assert.equal(remoteSuggestion({ ...published, remote: null }), "publish-repository")
   assert.equal(remoteSuggestion({ ...published, aheadBehind: null }), "publish-branch")
@@ -36,14 +36,14 @@ it("follows Desktop renderRemoteAction in order", () => {
   assert.equal(remoteSuggestion({ ...published, isHosted: false }), null)
 })
 
-it("prefers the stash of the current branch over the remote action", () => {
+void it("prefers the stash of the current branch over the remote action", () => {
   const stash = { name: "stash@{0}", sha: "c".repeat(40), message: "!!GitHub_Desktop<feature>", ours: true }
   assert.equal(primarySuggestion({ ...published, stashEntry: stash }), "view-stash")
   assert.equal(primarySuggestion({ ...published, stashEntry: stash, branch: null }), null)
   assert.equal(primarySuggestion({ ...published, aheadBehind: { ahead: 1, behind: 0 } }), "push")
 })
 
-it("only a Desktop-created stash for the current branch counts", () => {
+void it("only a Desktop-created stash for the current branch counts", () => {
   const stashes = [
     { name: "stash@{0}", sha: "a".repeat(40), message: "WIP on feature: 1234567 work", ours: false },
     { name: "stash@{1}", sha: "b".repeat(40), message: "!!GitHub_Desktop<main>", ours: true },

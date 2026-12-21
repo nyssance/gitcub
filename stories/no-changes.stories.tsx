@@ -41,7 +41,7 @@ const meta = {
     onOpenIntegrationPreferences: fn()
   },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="bg-background text-foreground h-[600px] overflow-hidden">
         <Story />
       </div>

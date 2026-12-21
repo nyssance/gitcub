@@ -69,7 +69,7 @@ try {
   check(
     "SSH 无权限时报出 GitLab 的原因且不挂起",
     ssh.error?.includes("you don't have permission") === true && ssh.seconds < 30,
-    `${ssh.seconds.toFixed(1)}s ${ssh.error?.split("\n").find(line => line.includes("permission")) ?? ssh.error ?? "未报错"}`
+    `${ssh.seconds.toFixed(1)}s ${ssh.error?.split("\n").find((line) => line.includes("permission")) ?? ssh.error ?? "未报错"}`
   )
 
   git(repo, "remote", "add", "offline", `https://127.0.0.1:1/${project}.git`)

@@ -11,28 +11,28 @@ const published = { remote: "origin", hasUpstream: true, ahead: 2 }
 const unpublished = { remote: "origin", hasUpstream: false, ahead: 0 }
 const local: LocalCommits = { shas: new Set(["aaa", "bbb"]), done: true }
 
-it("marks the newest `ahead` commits of the HEAD history", () => {
+void it("marks the newest `ahead` commits of the HEAD history", () => {
   assert.equal(isUnpushedCommit("x", 0, published), true)
   assert.equal(isUnpushedCommit("x", 1, published), true)
   assert.equal(isUnpushedCommit("x", 2, published), false)
   assert.equal(isUnpushedCommit("x", 10, published), false)
 })
 
-it("marks nothing when everything is pushed", () => {
+void it("marks nothing when everything is pushed", () => {
   assert.equal(isUnpushedCommit("x", 0, { ...published, ahead: 0 }), false)
 })
 
-it("marks nothing in a local-only repository (Desktop isLocalRepository)", () => {
+void it("marks nothing in a local-only repository (Desktop isLocalRepository)", () => {
   assert.equal(isUnpushedCommit("aaa", 0, { remote: null, hasUpstream: false, ahead: 0 }, local), false)
   assert.equal(isUnpushedCommit("aaa", 0, { remote: null, hasUpstream: true, ahead: 3 }, local), false)
 })
 
-it("marks nothing for commits outside the HEAD history or without status", () => {
+void it("marks nothing for commits outside the HEAD history or without status", () => {
   assert.equal(isUnpushedCommit("x", undefined, published), false)
   assert.equal(isUnpushedCommit("aaa", 0, null, local), false)
 })
 
-it("without an upstream, marks the commits of `HEAD --not --remotes` (Desktop git-store.ts:624-629)", () => {
+void it("without an upstream, marks the commits of `HEAD --not --remotes` (Desktop git-store.ts:624-629)", () => {
   assert.equal(isUnpushedCommit("aaa", 0, unpublished, local), true)
   assert.equal(isUnpushedCommit("bbb", 1, unpublished, local), true)
   assert.equal(isUnpushedCommit("ccc", 2, unpublished, local), false)
@@ -40,7 +40,7 @@ it("without an upstream, marks the commits of `HEAD --not --remotes` (Desktop gi
   assert.equal(isUnpushedCommit("aaa", undefined, unpublished, local), true)
 })
 
-it("without an upstream, marks nothing until the set has been fetched and ignores `ahead`", () => {
+void it("without an upstream, marks nothing until the set has been fetched and ignores `ahead`", () => {
   assert.equal(isUnpushedCommit("aaa", 0, unpublished), false)
   assert.equal(isUnpushedCommit("aaa", 0, unpublished, null), false)
   assert.equal(isUnpushedCommit("ccc", 0, { ...unpublished, ahead: 5 }, local), false)

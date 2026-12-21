@@ -45,7 +45,8 @@ export function ConfirmCheckoutCommitDialog({
       onSubmit={onSubmit}
       onDismissed={onDismissed}
       ariaDescribedBy="checking-out-commit-confirmation"
-      role="alertdialog">
+      role="alertdialog"
+    >
       <DialogContent>
         <Row id="checking-out-commit-confirmation">
           {t("confirmCheckoutCommit.checkingOutACommitWillCreateADetachedHead")}
@@ -54,7 +55,7 @@ export function ConfirmCheckoutCommitDialog({
           <Checkbox
             label={t("confirmCheckoutCommit.doNotShowThisMessageAgain")}
             value={confirmCheckoutCommit ? CheckboxValue.Off : CheckboxValue.On}
-            onChange={checked => setConfirmCheckoutCommit(!checked)}
+            onChange={(checked) => setConfirmCheckoutCommit(!checked)}
           />
         </Row>
       </DialogContent>

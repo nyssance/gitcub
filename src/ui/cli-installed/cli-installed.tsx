@@ -17,7 +17,8 @@ export class CLIInstalled extends React.Component<ICLIInstalledProps> {
       <Dialog
         title={platform() === "macos" ? "Command Line Tool Installed" : "Command line tool installed"}
         onDismissed={this.props.onDismissed}
-        onSubmit={this.props.onDismissed}>
+        onSubmit={this.props.onDismissed}
+      >
         <DialogContent>
           <div>
             The command line tool has been installed at <strong>{InstalledCLIPath}</strong>.

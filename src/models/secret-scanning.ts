@@ -6,4 +6,5 @@ export const BypassReason = {
 } as const
 export type BypassReason = (typeof BypassReason)[keyof typeof BypassReason]
 
-export type BypassReasonType = typeof BypassReason.FalsePositive | typeof BypassReason.UsedInTests | typeof BypassReason.WillFixLater
+export type BypassReasonType =
+  typeof BypassReason.FalsePositive | typeof BypassReason.UsedInTests | typeof BypassReason.WillFixLater

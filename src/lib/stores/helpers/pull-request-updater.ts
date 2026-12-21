@@ -74,7 +74,7 @@ export class PullRequestUpdater {
       this.scheduleTick()
     }
 
-    this.coordinator
+    void this.coordinator
       .refreshPullRequests(this.repository, this.account)
       .catch(() => {})
       .then(() => this.scheduleTick())

@@ -16,7 +16,7 @@ const meta = {
   component: AutolinkRules,
   args: { rules: [jira], onChange: fn() },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="w-[640px] px-4">
         <Story />
       </div>

@@ -46,7 +46,7 @@ export class APIError extends Error {
 
       const errors = apiError.errors
       // Preserve the upstream implementation.
-      const additionalMessages = errors?.map(e => e.message).join(", ")
+      const additionalMessages = errors?.map((e) => e.message).join(", ")
       if (additionalMessages) {
         message = `${message} (${additionalMessages})`
       }
@@ -196,7 +196,7 @@ export async function parsedResponse<T>(response: Response): Promise<T> {
  */
 export function urlWithQueryString(url: string, params: { [key: string]: string }): string {
   const qs = Object.keys(params)
-    .map(key => `${key}=${encodeURIComponent(params[key])}`)
+    .map((key) => `${key}=${encodeURIComponent(params[key])}`)
     .join("&")
 
   if (!qs.length) {

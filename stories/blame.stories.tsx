@@ -20,7 +20,7 @@ const meta = {
   beforeEach: withNativeFixtures({ blame: () => lines }),
   args: { repo, file: "src/main.tsx", onClose: fn(), onSelectCommit: fn() },
   decorators: [
-    Story => (
+    (Story) => (
       <div className="h-96">
         <Story />
       </div>

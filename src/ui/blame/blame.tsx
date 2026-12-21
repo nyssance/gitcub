@@ -45,7 +45,7 @@ export function Blame({
     setError(null)
     ipc
       .blame(repo, file)
-      .then(value => active && setLines(value))
+      .then((value) => active && setLines(value))
       .catch((e: unknown) => active && setError(String(e)))
       .finally(() => active && setBusy(false))
     return () => {
@@ -74,14 +74,15 @@ export function Blame({
         ref={viewport}
         role="region"
         aria-label={t("blame.title")}
-        className="min-h-0 flex-1 overflow-auto font-mono text-[11px] leading-5">
+        className="min-h-0 flex-1 overflow-auto font-mono text-[11px] leading-5"
+      >
         {busy ? (
           <div className="flex h-full items-center justify-center">
             <Spinner />
           </div>
         ) : (
           <div className="relative min-w-full" style={{ height: virtualizer.getTotalSize() }}>
-            {visibleRows.map(row => {
+            {visibleRows.map((row) => {
               const i = row.index
               const l = lines[i]
               const first = i === Math.floor((virtualizer.scrollOffset ?? 0) / 36) || lines[i - 1]?.sha !== l.sha
@@ -89,7 +90,8 @@ export function Blame({
                 <div
                   key={`${l.sha}-${l.line}`}
                   className="hover:bg-accent/40 absolute top-0 left-0 flex w-max min-w-full items-center"
-                  style={{ height: row.size, transform: `translateY(${row.start}px)` }}>
+                  style={{ height: row.size, transform: `translateY(${row.start}px)` }}
+                >
                   <StandardButton
                     variant="ghost"
                     type="button"
@@ -98,7 +100,8 @@ export function Blame({
                     className={cn(
                       "text-muted-foreground w-52 shrink-0 truncate border-r px-2 text-left",
                       first ? "hover:text-foreground hover:underline" : "opacity-0"
-                    )}>
+                    )}
+                  >
                     {l.shortSha} {l.author}
                   </StandardButton>
                   <span className="text-muted-foreground w-12 shrink-0 border-r px-2 text-right">{l.line}</span>

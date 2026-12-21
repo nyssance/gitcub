@@ -77,14 +77,14 @@ export class PopupManager {
    * Returns an array of all popups in the stack of the provided type.
    **/
   public getPopupsOfType(popupType: PopupType): ReadonlyArray<Popup> {
-    return this.popupStack.filter(p => p.type === popupType)
+    return this.popupStack.filter((p) => p.type === popupType)
   }
 
   /**
    * Returns whether there are any popups of a given type in the stack.
    */
   public areTherePopupsOfType(popupType: PopupType): boolean {
-    return this.popupStack.some(p => p.type === popupType)
+    return this.popupStack.some((p) => p.type === popupType)
   }
 
   /**
@@ -120,7 +120,7 @@ export class PopupManager {
     }
 
     const errorPopups = this.getPopupsOfType(PopupType.Error)
-    const nonErrorPopups = this.popupStack.filter(p => p.type !== PopupType.Error)
+    const nonErrorPopups = this.popupStack.filter((p) => p.type !== PopupType.Error)
     this.popupStack = [...nonErrorPopups, popup, ...errorPopups]
   }
 
@@ -171,7 +171,7 @@ export class PopupManager {
       return
     }
 
-    const index = this.popupStack.findIndex(p => p.id === popupToUpdate.id)
+    const index = this.popupStack.findIndex((p) => p.id === popupToUpdate.id)
     if (index === -1) {
       log.warn(`Attempted to update a popup not in the stack.`)
       return
@@ -188,20 +188,20 @@ export class PopupManager {
       log.warn(`Attempted to remove a popup without an id.`)
       return
     }
-    this.popupStack = this.popupStack.filter(p => p.id !== popup.id)
+    this.popupStack = this.popupStack.filter((p) => p.id !== popup.id)
   }
 
   /**
    * Removes any popup of the given type from the stack
    */
   public removePopupByType(popupType: PopupType) {
-    this.popupStack = this.popupStack.filter(p => p.type !== popupType)
+    this.popupStack = this.popupStack.filter((p) => p.type !== popupType)
   }
 
   /**
    * Removes popup from the stack by it's id
    */
   public removePopupById(popupId: number) {
-    this.popupStack = this.popupStack.filter(p => p.id !== popupId)
+    this.popupStack = this.popupStack.filter((p) => p.id !== popupId)
   }
 }

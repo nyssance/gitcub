@@ -76,7 +76,7 @@ export async function loadRepositoryPolicy(
   }
   if (!value) return null
   {
-    const account = accounts.find(account => new URL(getHTMLURL(account.endpoint)).host === value.remote.host) ?? null
+    const account = accounts.find((account) => new URL(getHTMLURL(account.endpoint)).host === value.remote.host) ?? null
     const { remote, metadata } = value
     const endpoint = remote.host === "github.com" ? "https://api.github.com" : `https://${remote.host}/api/v3`
     const github =
@@ -94,7 +94,7 @@ export async function loadRepositoryPolicy(
           )
         : null
     const repository = new Repository(path, -1, github, false)
-    const rulesets = new Map(value.rulesets.map(ruleset => [ruleset.id, ruleset]))
+    const rulesets = new Map(value.rulesets.map((ruleset) => [ruleset.id, ruleset]))
     const rules = await parseRepoRules(value.rules, rulesets, repository)
     return {
       repository,
@@ -112,13 +112,13 @@ export function useRepositoryPolicy(path: string, branch: string | null, account
   const empty = useMemo(() => emptyRepositoryPolicy(path), [path])
   const [policy, setPolicy] = useState(empty)
   // Desktop refreshBranchProtectionState：推送、拉取、获取之后重读，新发布的分支立刻显示保护状态
-  const protectionKey = useRepositoryStore(s => s.branchProtectionKey)
+  const protectionKey = useRepositoryStore((s) => s.branchProtectionKey)
   useEffect(() => setPolicy(empty), [empty, branch])
   useEffect(() => {
     let active = true
     if (!branch || !path) return
     loadRepositoryPolicy(path, branch, accounts).then(
-      value => {
+      (value) => {
         if (active && value) setPolicy(value)
       },
       (error: unknown) => log.error(`[useRepositoryPolicy] unable to build the policy for ${branch}`, error)

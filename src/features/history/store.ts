@@ -21,7 +21,7 @@ import type { IRawDiff } from "@/upstream/models/diff"
 
 /** 文件历史里选中的那个文件在某次提交的文件列表里叫什么：改名那一次按旧名也能对上 */
 export function matchCommitFile(files: CommitFile[], path: string): string | null {
-  return files.find(file => file.path === path || file.oldPath === path)?.path ?? null
+  return files.find((file) => file.path === path || file.oldPath === path)?.path ?? null
 }
 
 export interface CommitSelection {
@@ -118,7 +118,7 @@ const reportError = (message: string) => useRepositoryStore.getState().setError(
 
 export const useHistoryStore = create<HistoryStore>()((set, get) => ({
   scrollToTopRequest: 0,
-  requestScrollToTop: () => set(store => ({ scrollToTopRequest: store.scrollToTopRequest + 1 })),
+  requestScrollToTop: () => set((store) => ({ scrollToTopRequest: store.scrollToTopRequest + 1 })),
   graphRows: [],
   graphCursor: null,
   graphDone: false,
@@ -165,21 +165,21 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
     })
   },
   // 提交图自带提交信息，一次请求就够。默认选中 HEAD 历史的第一条（同 Desktop）；别的分支或贮藏可能排在它前面
-  loadGraph: repo => {
+  loadGraph: (repo) => {
     graph.interrupt()
     set({ graphLoading: true })
     graph.fork(
-      call("graph", ipc => ipc.graph(repo, GRAPH_BATCH, 0, null)).pipe(
+      call("graph", (ipc) => ipc.graph(repo, GRAPH_BATCH, 0, null)).pipe(
         Effect.match({
-          onSuccess: page =>
-            set(store => ({
+          onSuccess: (page) =>
+            set((store) => ({
               graphRows: page.rows,
               graphCursor: page.cursor,
               graphDone: page.done,
               graphLoading: false,
-              commitSha: store.commitSha ?? (page.rows.find(row => row.onHead) ?? page.rows[0])?.commit.sha ?? null
+              commitSha: store.commitSha ?? (page.rows.find((row) => row.onHead) ?? page.rows[0])?.commit.sha ?? null
             })),
-          onFailure: error => {
+          onFailure: (error) => {
             set({ graphLoading: false })
             reportError(error.message)
           }
@@ -190,23 +190,23 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
     return () => graph.interrupt()
   },
   // skip 是已有行数，cursor 让泳道和颜色接上；Desktop _loadNextCommitBatch 翻历史时顺带把本地提交也翻一页
-  loadMoreGraph: repo => {
+  loadMoreGraph: (repo) => {
     const { graphLoading, graphDone, graphCursor, graphRows, localCommits } = get()
     if (graphLoading || graphDone || !graphCursor) return
     set({ graphLoading: true })
     if (localCommits && !localCommits.done) {
       const skip = localCommits.shas.size
       local.fork(
-        call("localCommits", ipc => ipc.localCommits(repo, GRAPH_BATCH, skip)).pipe(
+        call("localCommits", (ipc) => ipc.localCommits(repo, GRAPH_BATCH, skip)).pipe(
           Effect.match({
-            onSuccess: shas =>
-              set(store => ({
+            onSuccess: (shas) =>
+              set((store) => ({
                 localCommits: store.localCommits
                   ? { shas: new Set([...store.localCommits.shas, ...shas]), done: shas.length < GRAPH_BATCH }
                   : store.localCommits
               })),
-            onFailure: error => {
-              set(store => ({ localCommits: store.localCommits ? { ...store.localCommits, done: true } : null }))
+            onFailure: (error) => {
+              set((store) => ({ localCommits: store.localCommits ? { ...store.localCommits, done: true } : null }))
               reportError(error.message)
             }
           })
@@ -214,16 +214,16 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
       )
     }
     graph.fork(
-      call("graph", ipc => ipc.graph(repo, GRAPH_BATCH, graphRows.length, graphCursor)).pipe(
+      call("graph", (ipc) => ipc.graph(repo, GRAPH_BATCH, graphRows.length, graphCursor)).pipe(
         Effect.match({
-          onSuccess: page =>
-            set(store => ({
+          onSuccess: (page) =>
+            set((store) => ({
               graphRows: [...store.graphRows, ...page.rows],
               graphCursor: page.cursor,
               graphDone: page.done,
               graphLoading: false
             })),
-          onFailure: error => {
+          onFailure: (error) => {
             set({ graphDone: true, graphLoading: false })
             reportError(error.message)
           }
@@ -240,10 +240,10 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
       return
     }
     local.fork(
-      call("localCommits", ipc => ipc.localCommits(repo, GRAPH_BATCH, 0)).pipe(
+      call("localCommits", (ipc) => ipc.localCommits(repo, GRAPH_BATCH, 0)).pipe(
         Effect.match({
-          onSuccess: shas => set({ localCommits: { shas: new Set(shas), done: shas.length < GRAPH_BATCH } }),
-          onFailure: error => {
+          onSuccess: (shas) => set({ localCommits: { shas: new Set(shas), done: shas.length < GRAPH_BATCH } }),
+          onFailure: (error) => {
             set({ localCommits: null })
             reportError(error.message)
           }
@@ -280,33 +280,33 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
     }
     set({ fileHistoryLoading: true })
     fileHistory.fork(
-      call("fileHistory", ipc => ipc.fileHistory(repo, file, 0, FILE_HISTORY_BATCH)).pipe(
+      call("fileHistory", (ipc) => ipc.fileHistory(repo, file, 0, FILE_HISTORY_BATCH)).pipe(
         Effect.match({
-          onSuccess: page => {
+          onSuccess: (page) => {
             fileHistoryCursor = page.cursor
             set({ fileCommits: page.commits, fileHistoryMore: page.hasMore, fileHistoryError: null })
           },
-          onFailure: error => set({ fileCommits: [], fileHistoryError: error.message })
+          onFailure: (error) => set({ fileCommits: [], fileHistoryError: error.message })
         }),
         Effect.ensuring(Effect.sync(() => set({ fileHistoryLoading: false })))
       )
     )
   },
-  loadMoreFileHistory: repo => {
+  loadMoreFileHistory: (repo) => {
     const { historyFile, fileHistoryLoading, fileHistoryLoadingMore, fileHistoryMore, fileCommits } = get()
     if (!historyFile || fileHistoryLoading || fileHistoryLoadingMore || !fileHistoryMore) return
     set({ fileHistoryLoadingMore: true })
     const cursor = fileHistoryCursor
     fileHistory.fork(
-      call("fileHistory", ipc =>
+      call("fileHistory", (ipc) =>
         ipc.fileHistory(repo, historyFile, fileCommits.length, FILE_HISTORY_BATCH, cursor)
       ).pipe(
         Effect.match({
-          onSuccess: page => {
+          onSuccess: (page) => {
             fileHistoryCursor = page.cursor
-            set(store => ({ fileCommits: [...store.fileCommits, ...page.commits], fileHistoryMore: page.hasMore }))
+            set((store) => ({ fileCommits: [...store.fileCommits, ...page.commits], fileHistoryMore: page.hasMore }))
           },
-          onFailure: error => {
+          onFailure: (error) => {
             fileHistoryCursor = null
             set({ fileHistoryMore: false, fileHistoryError: error.message })
           }
@@ -326,16 +326,16 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
     if (oldest && oldest !== sha) {
       set({ commitDetails: null })
       return forkCancelable(
-        call("commitRangeFiles", ipc => ipc.commitRangeFiles(repo, oldest, sha)).pipe(
+        call("commitRangeFiles", (ipc) => ipc.commitRangeFiles(repo, oldest, sha)).pipe(
           Effect.match({
-            onSuccess: files => {
+            onSuccess: (files) => {
               const current = get().commitFile
               set({
                 commitFiles: files,
-                commitFile: files.some(file => file.path === current) ? current : (files[0]?.path ?? null)
+                commitFile: files.some((file) => file.path === current) ? current : (files[0]?.path ?? null)
               })
             },
-            onFailure: error => reportError(error.message)
+            onFailure: (error) => reportError(error.message)
           })
         )
       )
@@ -343,9 +343,9 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
     return forkCancelable(
       Effect.all(
         [
-          call("commitFiles", ipc => ipc.commitFiles(repo, sha)).pipe(
+          call("commitFiles", (ipc) => ipc.commitFiles(repo, sha)).pipe(
             Effect.match({
-              onSuccess: files => {
+              onSuccess: (files) => {
                 const wanted = preferredFile
                 preferredFile = null
                 set({
@@ -353,7 +353,7 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
                   commitFile: (wanted && matchCommitFile(files, wanted)) ?? files[0]?.path ?? null
                 })
               },
-              onFailure: error => reportError(error.message)
+              onFailure: (error) => reportError(error.message)
             })
           ),
           // Desktop 的 commitLookup：提交摘要要提交者与共同作者，走 commit_details 的进程内 gix 路径
@@ -394,16 +394,16 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
       Effect.all(
         [
           Effect.tryPromise(() => getCommitSyntaxTokens(repo, sha, file, range ? `${range}^` : undefined)).pipe(
-            Effect.match({ onSuccess: commitTokens => set({ commitTokens }), onFailure: () => {} })
+            Effect.match({ onSuccess: (commitTokens) => set({ commitTokens }), onFailure: () => {} })
           ),
-          call("commitFileDiff", ipc =>
+          call("commitFileDiff", (ipc) =>
             range
               ? ipc.commitRangeFileDiff(repo, range, sha, file, oldPath)
               : ipc.commitFileDiff(repo, sha, file, oldPath)
           ).pipe(
             Effect.match({
-              onSuccess: text => set({ commitDiff: new DiffParser().parse(text) }),
-              onFailure: error => reportError(error.message)
+              onSuccess: (text) => set({ commitDiff: new DiffParser().parse(text) }),
+              onFailure: (error) => reportError(error.message)
             })
           )
         ],
@@ -413,7 +413,7 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
     return cancelCommitDiff
   },
   /** 文件历史里选提交：和普通历史一样选中，另外把这个文件也选上；同一个提交不再拉文件列表，直接在已有的里挑 */
-  selectCommit: sha => {
+  selectCommit: (sha) => {
     const { historyFile, commitSha, commitFiles, commitFile } = get()
     if (historyFile) {
       if (sha === commitSha) set({ commitFile: matchCommitFile(commitFiles, historyFile) ?? commitFile })
@@ -421,18 +421,18 @@ export const useHistoryStore = create<HistoryStore>()((set, get) => ({
     }
     set({ commitSha: sha })
   },
-  setCommitSha: commitSha => set({ commitSha }),
-  setCommitReachabilityTab: commitReachabilityTab => set({ commitReachabilityTab }),
-  setHighlightedShas: highlightedShas => set({ highlightedShas }),
-  setCommitSelection: next =>
-    set(store =>
+  setCommitSha: (commitSha) => set({ commitSha }),
+  setCommitReachabilityTab: (commitReachabilityTab) => set({ commitReachabilityTab }),
+  setHighlightedShas: (highlightedShas) => set({ highlightedShas }),
+  setCommitSelection: (next) =>
+    set((store) =>
       store.commitSelection.isContiguous === next.isContiguous &&
       store.commitSelection.shas.length === next.shas.length &&
       store.commitSelection.shas.every((sha, index) => sha === next.shas[index])
         ? store
         : { commitSelection: next }
     ),
-  setCommitFile: commitFile => set({ commitFile }),
-  setHistoryFile: historyFile => set({ historyFile }),
-  setCompared: next => set(store => ({ compared: resolve(next, store.compared) }))
+  setCommitFile: (commitFile) => set({ commitFile }),
+  setHistoryFile: (historyFile) => set({ historyFile }),
+  setCompared: (next) => set((store) => ({ compared: resolve(next, store.compared) }))
 }))

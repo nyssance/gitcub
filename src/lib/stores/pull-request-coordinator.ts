@@ -55,7 +55,7 @@ export class PullRequestCoordinator {
     this.pullRequestStore = pullRequestStore
     this.repositoriesStore = repositoriesStore
     // register an update handler for the repositories store
-    this.repositoriesStore.onDidUpdate(allRepositories => {
+    this.repositoriesStore.onDidUpdate((allRepositories) => {
       this.repositories = Promise.resolve(allRepositories.filter(isRepositoryWithGitHubRepository))
     })
 
@@ -64,8 +64,8 @@ export class PullRequestCoordinator {
     // a very long time so we need to eagerly load the list of repositories.
     this.repositories = this.repositoriesStore
       .getAll()
-      .then(x => x.filter(isRepositoryWithGitHubRepository))
-      .catch(e => {
+      .then((x) => x.filter(isRepositoryWithGitHubRepository))
+      .catch((e) => {
         log.error(`PullRequestCoordinator: Error loading repositories`, e)
         return []
       })
@@ -117,7 +117,7 @@ export class PullRequestCoordinator {
   public onIsLoadingPullRequests(
     fn: (repository: RepositoryWithGitHubRepository, isLoadingPullRequests: boolean) => void
   ): Disposable {
-    return this.emitter.on("onIsLoadingPullRequest", value => {
+    return this.emitter.on("onIsLoadingPullRequest", (value) => {
       const { repository, isLoadingPullRequests } = value
       fn(repository, isLoadingPullRequests)
     })
@@ -233,5 +233,5 @@ function findRepositoriesForGitHubRepository(
 ): ReadonlyArray<RepositoryWithGitHubRepository> {
   const { dbID } = gitHubRepository
 
-  return repositories.filter(repository => getNonForkGitHubRepository(repository).dbID === dbID)
+  return repositories.filter((repository) => getNonForkGitHubRepository(repository).dbID === dbID)
 }

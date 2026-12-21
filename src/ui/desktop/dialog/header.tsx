@@ -78,7 +78,8 @@ export class DialogHeader extends React.Component<React.PropsWithChildren<IDialo
         size="icon-sm"
         className="close"
         onClick={this.onCloseButtonClick}
-        aria-label="Close">
+        aria-label="Close"
+      >
         <Octicon symbol={octicons.x} />
       </StandardButton>
     )

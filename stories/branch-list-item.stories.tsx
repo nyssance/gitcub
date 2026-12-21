@@ -7,7 +7,7 @@ const meta = {
   component: BranchListItem,
   args: { name: "main", isCurrentBranch: true, matches: { title: [], subtitle: [] }, authorDate: undefined },
   decorators: [
-    Story => (
+    (Story) => (
       <div style={{ width: "min(100%, 360px)" }}>
         <Story />
       </div>

@@ -63,7 +63,8 @@ export class TabBarItem extends React.Component<React.PropsWithChildren<ITabBarI
         onKeyDown={this.onKeyDown}
         onMouseEnter={this.onMouseEnter}
         onMouseLeave={this.props.onMouseLeave}
-        type="button">
+        type="button"
+      >
         {this.props.children}
       </TabsTrigger>
     )

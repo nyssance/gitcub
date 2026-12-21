@@ -103,7 +103,7 @@ export class AddExistingRepository extends React.Component<IAddExistingRepositor
     const showNonGitRepositoryWarning = !isRepository || isRepositoryBare
     const repositoryUnsafePath = type.kind === "unsafe" ? type.path : undefined
 
-    this.setState(state =>
+    this.setState((state) =>
       path === state.path
         ? {
             isRepositoryBare,
@@ -216,7 +216,8 @@ export class AddExistingRepository extends React.Component<IAddExistingRepositor
         title={platform() === "macos" ? "Add Local Repository" : "Add local repository"}
         onSubmit={this.addRepository}
         onDismissed={this.props.onDismissed}
-        loading={this.state.isTrustingRepository}>
+        loading={this.state.isTrustingRepository}
+      >
         <DialogContent>
           <Row>
             <TextBox
@@ -241,7 +242,7 @@ export class AddExistingRepository extends React.Component<IAddExistingRepositor
 
   private onPathChanged = async (path: string) => {
     if (this.state.path !== path) {
-      this.updatePath(path)
+      void this.updatePath(path)
     }
   }
 
@@ -254,7 +255,7 @@ export class AddExistingRepository extends React.Component<IAddExistingRepositor
       return
     }
 
-    this.updatePath(path)
+    void this.updatePath(path)
   }
 
   private resolvedPath(path: string): string {
