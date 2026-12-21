@@ -16,5 +16,6 @@ export function t(message: string | { message: string; args?: unknown }, ...args
 }
 
 export function getNumericFormat(style?: "decimal" | "currency" | "percent" | "unit" | null, locale?: string) {
-  return new Intl.NumberFormat(locale, { style: style ?? "decimal" }).format
+  const formatter = new Intl.NumberFormat(locale, { style: style ?? "decimal" })
+  return formatter.format.bind(formatter)
 }

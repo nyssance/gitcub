@@ -9,7 +9,7 @@ type Handler = (args: Record<string, unknown>) => unknown
 let handlers: Record<string, Handler> = {}
 // Desktop 仓库库等命名 JSON 存储的内存替身（照 tauri.ts 的 namedStores），每次装替身清空
 const stores = new Map<string, Record<string, unknown>>()
-const storeId = (args: Record<string, unknown>) => `${args.scope}/${args.store}`
+const storeId = (args: Record<string, unknown>) => `${String(args.scope)}/${String(args.store)}`
 
 export const nativeCall = mock(async (command: string, args: unknown) => {
   if (Object.hasOwn(handlers, command)) return handlers[command](args as Record<string, unknown>)

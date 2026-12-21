@@ -10,7 +10,7 @@ export function installAuthenticatedImageTokenHandler(
   ipc: ImageTokenIPC
 ) {
   let disposed = false
-  const listener = async (_event: IpcRendererEvent, requestId: number, endpoint: string, token: string) => {
+  const resolve = async (requestId: number, endpoint: string, token: string) => {
     let resolvedToken: string | null = null
     try {
       resolvedToken = await resolveToken(endpoint, token)
@@ -22,6 +22,9 @@ export function installAuthenticatedImageTokenHandler(
     if (!disposed) {
       ipc.send("resolved-image-token", requestId, resolvedToken)
     }
+  }
+  const listener = (_event: IpcRendererEvent, requestId: number, endpoint: string, token: string) => {
+    void resolve(requestId, endpoint, token)
   }
   ipc.on("resolve-image-token", listener)
 

@@ -89,7 +89,7 @@ export class Banner extends React.Component<React.PropsWithChildren<IBannerProps
     }
   }
 
-  private onFocusOut = async (event: FocusEvent) => {
+  private onFocusOut = (event: FocusEvent) => {
     const { dismissable, onDismissed, timeout } = this.props
 
     if (event.relatedTarget && this.banner.current?.contains(event.relatedTarget as Node)) {

@@ -10,7 +10,7 @@ let statsDirectory: string | undefined
 // 命名 JSON 存储（Rust named_store）的内存替身；真实落盘只保留 JSON 可表示的值，测试里库只在 open() 时读回。
 const namedStores = new Map<string, Map<string, unknown>>()
 function namedStore(args: Record<string, unknown>) {
-  const id = `${args.scope}:${args.store}`
+  const id = `${String(args.scope)}:${String(args.store)}`
   let store = namedStores.get(id)
   if (!store) namedStores.set(id, (store = new Map()))
   return store

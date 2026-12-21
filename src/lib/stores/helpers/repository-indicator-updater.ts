@@ -57,7 +57,7 @@ export class RepositoryIndicatorUpdater {
 
       log.debug(`[RepositoryIndicatorUpdater] Last refresh: ${lastRefreshText}, scheduling in ${timeoutText}`)
 
-      this.refreshTimeoutId = window.setTimeout(() => this.refreshAllRepositories(), timeout)
+      this.refreshTimeoutId = window.setTimeout(() => void this.refreshAllRepositories(), timeout)
     }
   }
 

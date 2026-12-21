@@ -245,7 +245,7 @@ function menuItemFromElectronMenuItem(menuItem: NativeMenuItemSnapshot): MenuIte
         accessKey
       }
     default:
-      return assertNever(type, `Unknown menu item type ${type}`)
+      return assertNever(type, `Unknown menu item type ${String(type)}`)
   }
 }
 /**

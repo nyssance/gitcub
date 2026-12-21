@@ -85,7 +85,9 @@ void test("welcome opens the same GitHub/GitLab account settings and cancels cle
   await skipWelcome(page, "GitCub macOS E2E", "macos@example.invalid")
 })
 
-void test("remote branch selection creates a local tracking branch through the real UI", async ({ mainWindow: page }) => {
+void test("remote branch selection creates a local tracking branch through the real UI", async ({
+  mainWindow: page
+}) => {
   git("add", ".")
   git("-c", "commit.gpgsign=false", "commit", "-m", "seed macOS workflows")
   git("remote", "add", "origin", smokeRepoPath)
@@ -337,7 +339,9 @@ void test("rotating native credentials preserve the Desktop secure-store contrac
   assert.equal(result.replacedRejected, true)
 })
 
-void test("diff layout, whitespace projection and search work through the native renderer", async ({ mainWindow: page }) => {
+void test("diff layout, whitespace projection and search work through the native renderer", async ({
+  mainWindow: page
+}) => {
   const file = "diff-controls.txt"
   writeFileSync(join(smokeRepoPath, file), "white space\nsame\nold\n")
   git("add", file)
@@ -721,7 +725,9 @@ void test("worktree menu creates and switches real worktrees", async ({ mainWind
     .toBe(resolvedMainPath)
 })
 
-void test("push confirmation pulls then retries without reentering the operation lock", async ({ mainWindow: page }) => {
+void test("push confirmation pulls then retries without reentering the operation lock", async ({
+  mainWindow: page
+}) => {
   await page.evaluate(() => {
     const original = window.fetch.bind(window)
     window.__restoreRequestIPC = () => {
@@ -791,7 +797,9 @@ void test("repository rail marks uncommitted changes in the selected repository"
 })
 
 /** 页签按平台：GitHub、GitLab 与「其他」。冒烟仓库的 origin 是本地路径，没有托管远端，列在「其他」。 */
-void test("repository rail lists a repository without a hosted origin under the Other tab", async ({ mainWindow: page }) => {
+void test("repository rail lists a repository without a hosted origin under the Other tab", async ({
+  mainWindow: page
+}) => {
   const main = realpathSync(smokeRepoPath)
   await clickRailRepository(page, main)
   const tabOf = (path: string) =>
@@ -1603,7 +1611,9 @@ void test("keyboard reorder moves the commit to the chosen location", async ({ m
   }
 })
 
-void test("history list and commit details render :alias: emoji from the gemoji table", async ({ mainWindow: page }) => {
+void test("history list and commit details render :alias: emoji from the gemoji table", async ({
+  mainWindow: page
+}) => {
   // Desktop CommitListItem / ExpandableCommitSummary 都经 RichText 把 :alias: 换成 emoji；悬停提示保留原文
   const head = git("rev-parse", "HEAD")
   const summary = ":sparkles: emoji probe :nope:"
@@ -2117,7 +2127,9 @@ void test("a selected commit from a merged-in branch is unreachable and left out
   }
 })
 
-void test("undoing a local commit from history restores its message in the commit form", async ({ mainWindow: page }) => {
+void test("undoing a local commit from history restores its message in the commit form", async ({
+  mainWindow: page
+}) => {
   const main = realpathSync(smokeRepoPath)
   await clickRailRepository(page, main)
   const head = git("rev-parse", "HEAD")
@@ -2166,7 +2178,9 @@ void test("undoing a local commit from history restores its message in the commi
 })
 
 /** Desktop _refreshRepository → _updateRepositoryMissing：路径没了显示 MissingRepository，挪回来后「Check again」恢复 */
-void test("a repository moved away shows the missing view and Check again recovers it", async ({ mainWindow: page }) => {
+void test("a repository moved away shows the missing view and Check again recovers it", async ({
+  mainWindow: page
+}) => {
   const other = realpathSync(`${smokeRepoPath}-ui-worktree`)
   const moved = `${other}-moved`
   await clickRailRepository(page, other)
@@ -2189,7 +2203,9 @@ void test("a repository moved away shows the missing view and Check again recove
   }
 })
 
-void test("saved Chinese language applies to welcome and Git identity before onboarding", async ({ mainWindow: page }) => {
+void test("saved Chinese language applies to welcome and Git identity before onboarding", async ({
+  mainWindow: page
+}) => {
   await page.evaluate(async () => {
     await window.__TAURI_INTERNALS__.invoke("plugin:event|emit", { event: "menu", payload: "preferences" })
   })

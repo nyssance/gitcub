@@ -79,7 +79,7 @@ export class ConfigureGitUser extends React.Component<
     }
   }
 
-  public override async componentDidUpdate(prevProps: IConfigureGitUserProps) {
+  public override componentDidUpdate(prevProps: IConfigureGitUserProps) {
     if (this.props.accounts !== prevProps.accounts && this.props.accounts.length > 0) {
       if (this.props.accounts[0] !== prevProps.accounts[0]) {
         const account = this.props.accounts[0]

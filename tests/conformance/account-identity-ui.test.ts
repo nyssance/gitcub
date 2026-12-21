@@ -101,7 +101,9 @@ void test("the seeded identities load and the test repositories join the list", 
     await page.locator(`[title="${repo.path}"]`).waitFor({ state: "visible", timeout: 30000 })
 })
 
-void test("Git settings switch to per-account identities, validate edits and save them", async ({ mainWindow: page }) => {
+void test("Git settings switch to per-account identities, validate edits and save them", async ({
+  mainWindow: page
+}) => {
   await openSettings(page, "Git")
   const git = dialog(page).first()
   const radios = git.locator('[role="radio"]')

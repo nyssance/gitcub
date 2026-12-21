@@ -844,7 +844,7 @@ export class API {
       const signedChannel = await parsedResponse<IAPIAliveSignedChannel>(res)
       return signedChannel
     } catch (e) {
-      log.warn(`Alive channel request failed: ${e}`)
+      log.warn(`Alive channel request failed: ${String(e)}`)
       return null
     }
   }
@@ -867,7 +867,7 @@ export class API {
       const websocket = await parsedResponse<IAPIAliveWebSocket>(res)
       return websocket.url
     } catch (e) {
-      log.warn(`Alive web socket request failed: ${e}`)
+      log.warn(`Alive web socket request failed: ${String(e)}`)
       throw e
     }
   }

@@ -104,7 +104,7 @@ const findWindowsShell = async (shellKind: SupportedHooksEnvShell = "cmd"): Prom
     case "cmd":
       return findCmdShell()
     default:
-      return assertNever(shellKind, `Unsupported shell kind: ${shellKind}`)
+      return assertNever(shellKind, `Unsupported shell kind: ${String(shellKind)}`)
   }
 }
 

@@ -170,7 +170,7 @@ export class Welcome extends React.Component<IWelcomeProps, IWelcomeState> {
         )
 
       default:
-        return assertNever(step, `Unknown welcome step: ${step}`)
+        return assertNever(step, `Unknown welcome step: ${String(step)}`)
     }
   }
 

@@ -900,7 +900,7 @@ export class RepositoriesStore extends TypedBaseStore<ReadonlyArray<Repository>>
     this.updateVersion++
     if (this.emitQueued) return
     this.emitQueued = true
-    setImmediate(() => this.emitLatestRepositories())
+    setImmediate(() => void this.emitLatestRepositories())
   }
 
   private async emitLatestRepositories() {

@@ -83,7 +83,9 @@ void test("a blocked status scan leaves native IPC and the WebView responsive", 
   assert.ok(result.result?.changes.some((change) => change.path === "tracked.txt"))
 })
 
-void test("a partial-clone history fetch cannot block navigation or other native commands", async ({ mainWindow: page }) => {
+void test("a partial-clone history fetch cannot block navigation or other native commands", async ({
+  mainWindow: page
+}) => {
   await skipWelcome(page, "Responsiveness Test", "test@example.invalid")
   const directory = mkdtempSync(join(tmpdir(), "gitcub-history-responsive-"))
   const source = join(directory, "source")
@@ -216,7 +218,7 @@ void test("three-finger canvas swiping is ignored until it is enabled in Trackpa
         [...document.querySelectorAll('[role="dialog"]')]
           .map(
             (dialog) =>
-              `tab=${dialog.querySelector('[role="tab"][aria-selected="true"]')?.textContent}|${[...dialog.querySelectorAll("button")].map((button) => `${button.textContent}:${button.disabled}`).slice(-3)}|alert=${dialog.querySelector('[role="alert"]')?.textContent}`
+              `tab=${dialog.querySelector('[role="tab"][aria-selected="true"]')?.textContent}|${String([...dialog.querySelectorAll("button")].map((button) => `${button.textContent}:${button.disabled}`).slice(-3))}|alert=${dialog.querySelector('[role="alert"]')?.textContent}`
           )
           .join(" || ")
       )

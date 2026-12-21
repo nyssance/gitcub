@@ -738,7 +738,7 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
       }
 
       if (!isValidRow(row, this.props.rowCount)) {
-        log.debug(`[List.toggleSelection] unable to onRowClick for row ${row} as it is outside the bounds`)
+        log.debug(`[List.toggleSelection] unable to onRowClick for row ${String(row)} as it is outside the bounds`)
         return
       }
 
@@ -879,7 +879,7 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
     if (this.props.onSelectedRowChanged) {
       if (!isValidRow(indexPath, this.props.rowCount)) {
         log.debug(
-          `[List.moveSelection] unable to onSelectedRowChanged for row '${indexPath}' as it is outside the bounds`
+          `[List.moveSelection] unable to onSelectedRowChanged for row '${String(indexPath)}' as it is outside the bounds`
         )
         return
       }
@@ -1536,7 +1536,7 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
     if (this.props.onSelectedRowChanged) {
       if (!isValidRow(row, this.props.rowCount)) {
         log.debug(
-          `[List.selectSingleRowAfterMouseEvent] unable to onSelectedRowChanged for row '${row}' as it is outside the bounds`
+          `[List.selectSingleRowAfterMouseEvent] unable to onSelectedRowChanged for row '${String(row)}' as it is outside the bounds`
         )
         return
       }
@@ -1556,7 +1556,7 @@ export class SectionList extends React.Component<React.PropsWithChildren<ISectio
       return
     if (this.canSelectRow(row) && this.props.onRowClick) {
       if (!isValidRow(row, this.props.rowCount)) {
-        log.debug(`[List.onRowClick] unable to onRowClick for row ${row} as it is outside the bounds`)
+        log.debug(`[List.onRowClick] unable to onRowClick for row ${String(row)} as it is outside the bounds`)
         return
       }
 

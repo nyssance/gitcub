@@ -140,7 +140,7 @@ export class TextBox extends React.Component<ITextBoxProps, ITextBoxState> {
     super(props)
 
     const friendlyName = props.label || props.placeholder
-    this.state = { inputId: createUniqueId(`TextBox_${friendlyName}`), value: props.value, valueCleared: false }
+    this.state = { inputId: createUniqueId(`TextBox_${String(friendlyName)}`), value: props.value, valueCleared: false }
   }
 
   public override componentWillUnmount() {

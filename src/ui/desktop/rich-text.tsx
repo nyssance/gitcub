@@ -88,7 +88,7 @@ function getElements(
           return <span key={index}>{token.text}</span>
         }
       default:
-        return assertNever(token, `Unknown token type: ${token}`)
+        return assertNever(token, `Unknown token type: ${String(token)}`)
     }
   })
 }

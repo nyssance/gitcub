@@ -87,16 +87,18 @@ export class PullRequestCoordinator {
   public onPullRequestsChanged(
     fn: (repository: RepositoryWithGitHubRepository, pullRequests: ReadonlyArray<PullRequest>) => void
   ): Disposable {
-    return this.pullRequestStore.onPullRequestsChanged(async (ghRepo, pullRequests) => {
+    return this.pullRequestStore.onPullRequestsChanged((ghRepo, pullRequests) => {
       this.prCache.set(ghRepo.dbID, pullRequests)
 
-      // find all related repos
-      const matches = findRepositoriesForGitHubRepository(ghRepo, await this.repositories)
+      void this.repositories.then((repositories) => {
+        // find all related repos
+        const matches = findRepositoriesForGitHubRepository(ghRepo, repositories)
 
-      // emit updates for matches
-      for (const match of matches) {
-        fn(match, pullRequests)
-      }
+        // emit updates for matches
+        for (const match of matches) {
+          fn(match, pullRequests)
+        }
+      })
     })
   }
 

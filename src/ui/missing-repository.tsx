@@ -50,11 +50,11 @@ export class MissingRepository extends React.Component<IMissingRepositoryProps, 
     }
   }
 
-  public override async componentDidMount() {
+  public override componentDidMount() {
     void this.updateUnsafePathState()
   }
 
-  public override async componentDidUpdate(prevProps: IMissingRepositoryProps) {
+  public override componentDidUpdate(prevProps: IMissingRepositoryProps) {
     if (prevProps.repository.path !== this.props.repository.path) {
       void this.updateUnsafePathState()
     }

@@ -17,7 +17,7 @@ export async function getAuthors(repository: Repository, shas: string[]) {
     { stdin: shas.join("\n") }
   )
 
-  const authors = stdout.split("\0").map(CommitIdentity.parseIdentity)
+  const authors = stdout.split("\0").map((identity) => CommitIdentity.parseIdentity(identity))
 
   // This can happen if there are duplicate shas in the input, git log will only
   // return the author once for each sha.

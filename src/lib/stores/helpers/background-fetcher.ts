@@ -59,7 +59,7 @@ export class BackgroundFetcher {
     const gitHubRepository = this.repository.gitHubRepository
 
     if (withInitialSkew) {
-      this.timeoutHandle = window.setTimeout(() => this.performAndScheduleFetch(gitHubRepository), skewInterval())
+      this.timeoutHandle = window.setTimeout(() => void this.performAndScheduleFetch(gitHubRepository), skewInterval())
     } else {
       void this.performAndScheduleFetch(gitHubRepository)
     }
@@ -111,7 +111,7 @@ export class BackgroundFetcher {
       return
     }
 
-    this.timeoutHandle = window.setTimeout(() => this.performAndScheduleFetch(repository), interval)
+    this.timeoutHandle = window.setTimeout(() => void this.performAndScheduleFetch(repository), interval)
   }
 
   /** Get the allowed fetch interval from the server. */

@@ -93,7 +93,7 @@ export class TrampolineCommandParser {
       case TrampolineCommandParserState.Finished:
         throw new Error(`Received value when in Finished`)
       default:
-        assertNever(this.state, `Invalid state: ${this.state}`)
+        assertNever(this.state, `Invalid state: ${String(this.state)}`)
     }
   }
 
@@ -114,7 +114,7 @@ export class TrampolineCommandParser {
 
     if (identifierString === undefined) {
       const error = new Error(
-        `The command identifier is missing. Env variables received: ${[...this.environmentVariables.keys()]}`
+        `The command identifier is missing. Env variables received: ${String([...this.environmentVariables.keys()])}`
       )
       this.logCommandCreationError(error)
       return null

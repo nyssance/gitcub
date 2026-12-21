@@ -91,7 +91,10 @@ export class BranchPruner {
     }
 
     await this.pruneLocalBranches(DefaultPruneOptions)
-    this.timer = window.setInterval(() => this.pruneLocalBranches(DefaultPruneOptions), BackgroundPruneMinimumInterval)
+    this.timer = window.setInterval(
+      () => void this.pruneLocalBranches(DefaultPruneOptions),
+      BackgroundPruneMinimumInterval
+    )
   }
 
   public stop() {

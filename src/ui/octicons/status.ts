@@ -31,6 +31,6 @@ export function iconForStatus(status: AppFileStatus): OcticonSymbol {
     case AppFileStatusKind.Copied:
       return octicons.diffAdded
     default:
-      return assertNever(status, `Unknown file status ${status}`)
+      return assertNever(status, `Unknown file status ${String(status)}`)
   }
 }

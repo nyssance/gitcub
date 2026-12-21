@@ -30,7 +30,7 @@ const renderIcon = (icon: CommitWarningIcon) => {
       symbol = octicons.stop
       break
     default:
-      assertNever(icon, `Unexpected icon value ${icon}`)
+      assertNever(icon, `Unexpected icon value ${String(icon)}`)
   }
 
   return <Octicon className={className} symbol={symbol} />

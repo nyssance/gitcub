@@ -46,7 +46,7 @@ export const getGroupKey = (group: RepositoryListGroup) => {
     case "other":
       return `3:other`
     default:
-      assertNever(group, `Unknown repository group kind ${kind}`)
+      assertNever(group, `Unknown repository group kind ${String(kind)}`)
   }
 }
 export type Repositoryish = Repository | CloningRepository

@@ -34,7 +34,7 @@ export function generateBranchContextMenuItems(config: IBranchContextMenuConfig)
 
   items.push({
     label: i18n.t("desktopUI.copyBranchName"),
-    action: () => writeClipboardText(branch.name)
+    action: () => void writeClipboardText(branch.name)
   })
 
   if (onViewBranchOnGitHub !== undefined) {

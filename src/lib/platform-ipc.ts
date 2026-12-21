@@ -14,7 +14,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow"
 
 /** Desktop channel names at the native boundary; domain behavior stays upstream. */
 const transport = {
-  on<K extends keyof RequestChannels>(channel: K, callback: ChannelHandler<K>) {
+  on: <K extends keyof RequestChannels>(channel: K, callback: ChannelHandler<K>) => {
     let handlers = listeners.get(channel)
     if (!handlers) {
       handlers = new Map()
@@ -33,7 +33,7 @@ const transport = {
       })
     )
   },
-  removeListener<K extends keyof RequestChannels>(channel: K, callback: ChannelHandler<K>) {
+  removeListener: <K extends keyof RequestChannels>(channel: K, callback: ChannelHandler<K>) => {
     const handlers = listeners.get(channel)
     const remove = handlers?.get(callback)
     handlers?.delete(callback)

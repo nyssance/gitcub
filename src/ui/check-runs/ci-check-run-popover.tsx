@@ -88,7 +88,7 @@ export class CICheckRunPopover extends React.PureComponent<ICICheckRunPopoverPro
     this.statusSubscription = this.props.dispatcher.subscribeToCommitStatus(
       this.props.repository,
       getPullRequestCommitRef(this.props.prNumber),
-      this.onStatus,
+      (check) => void this.onStatus(check),
       this.props.branchName
     )
   }

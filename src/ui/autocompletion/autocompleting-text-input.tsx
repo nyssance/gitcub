@@ -707,7 +707,7 @@ export abstract class AutocompletingTextInput<
       // regex we're given.
       const regex = new RegExp(provider.getRegExp())
       if (!regex.global) {
-        fatalError(`The regex (${regex}) returned from ${provider} isn't global, but it should be!`)
+        fatalError(`The regex (${regex}) returned from ${String(provider)} isn't global, but it should be!`)
       }
 
       let result: RegExpExecArray | null

@@ -53,7 +53,7 @@ export class AliveStore {
 
   public constructor(accountsStore: AccountsStore) {
     this.accountsStore = accountsStore
-    this.accountsStore.onDidUpdate(this.subscribeToAccounts)
+    this.accountsStore.onDidUpdate((accounts) => void this.subscribeToAccounts(accounts))
   }
 
   /**
@@ -79,8 +79,8 @@ export class AliveStore {
   }
 
   /** Listen to Alive events received. */
-  public onAliveEventReceived(callback: (event: DesktopAliveEvent) => void) {
-    this.emitter.on(this.ALIVE_EVENT_RECEIVED_EVENT, callback)
+  public onAliveEventReceived(callback: (event: DesktopAliveEvent) => void | Promise<void>) {
+    this.emitter.on(this.ALIVE_EVENT_RECEIVED_EVENT, (event: DesktopAliveEvent) => void callback(event))
   }
 
   private async subscribeToAllAccounts() {

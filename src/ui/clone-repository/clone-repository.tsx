@@ -331,7 +331,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
   }
 
   private onPathChanged = (path: string) => {
-    this.setSelectedTabState({ path }, this.validatePath)
+    this.setSelectedTabState({ path }, () => void this.validatePath())
   }
 
   private renderActiveTab() {
@@ -382,7 +382,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
         )
       }
       default:
-        assertNever(tab, `Unknown tab: ${tab}`)
+        assertNever(tab, `Unknown tab: ${String(tab)}`)
     }
   }
 
@@ -444,7 +444,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     } else if (tab === CloneRepositoryTab.Generic) {
       return this.state.urlTabState
     } else {
-      return assertNever(tab, `Unknown tab: ${tab}`)
+      return assertNever(tab, `Unknown tab: ${String(tab)}`)
     }
   }
 
@@ -486,7 +486,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
         callback
       )
     } else {
-      assertNever(tab, `Unknown tab: ${tab}`)
+      assertNever(tab, `Unknown tab: ${String(tab)}`)
     }
   }
 
@@ -592,7 +592,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
     const safeName = lastParsedIdentifier ? sanitizeCloneName(lastParsedIdentifier.name) : null
     const directory = safeName ? Path.join(path, safeName) : path
 
-    this.setSelectedTabState({ path: directory, error: null }, this.validatePath)
+    this.setSelectedTabState({ path: directory, error: null }, () => void this.validatePath())
 
     return directory
   }
@@ -612,7 +612,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
       return
     }
 
-    this.setSelectedTabState({ path, error: null }, this.validatePath)
+    this.setSelectedTabState({ path, error: null }, () => void this.validatePath())
 
     return path
   }
@@ -624,7 +624,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
 
     // If there is no path yet, just update the url
     if (tabState.path === null) {
-      this.setSelectedTabState({ url }, this.validatePath)
+      this.setSelectedTabState({ url }, () => void this.validatePath())
       return
     }
 
@@ -651,7 +651,7 @@ export class CloneRepository extends React.Component<ICloneRepositoryProps, IClo
         lastParsedIdentifier: parsed,
         path: newPath
       },
-      this.validatePath
+      () => void this.validatePath()
     )
   }
 

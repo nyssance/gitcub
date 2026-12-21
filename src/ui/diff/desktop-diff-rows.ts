@@ -101,7 +101,7 @@ function getDiffRowsFromHunk(
       continue
     }
 
-    assertNever(line.type, `Invalid line type: ${line.type}`)
+    assertNever(line.type, `Invalid line type: ${String(line.type)}`)
   }
 
   // Do one more pass to process the remaining list of modified lines.
@@ -204,7 +204,7 @@ function getDataFromLine(
   lineToUse: "oldLineNumber" | "newLineNumber",
   diffTokens: ILineTokens | undefined
 ): SimplifiedDiffRowData {
-  const lineNumber = forceUnwrap(`Expecting ${lineToUse} value for ${line}`, line[lineToUse])
+  const lineNumber = forceUnwrap(`Expecting ${lineToUse} value for ${String(line)}`, line[lineToUse])
 
   const tokens = new Array<ILineTokens>()
 

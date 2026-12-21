@@ -8,7 +8,7 @@ import { emptyRepositoryPolicy, loadRepositoryPolicy } from "../../src/lib/use-r
 
 void it("an unreachable remote host leaves the commit form without a policy error", async () => {
   const logged: unknown[][] = []
-  const previous = log.info
+  const previous = log.info.bind(log)
   log.info = (...args: unknown[]) => void logged.push(args)
   try {
     const policy = await loadRepositoryPolicy("/repo", "main", [], {

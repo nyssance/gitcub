@@ -289,7 +289,7 @@ export class CreateBranch extends React.Component<ICreateBranchProps, ICreateBra
         window.clearTimeout(this.branchRulesDebounceId)
       }
 
-      this.branchRulesDebounceId = window.setTimeout(this.checkBranchRules, 500, branchName)
+      this.branchRulesDebounceId = window.setTimeout(() => void this.checkBranchRules(branchName), 500)
     }
 
     this.setState({

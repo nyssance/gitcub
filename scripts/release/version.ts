@@ -81,6 +81,6 @@ export function getNextVersionNumber(version: string, channel: Channel): string 
         return firstTest
       }
     default:
-      throw new Error(`Resolving the next version is not implemented for channel ${channel}`)
+      throw new Error(`Resolving the next version is not implemented for channel ${String(channel)}`)
   }
 }

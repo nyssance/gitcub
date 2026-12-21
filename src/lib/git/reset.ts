@@ -23,7 +23,7 @@ function resetModeToArgs(mode: GitResetMode, ref: string): string[] {
     case GitResetMode.Soft:
       return ["reset", "--soft", ref]
     default:
-      return assertNever(mode, `Unknown reset mode: ${mode}`)
+      return assertNever(mode, `Unknown reset mode: ${String(mode)}`)
   }
 }
 

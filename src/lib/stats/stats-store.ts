@@ -669,12 +669,10 @@ export class StatsStore implements IStatsStore {
 
     this.enableUiActivityMonitoring()
 
-    window.addEventListener("unhandledrejection", async () => {
-      try {
-        void this.increment("unhandledRejectionCount")
-      } catch (err) {
+    window.addEventListener("unhandledrejection", () => {
+      this.increment("unhandledRejectionCount").catch((err: unknown) => {
         log.error(`Failed recording unhandled rejection`, err)
-      }
+      })
     })
   }
 
@@ -802,7 +800,7 @@ export class StatsStore implements IStatsStore {
       return
     }
 
-    this.uiActivityMonitorSubscription = this.uiActivityMonitor.onActivity(this.onUiActivity)
+    this.uiActivityMonitorSubscription = this.uiActivityMonitor.onActivity(() => void this.onUiActivity())
   }
 
   private disableUiActivityMonitoring() {
@@ -1093,7 +1091,7 @@ export class StatsStore implements IStatsStore {
       case "rejected":
         return this.increment("gitCredentialRejectedCount")
       default:
-        return assertNever(outcome, `Unknown credential outcome: ${outcome}`)
+        return assertNever(outcome, `Unknown credential outcome: ${String(outcome)}`)
     }
   }
 
@@ -1222,7 +1220,7 @@ export class StatsStore implements IStatsStore {
         log.error(`[recordOperationConflictsEncounteredCount] - Operation not supported: ${kind}`)
         return
       default:
-        return assertNever(kind, `Unknown operation kind of ${kind}.`)
+        return assertNever(kind, `Unknown operation kind of ${String(kind)}.`)
     }
   }
 
@@ -1241,7 +1239,7 @@ export class StatsStore implements IStatsStore {
         log.error(`[recordOperationSuccessful] - Operation not supported: ${kind}`)
         return
       default:
-        return assertNever(kind, `Unknown operation kind of ${kind}.`)
+        return assertNever(kind, `Unknown operation kind of ${String(kind)}.`)
     }
   }
 
@@ -1258,7 +1256,7 @@ export class StatsStore implements IStatsStore {
         log.error(`[recordOperationSuccessfulWithConflicts] - Operation not supported: ${kind}`)
         return
       default:
-        return assertNever(kind, `Unknown operation kind of ${kind}.`)
+        return assertNever(kind, `Unknown operation kind of ${String(kind)}.`)
     }
   }
 
@@ -1275,7 +1273,7 @@ export class StatsStore implements IStatsStore {
         log.error(`[recordOperationUndone] - Operation not supported: ${kind}`)
         return
       default:
-        return assertNever(kind, `Unknown operation kind of ${kind}.`)
+        return assertNever(kind, `Unknown operation kind of ${String(kind)}.`)
     }
   }
 

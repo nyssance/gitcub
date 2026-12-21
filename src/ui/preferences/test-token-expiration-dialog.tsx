@@ -80,7 +80,7 @@ export class TestTokenExpirationDialog extends React.Component<
     const account = this.getSelectedAccount()
     const previousAccount = prevProps.accounts.find((a) => getAccountKey(a) === this.state.accountKey)
     if (account === undefined && (this.state.accountKey !== "" || this.props.accounts.length > 0)) {
-      this.setState({ accountKey: firstAccountKey(this.props.accounts) }, this.loadExpiration)
+      this.setState({ accountKey: firstAccountKey(this.props.accounts) }, () => void this.loadExpiration())
     } else if (account !== previousAccount) {
       void this.loadExpiration()
     }
@@ -227,7 +227,7 @@ export class TestTokenExpirationDialog extends React.Component<
   }
 
   private onAccountChanged = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    this.setState({ accountKey: event.currentTarget.value }, this.loadExpiration)
+    this.setState({ accountKey: event.currentTarget.value }, () => void this.loadExpiration())
   }
 
   private onDateTimeChanged = (event: React.ChangeEvent<HTMLInputElement>) => {

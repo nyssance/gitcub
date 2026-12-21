@@ -4,7 +4,7 @@
 import assert from "node:assert/strict"
 import { resolve } from "node:path"
 
-import type { TypeNode } from "typescript/unstable/ast"
+import type { TypeNode } from "typescript/ast"
 import {
   isLiteralTypeNode,
   isPropertySignatureDeclaration,
@@ -12,8 +12,8 @@ import {
   isTypeAliasDeclaration,
   isTypeReferenceNode,
   isUnionTypeNode
-} from "typescript/unstable/ast/is"
-import { API, type Checker, SymbolFlags, type Type, TypeFlags } from "typescript/unstable/async"
+} from "typescript/ast/is"
+import { API, type Checker, SymbolFlags, type Type, TypeFlags } from "typescript/async"
 
 // TS7 may reorder union members. Keep the source-declared first literal, as
 // the original generator did (e.g. Architecture starts with "x64").
@@ -64,8 +64,8 @@ async function exampleValue(
 export async function computeUsageDataEntries(): Promise<Record<string, string | number | boolean | null>> {
   const api = new API({ cwd: process.cwd() })
   try {
-    using snapshot = await api.updateSnapshot({ openProjects: [resolve("tsconfig.json")] })
-    const project = snapshot.getProject(resolve("tsconfig.json"))
+    await using snapshot = await api.createSnapshot({ openProjects: [resolve("tsconfig.json")] })
+    const project = snapshot.getConfiguredProject(resolve("tsconfig.json"))
     assert.ok(project, "Could not open the application TypeScript project")
     const source = await project.program.getSourceFile(resolve("src/lib/stats/stats-store.ts"))
     assert.ok(source)

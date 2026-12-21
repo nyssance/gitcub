@@ -60,11 +60,15 @@ export class Appearance extends React.Component<IAppearanceProps, IAppearanceSta
     }
   }
 
-  public override async componentDidUpdate(prevProps: IAppearanceProps) {
+  public override componentDidUpdate(prevProps: IAppearanceProps) {
     if (prevProps === this.props) {
       return
     }
 
+    void this.syncSelectedTheme()
+  }
+
+  private async syncSelectedTheme() {
     const usePropTheme = this.props.selectedTheme !== ApplicationTheme.System || supportsSystemThemeChanges()
 
     const selectedTheme = usePropTheme ? this.props.selectedTheme : await getCurrentlyAppliedTheme()

@@ -132,6 +132,6 @@ function retryActionName(retryAction: RetryAction, t: (key: string) => string) {
     case RetryActionType.PopStash:
       return t("localChangesOverwritten.restoreStashedChanges")
     default:
-      return assertNever(retryAction, `Unknown retryAction: ${retryAction}`)
+      return assertNever(retryAction, `Unknown retryAction: ${String(retryAction)}`)
   }
 }

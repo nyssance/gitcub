@@ -27,12 +27,12 @@ export function generateWorktreeContextMenuItems(config: IWorktreeContextMenuCon
 
   items.push({
     label: i18n.t("desktopUI.copyWorktreeName"),
-    action: () => writeClipboardText(name)
+    action: () => void writeClipboardText(name)
   })
 
   items.push({
     label: i18n.t("desktopUI.copyWorktreePath"),
-    action: () => writeClipboardText(path)
+    action: () => void writeClipboardText(path)
   })
 
   items.push({ type: "separator" })

@@ -362,7 +362,7 @@ export class GitStore extends BaseStore {
   /** Load all the branches. */
   public async loadBranches() {
     const [localAndRemoteBranches, recentBranchNames] = await Promise.all([
-      this.performFailableOperation(() => getBranches(this.repository)) || [],
+      this.performFailableOperation(() => getBranches(this.repository)),
       this.performFailableOperation(() =>
         // Chances are that the recent branches list will contain the default
         // branch which we filter out in refreshRecentBranches. So grab one

@@ -82,8 +82,8 @@ class AsyncListenerSet<TDetails, TResponse> {
     this.listeners.add(listener)
 
     if (firstListener) {
-      this.subscribe(async (details, cb) => {
-        cb(await this.eventHandler([...this.listeners], details))
+      this.subscribe((details, cb) => {
+        void this.eventHandler([...this.listeners], details).then(cb)
       })
     }
   }

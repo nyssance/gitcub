@@ -8,11 +8,14 @@ function getNativeModule() {
   return supportsNotifications() ? native : null
 }
 /** Initializes the desktop-notifications system. */
-export const initializeNotifications: (opts: INotificationOptions) => void = (opts) =>
-  getNativeModule()?.initializeNotifications(notificationCallback, opts)
+export const initializeNotifications: (opts: INotificationOptions) => void = (opts) => {
+  void getNativeModule()?.initializeNotifications(notificationCallback, opts)
+}
 
 /** Terminates the desktop-notifications system. */
-export const terminateNotifications: () => void = () => getNativeModule()?.terminateNotifications()
+export const terminateNotifications: () => void = () => {
+  void getNativeModule()?.terminateNotifications()
+}
 
 /** Gets the current state of the notifications permission. */
 export const getNotificationsPermission: () => Promise<DesktopNotificationPermission> = () =>
@@ -48,6 +51,8 @@ export const showNotification: (
 }
 
 /** Closes the notification with the given ID. */
-export const closeNotification: (id: string) => void = (...args) => getNativeModule()?.closeNotification(...args)
+export const closeNotification: (id: string) => void = (...args) => {
+  void getNativeModule()?.closeNotification(...args)
+}
 
 export { supportsNotifications } from "./native-support"

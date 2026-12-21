@@ -439,7 +439,7 @@ export class AppStore extends BaseStore {
     }
 
     log.debug(
-      `Skipping background fetch since nothing has been pushed to '${repoName}' since the last fetch at ${lastFetched}`
+      `Skipping background fetch since nothing has been pushed to '${repoName}' since the last fetch at ${String(lastFetched)}`
     )
 
     return false

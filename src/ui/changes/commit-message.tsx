@@ -306,9 +306,9 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
     window.removeEventListener("keydown", this.onKeyDown)
   }
 
-  public override async componentDidMount() {
+  public override componentDidMount() {
     window.addEventListener("keydown", this.onKeyDown)
-    await this.updateRepoRuleFailures(undefined, undefined, true)
+    void this.updateRepoRuleFailures(undefined, undefined, true)
   }
 
   /**
@@ -316,7 +316,7 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
    * and the commit state changing thereafter, needing a sync with incoming props.
    * We prefer the current UI state values if the user updated them manually.
    */
-  public override async componentDidUpdate(prevProps: ICommitMessageProps, prevState: ICommitMessageState) {
+  public override componentDidUpdate(prevProps: ICommitMessageProps, prevState: ICommitMessageState) {
     const { commitMessage } = this.props
 
     if (
@@ -366,7 +366,7 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
       })
     }
 
-    await this.updateRepoRuleFailures(prevProps, prevState)
+    void this.updateRepoRuleFailures(prevProps, prevState)
   }
 
   private async updateRepoRuleFailures(
@@ -524,11 +524,13 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
       const unknownAuthors = this.props.coAuthors.filter((author): author is UnknownAuthor => !isKnownAuthor(author))
 
       if (unknownAuthors.length > 0) {
-        this.props.onConfirmCommitWithUnknownCoAuthors(unknownAuthors, () =>
-          this.createCommit({
-            warnUnknownAuthors: false,
-            warnFilesNotVisible: options?.warnFilesNotVisible === true
-          })
+        this.props.onConfirmCommitWithUnknownCoAuthors(
+          unknownAuthors,
+          () =>
+            void this.createCommit({
+              warnUnknownAuthors: false,
+              warnFilesNotVisible: options?.warnFilesNotVisible === true
+            })
         )
         return
       }
@@ -548,11 +550,12 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
       this.props.showPromptForCommittingFileHiddenByFilter === true &&
       this.props.onFilesToCommitNotVisible
     ) {
-      this.props.onFilesToCommitNotVisible(() =>
-        this.createCommit({
-          warnUnknownAuthors: options?.warnUnknownAuthors === true,
-          warnFilesNotVisible: false
-        })
+      this.props.onFilesToCommitNotVisible(
+        () =>
+          void this.createCommit({
+            warnUnknownAuthors: options?.warnUnknownAuthors === true,
+            warnFilesNotVisible: false
+          })
       )
       return
     }
@@ -1351,7 +1354,7 @@ export class CommitMessage extends React.Component<ICommitMessageProps, ICommitM
             ? `${hookName} hook finished`
             : status === "failed"
               ? `${hookName} hook failed`
-              : assertNever(status, `Unknown hook status: ${status}`)
+              : assertNever(status, `Unknown hook status: ${String(status)}`)
 
     const cn = classNames("commit-progress flex items-center gap-2", {
       "with-button": onShowCommitProgress !== undefined

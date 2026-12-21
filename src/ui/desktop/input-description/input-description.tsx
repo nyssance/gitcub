@@ -66,7 +66,7 @@ export class InputDescription extends React.Component<React.PropsWithChildren<II
       case InputDescriptionType.Error:
         return classNames("input-description", this.props.className, "input-description-error")
       default:
-        return assertNever(type, `Unknown input type  ${type}`)
+        return assertNever(type, `Unknown input type  ${String(type)}`)
     }
   }
 
@@ -81,7 +81,7 @@ export class InputDescription extends React.Component<React.PropsWithChildren<II
       case InputDescriptionType.Error:
         return <Octicon symbol={octicons.stop} />
       default:
-        return assertNever(type, `Unknown input type  ${type}`)
+        return assertNever(type, `Unknown input type  ${String(type)}`)
     }
   }
 

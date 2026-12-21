@@ -79,22 +79,30 @@ declare module "bun:test" {
 expect.extend(matchers)
 // jsdom 的 addEventListener 只认它自己的 AbortSignal（菜单用 signal 解绑监听），也没有 scrollIntoView / scrollTo
 Object.assign(globalThis, { AbortController: window.AbortController, AbortSignal: window.AbortSignal })
-Element.prototype.scrollIntoView ??= () => {}
-Element.prototype.scrollTo ??= () => {}
+/** 只补 jsdom 缺的成员，已有的保持原样 */
+function polyfill(target: object, key: string, value: unknown) {
+  if (!Reflect.has(target, key)) Object.defineProperty(target, key, { configurable: true, writable: true, value })
+}
+polyfill(Element.prototype, "scrollIntoView", () => {})
+polyfill(Element.prototype, "scrollTo", () => {})
 // motion / Base UI 等动画结束时会查 getAnimations；jsdom 没有 Web Animations，视为没有进行中的动画
-Element.prototype.getAnimations ??= () => []
+polyfill(Element.prototype, "getAnimations", () => [])
 // shadcn Sidebar 用 matchMedia 判断移动端；按桌面宽度回答不匹配
-window.matchMedia ??= (query: string) =>
-  ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener() {},
-    removeEventListener() {},
-    addListener() {},
-    removeListener() {},
-    dispatchEvent: () => false
-  }) as MediaQueryList
+polyfill(
+  window,
+  "matchMedia",
+  (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false
+    }) as MediaQueryList
+)
 void i18n.changeLanguage("en")
 let uninstall = () => {}
 let unlayout = () => {}
@@ -103,7 +111,7 @@ let unlayout = () => {}
 function layout(width = 365, height = 384) {
   const rect = () => ({ x: 0, y: 0, top: 0, left: 0, right: width, bottom: height, width, height, toJSON() {} })
   const original = {
-    rect: Element.prototype.getBoundingClientRect,
+    rect: Object.getOwnPropertyDescriptor(Element.prototype, "getBoundingClientRect")!,
     ResizeObserver: window.ResizeObserver,
     sizes: Object.fromEntries(
       (["offsetWidth", "offsetHeight", "clientWidth", "clientHeight"] as const).map((key) => [
@@ -140,7 +148,7 @@ function layout(width = 365, height = 384) {
   }
   window.ResizeObserver = globalThis.ResizeObserver = Observer as never
   unlayout = () => {
-    Element.prototype.getBoundingClientRect = original.rect
+    Object.defineProperty(Element.prototype, "getBoundingClientRect", original.rect)
     window.ResizeObserver = globalThis.ResizeObserver = original.ResizeObserver
     for (const [key, descriptor] of Object.entries(original.sizes))
       Object.defineProperty(key.startsWith("offset") ? HTMLElement.prototype : Element.prototype, key, descriptor)
